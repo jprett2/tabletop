@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#efe6d2"/>
+  <rect x="16" y="16" width="368" height="368" fill="none" stroke="#5b3f2a" stroke-width="6"/>
+  <text x="200" y="190" text-anchor="middle" font-family="Georgia, serif" font-size="44" font-weight="700" fill="#5b3f2a">Colorado</text>
+  <text x="200" y="244" text-anchor="middle" font-family="Georgia, serif" font-size="44" font-weight="700" fill="#5b3f2a">Midland</text>
+</svg>
