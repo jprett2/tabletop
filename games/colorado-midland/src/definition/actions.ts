@@ -1,4 +1,7 @@
 export enum ActionType {
     ChooseFirstRailroad = 'ChooseFirstRailroad',
-    PlaceClaim = 'PlaceClaim'
+    PlaceClaim = 'PlaceClaim',
+    Build = 'Build',
+    BuildTrack = 'BuildTrack',
+    FinishBuild = 'FinishBuild'
 }

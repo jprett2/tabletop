@@ -5,7 +5,7 @@ import { ClaimId } from '../data/claims.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { emptyPositions } from '../rules/mines.js'
-import { turnPlayerId } from '../stateHandlers/flow.js'
+import { turnPlayerId } from '../rules/turnOrder.js'
 
 export type PlaceClaimRefusal = 'not-your-turn' | 'claim-not-in-holdings' | 'mine-track-full'
 

@@ -7,7 +7,7 @@ import { RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { trackWith } from '../rules/track.js'
-import { firstPlayerId } from '../stateHandlers/flow.js'
+import { firstPlayerId } from '../rules/turnOrder.js'
 
 export type ChooseFirstRailroadRefusal = 'not-first-player' | 'railroad-already-chosen'
 

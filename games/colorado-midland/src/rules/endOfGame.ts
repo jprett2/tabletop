@@ -31,3 +31,11 @@ export function endTriggersAtRoundEnd(board: BoardMap, position: EndCheckPositio
     }
     return END_TRIGGERS.filter((trigger) => met[trigger])
 }
+
+// A condition met during the round is recorded once, for the end check at the round's end.
+export function withEndTriggers(
+    recorded: readonly EndTrigger[],
+    met: readonly EndTrigger[]
+): EndTrigger[] {
+    return END_TRIGGERS.filter((trigger) => recorded.includes(trigger) || met.includes(trigger))
+}

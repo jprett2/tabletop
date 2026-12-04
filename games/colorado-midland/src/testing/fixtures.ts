@@ -6,10 +6,12 @@ import {
     type Game,
     type GameAction
 } from '@tabletop/common'
+import type { BoardMap } from '../data/boardMap.js'
 import { CLAIMS, type ClaimId } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
 import type { PlayerCount } from '../data/playerCounts.js'
 import type { RailroadId } from '../data/railroads.js'
+import { BUILD_POINTS } from '../data/terrain.js'
 import { Definition } from '../definition/definition.js'
 import { ColoradoMidlandRuntime } from '../definition/runtime.js'
 import { MachineState } from '../definition/states.js'
@@ -22,6 +24,8 @@ import {
     type StartedRailroad,
     type Track
 } from '../model/gameState.js'
+import { legalPlacements, type BuildPosition } from '../rules/placement.js'
+import { trackWith } from '../rules/track.js'
 
 export const engine = new GameEngine(ColoradoMidlandRuntime)
 export const masterSeed = '0123456789abcdef0123456789abcdef'
@@ -78,6 +82,24 @@ export function mine(claimId: ClaimId, playerId: string): MineOnTrack {
 
 export function railroad(id: RailroadId, ...takenOver: RailroadId[]): StartedRailroad {
     return { id, groups: [id, ...takenOver] }
+}
+
+// The track once the railroad has grown by `cubes` cubes, each at its first legal placement.
+export function grownTrack(
+    board: BoardMap,
+    position: BuildPosition,
+    railroadId: RailroadId,
+    cubes: number
+): Track {
+    let track = position.track
+    for (let placed = 0; placed < cubes; placed++) {
+        const placement = legalPlacements(board, { ...position, track }, BUILD_POINTS).find(
+            (candidate) => candidate.railroadId === railroadId
+        )
+        assertExists(placement, `${railroadId} has no room for cube ${placed + 1}`)
+        track = trackWith(track, placement)
+    }
+    return track
 }
 
 // Districts with no hex on the fixture map, so their mines pay no Big Bonus there.

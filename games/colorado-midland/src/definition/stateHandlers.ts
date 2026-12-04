@@ -4,6 +4,8 @@ import {
     type MachineStateHandler
 } from '@tabletop/common'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
+import { BuildingStateHandler } from '../stateHandlers/building.js'
+import { ChoosingActionStateHandler } from '../stateHandlers/choosingAction.js'
 import { ChoosingFirstRailroadStateHandler } from '../stateHandlers/choosingFirstRailroad.js'
 import { EndedStateHandler } from '../stateHandlers/ended.js'
 import { FillingMineTrackStateHandler } from '../stateHandlers/fillingMineTrack.js'
@@ -16,8 +18,8 @@ export const ColoradoMidlandStateHandlers: Record<
 > = {
     [MachineState.ChoosingFirstRailroad]: new ChoosingFirstRailroadStateHandler(),
     [MachineState.FillingMineTrack]: new FillingMineTrackStateHandler(),
-    [MachineState.ChoosingAction]: new TerminalStateHandler(),
-    [MachineState.Building]: new TerminalStateHandler(),
+    [MachineState.ChoosingAction]: new ChoosingActionStateHandler(),
+    [MachineState.Building]: new BuildingStateHandler(),
     [MachineState.EndingRound]: new TerminalStateHandler(),
     [MachineState.ReplacingMines]: new TerminalStateHandler(),
     [MachineState.Ended]: new EndedStateHandler()

@@ -3,7 +3,7 @@ import { HydratedChooseFirstRailroad } from '../actions/chooseFirstRailroad.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
-import { firstPlayerId } from './flow.js'
+import { firstPlayerId } from '../rules/turnOrder.js'
 
 // Setup: the First Player picks the first railroad before the Mine Track is filled.
 export class ChoosingFirstRailroadStateHandler implements MachineStateHandler<

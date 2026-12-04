@@ -4,7 +4,8 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { emptyPositions } from '../rules/mines.js'
-import { passToNextPlayer, turnPlayerId } from './flow.js'
+import { turnPlayerId } from '../rules/turnOrder.js'
+import { passToNextPlayer } from './flow.js'
 
 // Setup: from the First Player clockwise, one claim each per pass, until the Mine Track is full.
 export class FillingMineTrackStateHandler implements MachineStateHandler<

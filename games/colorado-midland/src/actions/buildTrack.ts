@@ -1,0 +1,81 @@
+import { GameAction, HydratableAction, MachineContext, assertExists } from '@tabletop/common'
+import * as Type from 'typebox'
+import { Compile } from 'typebox/compile'
+import { coloradoBoard } from '../data/coloradoMap.js'
+import { HexId } from '../data/hexes.js'
+import { RailroadId } from '../data/railroads.js'
+import { ActionType } from '../definition/actions.js'
+import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
+import { isBuildingTurnOf } from '../rules/buildingTurn.js'
+import { placementTest, type PlacementRefusal } from '../rules/placement.js'
+import { trackWith } from '../rules/track.js'
+
+export type BuildTrackRefusal = 'not-building-turn' | 'off-map' | PlacementRefusal
+
+export type BuildTrackVerdict =
+    { legal: true; cost: number } | { legal: false; reason: BuildTrackRefusal }
+
+export type BuildTrackMetadata = Type.Static<typeof BuildTrackMetadata>
+export const BuildTrackMetadata = Type.Object({
+    cost: Type.Integer({ minimum: 1 }),
+    pointsLeft: Type.Integer({ minimum: 0 })
+})
+
+export type BuildTrack = Type.Static<typeof BuildTrack>
+export const BuildTrack = Type.Evaluate(
+    Type.Intersect([
+        Type.Omit(GameAction, ['playerId']),
+        Type.Object({
+            type: Type.Literal(ActionType.BuildTrack),
+            playerId: Type.String(),
+            metadata: Type.Optional(BuildTrackMetadata),
+            railroadId: RailroadId,
+            hexId: HexId
+        })
+    ])
+)
+
+export const BuildTrackValidator = Compile(BuildTrack)
+
+export function isBuildTrack(action?: GameAction): action is BuildTrack {
+    return action?.type === ActionType.BuildTrack
+}
+
+export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> implements BuildTrack {
+    declare type: ActionType.BuildTrack
+    declare playerId: string
+    declare metadata?: BuildTrackMetadata
+    declare railroadId: RailroadId
+    declare hexId: HexId
+
+    constructor(data: BuildTrack) {
+        super(data, BuildTrackValidator)
+    }
+
+    // Build Railroad Track: the placement test, inside the player's own Build, one cube per action
+    // (rules-interpretations: One cube per action).
+    verdict(state: HydratedColoradoMidlandGameState): BuildTrackVerdict {
+        if (!isBuildingTurnOf(state, this.playerId)) {
+            return { legal: false, reason: 'not-building-turn' }
+        }
+        const board = coloradoBoard()
+        if (!board.hasHex(this.hexId)) {
+            return { legal: false, reason: 'off-map' }
+        }
+        assertExists(state.building, 'A placement needs a Build')
+        return placementTest(board, state, this.railroadId, this.hexId, state.building.pointsLeft)
+    }
+
+    // Build Railroad Track: the cube goes on the board and its cost comes off the points left.
+    apply(state: HydratedColoradoMidlandGameState, _context?: MachineContext) {
+        const verdict = this.verdict(state)
+        if (!verdict.legal) {
+            throw new Error(`${this.railroadId} cannot build in ${this.hexId}: ${verdict.reason}`)
+        }
+        assertExists(state.building, 'A placement needs a Build')
+        const pointsLeft = state.building.pointsLeft - verdict.cost
+        state.track = trackWith(state.track, { hexId: this.hexId, railroadId: this.railroadId })
+        state.building = { pointsLeft }
+        this.metadata = { cost: verdict.cost, pointsLeft }
+    }
+}

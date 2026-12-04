@@ -1,8 +1,11 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
+import { HydratedBuild, isBuild } from '../actions/build.js'
+import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
 import {
     HydratedChooseFirstRailroad,
     isChooseFirstRailroad
 } from '../actions/chooseFirstRailroad.js'
+import { HydratedFinishBuild, isFinishBuild } from '../actions/finishBuild.js'
 import { HydratedPlaceClaim, isPlaceClaim } from '../actions/placeClaim.js'
 import {
     HydratedColoradoMidlandGameState,
@@ -19,6 +22,12 @@ export class ColoradoMidlandHydrator implements GameHydrator<
                 return new HydratedChooseFirstRailroad(data)
             case isPlaceClaim(data):
                 return new HydratedPlaceClaim(data)
+            case isBuild(data):
+                return new HydratedBuild(data)
+            case isBuildTrack(data):
+                return new HydratedBuildTrack(data)
+            case isFinishBuild(data):
+                return new HydratedFinishBuild(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }
