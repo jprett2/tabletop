@@ -19,6 +19,7 @@ import {
     HydratedColoradoMidlandGameState,
     type BuildingTurn,
     type ColoradoMidlandGameState,
+    type EndTrigger,
     type MineOnTrack,
     type MineTrackPosition,
     type StartedRailroad,
@@ -128,6 +129,7 @@ export type StateRecipe = {
     holdings?: Record<string, ClaimId[]>
     vp?: Record<string, number>
     building?: BuildingTurn
+    endTriggers?: EndTrigger[]
 }
 
 export function stateAt(recipe: StateRecipe = {}): HydratedColoradoMidlandGameState {
@@ -157,6 +159,7 @@ export function stateAt(recipe: StateRecipe = {}): HydratedColoradoMidlandGameSt
     if (recipe.building) {
         state.building = { ...recipe.building }
     }
+    state.endTriggers = [...(recipe.endTriggers ?? [])]
     return new HydratedColoradoMidlandGameState(state.dehydrate())
 }
 

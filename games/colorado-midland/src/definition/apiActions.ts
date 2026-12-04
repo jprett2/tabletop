@@ -4,6 +4,7 @@ import { BuildTrack } from '../actions/buildTrack.js'
 import { ChooseFirstRailroad } from '../actions/chooseFirstRailroad.js'
 import { DeclineTakeover } from '../actions/declineTakeover.js'
 import { PlaceClaim } from '../actions/placeClaim.js'
+import { ShutDownMine } from '../actions/shutDownMine.js'
 import { StartRailroad } from '../actions/startRailroad.js'
 import { TakeOverGroup } from '../actions/takeOverGroup.js'
 import { ActionType } from './actions.js'
@@ -16,5 +17,6 @@ export const ColoradoMidlandApiActions: Record<string, Type.TSchema> = {
     [ActionType.BuildTrack]: BuildTrack,
     [ActionType.TakeOverGroup]: TakeOverGroup,
     [ActionType.DeclineTakeover]: DeclineTakeover,
-    [ActionType.StartRailroad]: StartRailroad
+    [ActionType.StartRailroad]: StartRailroad,
+    [ActionType.ShutDownMine]: ShutDownMine
 }

@@ -67,6 +67,20 @@ export function mineTrackAfterClosing(
     return [...remaining, ...emptyMineTrack(mineTrack.length - remaining.length)]
 }
 
+// Shut Down a Mine: the mine leaves the track, every mine below it moves up one position, and the
+// replacement goes in the position just below the last mine; with no replacement, it stays empty.
+export function mineTrackAfterShutDown(
+    mineTrack: readonly MineTrackPosition[],
+    shutDown: number,
+    replacement: MineOnTrack | undefined
+): MineTrackPosition[] {
+    const remaining = mineTrack.flatMap((position, index): MineOnTrack[] =>
+        position === null || index === shutDown ? [] : [position]
+    )
+    const placed = replacement === undefined ? remaining : [...remaining, replacement]
+    return [...placed, ...emptyMineTrack(mineTrack.length - placed.length)]
+}
+
 // The positions a refill fills, from the top of the gap down.
 export function emptyPositions(mineTrack: readonly MineTrackPosition[]): number[] {
     return mineTrack.flatMap((position, index) => (position === null ? [index] : []))

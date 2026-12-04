@@ -6,5 +6,6 @@ export enum ActionType {
     FinishBuild = 'FinishBuild',
     TakeOverGroup = 'TakeOverGroup',
     DeclineTakeover = 'DeclineTakeover',
-    StartRailroad = 'StartRailroad'
+    StartRailroad = 'StartRailroad',
+    ShutDownMine = 'ShutDownMine'
 }

@@ -1,5 +1,6 @@
 import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
 import { HydratedBuild } from '../actions/build.js'
+import { HydratedShutDownMine, hasOwnMine } from '../actions/shutDownMine.js'
 import { HydratedStartRailroad } from '../actions/startRailroad.js'
 import { coloradoBoard } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
@@ -9,7 +10,7 @@ import { canStartRailroad } from '../rules/startRailroad.js'
 import { firstPlayerId, turnPlayerId } from '../rules/turnOrder.js'
 import { endActionTurn } from './flow.js'
 
-type ChoosingActionAction = HydratedBuild | HydratedStartRailroad
+type ChoosingActionAction = HydratedBuild | HydratedStartRailroad | HydratedShutDownMine
 
 // A round: the turn player takes exactly one action.
 export class ChoosingActionStateHandler implements MachineStateHandler<
@@ -23,7 +24,10 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         if (action instanceof HydratedBuild) {
             return action.isAllowed(context.gameState)
         }
-        return action instanceof HydratedStartRailroad && action.verdict(context.gameState).legal
+        if (action instanceof HydratedStartRailroad || action instanceof HydratedShutDownMine) {
+            return action.verdict(context.gameState).legal
+        }
+        return false
     }
 
     validActionsForPlayer(
@@ -39,7 +43,8 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
             [
                 ActionType.StartRailroad,
                 playerId === firstPlayerId(state) && canStartRailroad(coloradoBoard(), state)
-            ]
+            ],
+            [ActionType.ShutDownMine, hasOwnMine(state, playerId)]
         ]
         return available.filter(([, allowed]) => allowed).map(([type]) => type)
     }
