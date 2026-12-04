@@ -61,7 +61,7 @@ export class BuildingStateHandler implements MachineStateHandler<
         context: MachineContext<HydratedColoradoMidlandGameState>
     ): MachineState {
         if (action instanceof HydratedFinishBuild) {
-            return endActionTurn(context.gameState)
+            return endActionTurn(context)
         }
         return MachineState.Building
     }

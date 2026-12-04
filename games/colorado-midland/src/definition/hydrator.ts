@@ -8,6 +8,7 @@ import {
 import { HydratedDeclineTakeover, isDeclineTakeover } from '../actions/declineTakeover.js'
 import { HydratedFinishBuild, isFinishBuild } from '../actions/finishBuild.js'
 import { HydratedPlaceClaim, isPlaceClaim } from '../actions/placeClaim.js'
+import { HydratedScoreMines, isScoreMines } from '../actions/scoreMines.js'
 import { HydratedShutDownMine, isShutDownMine } from '../actions/shutDownMine.js'
 import { HydratedStartRailroad, isStartRailroad } from '../actions/startRailroad.js'
 import { HydratedTakeOverGroup, isTakeOverGroup } from '../actions/takeOverGroup.js'
@@ -40,6 +41,8 @@ export class ColoradoMidlandHydrator implements GameHydrator<
                 return new HydratedStartRailroad(data)
             case isShutDownMine(data):
                 return new HydratedShutDownMine(data)
+            case isScoreMines(data):
+                return new HydratedScoreMines(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

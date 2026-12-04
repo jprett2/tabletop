@@ -1,3 +1,5 @@
+import type { MachineContext } from '@tabletop/common'
+import { ScoreMines } from '../actions/scoreMines.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
@@ -12,10 +14,14 @@ export function passToNextPlayer(state: HydratedColoradoMidlandGameState): strin
 }
 
 // A round: each player takes one action, from the First Player clockwise; once the last player in
-// the turn order has acted, the round ends.
-export function endActionTurn(state: HydratedColoradoMidlandGameState): MachineState {
+// the turn order has acted, the round ends, starting with Score Mining VP.
+export function endActionTurn(
+    context: MachineContext<HydratedColoradoMidlandGameState>
+): MachineState {
+    const state = context.gameState
     if (turnPlayerId(state) === state.turnManager.turnOrder.at(-1)) {
         state.turnManager.endTurn(state.actionCount)
+        context.addSystemAction(ScoreMines, {})
         return MachineState.EndingRound
     }
     passToNextPlayer(state)

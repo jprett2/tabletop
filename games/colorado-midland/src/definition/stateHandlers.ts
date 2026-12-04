@@ -8,10 +8,11 @@ import { BuildingStateHandler } from '../stateHandlers/building.js'
 import { ChoosingActionStateHandler } from '../stateHandlers/choosingAction.js'
 import { ChoosingFirstRailroadStateHandler } from '../stateHandlers/choosingFirstRailroad.js'
 import { EndedStateHandler } from '../stateHandlers/ended.js'
+import { EndingRoundStateHandler } from '../stateHandlers/endingRound.js'
 import { FillingMineTrackStateHandler } from '../stateHandlers/fillingMineTrack.js'
 import { MachineState } from './states.js'
 
-// The round's end offers no action until it is built on the mine rules.
+// The refills offer no action until they are built on the mine rules.
 export const ColoradoMidlandStateHandlers: Record<
     MachineState,
     MachineStateHandler<HydratedAction, HydratedColoradoMidlandGameState>
@@ -20,7 +21,7 @@ export const ColoradoMidlandStateHandlers: Record<
     [MachineState.FillingMineTrack]: new FillingMineTrackStateHandler(),
     [MachineState.ChoosingAction]: new ChoosingActionStateHandler(),
     [MachineState.Building]: new BuildingStateHandler(),
-    [MachineState.EndingRound]: new TerminalStateHandler(),
+    [MachineState.EndingRound]: new EndingRoundStateHandler(),
     [MachineState.ReplacingMines]: new TerminalStateHandler(),
     [MachineState.Ended]: new EndedStateHandler()
 }

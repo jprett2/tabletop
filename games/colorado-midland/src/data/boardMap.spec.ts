@@ -60,7 +60,12 @@ describe('BoardMap on the fixture map', () => {
             hexes: FIXTURE_MAP.hexes.filter((hex) => hex.id !== 'hex.2.3')
         })
         expect(() => withoutTrinidad.cityHexId('trinidad')).toThrow(/trinidad/)
-        expect(() => board.districtHexId('ouray')).toThrow(/ouray/)
+        expect(board.districtHexId('ouray')).toBe('hex.4.5')
+        const withoutOuray = new BoardMap({
+            ...FIXTURE_MAP,
+            hexes: FIXTURE_MAP.hexes.filter((hex) => hex.id !== 'hex.4.5')
+        })
+        expect(() => withoutOuray.districtHexId('ouray')).toThrow(/ouray/)
     })
 
     it('makes the six hexes around an inner hex adjacent, and fewer at the edge', () => {

@@ -60,6 +60,6 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         if (action instanceof HydratedBuild) {
             return MachineState.Building
         }
-        return endActionTurn(context.gameState)
+        return endActionTurn(context)
     }
 }

@@ -99,7 +99,7 @@ export function grownTrack(
     return track
 }
 
-// Districts with no hex on the fixture map, so their mines pay no Big Bonus there.
+// Districts whose fixture hexes lie off the specs' builds, so their mines pay no Big Bonus there.
 const FILLER_DISTRICTS: readonly DistrictId[] = ['crested-butte', 'cripple-creek', 'ouray']
 
 // A full Mine Track of filler mines, owned seat by seat from the first in turn order.

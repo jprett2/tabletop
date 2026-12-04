@@ -4,17 +4,19 @@ import type * as ColoradoMap from '../data/coloradoMap.js'
 import { hexIdAt } from '../data/hexes.js'
 
 // An invented map for specs, never the game's. Pointy hexes; one impassable side, between hex.1.0
-// and hex.1.1. It holds all four cities and four of the districts. Colorado Springs opens only onto
+// and hex.1.1. It holds all four cities and all ten districts. Colorado Springs opens only onto
 // difficult hexes and a pass; a long run of normal hexes below Trinidad leaves room for a railroad's
-// every cube.
+// every cube. The other six districts hang below the start of the run and come last in the hex list,
+// so a spec that takes the first legal placement reaches them only once nothing else fits.
 //
 //   r 0    Denver     normal     difficult  pass       Leadville  difficult  Colorado Springs
 //   r 1         normal     normal     difficult  normal     Aspen      difficult  pass
 //   r 2    Pueblo     normal     normal     normal     normal     normal     difficult
 //   r 3                         Trinidad   Silverton  Creede
 //   r 4                              normal     normal     normal     ...
+//   r 5                                   Crested B. Cripple C. Ouray      Georgetown Telluride  Lake City
 //
-//   (r 0: q 0 to 6; r 1: q 0 to 6; r 2: q -1 to 5; r 3: q 2 to 4; r 4: q 2 to 81)
+//   (r 0: q 0 to 6; r 1: q 0 to 6; r 2: q -1 to 5; r 3: q 2 to 4; r 4: q 2 to 81; r 5: q 2 to 7)
 const LONG_RUN: readonly Hex[] = Array.from({ length: 80 }, (_, index): Hex => ({
     id: hexIdAt({ q: index + 2, r: 4 }),
     terrain: 'normal'
@@ -47,7 +49,13 @@ export const FIXTURE_MAP: MapDefinition = {
         { id: 'hex.2.3', terrain: 'city', cityId: 'trinidad' },
         { id: 'hex.3.3', terrain: 'district', districtId: 'silverton' },
         { id: 'hex.4.3', terrain: 'district', districtId: 'creede' },
-        ...LONG_RUN
+        ...LONG_RUN,
+        { id: 'hex.2.5', terrain: 'district', districtId: 'crested-butte' },
+        { id: 'hex.3.5', terrain: 'district', districtId: 'cripple-creek' },
+        { id: 'hex.4.5', terrain: 'district', districtId: 'ouray' },
+        { id: 'hex.5.5', terrain: 'district', districtId: 'georgetown' },
+        { id: 'hex.6.5', terrain: 'district', districtId: 'telluride' },
+        { id: 'hex.7.5', terrain: 'district', districtId: 'lake-city' }
     ],
     impassable: [['hex.1.0', 'hex.1.1']]
 }
