@@ -14,6 +14,7 @@ export class EndedStateHandler implements MachineStateHandler<
         return false
     }
 
+    // No player acts once the game is over.
     validActionsForPlayer(
         _playerId: string,
         _context: MachineContext<HydratedColoradoMidlandGameState>

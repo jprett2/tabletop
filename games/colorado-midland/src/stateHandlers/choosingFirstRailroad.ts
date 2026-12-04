@@ -19,6 +19,7 @@ export class ChoosingFirstRailroadStateHandler implements MachineStateHandler<
         )
     }
 
+    // Only the First Player chooses (rules-interpretations: First railroad).
     validActionsForPlayer(
         playerId: string,
         context: MachineContext<HydratedColoradoMidlandGameState>

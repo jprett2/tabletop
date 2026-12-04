@@ -1,6 +1,7 @@
 import { assertExists } from '@tabletop/common'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 
+// The player whose turn is open: in a round, each acts in turn; at a round's end, the refills.
 export function turnPlayerId(state: HydratedColoradoMidlandGameState): string {
     const turn = state.turnManager.currentTurn()
     assertExists(turn, 'No turn is open')

@@ -26,9 +26,11 @@ export function everyDistrictReached(board: BoardMap, track: Track): boolean {
     return DISTRICT_IDS.every((districtId) => reached.includes(districtId))
 }
 
-// Check for End of Game, at the end of a round only: a player at 60 or more victory points
-// (rules-interpretations: Sixty VP), a player with empty Holdings, a Build this round that could not
-// spend all its points (recorded when the Build ended), or every district reached.
+// Check for End of Game, at the end of a round only (rules-interpretations: End check): a player at
+// 60 or more victory points (rules-interpretations: Sixty VP), a player with empty Holdings
+// (rules-interpretations: Empty Holdings), a Build this round that could not spend all its points,
+// recorded when the Build ended (rules-interpretations: Points left unspent), or every district
+// reached (rules-interpretations: Every district reached).
 export function endTriggersAtRoundEnd(board: BoardMap, position: EndCheckPosition): EndTrigger[] {
     const met: Record<EndTrigger, boolean> = {
         'sixty-vp': position.players.some((player) => player.vp >= END_VP_THRESHOLD),

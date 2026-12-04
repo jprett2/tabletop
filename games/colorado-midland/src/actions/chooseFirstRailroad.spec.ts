@@ -1,6 +1,6 @@
 import { ActionSource } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
-import type { RailroadId } from '../data/railroads.js'
+import { RAILROAD_IDS, type RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
@@ -49,6 +49,16 @@ describe('choosing the first railroad (Setup)', () => {
         expect(after.railroads).toEqual([railroad('railroad.green')])
         expect(after.track).toEqual({ [DENVER]: ['railroad.green'] })
     })
+
+    it.each(RAILROAD_IDS)(
+        'lets the First Player choose any colour group, %s included (rules-interpretations: First railroad)',
+        (railroadId) => {
+            expect(choose('dana', railroadId).verdict(freshState())).toEqual({ legal: true })
+            const after = hydrated(run(freshState(), 'dana', railroadId).after)
+            expect(after.railroads).toEqual([railroad(railroadId)])
+            expect(after.track).toEqual({ [DENVER]: [railroadId] })
+        }
+    )
 
     it('records the hex the cube went to', () => {
         const { processed } = run(freshState(), 'dana', 'railroad.green')

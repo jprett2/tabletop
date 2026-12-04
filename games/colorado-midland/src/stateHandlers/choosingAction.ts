@@ -30,6 +30,9 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         return false
     }
 
+    // Build always; Start a Railroad for the First Player while a group is unused and a city has
+    // room; Shut Down a Mine with a mine of one's own on the track
+    // (rules-interpretations: Always one action).
     validActionsForPlayer(
         playerId: string,
         context: MachineContext<HydratedColoradoMidlandGameState>

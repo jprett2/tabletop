@@ -38,7 +38,8 @@ export const ShutDownMine = Type.Evaluate(
             playerId: Type.String(),
             metadata: Type.Optional(ShutDownMineMetadata),
             // The Mine Track position of the mine to shut down, counted from the top, 0 for
-            // position 1. A position, not a district: where the mine sits decides the slide.
+            // position 1. A position, not a district: where the mine sits decides the slide
+            // (rules-interpretations: A mine named by its position).
             position: Type.Integer({ minimum: 0 }),
             // The district of the replacement claim; absent only when the player's Holdings are
             // empty.
@@ -116,6 +117,7 @@ export class HydratedShutDownMine
         }
     }
 
+    // Shut Down a Mine: the replacement claim leaves the player's Holdings for the track.
     private takeReplacement(state: HydratedColoradoMidlandGameState): MineOnTrack | undefined {
         const districtId = this.replacementDistrictId
         if (districtId === undefined) {

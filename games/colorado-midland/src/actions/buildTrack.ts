@@ -62,7 +62,7 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
     }
 
     // Build Railroad Track: the placement test, inside the player's own Build, one cube per action
-    // (rules-interpretations: One cube per action).
+    // (rules-interpretations: Placement by placement).
     verdict(state: HydratedColoradoMidlandGameState): BuildTrackVerdict {
         if (!isBuildingTurnOf(state, this.playerId)) {
             return { legal: false, reason: 'not-building-turn' }

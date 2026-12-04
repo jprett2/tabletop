@@ -1,5 +1,6 @@
 import { ActionSource, assertExists } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
+import { DISTRICT_VP } from '../data/claims.js'
 import { CUBES_PER_COLOUR_GROUP, RAILROAD_IDS, type RailroadId } from '../data/railroads.js'
 import { BUILD_POINTS } from '../data/terrain.js'
 import { ActionType } from '../definition/actions.js'
@@ -9,6 +10,8 @@ import type {
     StartedRailroad,
     Track
 } from '../model/gameState.js'
+import { districtsReached } from '../rules/endOfGame.js'
+import { mineScore } from '../rules/mines.js'
 import { legalPlacements, hasRoomIn } from '../rules/placement.js'
 import { cubesLeft, unusedColourGroups } from '../rules/supply.js'
 import { trackWith } from '../rules/track.js'
@@ -231,6 +234,19 @@ describe('a railroad’s last cube (Large railroads; rules-interpretations: Take
         ])
         expect(after.machineState).toBe(MachineState.ChoosingAction)
         expect(after.endTriggers).toEqual(['could-not-spend'])
+    })
+
+    it('keeps a finished railroad’s track on the board, still reaching and scoring its districts (rules-interpretations: A railroad out of cubes)', () => {
+        const offered = hydrated(placePurple(purpleWith(CUBES_PER_COLOUR_GROUP - 1)).after)
+        const reached = districtsReached(board, offered.track)
+        expect(reached.length).toBeGreaterThan(0)
+        const after = hydrated(decline(offered).after)
+        expect(cubesLeft(after.track, purpleOf(after))).toBe(0)
+        expect(after.track).toEqual(offered.track)
+        expect(districtsReached(board, after.track)).toEqual(reached)
+        for (const districtId of reached) {
+            expect(mineScore(board, after.track, districtId)).toBe(DISTRICT_VP[districtId])
+        }
     })
 
     it('never offers a fourth group', () => {

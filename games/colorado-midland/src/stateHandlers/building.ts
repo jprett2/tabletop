@@ -35,6 +35,9 @@ export class BuildingStateHandler implements MachineStateHandler<
         return isFinishBuild(action)
     }
 
+    // Only the builder acts: the takeover choice first while one is offered, then placements until
+    // the Build is over (rules-interpretations: Takeover at once and final; Placement by
+    // placement).
     validActionsForPlayer(
         playerId: string,
         context: MachineContext<HydratedColoradoMidlandGameState>

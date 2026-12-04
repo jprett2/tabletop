@@ -21,6 +21,7 @@ export class EndingRoundStateHandler implements MachineStateHandler<
         return isScoreMines(action) || isCloseMines(action)
     }
 
+    // No player acts while the mines score and close.
     validActionsForPlayer(
         _playerId: string,
         _context: MachineContext<HydratedColoradoMidlandGameState>

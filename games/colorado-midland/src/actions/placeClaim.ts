@@ -57,7 +57,7 @@ export class HydratedPlaceClaim extends HydratableAction<typeof PlaceClaim> impl
     }
 
     // Setup and refills: on their turn, a player moves a claim of their choice from their own
-    // Holdings.
+    // Holdings (rules-interpretations: Filling the Mine Track; Refilling).
     verdict(state: HydratedColoradoMidlandGameState): PlaceClaimVerdict {
         if (this.playerId !== turnPlayerId(state)) {
             return { legal: false, reason: 'not-your-turn' }

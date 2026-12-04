@@ -7,11 +7,14 @@ import {
 import type { ColoradoMidlandGameState, StartedRailroad, Track } from '../model/gameState.js'
 import { trackCount } from './track.js'
 
-// A railroad's cubes are those of every colour group it holds, its starting cube included.
+// A railroad's cubes are those of every colour group it holds, its starting cube included; at 0 it
+// builds no more (rules-interpretations: A railroad out of cubes).
 export function cubesLeft(track: Track, railroad: StartedRailroad): number {
     return CUBES_PER_COLOUR_GROUP * railroad.groups.length - trackCount(track, railroad.id)
 }
 
+// A railroad started from one of its colour groups, found by that group's id, never by a group it
+// took over.
 export function startedRailroad(
     railroads: readonly StartedRailroad[],
     railroadId: RailroadId

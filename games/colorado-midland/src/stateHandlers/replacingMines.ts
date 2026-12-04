@@ -19,6 +19,8 @@ export class ReplacingMinesStateHandler implements MachineStateHandler<
     ReplacingMinesAction,
     HydratedColoradoMidlandGameState
 > {
+    // A refill while a Replacement Order turn is open; once none is left, the end of the round or
+    // of the game.
     isValidAction(
         action: HydratedAction,
         context: MachineContext<HydratedColoradoMidlandGameState>
@@ -35,6 +37,7 @@ export class ReplacingMinesStateHandler implements MachineStateHandler<
         )
     }
 
+    // Only the player whose refill turn is open places a claim (rules-interpretations: Refilling).
     validActionsForPlayer(
         playerId: string,
         context: MachineContext<HydratedColoradoMidlandGameState>

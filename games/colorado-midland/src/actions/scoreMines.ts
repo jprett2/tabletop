@@ -51,7 +51,7 @@ export class HydratedScoreMines extends HydratableAction<typeof ScoreMines> impl
     // Score Mining VP: going down the Mine Track, each mine scores for its owner (nothing with no
     // railroad in its district, its value with one, double with two or more; rules-interpretations:
     // Scoring counts railroads) and is marked as scoring for the closing step. The true total is
-    // kept: the printed track's wrap past 40 is only a display.
+    // kept (rules-interpretations: No cap on victory points).
     apply(state: HydratedColoradoMidlandGameState, _context?: MachineContext) {
         const board = coloradoBoard()
         const scores = state.mineTrack.flatMap((mine, position): MineScore[] =>

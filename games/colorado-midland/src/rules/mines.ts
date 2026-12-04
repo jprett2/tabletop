@@ -38,7 +38,8 @@ export function withScoringMarks(
 }
 
 // Close Mines: as many as there are players, scoring mines topmost first, then unscoring ones
-// topmost first; every mine when the track holds fewer. Positions are indices from the top.
+// topmost first; every mine when the track holds fewer (rules-interpretations: Closing). Positions
+// are indices from the top.
 export function closingPositions(
     mineTrack: readonly MineTrackPosition[],
     playerCount: PlayerCount
@@ -95,7 +96,8 @@ export function mineTrackAfterClosing(
 }
 
 // Shut Down a Mine: the mine leaves the track, every mine below it moves up one position, and the
-// replacement goes in the position just below the last mine; with no replacement, it stays empty.
+// replacement goes in the position just below the last mine; with no replacement, it stays empty
+// (rules-interpretations: Shut down).
 export function mineTrackAfterShutDown(
     mineTrack: readonly MineTrackPosition[],
     shutDown: number,
@@ -113,7 +115,8 @@ export function emptyPositions(mineTrack: readonly MineTrackPosition[]): number[
     return mineTrack.flatMap((position, index) => (position === null ? [index] : []))
 }
 
-// Big Bonus: every player with a mine of the district on the track, once each, in track order.
+// Big Bonus: every player with a mine of the district on the track, once each, in track order
+// (rules-interpretations: Big Bonus).
 export function bigBonusPayees(
     mineTrack: readonly MineTrackPosition[],
     districtId: DistrictId
@@ -124,6 +127,7 @@ export function bigBonusPayees(
     return [...new Set(owners)]
 }
 
+// The mine at a position the closing step has found occupied.
 function mineAt(mineTrack: readonly MineTrackPosition[], index: number): MineOnTrack {
     const position = mineTrack[index]
     assertExists(position, `No mine at position ${index + 1}`)

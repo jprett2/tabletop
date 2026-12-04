@@ -15,6 +15,7 @@ export class ColoradoMidlandProgression implements GameProgression<ColoradoMidla
     progress(state: ColoradoMidlandGameState): GameProgress {
         const board = coloradoBoard()
         const round = `Round ${state.roundManager.series.at(-1)?.number ?? 1}`
+        // Reported mid-round too: the four end conditions only grow within a round.
         if (endTriggersAtRoundEnd(board, state).length > 0) {
             return { fraction: 1, label: `${round} · last round`, final: true }
         }

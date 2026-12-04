@@ -81,6 +81,7 @@ export function anyPlacementFits(
     return placementsPassing(board, position, pointsLeft).next().done !== true
 }
 
+// The placements the placement test passes, judged one at a time on the board as it stands.
 function* placementsPassing(
     board: BoardMap,
     position: BuildPosition,
@@ -99,10 +100,13 @@ function* placementsPassing(
     }
 }
 
+// A railroad with no cubes left builds no more (rules-interpretations: A railroad out of cubes).
 function railroadRefusal(track: Track, railroad: StartedRailroad): PlacementRefusal | undefined {
     return cubesLeft(track, railroad) > 0 ? undefined : 'no-cubes-left'
 }
 
+// The hex's clauses in order: its cost within the points left, no cube of the railroad there yet,
+// room for another railroad, and a side shared with the railroad's own track.
 function hexRefusal(
     board: BoardMap,
     track: Track,

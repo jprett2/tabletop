@@ -53,7 +53,8 @@ export class HydratedChooseFirstRailroad
         super(data, ChooseFirstRailroadValidator)
     }
 
-    // Setup: the First Player picks the colour group of the first railroad, once.
+    // Setup: the First Player picks the colour group of the first railroad, any of the six, once
+    // (rules-interpretations: First railroad).
     verdict(state: HydratedColoradoMidlandGameState): ChooseFirstRailroadVerdict {
         if (this.playerId !== firstPlayerId(state)) {
             return { legal: false, reason: 'not-first-player' }

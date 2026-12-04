@@ -63,7 +63,7 @@ export class HydratedFinishBuild
     }
 
     // Build Railroad Track: points left unspent end the game at the end of the round
-    // (rules-interpretations: Placement by placement; End check).
+    // (rules-interpretations: Points left unspent).
     apply(state: HydratedColoradoMidlandGameState, _context?: MachineContext) {
         assert(isBuildingTurnOf(state, this.playerId), `${this.playerId} has no Build open`)
         assert(buildIsOver(coloradoBoard(), state), 'A placement still fits, so the Build goes on')

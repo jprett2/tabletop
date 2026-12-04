@@ -1,6 +1,6 @@
 import { ActionSource, assertExists } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
-import type { HexId } from '../data/hexes.js'
+import { hexIdAt, type HexId } from '../data/hexes.js'
 import type { RailroadId } from '../data/railroads.js'
 import { BUILD_POINTS } from '../data/terrain.js'
 import { ActionType } from '../definition/actions.js'
@@ -100,6 +100,23 @@ describe('placing a cube (Build Railroad Track)', () => {
         expect(hydrated(run(state, placement, 'ann').after).track[placement.hexId]).toContain(
             'railroad.red'
         )
+    })
+
+    it('extends a railroad from a cube placed earlier in the same Build (rules-interpretations: Placement by placement)', () => {
+        const state = building()
+        const nextToDenver = hexIdAt({ q: 1, r: 0 })
+        const beyond = hexIdAt({ q: 2, r: 0 })
+        expect(buildTrack('railroad.purple', beyond).verdict(state)).toEqual({
+            legal: false,
+            reason: 'not-adjacent-to-own-track'
+        })
+        const after = hydrated(
+            run(state, { railroadId: 'railroad.purple', hexId: nextToDenver }).after
+        )
+        expect(buildTrack('railroad.purple', beyond).verdict(after)).toEqual({
+            legal: true,
+            cost: board.cost(beyond)
+        })
     })
 
     it('mixes railroads within one Build', () => {

@@ -19,6 +19,8 @@ export class FillingMineTrackStateHandler implements MachineStateHandler<
         return action instanceof HydratedPlaceClaim && action.verdict(context.gameState).legal
     }
 
+    // Only the player whose turn it is places a claim
+    // (rules-interpretations: Filling the Mine Track).
     validActionsForPlayer(
         playerId: string,
         context: MachineContext<HydratedColoradoMidlandGameState>

@@ -9,7 +9,8 @@ export type Deal = {
 }
 
 // Setup: every claim is shuffled and dealt, each seat its share, and the five left over are set
-// aside out of the game. Claims of one district are alike, so each share is kept as counts.
+// aside out of the game (rules-interpretations: The deal). Claims of one district are alike, so
+// each share is kept as counts (rules-interpretations: Claims are counts).
 export function dealClaims(playerCount: PlayerCount, random: RandomFunction): Deal {
     const deck = CLAIMS.map((claim) => claim.id)
     shuffle(deck, random)

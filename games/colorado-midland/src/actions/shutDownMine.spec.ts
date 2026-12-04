@@ -102,6 +102,16 @@ describe('shutting down a mine (Shut Down a Mine; rules-interpretations: Shut do
         expect(mineAt(after, 0)).toEqual(AT_ONE)
     })
 
+    it('takes the mine at the position named: of two alike mines, the lower goes and the upper stays (rules-interpretations: A mine named by its position)', () => {
+        const twoAlike = TRACK.map((position, index) => (index === 4 ? AT_ONE : position))
+        const after = hydrated(shutDown(choosing({ mineTrack: twoAlike }), 4, 'silverton').after)
+        expect(after.mineTrack).toEqual([
+            ...twoAlike.slice(0, 4),
+            ...twoAlike.slice(5),
+            mine('silverton', 'dana')
+        ])
+    })
+
     it('records the round, the district shut down and where its replacement went, counted from the top', () => {
         const run = shutDown(choosing(), 4, 'silverton')
         expect(run.processed.map(metadataOf)).toEqual([
