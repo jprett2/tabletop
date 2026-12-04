@@ -12,7 +12,7 @@ import {
     type StartingPositionAssignment,
     type UninitializedGameState
 } from '@tabletop/common'
-import { isPlayerCount, MINE_TRACK_LENGTH } from '../data/playerCounts.js'
+import { isPlayerCount, MINE_TRACK_LENGTH, type PlayerCount } from '../data/playerCounts.js'
 import {
     CURRENT_COLORADO_MIDLAND_REVISION,
     emptyMineTrack,
@@ -23,6 +23,7 @@ import {
     HydratedColoradoMidlandPlayerState,
     type ColoradoMidlandPlayerState
 } from '../model/playerState.js'
+import { dealClaims } from '../rules/deal.js'
 import { ColoradoMidlandColors } from './colors.js'
 import { ColoradoMidlandInfo } from './info.js'
 import { MachineState } from './states.js'
@@ -58,6 +59,11 @@ export class ColoradoMidlandGameInitializer
             return player
         })
 
+        const deal = this.deal(playerCount, state)
+        orderedPlayers.forEach((player, seat) => {
+            player.holdings = deal.holdings[seat]
+        })
+
         const roundManager = HydratedRoundManager.generate()
         roundManager.startRound(state.actionCount)
 
@@ -73,7 +79,7 @@ export class ColoradoMidlandGameInitializer
             declinedTakeover: [],
             mineTrack: emptyMineTrack(MINE_TRACK_LENGTH[playerCount]),
             replacementOrder: [],
-            setAside: [],
+            setAside: deal.setAside,
             discards: [],
             endTriggers: []
         })
@@ -84,6 +90,13 @@ export class ColoradoMidlandGameInitializer
         hydrated.turnManager.startTurn(firstPlayerId, state.actionCount)
         hydrated.activePlayerIds = [firstPlayerId]
         return hydrated
+    }
+
+    // Setup: the claims are shuffled from the protected stream, so the public draws above leave the
+    // deal alone.
+    private deal(playerCount: PlayerCount, state: UninitializedGameState) {
+        assertExists(state.protectedPrng, 'Dealing the claims requires protected randomness')
+        return dealClaims(playerCount, new Prng(state.protectedPrng).random)
     }
 
     private initializePlayers(game: Game, prng: Prng): ColoradoMidlandPlayerState[] {
