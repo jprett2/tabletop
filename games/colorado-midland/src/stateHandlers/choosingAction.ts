@@ -1,11 +1,15 @@
 import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
 import { HydratedBuild } from '../actions/build.js'
+import { HydratedStartRailroad } from '../actions/startRailroad.js'
+import { coloradoBoard } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
-import { turnPlayerId } from '../rules/turnOrder.js'
+import { canStartRailroad } from '../rules/startRailroad.js'
+import { firstPlayerId, turnPlayerId } from '../rules/turnOrder.js'
+import { endActionTurn } from './flow.js'
 
-type ChoosingActionAction = HydratedBuild
+type ChoosingActionAction = HydratedBuild | HydratedStartRailroad
 
 // A round: the turn player takes exactly one action.
 export class ChoosingActionStateHandler implements MachineStateHandler<
@@ -16,14 +20,28 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         action: HydratedAction,
         context: MachineContext<HydratedColoradoMidlandGameState>
     ): action is ChoosingActionAction {
-        return action instanceof HydratedBuild && action.isAllowed(context.gameState)
+        if (action instanceof HydratedBuild) {
+            return action.isAllowed(context.gameState)
+        }
+        return action instanceof HydratedStartRailroad && action.verdict(context.gameState).legal
     }
 
     validActionsForPlayer(
         playerId: string,
         context: MachineContext<HydratedColoradoMidlandGameState>
     ): ActionType[] {
-        return playerId === turnPlayerId(context.gameState) ? [ActionType.Build] : []
+        const state = context.gameState
+        if (playerId !== turnPlayerId(state)) {
+            return []
+        }
+        const available: [ActionType, boolean][] = [
+            [ActionType.Build, true],
+            [
+                ActionType.StartRailroad,
+                playerId === firstPlayerId(state) && canStartRailroad(coloradoBoard(), state)
+            ]
+        ]
+        return available.filter(([, allowed]) => allowed).map(([type]) => type)
     }
 
     enter(context: MachineContext<HydratedColoradoMidlandGameState>) {
@@ -31,9 +49,12 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
     }
 
     onAction(
-        _action: ChoosingActionAction,
-        _context: MachineContext<HydratedColoradoMidlandGameState>
+        action: ChoosingActionAction,
+        context: MachineContext<HydratedColoradoMidlandGameState>
     ): MachineState {
-        return MachineState.Building
+        if (action instanceof HydratedBuild) {
+            return MachineState.Building
+        }
+        return endActionTurn(context.gameState)
     }
 }
