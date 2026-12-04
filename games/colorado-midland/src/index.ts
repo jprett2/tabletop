@@ -1,7 +1,11 @@
-// Export all the things to be used by the UI and backend
-// It doesn't have to be everything, just whatever is needed externally
-
+export * from './data/railroads.js'
+export * from './data/coloradoMap.js'
+export * from './data/claims.js'
+export * from './data/terrain.js'
+export * from './data/playerCounts.js'
+export * from './data/endConditions.js'
 export * from './definition/actions.js'
+export * from './definition/colors.js'
 export * from './definition/config.js'
 export * from './definition/definition.js'
 export * from './definition/info.js'
