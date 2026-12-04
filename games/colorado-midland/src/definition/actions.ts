@@ -9,5 +9,7 @@ export enum ActionType {
     StartRailroad = 'StartRailroad',
     ShutDownMine = 'ShutDownMine',
     ScoreMines = 'ScoreMines',
-    CloseMines = 'CloseMines'
+    CloseMines = 'CloseMines',
+    EndRound = 'EndRound',
+    EndGame = 'EndGame'
 }

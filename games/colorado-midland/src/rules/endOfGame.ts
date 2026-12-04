@@ -40,3 +40,12 @@ export function withEndTriggers(
 ): EndTrigger[] {
     return END_TRIGGERS.filter((trigger) => recorded.includes(trigger) || met.includes(trigger))
 }
+
+// End of game: most victory points wins; tied players share the win, with no tiebreak
+// (rules-interpretations: Ties). Listed in seat order.
+export function winningPlayerIds(
+    players: readonly Pick<ColoradoMidlandGameState['players'][number], 'playerId' | 'vp'>[]
+): string[] {
+    const most = Math.max(...players.map((player) => player.vp))
+    return players.filter((player) => player.vp === most).map((player) => player.playerId)
+}

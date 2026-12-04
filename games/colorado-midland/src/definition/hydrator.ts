@@ -7,6 +7,8 @@ import {
 } from '../actions/chooseFirstRailroad.js'
 import { HydratedCloseMines, isCloseMines } from '../actions/closeMines.js'
 import { HydratedDeclineTakeover, isDeclineTakeover } from '../actions/declineTakeover.js'
+import { HydratedEndGame, isEndGame } from '../actions/endGame.js'
+import { HydratedEndRound, isEndRound } from '../actions/endRound.js'
 import { HydratedFinishBuild, isFinishBuild } from '../actions/finishBuild.js'
 import { HydratedPlaceClaim, isPlaceClaim } from '../actions/placeClaim.js'
 import { HydratedScoreMines, isScoreMines } from '../actions/scoreMines.js'
@@ -46,6 +48,10 @@ export class ColoradoMidlandHydrator implements GameHydrator<
                 return new HydratedScoreMines(data)
             case isCloseMines(data):
                 return new HydratedCloseMines(data)
+            case isEndRound(data):
+                return new HydratedEndRound(data)
+            case isEndGame(data):
+                return new HydratedEndGame(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }
