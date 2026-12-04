@@ -73,7 +73,7 @@ describe('starting a railroad (Start a Railroad; rules-interpretations: Start a 
 
     it('records the hex the cube went to', () => {
         const run = start(choosing(), 'railroad.blue', 'pueblo')
-        expect(run.processed.map(metadataOf)).toEqual([{ hexId: PUEBLO }])
+        expect(run.processed.map(metadataOf)).toEqual([{ round: 1, hexId: PUEBLO }])
     })
 
     it('is the whole action: it spends no points and the turn passes on', () => {

@@ -161,13 +161,13 @@ describe('a railroad’s last cube (Large railroads; rules-interpretations: Take
             ActionType.TakeOverGroup,
             ActionType.FinishBuild
         ])
-        expect(metadataOf(taken.processed[1])).toEqual({ pointsLeft: 0, triggersMet: [] })
+        expect(metadataOf(taken.processed[1])).toEqual({ round: 1, pointsLeft: 0, triggersMet: [] })
     })
 
     it('adds the chosen group to the railroad, which builds on with its cubes', () => {
         const offered = hydrated(placePurple(purpleWith(CUBES_PER_COLOUR_GROUP - 1)).after)
         const run = takeOver(offered, 'railroad.blue')
-        expect(metadataOf(run.processed[0])).toEqual({ railroadId: 'railroad.purple' })
+        expect(metadataOf(run.processed[0])).toEqual({ round: 1, railroadId: 'railroad.purple' })
         const after = hydrated(run.after)
         expect(purpleOf(after).groups).toEqual(['railroad.purple', 'railroad.blue'])
         expect(cubesLeft(after.track, purpleOf(after))).toBe(CUBES_PER_COLOUR_GROUP)
@@ -221,7 +221,7 @@ describe('a railroad’s last cube (Large railroads; rules-interpretations: Take
     it('records a decline as final: the railroad builds no more and is never offered again', () => {
         const offered = hydrated(placePurple(purpleWith(CUBES_PER_COLOUR_GROUP - 1)).after)
         const run = decline(offered)
-        expect(metadataOf(run.processed[0])).toEqual({ railroadId: 'railroad.purple' })
+        expect(metadataOf(run.processed[0])).toEqual({ round: 1, railroadId: 'railroad.purple' })
         const after = hydrated(run.after)
         expect(after.declinedTakeover).toEqual(['railroad.purple'])
         expect(purpleOf(after).groups).toEqual(['railroad.purple'])

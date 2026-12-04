@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CLAIMS } from '../data/claims.js'
+import { CLAIMS_PER_DISTRICT, claimCount, totalClaims } from '../data/claims.js'
+import { DISTRICT_IDS } from '../data/coloradoMap.js'
 import {
     CLAIMS_DEALT,
     CLAIMS_SET_ASIDE,
@@ -54,7 +55,7 @@ describe('initialization', () => {
             expect(state.declinedTakeover).toEqual([])
             expect(state.mineTrack).toEqual(Array(MINE_TRACK_LENGTH[playerCount]).fill(null))
             expect(state.replacementOrder).toEqual([])
-            expect(state.discards).toEqual([])
+            expect(state.discards).toEqual({})
             expect(state.endTriggers).toEqual([])
             expect(state.building).toBeUndefined()
         }
@@ -110,9 +111,9 @@ describe('the deal (Setup)', () => {
         (playerCount) => {
             const state = freshState(playerCount)
             for (const player of state.players) {
-                expect(player.holdings).toHaveLength(CLAIMS_DEALT[playerCount])
+                expect(totalClaims(player.holdings)).toBe(CLAIMS_DEALT[playerCount])
             }
-            expect(state.setAside).toHaveLength(CLAIMS_SET_ASIDE)
+            expect(totalClaims(state.setAside)).toBe(CLAIMS_SET_ASIDE)
         }
     )
 
@@ -120,8 +121,11 @@ describe('the deal (Setup)', () => {
         'deals every claim exactly once, to a Holding or the set-aside five (%i players)',
         (playerCount) => {
             const state = freshState(playerCount)
-            const dealt = [...state.players.flatMap((player) => player.holdings), ...state.setAside]
-            expect(dealt.toSorted()).toEqual(CLAIMS.map((claim) => claim.id).toSorted())
+            const piles = [...state.players.map((player) => player.holdings), state.setAside]
+            for (const districtId of DISTRICT_IDS) {
+                const dealt = piles.reduce((sum, pile) => sum + claimCount(pile, districtId), 0)
+                expect(dealt).toBe(CLAIMS_PER_DISTRICT[districtId])
+            }
         }
     )
 
@@ -130,7 +134,7 @@ describe('the deal (Setup)', () => {
     })
 
     it('gives another deal for another seed', () => {
-        const deals = MASTER_SEEDS.map((seed) => dealOf(unassigned(4, seed)).setAside.join())
+        const deals = MASTER_SEEDS.map((seed) => JSON.stringify(dealOf(unassigned(4, seed))))
         expect(new Set(deals).size).toBe(MASTER_SEEDS.length)
     })
 
@@ -139,16 +143,17 @@ describe('the deal (Setup)', () => {
         const drawn = unassigned(4, masterSeed)
         expect(assigned.protectedPrng?.invocations).toBeGreaterThan(0)
         expect(drawn.setAside).toEqual(assigned.setAside)
-        expect(drawn.players.flatMap((player) => player.holdings).toSorted()).toEqual(
-            assigned.players.flatMap((player) => player.holdings).toSorted()
-        )
+        const holdings = (state: HydratedColoradoMidlandGameState) =>
+            state.players.map((player) => JSON.stringify(player.holdings)).toSorted()
+        expect(holdings(drawn)).toEqual(holdings(assigned))
     })
 
-    it('keeps each Holding in claim order, grouped by district', () => {
-        const order = CLAIMS.map((claim) => claim.id)
+    it('keeps each Holding as counts by district, since the claims of a district are alike', () => {
         for (const player of freshState(5).players) {
-            const positions = player.holdings.map((claimId) => order.indexOf(claimId))
-            expect(positions).toEqual(positions.toSorted((a, b) => a - b))
+            for (const [districtId, count] of Object.entries(player.holdings)) {
+                expect(DISTRICT_IDS).toContain(districtId)
+                expect(count).toBeGreaterThan(0)
+            }
         }
     })
 })

@@ -5,6 +5,7 @@ import { RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { isBuildingTurnOf } from '../rules/buildingTurn.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { takeoverOffer, unusedColourGroups } from '../rules/supply.js'
 
 export type TakeOverGroupRefusal = 'not-building-turn' | 'no-takeover-offered' | 'group-not-unused'
@@ -14,6 +15,7 @@ export type TakeOverGroupVerdict =
 
 export type TakeOverGroupMetadata = Type.Static<typeof TakeOverGroupMetadata>
 export const TakeOverGroupMetadata = Type.Object({
+    round: ActionRound,
     // The railroad that took the group over.
     railroadId: RailroadId
 })
@@ -75,6 +77,6 @@ export class HydratedTakeOverGroup
         const railroad = state.railroads.find((candidate) => candidate.id === verdict.railroadId)
         assertExists(railroad, `${verdict.railroadId} is not started`)
         railroad.groups = [...railroad.groups, this.groupId]
-        this.metadata = { railroadId: verdict.railroadId }
+        this.metadata = { round: roundNumber(state), railroadId: verdict.railroadId }
     }
 }

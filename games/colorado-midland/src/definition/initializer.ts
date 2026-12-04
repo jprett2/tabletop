@@ -80,7 +80,7 @@ export class ColoradoMidlandGameInitializer
             mineTrack: emptyMineTrack(MINE_TRACK_LENGTH[playerCount]),
             replacementOrder: [],
             setAside: deal.setAside,
-            discards: [],
+            discards: {},
             endTriggers: []
         })
 
@@ -109,7 +109,7 @@ export class ColoradoMidlandGameInitializer
                     playerId: player.id,
                     color: colors[index],
                     vp: 0,
-                    holdings: []
+                    holdings: {}
                 })
         )
     }

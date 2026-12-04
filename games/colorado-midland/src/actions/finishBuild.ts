@@ -12,9 +12,11 @@ import { ActionType } from '../definition/actions.js'
 import { EndTrigger, type HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { buildIsOver, isBuildingTurnOf } from '../rules/buildingTurn.js'
 import { withEndTriggers } from '../rules/endOfGame.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 
 export type FinishBuildMetadata = Type.Static<typeof FinishBuildMetadata>
 export const FinishBuildMetadata = Type.Object({
+    round: ActionRound,
     pointsLeft: Type.Integer({ minimum: 0 }),
     triggersMet: Type.Array(EndTrigger)
 })
@@ -70,6 +72,6 @@ export class HydratedFinishBuild
         const triggersMet: EndTrigger[] = pointsLeft > 0 ? ['could-not-spend'] : []
         state.endTriggers = withEndTriggers(state.endTriggers, triggersMet)
         state.building = undefined
-        this.metadata = { pointsLeft, triggersMet }
+        this.metadata = { round: roundNumber(state), pointsLeft, triggersMet }
     }
 }

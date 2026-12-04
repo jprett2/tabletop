@@ -1,6 +1,7 @@
 import { ActionSource, assertExists } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
-import type { ClaimId } from '../data/claims.js'
+import { claimCount, districtsHeld, totalClaims } from '../data/claims.js'
+import type { DistrictId } from '../data/coloradoMap.js'
 import { MINE_TRACK_LENGTH, PLAYER_COUNTS } from '../data/playerCounts.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
@@ -22,19 +23,19 @@ vi.mock('../data/coloradoMap.js', async (importOriginal) =>
     (await import('../testing/fixtureMap.js')).withFixtureBoard(await importOriginal())
 )
 
-function placeClaim(playerId: string, claimId: ClaimId) {
+function placeClaim(playerId: string, districtId: DistrictId) {
     return new HydratedPlaceClaim({
         id: 'a',
         gameId: 'g',
         source: ActionSource.User,
         type: ActionType.PlaceClaim,
         playerId,
-        claimId
+        districtId
     })
 }
 
-function run(state: HydratedColoradoMidlandGameState, playerId: string, claimId: ClaimId) {
-    return runAction(state, { type: ActionType.PlaceClaim, playerId, claimId })
+function run(state: HydratedColoradoMidlandGameState, playerId: string, districtId: DistrictId) {
+    return runAction(state, { type: ActionType.PlaceClaim, playerId, districtId })
 }
 
 function filling(playerCount = 4): HydratedColoradoMidlandGameState {
@@ -54,10 +55,10 @@ function turnPlayer(state: HydratedColoradoMidlandGameState): string {
     return playerId
 }
 
-function firstHolding(state: HydratedColoradoMidlandGameState, playerId: string): ClaimId {
-    const claimId = state.getPlayerState(playerId).holdings[0]
-    assertExists(claimId, `${playerId} holds no claim`)
-    return claimId
+function firstHolding(state: HydratedColoradoMidlandGameState, playerId: string): DistrictId {
+    const districtId = districtsHeld(state.getPlayerState(playerId).holdings)[0]
+    assertExists(districtId, `${playerId} holds no claim`)
+    return districtId
 }
 
 describe('filling the Mine Track (Setup)', () => {
@@ -70,16 +71,16 @@ describe('filling the Mine Track (Setup)', () => {
         )
     })
 
-    it('moves the claim from the Holding to the top empty position, with its owner', () => {
+    it('moves one claim of the district from the Holding to the top empty position, with its owner', () => {
         const state = filling()
-        const claimId = firstHolding(state, 'dana')
-        const after = hydrated(run(state, 'dana', claimId).after)
-        expect(after.mineTrack[0]).toEqual(mine(claimId, 'dana'))
+        const districtId = firstHolding(state, 'dana')
+        const before = state.getPlayerState('dana').holdings
+        const after = hydrated(run(state, 'dana', districtId).after)
+        const holdings = after.getPlayerState('dana').holdings
+        expect(after.mineTrack[0]).toEqual(mine(districtId, 'dana'))
         expect(after.mineTrack.slice(1).every((position) => position === null)).toBe(true)
-        expect(after.getPlayerState('dana').holdings).not.toContain(claimId)
-        expect(after.getPlayerState('dana').holdings).toHaveLength(
-            state.getPlayerState('dana').holdings.length - 1
-        )
+        expect(claimCount(holdings, districtId)).toBe(claimCount(before, districtId) - 1)
+        expect(totalClaims(holdings)).toBe(totalClaims(before) - 1)
     })
 
     it('records the position the claim went to, counted from the top', () => {
@@ -87,23 +88,25 @@ describe('filling the Mine Track (Setup)', () => {
         const first = run(state, 'dana', firstHolding(state, 'dana'))
         const next = hydrated(first.after)
         const second = run(next, 'rhys', firstHolding(next, 'rhys'))
-        expect(first.processed.map(metadataOf)).toEqual([{ position: 0 }])
-        expect(second.processed.map(metadataOf)).toEqual([{ position: 1 }])
+        expect(first.processed.map(metadataOf)).toEqual([{ round: 1, position: 0 }])
+        expect(second.processed.map(metadataOf)).toEqual([{ round: 1, position: 1 }])
     })
 
-    it('refuses a claim not in the player’s Holdings', () => {
+    it('refuses a district the player holds no claim of, whoever else holds one', () => {
         const state = filling()
-        const othersClaim = firstHolding(state, 'rhys')
-        expect(placeClaim('dana', othersClaim).verdict(state)).toEqual({
+        state.getPlayerState('dana').holdings = { leadville: 2 }
+        state.getPlayerState('rhys').holdings = { aspen: 3 }
+        expect(placeClaim('dana', 'aspen').verdict(state)).toEqual({
             legal: false,
-            reason: 'claim-not-in-holdings'
+            reason: 'district-not-in-holdings'
         })
-        expect(() => run(state, 'dana', othersClaim)).toThrow(/not valid/)
-        const setAside = state.setAside[0]
-        expect(placeClaim('dana', setAside).verdict(state)).toEqual({
+        expect(() => run(state, 'dana', 'aspen')).toThrow(/not valid/)
+        state.getPlayerState('dana').holdings = { leadville: 2, aspen: 0 }
+        expect(placeClaim('dana', 'aspen').verdict(state)).toEqual({
             legal: false,
-            reason: 'claim-not-in-holdings'
+            reason: 'district-not-in-holdings'
         })
+        expect(placeClaim('dana', 'leadville').verdict(state)).toEqual({ legal: true })
     })
 
     it('refuses a claim out of turn, or once the track is full', () => {

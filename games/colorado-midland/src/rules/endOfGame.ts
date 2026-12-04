@@ -1,4 +1,5 @@
 import type { BoardMap } from '../data/boardMap.js'
+import { totalClaims } from '../data/claims.js'
 import { DISTRICT_IDS } from '../data/coloradoMap.js'
 import { END_VP_THRESHOLD } from '../data/endConditions.js'
 import {
@@ -25,7 +26,7 @@ export function everyDistrictReached(board: BoardMap, track: Track): boolean {
 export function endTriggersAtRoundEnd(board: BoardMap, position: EndCheckPosition): EndTrigger[] {
     const met: Record<EndTrigger, boolean> = {
         'sixty-vp': position.players.some((player) => player.vp >= END_VP_THRESHOLD),
-        'empty-holdings': position.players.some((player) => player.holdings.length === 0),
+        'empty-holdings': position.players.some((player) => totalClaims(player.holdings) === 0),
         'could-not-spend': position.endTriggers.includes('could-not-spend'),
         'every-district-reached': everyDistrictReached(board, position.track)
     }

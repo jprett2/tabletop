@@ -139,7 +139,11 @@ describe('a Build (Build Railroad Track: five points)', () => {
         const finish = runs[0].processed.at(-1)
         assertExists(finish, 'The placement carries a finish')
         expect(finish.type).toBe(ActionType.FinishBuild)
-        expect(metadataOf(finish)).toEqual({ pointsLeft: 1, triggersMet: ['could-not-spend'] })
+        expect(metadataOf(finish)).toEqual({
+            round: 1,
+            pointsLeft: 1,
+            triggersMet: ['could-not-spend']
+        })
         expect(state.endTriggers).toEqual(['could-not-spend'])
         expect(state.building).toBeUndefined()
         expect(state.turnManager.currentTurn()?.playerId).toBe('rhys')
@@ -157,6 +161,7 @@ describe('a Build (Build Railroad Track: five points)', () => {
             ActionType.FinishBuild
         ])
         expect(metadataOf(run.processed[1])).toEqual({
+            round: 1,
             pointsLeft: BUILD_POINTS,
             triggersMet: ['could-not-spend']
         })
@@ -170,7 +175,7 @@ describe('a Build (Build Railroad Track: five points)', () => {
         const { runs } = buildCosting(stateAt(startedAt('railroad.purple')), [1, 1, 1, 1, 1])
         const finish = runs.at(-1)?.processed.at(-1)
         assertExists(finish, 'The last placement carries a finish')
-        expect(metadataOf(finish)).toEqual({ pointsLeft: 0, triggersMet: [] })
+        expect(metadataOf(finish)).toEqual({ round: 1, pointsLeft: 0, triggersMet: [] })
     })
 
     it('keeps one record of the trigger when two Builds in a round strand points', () => {

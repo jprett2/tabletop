@@ -57,6 +57,47 @@ export function claimDistrict(claimId: ClaimId): DistrictId {
     return claim.districtId
 }
 
-export function claimVp(claimId: ClaimId): number {
-    return DISTRICT_VP[claimDistrict(claimId)]
+// Claims of one district are interchangeable, so a pile of claims (a Holding, the set-aside five,
+// the discards) is a count per district; a district with none is absent or 0.
+export const ClaimCounts = Type.Partial(Type.Record(DistrictId, Type.Integer({ minimum: 0 })))
+export type ClaimCounts = Type.Static<typeof ClaimCounts>
+
+export function claimCount(counts: ClaimCounts, districtId: DistrictId): number {
+    return counts[districtId] ?? 0
+}
+
+export function totalClaims(counts: ClaimCounts): number {
+    return DISTRICT_IDS.reduce((total, districtId) => total + claimCount(counts, districtId), 0)
+}
+
+// The districts the pile holds at least one claim of, in district order.
+export function districtsHeld(counts: ClaimCounts): DistrictId[] {
+    return DISTRICT_IDS.filter((districtId) => claimCount(counts, districtId) > 0)
+}
+
+// The pile with `change` claims of the district added (or taken, when negative); a district left
+// with none is dropped.
+export function withClaims(
+    counts: ClaimCounts,
+    districtId: DistrictId,
+    change: number
+): ClaimCounts {
+    const count = claimCount(counts, districtId) + change
+    if (count < 0) {
+        throw new Error(`No ${districtId} claim to take`)
+    }
+    const next: ClaimCounts = { ...counts }
+    if (count > 0) {
+        next[districtId] = count
+    } else {
+        delete next[districtId]
+    }
+    return next
+}
+
+export function countByDistrict(claimIds: readonly ClaimId[]): ClaimCounts {
+    return claimIds.reduce(
+        (counts: ClaimCounts, claimId) => withClaims(counts, claimDistrict(claimId), 1),
+        {}
+    )
 }

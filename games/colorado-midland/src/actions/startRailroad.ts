@@ -7,6 +7,7 @@ import { RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { hasRoomIn } from '../rules/placement.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { unusedColourGroups } from '../rules/supply.js'
 import { trackWith } from '../rules/track.js'
 import { firstPlayerId, turnPlayerId } from '../rules/turnOrder.js'
@@ -17,6 +18,7 @@ export type StartRailroadVerdict = { legal: true } | { legal: false; reason: Sta
 
 export type StartRailroadMetadata = Type.Static<typeof StartRailroadMetadata>
 export const StartRailroadMetadata = Type.Object({
+    round: ActionRound,
     hexId: HexId
 })
 
@@ -79,6 +81,6 @@ export class HydratedStartRailroad
         const hexId = coloradoBoard().cityHexId(this.cityId)
         state.railroads = [...state.railroads, { id: this.groupId, groups: [this.groupId] }]
         state.track = trackWith(state.track, { hexId, railroadId: this.groupId })
-        this.metadata = { hexId }
+        this.metadata = { round: roundNumber(state), hexId }
     }
 }

@@ -9,6 +9,7 @@ import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { isBuildingTurnOf } from '../rules/buildingTurn.js'
 import { bigBonusPayees } from '../rules/mines.js'
 import { placementTest, type PlacementRefusal } from '../rules/placement.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { takeoverOffer } from '../rules/supply.js'
 import { trackWith } from '../rules/track.js'
 
@@ -20,6 +21,7 @@ export type BuildTrackVerdict =
 
 export type BuildTrackMetadata = Type.Static<typeof BuildTrackMetadata>
 export const BuildTrackMetadata = Type.Object({
+    round: ActionRound,
     cost: Type.Integer({ minimum: 1 }),
     pointsLeft: Type.Integer({ minimum: 0 }),
     // The players the Big Bonus paid 1 VP each, in Mine Track order.
@@ -88,6 +90,7 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         state.building = { pointsLeft }
         const payees = this.payBigBonus(state)
         this.metadata = {
+            round: roundNumber(state),
             cost: verdict.cost,
             pointsLeft,
             bigBonusPayees: payees,

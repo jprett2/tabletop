@@ -4,7 +4,13 @@ import { Compile } from 'typebox/compile'
 import { BUILD_POINTS } from '../data/terrain.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
+
+export type BuildMetadata = Type.Static<typeof BuildMetadata>
+export const BuildMetadata = Type.Object({
+    round: ActionRound
+})
 
 export type Build = Type.Static<typeof Build>
 export const Build = Type.Evaluate(
@@ -12,7 +18,8 @@ export const Build = Type.Evaluate(
         Type.Omit(GameAction, ['playerId']),
         Type.Object({
             type: Type.Literal(ActionType.Build),
-            playerId: Type.String()
+            playerId: Type.String(),
+            metadata: Type.Optional(BuildMetadata)
         })
     ])
 )
@@ -26,6 +33,7 @@ export function isBuild(action?: GameAction): action is Build {
 export class HydratedBuild extends HydratableAction<typeof Build> implements Build {
     declare type: ActionType.Build
     declare playerId: string
+    declare metadata?: BuildMetadata
 
     constructor(data: Build) {
         super(data, BuildValidator)
@@ -41,5 +49,6 @@ export class HydratedBuild extends HydratableAction<typeof Build> implements Bui
     apply(state: HydratedColoradoMidlandGameState, _context?: MachineContext) {
         assert(this.isAllowed(state), `It is not ${this.playerId}'s turn`)
         state.building = { pointsLeft: BUILD_POINTS }
+        this.metadata = { round: roundNumber(state) }
     }
 }

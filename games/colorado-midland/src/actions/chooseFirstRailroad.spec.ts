@@ -52,7 +52,7 @@ describe('choosing the first railroad (Setup)', () => {
 
     it('records the hex the cube went to', () => {
         const { processed } = run(freshState(), 'dana', 'railroad.green')
-        expect(processed.map(metadataOf)).toEqual([{ hexId: DENVER }])
+        expect(processed.map(metadataOf)).toEqual([{ round: 1, hexId: DENVER }])
     })
 
     it('moves on to filling the Mine Track, the First Player first', () => {

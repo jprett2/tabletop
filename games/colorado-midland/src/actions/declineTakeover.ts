@@ -5,6 +5,7 @@ import { RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { isBuildingTurnOf } from '../rules/buildingTurn.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { takeoverOffer } from '../rules/supply.js'
 
 export type DeclineTakeoverRefusal = 'not-building-turn' | 'no-takeover-offered'
@@ -14,6 +15,7 @@ export type DeclineTakeoverVerdict =
 
 export type DeclineTakeoverMetadata = Type.Static<typeof DeclineTakeoverMetadata>
 export const DeclineTakeoverMetadata = Type.Object({
+    round: ActionRound,
     // The railroad that will take over no group.
     railroadId: RailroadId
 })
@@ -67,6 +69,6 @@ export class HydratedDeclineTakeover
             throw new Error(`No takeover can be declined: ${verdict.reason}`)
         }
         state.declinedTakeover = [...state.declinedTakeover, verdict.railroadId]
-        this.metadata = { railroadId: verdict.railroadId }
+        this.metadata = { round: roundNumber(state), railroadId: verdict.railroadId }
     }
 }

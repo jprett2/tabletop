@@ -9,7 +9,8 @@ import {
 } from '@tabletop/common'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
-import { ClaimId } from '../data/claims.js'
+import { ClaimCounts } from '../data/claims.js'
+import { DistrictId } from '../data/coloradoMap.js'
 import { HexId } from '../data/hexes.js'
 import { isPlayerCount, MINE_TRACK_LENGTH } from '../data/playerCounts.js'
 import { MAX_COLOUR_GROUPS_PER_RAILROAD, RailroadId } from '../data/railroads.js'
@@ -35,10 +36,11 @@ export const StartedRailroad = Type.Object({
     })
 })
 
-// A mine on the Mine Track; `scored` marks it as scoring this round, for the closing step.
+// A mine on the Mine Track: a claim of a district with its owner's cube; `scored` marks it as
+// scoring this round, for the closing step.
 export type MineOnTrack = Type.Static<typeof MineOnTrack>
 export const MineOnTrack = Type.Object({
-    claimId: ClaimId,
+    districtId: DistrictId,
     playerId: Type.String(),
     scored: Type.Boolean()
 })
@@ -94,8 +96,8 @@ export const ColoradoMidlandGameState = Type.Refine(
                     declinedTakeover: Type.Array(RailroadId, { uniqueItems: true }),
                     mineTrack: Type.Array(MineTrackPosition),
                     replacementOrder: Type.Array(Type.String()),
-                    setAside: Type.Array(ClaimId, { uniqueItems: true }),
-                    discards: Type.Array(ClaimId, { uniqueItems: true }),
+                    setAside: ClaimCounts,
+                    discards: ClaimCounts,
                     building: Type.Optional(BuildingTurn),
                     // The end conditions met this round, checked when the round ends.
                     endTriggers: Type.Array(EndTrigger, { uniqueItems: true })
@@ -133,8 +135,8 @@ export class HydratedColoradoMidlandGameState
     declare declinedTakeover: RailroadId[]
     declare mineTrack: MineTrackPosition[]
     declare replacementOrder: string[]
-    declare setAside: ClaimId[]
-    declare discards: ClaimId[]
+    declare setAside: ClaimCounts
+    declare discards: ClaimCounts
     declare building?: BuildingTurn
     declare endTriggers: EndTrigger[]
 

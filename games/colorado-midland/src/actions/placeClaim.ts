@@ -1,18 +1,21 @@
 import { GameAction, HydratableAction, MachineContext, assertExists } from '@tabletop/common'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
-import { ClaimId } from '../data/claims.js'
+import { claimCount, withClaims } from '../data/claims.js'
+import { DistrictId } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { emptyPositions } from '../rules/mines.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
 
-export type PlaceClaimRefusal = 'not-your-turn' | 'claim-not-in-holdings' | 'mine-track-full'
+export type PlaceClaimRefusal = 'not-your-turn' | 'district-not-in-holdings' | 'mine-track-full'
 
 export type PlaceClaimVerdict = { legal: true } | { legal: false; reason: PlaceClaimRefusal }
 
 export type PlaceClaimMetadata = Type.Static<typeof PlaceClaimMetadata>
 export const PlaceClaimMetadata = Type.Object({
+    round: ActionRound,
     // Counted from the top, 0 for position 1.
     position: Type.Integer({ minimum: 0 })
 })
@@ -25,7 +28,8 @@ export const PlaceClaim = Type.Evaluate(
             type: Type.Literal(ActionType.PlaceClaim),
             playerId: Type.String(),
             metadata: Type.Optional(PlaceClaimMetadata),
-            claimId: ClaimId
+            // A claim of this district, from the player's Holdings.
+            districtId: DistrictId
         })
     ])
 )
@@ -40,19 +44,20 @@ export class HydratedPlaceClaim extends HydratableAction<typeof PlaceClaim> impl
     declare type: ActionType.PlaceClaim
     declare playerId: string
     declare metadata?: PlaceClaimMetadata
-    declare claimId: ClaimId
+    declare districtId: DistrictId
 
     constructor(data: PlaceClaim) {
         super(data, PlaceClaimValidator)
     }
 
-    // Setup: on their turn, a player moves a claim of their choice from their own Holdings.
+    // Setup and refills: on their turn, a player moves a claim of their choice from their own
+    // Holdings.
     verdict(state: HydratedColoradoMidlandGameState): PlaceClaimVerdict {
         if (this.playerId !== turnPlayerId(state)) {
             return { legal: false, reason: 'not-your-turn' }
         }
-        if (!state.getPlayerState(this.playerId).holdings.includes(this.claimId)) {
-            return { legal: false, reason: 'claim-not-in-holdings' }
+        if (claimCount(state.getPlayerState(this.playerId).holdings, this.districtId) === 0) {
+            return { legal: false, reason: 'district-not-in-holdings' }
         }
         if (emptyPositions(state.mineTrack).length === 0) {
             return { legal: false, reason: 'mine-track-full' }
@@ -60,21 +65,22 @@ export class HydratedPlaceClaim extends HydratableAction<typeof PlaceClaim> impl
         return { legal: true }
     }
 
-    // Setup: the claim goes to the next Mine Track position, marked with its owner's cube.
+    // The claim goes to the next empty Mine Track position from the top, marked with its owner's
+    // cube.
     apply(state: HydratedColoradoMidlandGameState, _context?: MachineContext) {
         const verdict = this.verdict(state)
         if (!verdict.legal) {
-            throw new Error(`${this.claimId} cannot be placed: ${verdict.reason}`)
+            throw new Error(`A ${this.districtId} claim cannot be placed: ${verdict.reason}`)
         }
         const position = emptyPositions(state.mineTrack)[0]
         assertExists(position, 'The Mine Track has no empty position')
         const player = state.getPlayerState(this.playerId)
-        player.holdings = player.holdings.filter((claimId) => claimId !== this.claimId)
+        player.holdings = withClaims(player.holdings, this.districtId, -1)
         state.mineTrack[position] = {
-            claimId: this.claimId,
+            districtId: this.districtId,
             playerId: this.playerId,
             scored: false
         }
-        this.metadata = { position }
+        this.metadata = { round: roundNumber(state), position }
     }
 }

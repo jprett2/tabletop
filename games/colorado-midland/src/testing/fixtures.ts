@@ -7,7 +7,7 @@ import {
     type GameAction
 } from '@tabletop/common'
 import type { BoardMap } from '../data/boardMap.js'
-import { CLAIMS, type ClaimId } from '../data/claims.js'
+import { claimCount, withClaims, type ClaimCounts } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
 import type { PlayerCount } from '../data/playerCounts.js'
 import type { RailroadId } from '../data/railroads.js'
@@ -73,12 +73,8 @@ export function freshState(playerCount = 4): HydratedColoradoMidlandGameState {
     return new HydratedColoradoMidlandGameState(initialState)
 }
 
-export function claimsOf(districtId: DistrictId): ClaimId[] {
-    return CLAIMS.filter((claim) => claim.districtId === districtId).map((claim) => claim.id)
-}
-
-export function mine(claimId: ClaimId, playerId: string): MineOnTrack {
-    return { claimId, playerId, scored: false }
+export function mine(districtId: DistrictId, playerId: string, scored = false): MineOnTrack {
+    return { districtId, playerId, scored }
 }
 
 export function railroad(id: RailroadId, ...takenOver: RailroadId[]): StartedRailroad {
@@ -108,9 +104,23 @@ const FILLER_DISTRICTS: readonly DistrictId[] = ['crested-butte', 'cripple-creek
 
 // A full Mine Track of filler mines, owned seat by seat from the first in turn order.
 export function fillerMineTrack(turnOrder: readonly string[]): MineOnTrack[] {
-    const claims = FILLER_DISTRICTS.flatMap(claimsOf)
     return Array.from({ length: 3 * turnOrder.length }, (_, index) =>
-        mine(claims[index], turnOrder[index % turnOrder.length])
+        mine(FILLER_DISTRICTS[index % FILLER_DISTRICTS.length], turnOrder[index % turnOrder.length])
+    )
+}
+
+// The Holding less the player's own mines on the track, as far as it holds their districts.
+function holdingLessMines(
+    holdings: ClaimCounts,
+    mineTrack: readonly MineTrackPosition[],
+    playerId: string
+): ClaimCounts {
+    return mineTrack.reduce(
+        (held, position) =>
+            position?.playerId === playerId && claimCount(held, position.districtId) > 0
+                ? withClaims(held, position.districtId, -1)
+                : held,
+        holdings
     )
 }
 
@@ -125,8 +135,8 @@ export type StateRecipe = {
     declinedTakeover?: RailroadId[]
     // A full track of filler mines when absent.
     mineTrack?: MineTrackPosition[]
-    // The deal less the claims on the Mine Track for any seat not named.
-    holdings?: Record<string, ClaimId[]>
+    // The deal less the seat's own mines on the Mine Track for any seat not named.
+    holdings?: Record<string, ClaimCounts>
     vp?: Record<string, number>
     building?: BuildingTurn
     endTriggers?: EndTrigger[]
@@ -148,12 +158,11 @@ export function stateAt(recipe: StateRecipe = {}): HydratedColoradoMidlandGameSt
     state.railroads = structuredClone(recipe.railroads ?? [])
     state.declinedTakeover = [...(recipe.declinedTakeover ?? [])]
     state.mineTrack = structuredClone(recipe.mineTrack ?? fillerMineTrack(turnOrder))
-    const onTrack = new Set(state.mineTrack.flatMap((position) => position?.claimId ?? []))
     for (const player of state.players) {
-        player.holdings = [
+        player.holdings = {
             ...(recipe.holdings?.[player.playerId] ??
-                player.holdings.filter((claimId) => !onTrack.has(claimId)))
-        ]
+                holdingLessMines(player.holdings, state.mineTrack, player.playerId))
+        }
         player.vp = recipe.vp?.[player.playerId] ?? 0
     }
     if (recipe.building) {

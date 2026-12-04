@@ -7,6 +7,7 @@ import { RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { trackWith } from '../rules/track.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { firstPlayerId } from '../rules/turnOrder.js'
 
 export type ChooseFirstRailroadRefusal = 'not-first-player' | 'railroad-already-chosen'
@@ -16,6 +17,7 @@ export type ChooseFirstRailroadVerdict =
 
 export type ChooseFirstRailroadMetadata = Type.Static<typeof ChooseFirstRailroadMetadata>
 export const ChooseFirstRailroadMetadata = Type.Object({
+    round: ActionRound,
     hexId: HexId
 })
 
@@ -71,6 +73,6 @@ export class HydratedChooseFirstRailroad
         const hexId = coloradoBoard().cityHexId('denver')
         state.railroads = [{ id: this.railroadId, groups: [this.railroadId] }]
         state.track = trackWith(state.track, { hexId, railroadId: this.railroadId })
-        this.metadata = { hexId }
+        this.metadata = { round: roundNumber(state), hexId }
     }
 }

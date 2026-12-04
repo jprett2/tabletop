@@ -27,7 +27,7 @@ const everyDistrict: Track = Object.fromEntries(
 function midRound() {
     const state = freshState(3)
     for (const player of state.players) {
-        player.holdings = ['claim.ouray.1']
+        player.holdings = { ouray: 1 }
         player.vp = 40
     }
     return state
@@ -50,7 +50,7 @@ describe('the end check at the end of a round', () => {
 
     it('ends when a player has no claims left in Holdings', () => {
         const state = midRound()
-        state.getPlayerState('ann').holdings = []
+        state.getPlayerState('ann').holdings = {}
         expect(endTriggersAtRoundEnd(board, state)).toEqual(['empty-holdings'])
     })
 
@@ -76,7 +76,7 @@ describe('the end check at the end of a round', () => {
     it('lists every condition met, in a fixed order', () => {
         const state = midRound()
         state.getPlayerState('dana').vp = 64
-        state.getPlayerState('dana').holdings = []
+        state.getPlayerState('dana').holdings = {}
         state.endTriggers = ['could-not-spend']
         state.track = everyDistrict
         expect(endTriggersAtRoundEnd(board, state)).toEqual([

@@ -1,6 +1,6 @@
 import { assertExists } from '@tabletop/common'
 import type { BoardMap } from '../data/boardMap.js'
-import { claimDistrict, claimVp, type ClaimId } from '../data/claims.js'
+import { DISTRICT_VP } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
 import { closuresPerRound, type PlayerCount } from '../data/playerCounts.js'
 import {
@@ -14,12 +14,12 @@ import { railroadsIn } from './track.js'
 // Score Mining VP: nothing with no railroad in the district's hex, the claim's value with one,
 // double with two or three. A large railroad is one railroad
 // (rules-interpretations: Scoring counts railroads).
-export function mineScore(board: BoardMap, track: Track, claimId: ClaimId): number {
-    const railroads = railroadsIn(track, board.districtHexId(claimDistrict(claimId))).length
+export function mineScore(board: BoardMap, track: Track, districtId: DistrictId): number {
+    const railroads = railroadsIn(track, board.districtHexId(districtId)).length
     if (railroads === 0) {
         return 0
     }
-    return railroads === 1 ? claimVp(claimId) : 2 * claimVp(claimId)
+    return railroads === 1 ? DISTRICT_VP[districtId] : 2 * DISTRICT_VP[districtId]
 }
 
 // Score Mining VP: each mine that scores this round is marked for the closing step.
@@ -31,7 +31,7 @@ export function withScoringMarks(
     return mineTrack.map((position) =>
         position === null
             ? null
-            : { ...position, scored: mineScore(board, track, position.claimId) > 0 }
+            : { ...position, scored: mineScore(board, track, position.districtId) > 0 }
     )
 }
 
@@ -92,9 +92,7 @@ export function bigBonusPayees(
     districtId: DistrictId
 ): string[] {
     const owners = mineTrack.flatMap((position) =>
-        position !== null && claimDistrict(position.claimId) === districtId
-            ? [position.playerId]
-            : []
+        position !== null && position.districtId === districtId ? [position.playerId] : []
     )
     return [...new Set(owners)]
 }

@@ -1,7 +1,8 @@
 import { GameAction, HydratableAction, MachineContext } from '@tabletop/common'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
-import { ClaimId } from '../data/claims.js'
+import { claimCount, totalClaims, withClaims } from '../data/claims.js'
+import { DistrictId } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
 import {
     EndTrigger,
@@ -10,18 +11,20 @@ import {
 } from '../model/gameState.js'
 import { withEndTriggers } from '../rules/endOfGame.js'
 import { mineTrackAfterShutDown } from '../rules/mines.js'
+import { ActionRound, roundNumber } from '../rules/round.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
 
 export type ShutDownMineRefusal =
     'not-your-turn' | 'not-own-mine' | 'replacement-not-in-holdings' | 'replacement-required'
 
 export type ShutDownMineVerdict =
-    { legal: true; position: number } | { legal: false; reason: ShutDownMineRefusal }
+    { legal: true; mine: MineOnTrack } | { legal: false; reason: ShutDownMineRefusal }
 
 export type ShutDownMineMetadata = Type.Static<typeof ShutDownMineMetadata>
 export const ShutDownMineMetadata = Type.Object({
-    // Counted from the top, 0 for position 1.
-    position: Type.Integer({ minimum: 0 }),
+    round: ActionRound,
+    // The district of the mine shut down.
+    districtId: DistrictId,
     replacementPosition: Type.Optional(Type.Integer({ minimum: 0 })),
     triggersMet: Type.Array(EndTrigger)
 })
@@ -34,10 +37,12 @@ export const ShutDownMine = Type.Evaluate(
             type: Type.Literal(ActionType.ShutDownMine),
             playerId: Type.String(),
             metadata: Type.Optional(ShutDownMineMetadata),
-            // The mine on the Mine Track to shut down.
-            claimId: ClaimId,
-            // Absent only when the player's Holdings are empty.
-            replacementClaimId: Type.Optional(ClaimId)
+            // The Mine Track position of the mine to shut down, counted from the top, 0 for
+            // position 1. A position, not a district: where the mine sits decides the slide.
+            position: Type.Integer({ minimum: 0 }),
+            // The district of the replacement claim; absent only when the player's Holdings are
+            // empty.
+            replacementDistrictId: Type.Optional(DistrictId)
         })
     ])
 )
@@ -60,8 +65,8 @@ export class HydratedShutDownMine
     declare type: ActionType.ShutDownMine
     declare playerId: string
     declare metadata?: ShutDownMineMetadata
-    declare claimId: ClaimId
-    declare replacementClaimId?: ClaimId
+    declare position: number
+    declare replacementDistrictId?: DistrictId
 
     constructor(data: ShutDownMine) {
         super(data, ShutDownMineValidator)
@@ -73,20 +78,18 @@ export class HydratedShutDownMine
         if (this.playerId !== turnPlayerId(state)) {
             return { legal: false, reason: 'not-your-turn' }
         }
-        const position = state.mineTrack.findIndex(
-            (mine) => mine?.claimId === this.claimId && mine.playerId === this.playerId
-        )
-        if (position === -1) {
+        const mine = state.mineTrack[this.position]
+        if (mine === undefined || mine === null || mine.playerId !== this.playerId) {
             return { legal: false, reason: 'not-own-mine' }
         }
         const holdings = state.getPlayerState(this.playerId).holdings
-        if (this.replacementClaimId === undefined) {
-            return holdings.length > 0
+        if (this.replacementDistrictId === undefined) {
+            return totalClaims(holdings) > 0
                 ? { legal: false, reason: 'replacement-required' }
-                : { legal: true, position }
+                : { legal: true, mine }
         }
-        return holdings.includes(this.replacementClaimId)
-            ? { legal: true, position }
+        return claimCount(holdings, this.replacementDistrictId) > 0
+            ? { legal: true, mine }
             : { legal: false, reason: 'replacement-not-in-holdings' }
     }
 
@@ -95,33 +98,31 @@ export class HydratedShutDownMine
     apply(state: HydratedColoradoMidlandGameState, _context?: MachineContext) {
         const verdict = this.verdict(state)
         if (!verdict.legal) {
-            throw new Error(`${this.claimId} cannot be shut down: ${verdict.reason}`)
+            throw new Error(`Position ${this.position + 1} cannot be shut down: ${verdict.reason}`)
         }
         const replacement = this.takeReplacement(state)
-        state.mineTrack = mineTrackAfterShutDown(state.mineTrack, verdict.position, replacement)
-        state.discards = [...state.discards, this.claimId]
+        state.mineTrack = mineTrackAfterShutDown(state.mineTrack, this.position, replacement)
+        state.discards = withClaims(state.discards, verdict.mine.districtId, 1)
         const triggersMet: EndTrigger[] = replacement === undefined ? ['empty-holdings'] : []
         state.endTriggers = withEndTriggers(state.endTriggers, triggersMet)
         this.metadata = {
-            position: verdict.position,
+            round: roundNumber(state),
+            districtId: verdict.mine.districtId,
             ...(replacement === undefined
                 ? {}
-                : {
-                      replacementPosition: state.mineTrack.findIndex(
-                          (position) => position?.claimId === replacement.claimId
-                      )
-                  }),
+                : // The replacement is the last mine on the track.
+                  { replacementPosition: state.mineTrack.findLastIndex((mine) => mine !== null) }),
             triggersMet
         }
     }
 
     private takeReplacement(state: HydratedColoradoMidlandGameState): MineOnTrack | undefined {
-        const claimId = this.replacementClaimId
-        if (claimId === undefined) {
+        const districtId = this.replacementDistrictId
+        if (districtId === undefined) {
             return undefined
         }
         const player = state.getPlayerState(this.playerId)
-        player.holdings = player.holdings.filter((held) => held !== claimId)
-        return { claimId, playerId: this.playerId, scored: false }
+        player.holdings = withClaims(player.holdings, districtId, -1)
+        return { districtId, playerId: this.playerId, scored: false }
     }
 }

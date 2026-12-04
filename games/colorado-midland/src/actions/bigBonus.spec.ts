@@ -8,7 +8,6 @@ import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState, MineOnTrack } from '../model/gameState.js'
 import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
 import {
-    claimsOf,
     fillerMineTrack,
     hydrated,
     metadataOf,
@@ -27,8 +26,6 @@ vi.mock('../data/coloradoMap.js', async (importOriginal) =>
 const board = FIXTURE_BOARD
 const LEADVILLE = board.districtHexId('leadville')
 const PUEBLO = board.cityHexId('pueblo')
-const [L1, L2, L3] = claimsOf('leadville')
-const [A1] = claimsOf('aspen')
 
 function nextTo(hexId: HexId): HexId {
     const adjacent = board.adjacentHexIds(hexId).find((other) => board.terrain(other) === 'normal')
@@ -42,10 +39,10 @@ function mineTrackTopped(top: readonly MineOnTrack[]): MineOnTrack[] {
 
 // Dana holds two Leadville mines, Rhys one, Ann an Aspen mine; Tovah none.
 const LEADVILLE_MINES = mineTrackTopped([
-    mine(L1, 'dana'),
-    mine(A1, 'ann'),
-    mine(L2, 'dana'),
-    mine(L3, 'rhys')
+    mine('leadville', 'dana'),
+    mine('aspen', 'ann'),
+    mine('leadville', 'dana'),
+    mine('leadville', 'rhys')
 ])
 
 function building(
@@ -93,6 +90,7 @@ describe('the Big Bonus (Build Railroad Track; rules-interpretations: Big Bonus)
     it('lists the payees in the placement’s record, in Mine Track order', () => {
         const run = place(building(['railroad.purple'], LEADVILLE), 'railroad.purple', LEADVILLE)
         expect(run.processed.map(metadataOf)[0]).toEqual({
+            round: 1,
             cost: 1,
             pointsLeft: BUILD_POINTS - 1,
             bigBonusPayees: ['dana', 'rhys'],

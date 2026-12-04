@@ -4,8 +4,12 @@ import {
     CLAIMS,
     CLAIMS_PER_DISTRICT,
     DISTRICT_VP,
+    claimCount,
     claimDistrict,
-    claimVp,
+    countByDistrict,
+    districtsHeld,
+    totalClaims,
+    withClaims,
     type ClaimId
 } from './claims.js'
 import { CITIES, CITY_IDS, DISTRICTS, DISTRICT_IDS } from './coloradoMap.js'
@@ -137,12 +141,37 @@ describe('mine claims (components: 65 claims in ten districts)', () => {
         })
         const silverton: ClaimId = 'claim.silverton.10'
         expect(claimDistrict(silverton)).toBe('silverton')
-        expect(claimVp(silverton)).toBe(5)
-        expect(claimVp('claim.georgetown.1')).toBe(1)
+        expect(DISTRICT_VP[claimDistrict(silverton)]).toBe(5)
+        expect(DISTRICT_VP[claimDistrict('claim.georgetown.1')]).toBe(1)
     })
 
     it('refuses an id no claim has', () => {
         expect(() => claimDistrict('claim.lake-city.3')).toThrow(/claim\.lake-city\.3/)
+    })
+})
+
+describe('a pile of claims (claims of one district are alike, so piles are counts)', () => {
+    it('counts claims by district, a district with none absent', () => {
+        const pile = countByDistrict(['claim.aspen.2', 'claim.leadville.1', 'claim.aspen.7'])
+        expect(pile).toEqual({ aspen: 2, leadville: 1 })
+        expect(claimCount(pile, 'aspen')).toBe(2)
+        expect(claimCount(pile, 'silverton')).toBe(0)
+        expect(claimCount({ silverton: 0 }, 'silverton')).toBe(0)
+        expect(totalClaims(pile)).toBe(3)
+    })
+
+    it('lists the districts held, in district order', () => {
+        expect(districtsHeld({ aspen: 2, leadville: 1, silverton: 0 })).toEqual([
+            'leadville',
+            'aspen'
+        ])
+        expect(districtsHeld({})).toEqual([])
+    })
+
+    it('adds and takes claims, dropping a district left with none, and refuses one not held', () => {
+        expect(withClaims({ aspen: 1 }, 'leadville', 2)).toEqual({ aspen: 1, leadville: 2 })
+        expect(withClaims({ aspen: 1, leadville: 2 }, 'aspen', -1)).toEqual({ leadville: 2 })
+        expect(() => withClaims({ aspen: 1 }, 'silverton', -1)).toThrow(/silverton/)
     })
 })
 

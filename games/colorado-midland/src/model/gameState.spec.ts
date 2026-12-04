@@ -16,9 +16,9 @@ function midGameState(): HydratedColoradoMidlandGameState {
     state.machineState = MachineState.Building
     state.roundManager.startRound(state.actionCount)
     state.getPlayerState('dana').vp = 14
-    state.getPlayerState('dana').holdings = ['claim.leadville.3', 'claim.aspen.1']
+    state.getPlayerState('dana').holdings = { leadville: 1, aspen: 1 }
     state.getPlayerState('rhys').vp = 9
-    state.getPlayerState('rhys').holdings = ['claim.silverton.2']
+    state.getPlayerState('rhys').holdings = { silverton: 1 }
     state.getPlayerState('ann').vp = 22
     state.track = {
         'hex.4.6': ['railroad.purple', 'railroad.red'],
@@ -31,10 +31,10 @@ function midGameState(): HydratedColoradoMidlandGameState {
     ]
     state.declinedTakeover = ['railroad.red']
     state.mineTrack = [
-        { claimId: 'claim.creede.4', playerId: 'ann', scored: true },
-        { claimId: 'claim.ouray.1', playerId: 'dana', scored: false },
+        { districtId: 'creede', playerId: 'ann', scored: true },
+        { districtId: 'ouray', playerId: 'dana', scored: false },
         null,
-        { claimId: 'claim.leadville.7', playerId: 'rhys', scored: false },
+        { districtId: 'leadville', playerId: 'rhys', scored: false },
         null,
         null,
         null,
@@ -42,14 +42,8 @@ function midGameState(): HydratedColoradoMidlandGameState {
         null
     ]
     state.replacementOrder = ['ann', 'dana']
-    state.setAside = [
-        'claim.telluride.1',
-        'claim.leadville.1',
-        'claim.aspen.7',
-        'claim.creede.2',
-        'claim.georgetown.4'
-    ]
-    state.discards = ['claim.silverton.9']
+    state.setAside = { telluride: 1, leadville: 1, aspen: 1, creede: 1, georgetown: 1 }
+    state.discards = { silverton: 1 }
     state.building = { pointsLeft: 3 }
     state.endTriggers = ['could-not-spend']
     return state

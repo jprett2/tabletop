@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BoardMap } from '../data/boardMap.js'
-import type { ClaimId } from '../data/claims.js'
+import type { DistrictId } from '../data/coloradoMap.js'
 import type { MineOnTrack, MineTrackPosition, StartedRailroad } from '../model/gameState.js'
 import { FIXTURE_MAP } from '../testing/fixtureMap.js'
 import {
@@ -18,19 +18,15 @@ const board = new BoardMap(FIXTURE_MAP)
 
 const SEAT_IDS = ['dana', 'rhys', 'ann', 'tovah', 'imre']
 
-function mine(claimId: ClaimId, playerId: string, scored = false): MineOnTrack {
-    return { claimId, playerId, scored }
+function mine(districtId: DistrictId, playerId: string, scored = false): MineOnTrack {
+    return { districtId, playerId, scored }
 }
 
-// A full track of Leadville claims, owners in seat order round the table, the listed positions
+// A full track of Leadville mines, owners in seat order round the table, the listed positions
 // (counted from 1, as the board numbers them) marked as scoring.
 function trackScoring(length: number, playerCount: number, scoredPositions: number[]) {
     return Array.from({ length }, (_, index) =>
-        mine(
-            `claim.leadville.${index + 1}`,
-            SEAT_IDS[index % playerCount],
-            scoredPositions.includes(index + 1)
-        )
+        mine('leadville', SEAT_IDS[index % playerCount], scoredPositions.includes(index + 1))
     )
 }
 
@@ -40,23 +36,23 @@ function positionsFromOne(indices: number[]): number[] {
 
 describe('a mine’s score (score mining VP)', () => {
     it('is nothing with no railroad in its district', () => {
-        expect(mineScore(board, {}, 'claim.leadville.1')).toBe(0)
+        expect(mineScore(board, {}, 'leadville')).toBe(0)
     })
 
     it('is the claim’s value with one railroad in its district', () => {
-        expect(mineScore(board, { 'hex.4.0': ['railroad.red'] }, 'claim.leadville.1')).toBe(2)
-        expect(mineScore(board, { 'hex.4.1': ['railroad.red'] }, 'claim.aspen.3')).toBe(3)
+        expect(mineScore(board, { 'hex.4.0': ['railroad.red'] }, 'leadville')).toBe(2)
+        expect(mineScore(board, { 'hex.4.1': ['railroad.red'] }, 'aspen')).toBe(3)
     })
 
     it('is double the value with two or three railroads in its district', () => {
         expect(
-            mineScore(board, { 'hex.4.0': ['railroad.red', 'railroad.blue'] }, 'claim.leadville.1')
+            mineScore(board, { 'hex.4.0': ['railroad.red', 'railroad.blue'] }, 'leadville')
         ).toBe(4)
         expect(
             mineScore(
                 board,
                 { 'hex.4.0': ['railroad.red', 'railroad.blue', 'railroad.green'] },
-                'claim.leadville.1'
+                'leadville'
             )
         ).toBe(4)
     })
@@ -68,29 +64,29 @@ describe('a mine’s score (score mining VP)', () => {
         }
         const leadville = board.districtHexId('leadville')
         const alone = trackWith({}, { hexId: leadville, railroadId: large.id })
-        expect(mineScore(board, alone, 'claim.leadville.2')).toBe(2)
+        expect(mineScore(board, alone, 'leadville')).toBe(2)
         const withRed = trackWith(alone, { hexId: leadville, railroadId: 'railroad.red' })
-        expect(mineScore(board, withRed, 'claim.leadville.2')).toBe(4)
+        expect(mineScore(board, withRed, 'leadville')).toBe(4)
     })
 
     it('counts only its own district’s hex', () => {
-        expect(mineScore(board, { 'hex.4.1': ['railroad.red'] }, 'claim.leadville.1')).toBe(0)
+        expect(mineScore(board, { 'hex.4.1': ['railroad.red'] }, 'leadville')).toBe(0)
     })
 })
 
 describe('scoring marks', () => {
     it('mark each mine that scores this round and clear the rest, empty positions kept', () => {
         const before: MineTrackPosition[] = [
-            mine('claim.leadville.1', 'dana', false),
-            mine('claim.aspen.1', 'rhys', true),
+            mine('leadville', 'dana', false),
+            mine('aspen', 'rhys', true),
             null,
-            mine('claim.leadville.2', 'ann', false)
+            mine('leadville', 'ann', false)
         ]
         expect(withScoringMarks(board, { 'hex.4.0': ['railroad.red'] }, before)).toEqual([
-            mine('claim.leadville.1', 'dana', true),
-            mine('claim.aspen.1', 'rhys', false),
+            mine('leadville', 'dana', true),
+            mine('aspen', 'rhys', false),
             null,
-            mine('claim.leadville.2', 'ann', true)
+            mine('leadville', 'ann', true)
         ])
     })
 })
@@ -113,9 +109,9 @@ describe('closing (close mines: the rulebook’s three examples)', () => {
 
     it('closes every mine when the track holds fewer than must close, skipping empty positions', () => {
         const mineTrack: MineTrackPosition[] = [
-            mine('claim.leadville.1', 'dana', false),
+            mine('leadville', 'dana', false),
             null,
-            mine('claim.aspen.1', 'rhys', true),
+            mine('aspen', 'rhys', true),
             null,
             null,
             null,
@@ -150,12 +146,12 @@ describe('after closing', () => {
         const mineTrack = trackScoring(9, 3, [2, 3, 5, 6, 7, 8])
         const after = mineTrackAfterClosing(mineTrack, closingPositions(mineTrack, 3))
         expect(after).toEqual([
-            mine('claim.leadville.1', 'dana'),
-            mine('claim.leadville.4', 'dana'),
-            mine('claim.leadville.6', 'ann'),
-            mine('claim.leadville.7', 'dana'),
-            mine('claim.leadville.8', 'rhys'),
-            mine('claim.leadville.9', 'ann'),
+            mine('leadville', 'dana'),
+            mine('leadville', 'dana'),
+            mine('leadville', 'ann'),
+            mine('leadville', 'dana'),
+            mine('leadville', 'rhys'),
+            mine('leadville', 'ann'),
             null,
             null,
             null
@@ -173,11 +169,11 @@ describe('after closing', () => {
 describe('Big Bonus payees (build railroad track: building to a mine district)', () => {
     it('are the players with a mine of the district on the track, each once however many they have', () => {
         const mineTrack: MineTrackPosition[] = [
-            mine('claim.aspen.2', 'rhys'),
-            mine('claim.leadville.1', 'dana'),
+            mine('aspen', 'rhys'),
+            mine('leadville', 'dana'),
             null,
-            mine('claim.aspen.5', 'ann'),
-            mine('claim.aspen.6', 'rhys')
+            mine('aspen', 'ann'),
+            mine('aspen', 'rhys')
         ]
         expect(bigBonusPayees(mineTrack, 'aspen')).toEqual(['rhys', 'ann'])
         expect(bigBonusPayees(mineTrack, 'leadville')).toEqual(['dana'])
