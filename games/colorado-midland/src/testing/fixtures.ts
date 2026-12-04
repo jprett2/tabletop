@@ -1,7 +1,27 @@
-import { GameEngine, PlayerStatus, type Game } from '@tabletop/common'
+import {
+    ActionSource,
+    GameEngine,
+    PlayerStatus,
+    assertExists,
+    type Game,
+    type GameAction
+} from '@tabletop/common'
+import { CLAIMS, type ClaimId } from '../data/claims.js'
+import type { DistrictId } from '../data/coloradoMap.js'
+import type { PlayerCount } from '../data/playerCounts.js'
+import type { RailroadId } from '../data/railroads.js'
 import { Definition } from '../definition/definition.js'
 import { ColoradoMidlandRuntime } from '../definition/runtime.js'
-import { HydratedColoradoMidlandGameState } from '../model/gameState.js'
+import { MachineState } from '../definition/states.js'
+import {
+    HydratedColoradoMidlandGameState,
+    type BuildingTurn,
+    type ColoradoMidlandGameState,
+    type MineOnTrack,
+    type MineTrackPosition,
+    type StartedRailroad,
+    type Track
+} from '../model/gameState.js'
 
 export const engine = new GameEngine(ColoradoMidlandRuntime)
 export const masterSeed = '0123456789abcdef0123456789abcdef'
@@ -46,4 +66,123 @@ export function freshState(playerCount = 4): HydratedColoradoMidlandGameState {
         startingPositions: { playerIds: seatIds(playerCount) }
     })
     return new HydratedColoradoMidlandGameState(initialState)
+}
+
+export function claimsOf(districtId: DistrictId): ClaimId[] {
+    return CLAIMS.filter((claim) => claim.districtId === districtId).map((claim) => claim.id)
+}
+
+export function mine(claimId: ClaimId, playerId: string): MineOnTrack {
+    return { claimId, playerId, scored: false }
+}
+
+export function railroad(id: RailroadId, ...takenOver: RailroadId[]): StartedRailroad {
+    return { id, groups: [id, ...takenOver] }
+}
+
+// Districts with no hex on the fixture map, so their mines pay no Big Bonus there.
+const FILLER_DISTRICTS: readonly DistrictId[] = ['crested-butte', 'cripple-creek', 'ouray']
+
+// A full Mine Track of filler mines, owned seat by seat from the first in turn order.
+export function fillerMineTrack(turnOrder: readonly string[]): MineOnTrack[] {
+    const claims = FILLER_DISTRICTS.flatMap(claimsOf)
+    return Array.from({ length: 3 * turnOrder.length }, (_, index) =>
+        mine(claims[index], turnOrder[index % turnOrder.length])
+    )
+}
+
+export type StateRecipe = {
+    playerCount?: PlayerCount
+    // ChoosingAction when absent.
+    machineState?: MachineState
+    // The first in turn order when absent.
+    turnPlayerId?: string
+    track?: Track
+    railroads?: StartedRailroad[]
+    declinedTakeover?: RailroadId[]
+    // A full track of filler mines when absent.
+    mineTrack?: MineTrackPosition[]
+    // The deal less the claims on the Mine Track for any seat not named.
+    holdings?: Record<string, ClaimId[]>
+    vp?: Record<string, number>
+    building?: BuildingTurn
+}
+
+export function stateAt(recipe: StateRecipe = {}): HydratedColoradoMidlandGameState {
+    const state = freshState(recipe.playerCount ?? 4)
+    const turnOrder = state.turnManager.turnOrder
+    const turnPlayerId = recipe.turnPlayerId ?? turnOrder[0]
+    assertExists(turnPlayerId, 'A fixture needs players')
+
+    state.machineState = recipe.machineState ?? MachineState.ChoosingAction
+    // Replace the turn setup opened, so the recipe's player holds the only open turn.
+    state.turnManager.series = []
+    state.turnManager.startTurn(turnPlayerId, state.actionCount)
+    state.activePlayerIds = [turnPlayerId]
+
+    state.track = structuredClone(recipe.track ?? {})
+    state.railroads = structuredClone(recipe.railroads ?? [])
+    state.declinedTakeover = [...(recipe.declinedTakeover ?? [])]
+    state.mineTrack = structuredClone(recipe.mineTrack ?? fillerMineTrack(turnOrder))
+    const onTrack = new Set(state.mineTrack.flatMap((position) => position?.claimId ?? []))
+    for (const player of state.players) {
+        player.holdings = [
+            ...(recipe.holdings?.[player.playerId] ??
+                player.holdings.filter((claimId) => !onTrack.has(claimId)))
+        ]
+        player.vp = recipe.vp?.[player.playerId] ?? 0
+    }
+    if (recipe.building) {
+        state.building = { ...recipe.building }
+    }
+    return new HydratedColoradoMidlandGameState(state.dehydrate())
+}
+
+export type ActionRun = {
+    before: ColoradoMidlandGameState
+    after: ColoradoMidlandGameState
+    processed: GameAction[]
+}
+
+// Runs one user action and its whole cascade through the engine.
+export function runAction(
+    state: HydratedColoradoMidlandGameState,
+    fields: Omit<GameAction, 'id' | 'gameId' | 'source'> & Record<string, unknown>
+): ActionRun {
+    const before = state.dehydrate()
+    const action = {
+        id: `a${before.actionCount}`,
+        gameId: before.gameId,
+        source: ActionSource.User,
+        ...fields
+    }
+    const result = engine.executeCanonicalAction({
+        game: createGame(state.players.length),
+        state: before,
+        action
+    })
+    return { before, after: result.updatedState, processed: result.processedActions }
+}
+
+export function undoRun(run: ActionRun): ColoradoMidlandGameState {
+    return run.processed
+        .toReversed()
+        .reduce((state, action) => engine.undoProcessedAction({ state, action }), run.after)
+}
+
+// What a processed action recorded of its result.
+export function metadataOf(action: GameAction): unknown {
+    return 'metadata' in action ? action.metadata : undefined
+}
+
+export function hydrated(state: ColoradoMidlandGameState): HydratedColoradoMidlandGameState {
+    return new HydratedColoradoMidlandGameState(structuredClone(state))
+}
+
+export function validActions(state: HydratedColoradoMidlandGameState, playerId: string): string[] {
+    return engine.getValidActionTypesForPlayer(
+        createGame(state.players.length),
+        state.dehydrate(),
+        playerId
+    )
 }

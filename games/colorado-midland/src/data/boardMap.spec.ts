@@ -54,7 +54,12 @@ describe('BoardMap on the fixture map', () => {
         expect(board.districtIn('hex.0.0')).toBeUndefined()
         expect(board.cityHexId('denver')).toBe('hex.0.0')
         expect(board.districtHexId('leadville')).toBe('hex.4.0')
-        expect(() => board.cityHexId('trinidad')).toThrow(/trinidad/)
+        expect(board.cityHexId('trinidad')).toBe('hex.2.3')
+        const withoutTrinidad = new BoardMap({
+            ...FIXTURE_MAP,
+            hexes: FIXTURE_MAP.hexes.filter((hex) => hex.id !== 'hex.2.3')
+        })
+        expect(() => withoutTrinidad.cityHexId('trinidad')).toThrow(/trinidad/)
         expect(() => board.districtHexId('ouray')).toThrow(/ouray/)
     })
 
