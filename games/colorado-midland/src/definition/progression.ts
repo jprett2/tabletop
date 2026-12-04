@@ -4,8 +4,7 @@ import { coloradoBoard, DISTRICT_IDS } from '../data/coloradoMap.js'
 import { END_VP_THRESHOLD } from '../data/endConditions.js'
 import { CLAIMS_DEALT, isPlayerCount } from '../data/playerCounts.js'
 import type { ColoradoMidlandGameState } from '../model/gameState.js'
-import { endTriggersAtRoundEnd } from '../rules/endOfGame.js'
-import { railroadsIn } from '../rules/track.js'
+import { districtsReached, endTriggersAtRoundEnd } from '../rules/endOfGame.js'
 
 type Measure = { fraction: number; label: string }
 
@@ -19,10 +18,8 @@ export class ColoradoMidlandProgression implements GameProgression<ColoradoMidla
         if (endTriggersAtRoundEnd(board, state).length > 0) {
             return { fraction: 1, label: `${round} · last round`, final: true }
         }
-        const reached = DISTRICT_IDS.filter(
-            (districtId) => railroadsIn(state.track, board.districtHexId(districtId)).length > 0
-        ).length
-        const nearest = [topVp(state), fewestClaims(state), districtsReached(reached)].reduce(
+        const reached = districtsReached(board, state.track).length
+        const nearest = [topVp(state), fewestClaims(state), districtsOfTen(reached)].reduce(
             (near, measure) => (measure.fraction > near.fraction ? measure : near)
         )
         return { fraction: nearest.fraction, label: `${round} · ${nearest.label}` }
@@ -45,7 +42,7 @@ function fewestClaims(state: ColoradoMidlandGameState): Measure {
     }
 }
 
-function districtsReached(reached: number): Measure {
+function districtsOfTen(reached: number): Measure {
     return {
         fraction: reached / DISTRICT_IDS.length,
         label: `${reached} of ${DISTRICT_IDS.length} districts reached`

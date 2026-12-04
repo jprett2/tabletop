@@ -1,3 +1,4 @@
+import { reportGameProgress } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
 import { ColoradoMidlandGameStateValidator } from '../model/gameState.js'
 import { createGame, freshState } from '../testing/fixtures.js'
@@ -29,6 +30,13 @@ describe('the game definition', () => {
         expect(ColoradoMidlandRuntime.scoring).toBeInstanceOf(ColoradoMidlandScoring)
         expect(ColoradoMidlandRuntime.progression).toBeInstanceOf(ColoradoMidlandProgression)
         expect(ColoradoMidlandRuntime.exploration).toBeInstanceOf(ColoradoMidlandGameExploration)
+    })
+
+    it('reports progress on the game’s own board, whose hexes are not yet transcribed', () => {
+        expect(reportGameProgress(ColoradoMidlandRuntime, freshState(3).dehydrate())).toEqual({
+            fraction: 0,
+            label: 'Round 1 · 0 of 60 VP'
+        })
     })
 
     it('registers no visibility, as nothing a player sees is hidden', () => {

@@ -1,6 +1,6 @@
 import type { BoardMap } from '../data/boardMap.js'
 import { totalClaims } from '../data/claims.js'
-import { DISTRICT_IDS } from '../data/coloradoMap.js'
+import { DISTRICT_IDS, type DistrictId } from '../data/coloradoMap.js'
 import { END_VP_THRESHOLD } from '../data/endConditions.js'
 import {
     END_TRIGGERS,
@@ -13,11 +13,17 @@ import { railroadsIn } from './track.js'
 // What the end check reads at the end of a round.
 export type EndCheckPosition = Pick<ColoradoMidlandGameState, 'players' | 'track' | 'endTriggers'>
 
+// The mine districts whose hex on the board holds at least one railroad, in board order.
+export function districtsReached(board: BoardMap, track: Track): DistrictId[] {
+    return board.hexes.flatMap((hex) =>
+        hex.terrain === 'district' && railroadsIn(track, hex.id).length > 0 ? [hex.districtId] : []
+    )
+}
+
 // Every mine district hex holds at least one railroad.
 export function everyDistrictReached(board: BoardMap, track: Track): boolean {
-    return DISTRICT_IDS.every(
-        (districtId) => railroadsIn(track, board.districtHexId(districtId)).length > 0
-    )
+    const reached = districtsReached(board, track)
+    return DISTRICT_IDS.every((districtId) => reached.includes(districtId))
 }
 
 // Check for End of Game, at the end of a round only: a player at 60 or more victory points

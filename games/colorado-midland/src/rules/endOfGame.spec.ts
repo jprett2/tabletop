@@ -5,7 +5,7 @@ import { DISTRICT_IDS } from '../data/coloradoMap.js'
 import { hexIdAt } from '../data/hexes.js'
 import type { Track } from '../model/gameState.js'
 import { freshState } from '../testing/fixtures.js'
-import { endTriggersAtRoundEnd, everyDistrictReached } from './endOfGame.js'
+import { districtsReached, endTriggersAtRoundEnd, everyDistrictReached } from './endOfGame.js'
 
 // One hex for each of the ten districts, in a row.
 const DISTRICTS_MAP: MapDefinition = {
@@ -71,6 +71,22 @@ describe('the end check at the end of a round', () => {
         expect(everyDistrictReached(board, everyDistrict)).toBe(true)
         state.track = everyDistrict
         expect(endTriggersAtRoundEnd(board, state)).toEqual(['every-district-reached'])
+    })
+
+    it('reads the districts reached from the board’s district hexes holding a railroad', () => {
+        const track: Track = {
+            [hexIdAt({ q: 4, r: 0 })]: ['railroad.blue'],
+            [hexIdAt({ q: 0, r: 0 })]: ['railroad.red', 'railroad.blue']
+        }
+        expect(districtsReached(board, track)).toEqual([DISTRICT_IDS[0], DISTRICT_IDS[4]])
+        expect(districtsReached(board, {})).toEqual([])
+    })
+
+    it('finds no district reached on a board that has no district hexes yet', () => {
+        const unmapped = new BoardMap({ ...DISTRICTS_MAP, hexes: [] })
+        expect(districtsReached(unmapped, {})).toEqual([])
+        expect(everyDistrictReached(unmapped, {})).toBe(false)
+        expect(endTriggersAtRoundEnd(unmapped, midRound())).toEqual([])
     })
 
     it('lists every condition met, in a fixed order', () => {
