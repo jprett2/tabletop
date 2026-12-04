@@ -1,0 +1,33 @@
+import type { BoardMap } from '../data/boardMap.js'
+import { DISTRICT_IDS } from '../data/coloradoMap.js'
+import { END_VP_THRESHOLD } from '../data/endConditions.js'
+import {
+    END_TRIGGERS,
+    type ColoradoMidlandGameState,
+    type EndTrigger,
+    type Track
+} from '../model/gameState.js'
+import { railroadsIn } from './track.js'
+
+// What the end check reads at the end of a round.
+export type EndCheckPosition = Pick<ColoradoMidlandGameState, 'players' | 'track' | 'endTriggers'>
+
+// Every mine district hex holds at least one railroad.
+export function everyDistrictReached(board: BoardMap, track: Track): boolean {
+    return DISTRICT_IDS.every(
+        (districtId) => railroadsIn(track, board.districtHexId(districtId)).length > 0
+    )
+}
+
+// Check for End of Game, at the end of a round only: a player at 60 or more victory points
+// (rules-interpretations: Sixty VP), a player with empty Holdings, a Build this round that could not
+// spend all its points (recorded when the Build ended), or every district reached.
+export function endTriggersAtRoundEnd(board: BoardMap, position: EndCheckPosition): EndTrigger[] {
+    const met: Record<EndTrigger, boolean> = {
+        'sixty-vp': position.players.some((player) => player.vp >= END_VP_THRESHOLD),
+        'empty-holdings': position.players.some((player) => player.holdings.length === 0),
+        'could-not-spend': position.endTriggers.includes('could-not-spend'),
+        'every-district-reached': everyDistrictReached(board, position.track)
+    }
+    return END_TRIGGERS.filter((trigger) => met[trigger])
+}

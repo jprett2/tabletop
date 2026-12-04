@@ -47,6 +47,10 @@ export const MineOnTrack = Type.Object({
 export type MineTrackPosition = Type.Static<typeof MineTrackPosition>
 export const MineTrackPosition = Type.Union([MineOnTrack, Type.Null()])
 
+export function emptyMineTrack(length: number): MineTrackPosition[] {
+    return Array.from({ length }, (): MineTrackPosition => null)
+}
+
 export const END_TRIGGERS = [
     'sixty-vp',
     'empty-holdings',

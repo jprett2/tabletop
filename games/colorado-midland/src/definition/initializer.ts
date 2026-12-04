@@ -15,6 +15,7 @@ import {
 import { isPlayerCount, MINE_TRACK_LENGTH } from '../data/playerCounts.js'
 import {
     CURRENT_COLORADO_MIDLAND_REVISION,
+    emptyMineTrack,
     HydratedColoradoMidlandGameState,
     type ColoradoMidlandGameState
 } from '../model/gameState.js'
@@ -70,7 +71,7 @@ export class ColoradoMidlandGameInitializer
             track: {},
             railroads: [],
             declinedTakeover: [],
-            mineTrack: Array(MINE_TRACK_LENGTH[playerCount]).fill(null),
+            mineTrack: emptyMineTrack(MINE_TRACK_LENGTH[playerCount]),
             replacementOrder: [],
             setAside: [],
             discards: [],
