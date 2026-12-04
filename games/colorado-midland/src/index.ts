@@ -1,3 +1,4 @@
+export * from './data/hexes.js'
 export * from './data/railroads.js'
 export * from './data/coloradoMap.js'
 export * from './data/claims.js'

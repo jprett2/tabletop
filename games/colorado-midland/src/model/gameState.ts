@@ -2,26 +2,107 @@ import {
     GameResult,
     GameState,
     HydratableGameState,
+    HydratedRoundManager,
     HydratedTurnManager,
-    PrngState
+    PrngState,
+    RoundManager
 } from '@tabletop/common'
-import { ColoradoMidlandPlayerState, HydratedColoradoMidlandPlayerState } from './playerState.js'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
+import { ClaimId } from '../data/claims.js'
+import { HexId } from '../data/hexes.js'
+import { isPlayerCount, MINE_TRACK_LENGTH } from '../data/playerCounts.js'
+import { MAX_COLOUR_GROUPS_PER_RAILROAD, RailroadId } from '../data/railroads.js'
+import { BUILD_POINTS } from '../data/terrain.js'
 import { MachineState } from '../definition/states.js'
+import { ColoradoMidlandPlayerState, HydratedColoradoMidlandPlayerState } from './playerState.js'
 
+// A state from a later revision than this code knows is refused.
 export const CURRENT_COLORADO_MIDLAND_REVISION = 1
 
+// The railroads with a cube in each hex, in placement order; a large railroad is one entry.
+export type Track = Type.Static<typeof Track>
+export const Track = Type.Record(HexId, Type.Array(RailroadId, { minItems: 1, uniqueItems: true }))
+
+// A started railroad and the colour groups it holds, the one it started with first.
+export type StartedRailroad = Type.Static<typeof StartedRailroad>
+export const StartedRailroad = Type.Object({
+    id: RailroadId,
+    groups: Type.Array(RailroadId, {
+        minItems: 1,
+        maxItems: MAX_COLOUR_GROUPS_PER_RAILROAD,
+        uniqueItems: true
+    })
+})
+
+// A mine on the Mine Track; `scored` marks it as scoring this round, for the closing step.
+export type MineOnTrack = Type.Static<typeof MineOnTrack>
+export const MineOnTrack = Type.Object({
+    claimId: ClaimId,
+    playerId: Type.String(),
+    scored: Type.Boolean()
+})
+
+// Position 1 first; an empty position is null.
+export type MineTrackPosition = Type.Static<typeof MineTrackPosition>
+export const MineTrackPosition = Type.Union([MineOnTrack, Type.Null()])
+
+export const END_TRIGGERS = [
+    'sixty-vp',
+    'empty-holdings',
+    'could-not-spend',
+    'every-district-reached'
+] as const
+
+export const EndTrigger = Type.Enum(END_TRIGGERS)
+export type EndTrigger = Type.Static<typeof EndTrigger>
+
+export type BuildingTurn = Type.Static<typeof BuildingTurn>
+export const BuildingTurn = Type.Object({
+    pointsLeft: Type.Integer({ minimum: 0, maximum: BUILD_POINTS })
+})
+
+function railroadsNamedByFirstGroup(railroads: readonly StartedRailroad[]): boolean {
+    return railroads.every((railroad) => railroad.groups[0] === railroad.id)
+}
+
+function mineTrackFitsPlayerCount(playerCount: number, mineTrack: readonly unknown[]): boolean {
+    return isPlayerCount(playerCount) && mineTrack.length === MINE_TRACK_LENGTH[playerCount]
+}
+
 export type ColoradoMidlandGameState = Type.Static<typeof ColoradoMidlandGameState>
-export const ColoradoMidlandGameState = Type.Evaluate(
-    Type.Intersect([
-        Type.Omit(GameState, ['players', 'machineState']),
-        Type.Object({
-            players: Type.Array(ColoradoMidlandPlayerState),
-            machineState: Type.Enum(MachineState),
-            coloradoMidlandRevision: Type.Number()
-        })
-    ])
+export const ColoradoMidlandGameState = Type.Refine(
+    Type.Refine(
+        Type.Evaluate(
+            Type.Intersect([
+                Type.Omit(GameState, ['players', 'machineState']),
+                Type.Object({
+                    players: Type.Array(ColoradoMidlandPlayerState),
+                    machineState: Type.Enum(MachineState),
+                    coloradoMidlandRevision: Type.Integer({
+                        minimum: 1,
+                        maximum: CURRENT_COLORADO_MIDLAND_REVISION
+                    }),
+                    roundManager: RoundManager,
+                    track: Track,
+                    railroads: Type.Array(StartedRailroad),
+                    // Railroads whose takeover of another colour group was declined; declining is final.
+                    declinedTakeover: Type.Array(RailroadId, { uniqueItems: true }),
+                    mineTrack: Type.Array(MineTrackPosition),
+                    replacementOrder: Type.Array(Type.String()),
+                    setAside: Type.Array(ClaimId, { uniqueItems: true }),
+                    discards: Type.Array(ClaimId, { uniqueItems: true }),
+                    building: Type.Optional(BuildingTurn),
+                    // The end conditions met this round, checked when the round ends.
+                    endTriggers: Type.Array(EndTrigger, { uniqueItems: true })
+                })
+            ])
+        ),
+        (state) => railroadsNamedByFirstGroup(state.railroads),
+        'a railroad is named by the first colour group it holds'
+    ),
+    (state) => mineTrackFitsPlayerCount(state.players.length, state.mineTrack),
+    'the Mine Track has three positions per player'
 )
 
 export const ColoradoMidlandGameStateValidator = Compile(ColoradoMidlandGameState)
@@ -39,13 +120,23 @@ export class HydratedColoradoMidlandGameState
     declare players: HydratedColoradoMidlandPlayerState[]
     declare turnManager: HydratedTurnManager
     declare machineState: MachineState
-    declare coloradoMidlandRevision: number
     declare result?: GameResult
     declare winningPlayerIds: string[]
+    declare coloradoMidlandRevision: number
+    declare roundManager: HydratedRoundManager
+    declare track: Track
+    declare railroads: StartedRailroad[]
+    declare declinedTakeover: RailroadId[]
+    declare mineTrack: MineTrackPosition[]
+    declare replacementOrder: string[]
+    declare setAside: ClaimId[]
+    declare discards: ClaimId[]
+    declare building?: BuildingTurn
+    declare endTriggers: EndTrigger[]
 
     constructor(data: ColoradoMidlandGameState) {
         super(data, ColoradoMidlandGameStateValidator)
-
         this.players = data.players.map((player) => new HydratedColoradoMidlandPlayerState(player))
+        this.roundManager = new HydratedRoundManager(data.roundManager)
     }
 }
