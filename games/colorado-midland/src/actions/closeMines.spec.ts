@@ -18,6 +18,7 @@ import {
     validActions,
     type ActionRun
 } from '../testing/fixtures.js'
+import { placedMine } from '../testing/placedMine.js'
 
 vi.mock('../data/coloradoMap.js', async (importOriginal) =>
     (await import('../testing/fixtureMap.js')).withFixtureBoard(await importOriginal())
@@ -127,10 +128,10 @@ describe('closing mines (Close Mines; rules-interpretations: Closing)', () => {
             ]
         })
         const after = refillAll(run)
-        const before = trackScoring(5, [])
+        const before = hydrated(run.before).mineTrack
         expect(after.mineTrack).toEqual([
             ...before.slice(5),
-            ...seatIds(5).map((playerId) => mine('creede', playerId))
+            ...seatIds(5).map((playerId) => placedMine('creede', playerId))
         ])
         expect(minesPerPlayer(after)).toEqual({ dana: 3, rhys: 3, ann: 3, tovah: 3, imre: 3 })
     })
@@ -155,10 +156,10 @@ describe('closing mines (Close Mines; rules-interpretations: Closing)', () => {
         expect(closed.discards).toEqual({ leadville: 3, silverton: 1 })
         const after = refillAll(run)
         expect(after.mineTrack.slice(8)).toEqual([
-            mine('creede', 'tovah'),
-            mine('creede', 'rhys'),
-            mine('creede', 'ann'),
-            mine('creede', 'dana')
+            placedMine('creede', 'tovah'),
+            placedMine('creede', 'rhys'),
+            placedMine('creede', 'ann'),
+            placedMine('creede', 'dana')
         ])
         expect(minesPerPlayer(after)).toEqual({ dana: 3, rhys: 3, ann: 3, tovah: 3 })
     })
@@ -174,8 +175,8 @@ describe('closing mines (Close Mines; rules-interpretations: Closing)', () => {
             ]
         })
         const after = refillAll(run)
-        const before = trackScoring(3, [2, 3, 5, 6, 7, 8])
-        // The remaining mines move up, their scoring marks gone with the round.
+        const before = hydrated(run.before).mineTrack
+        // The remaining mines move up under their own ids, their scoring marks gone with the round.
         expect(after.mineTrack.slice(0, 6)).toEqual(
             [0, 3, 5, 6, 7, 8].map((index) => before[index])
         )
@@ -205,9 +206,9 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         state = hydrated(place(state, 'rhys', 'aspen').after)
         expect(refillTurn(state)).toBeUndefined()
         expect(state.mineTrack.slice(6)).toEqual([
-            mine('creede', 'rhys'),
-            mine('aspen', 'ann'),
-            mine('aspen', 'rhys')
+            placedMine('creede', 'rhys'),
+            placedMine('aspen', 'ann'),
+            placedMine('aspen', 'rhys')
         ])
     })
 
@@ -242,9 +243,9 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         state = hydrated(place(state, 'rhys', 'aspen').after)
         expect(refillTurn(state)).toBeUndefined()
         expect(state.mineTrack.slice(6)).toEqual([
-            mine('creede', 'rhys'),
+            placedMine('creede', 'rhys'),
             null,
-            mine('aspen', 'rhys')
+            placedMine('aspen', 'rhys')
         ])
     })
 
@@ -254,7 +255,7 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         expect(autoPlaced?.type).toBe(ActionType.PlaceClaim)
         expect(autoPlaced?.source).toBe(ActionSource.System)
         let state = hydrated(run.after)
-        expect(state.mineTrack[6]).toEqual(mine('creede', 'rhys'))
+        expect(state.mineTrack[6]).toEqual(placedMine('creede', 'rhys'))
         expect(refillTurn(state)).toBe('ann')
         const annPlaces = place(state, 'ann', 'aspen')
         expect(
@@ -265,9 +266,9 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         ])
         state = hydrated(annPlaces.after)
         expect(state.mineTrack.slice(6)).toEqual([
-            mine('creede', 'rhys'),
-            mine('aspen', 'ann'),
-            mine('creede', 'rhys')
+            placedMine('creede', 'rhys'),
+            placedMine('aspen', 'ann'),
+            placedMine('creede', 'rhys')
         ])
         expect(claimCount(state.getPlayerState('rhys').holdings, 'creede')).toBe(0)
     })

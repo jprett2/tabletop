@@ -5,7 +5,7 @@ import { claimCount, withClaims } from '../data/claims.js'
 import { DistrictId } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
-import { emptyPositions, nextRefill } from '../rules/mines.js'
+import { emptyPositions, newMine, nextRefill } from '../rules/mines.js'
 import { ActionRound, roundNumber } from '../rules/round.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
 
@@ -81,11 +81,7 @@ export class HydratedPlaceClaim extends HydratableAction<typeof PlaceClaim> impl
         assertExists(position, 'The Mine Track has no position to fill')
         const player = state.getPlayerState(this.playerId)
         player.holdings = withClaims(player.holdings, this.districtId, -1)
-        state.mineTrack[position] = {
-            districtId: this.districtId,
-            playerId: this.playerId,
-            scored: false
-        }
+        state.mineTrack[position] = newMine(state, this.districtId, this.playerId)
         this.metadata = { round: roundNumber(state), position }
     }
 }

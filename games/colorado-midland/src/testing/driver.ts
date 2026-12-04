@@ -111,14 +111,14 @@ export class TestDriver {
     }
 
     private shutDown(state: HydratedColoradoMidlandGameState, playerId: string): UserInput {
-        const ownMines = state.mineTrack.flatMap((mine, position) =>
-            mine?.playerId === playerId ? [position] : []
+        const ownMines = state.mineTrack.flatMap((mine) =>
+            mine?.playerId === playerId ? [mine.mineId] : []
         )
         const held = districtsHeld(state.getPlayerState(playerId).holdings)
         return {
             type: ActionType.ShutDownMine,
             playerId,
-            position: this.pick(ownMines),
+            mineId: this.pick(ownMines),
             ...(held.length === 0 ? {} : { replacementDistrictId: this.pick(held) })
         }
     }

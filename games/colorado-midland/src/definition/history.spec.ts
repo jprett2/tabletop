@@ -59,12 +59,13 @@ function setupAndActions(): Played {
             hexId: placement.hexId
         })
     }
-    const position = played.state.mineTrack.findIndex((mine) => mine?.playerId === 'ann')
+    const annsMine = played.state.mineTrack.find((mine) => mine?.playerId === 'ann')
+    assertExists(annsMine, 'Ann placed a claim in setup')
     const [replacementDistrictId] = districtsHeld(played.state.getPlayerState('ann').holdings)
     return play(played, {
         type: ActionType.ShutDownMine,
         playerId: 'ann',
-        position,
+        mineId: annsMine.mineId,
         replacementDistrictId
     })
 }

@@ -133,7 +133,7 @@ describe('a Build (Build Railroad Track: five points)', () => {
         expect(state.turnManager.currentTurn()?.playerId).toBe('rhys')
     })
 
-    it('ends by itself when no placement fits the point left, recording that it could not spend', () => {
+    it('ends by itself when no placement fits the points left, recording that it could not spend', () => {
         const pocket = stateAt(startedAt('railroad.red', COLORADO_SPRINGS))
         const { state, runs } = buildCosting(pocket, [4])
         const finish = runs[0].processed.at(-1)

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { BoardMap } from '../data/boardMap.js'
 import type { ClaimCounts } from '../data/claims.js'
-import type { DistrictId } from '../data/coloradoMap.js'
-import type { MineOnTrack, MineTrackPosition, StartedRailroad } from '../model/gameState.js'
+import type { MineTrackPosition, StartedRailroad } from '../model/gameState.js'
 import { FIXTURE_MAP } from '../testing/fixtureMap.js'
+import { mine } from '../testing/fixtures.js'
 import {
     bigBonusPayees,
     closingPositions,
@@ -19,10 +19,6 @@ import { trackWith } from './track.js'
 const board = new BoardMap(FIXTURE_MAP)
 
 const SEAT_IDS = ['dana', 'rhys', 'ann', 'tovah', 'imre']
-
-function mine(districtId: DistrictId, playerId: string, scored = false): MineOnTrack {
-    return { districtId, playerId, scored }
-}
 
 // A full track of Leadville mines, owners in seat order round the table, the listed positions
 // (counted from 1, as the board numbers them) marked as scoring.
@@ -78,17 +74,15 @@ describe('a mine’s score (score mining VP)', () => {
 
 describe('scoring marks', () => {
     it('mark each mine that scores this round and clear the rest, empty positions kept', () => {
-        const before: MineTrackPosition[] = [
-            mine('leadville', 'dana', false),
-            mine('aspen', 'rhys', true),
-            null,
-            mine('leadville', 'ann', false)
-        ]
+        const top = mine('leadville', 'dana', false)
+        const second = mine('aspen', 'rhys', true)
+        const fourth = mine('leadville', 'ann', false)
+        const before: MineTrackPosition[] = [top, second, null, fourth]
         expect(withScoringMarks(board, { 'hex.4.0': ['railroad.red'] }, before)).toEqual([
-            mine('leadville', 'dana', true),
-            mine('aspen', 'rhys', false),
+            { ...top, scored: true },
+            { ...second, scored: false },
             null,
-            mine('leadville', 'ann', true)
+            { ...fourth, scored: true }
         ])
     })
 })
@@ -191,19 +185,25 @@ describe('the next refill (Close Mines: refilling in Replacement Order)', () => 
 })
 
 describe('after closing', () => {
-    it('slides the remaining mines up, scoring marks cleared, with the empty positions at the bottom', () => {
+    it('slides the remaining mines up under their own ids, scoring marks cleared, with the empty positions at the bottom', () => {
         const mineTrack = trackScoring(9, 3, [2, 3, 5, 6, 7, 8])
         const after = mineTrackAfterClosing(mineTrack, closingPositions(mineTrack, 3))
         expect(after).toEqual([
-            mine('leadville', 'dana'),
-            mine('leadville', 'dana'),
-            mine('leadville', 'ann'),
-            mine('leadville', 'dana'),
-            mine('leadville', 'rhys'),
-            mine('leadville', 'ann'),
+            ...[0, 3, 5, 6, 7, 8].map((index) => ({ ...mineTrack[index], scored: false })),
             null,
             null,
             null
+        ])
+        expect(after.map((position) => position?.playerId)).toEqual([
+            'dana',
+            'dana',
+            'ann',
+            'dana',
+            'rhys',
+            'ann',
+            undefined,
+            undefined,
+            undefined
         ])
     })
 

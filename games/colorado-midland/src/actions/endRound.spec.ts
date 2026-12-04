@@ -6,7 +6,14 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState, Track } from '../model/gameState.js'
 import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
-import { hydrated, metadataOf, runAction, stateAt, type StateRecipe } from '../testing/fixtures.js'
+import {
+    hydrated,
+    metadataOf,
+    mine,
+    runAction,
+    stateAt,
+    type StateRecipe
+} from '../testing/fixtures.js'
 
 vi.mock('../data/coloradoMap.js', async (importOriginal) =>
     (await import('../testing/fixtureMap.js')).withFixtureBoard(await importOriginal())
@@ -29,12 +36,13 @@ function act(played: Played, fields: Parameters<typeof runAction>[1]): Played {
 // claim: an action that spends no build points and meets no end condition of itself.
 function shutDownTopMine(played: Played): Played {
     const playerId = turnPlayer(played.state)
-    const position = played.state.mineTrack.findIndex((mine) => mine?.playerId === playerId)
+    const top = played.state.mineTrack.find((position) => position?.playerId === playerId)
+    assertExists(top, `${playerId} has no mine on the track`)
     const [replacementDistrictId] = districtsHeld(played.state.getPlayerState(playerId).holdings)
     return act(played, {
         type: ActionType.ShutDownMine,
         playerId,
-        position,
+        mineId: top.mineId,
         ...(replacementDistrictId === undefined ? {} : { replacementDistrictId })
     })
 }
@@ -100,7 +108,7 @@ describe('the end check (Check for End of Game; rules-interpretations: End check
             track: { [FIXTURE_BOARD.districtHexId('aspen')]: ['railroad.purple'] },
             holdings: aspenEach(5)
         })
-        played.state.mineTrack[4] = { districtId: 'aspen', playerId: 'rhys', scored: false }
+        played.state.mineTrack[4] = mine('aspen', 'rhys')
         const ended = finishRound(played)
         expect(ended.state.getPlayerState('rhys').vp).toBeGreaterThanOrEqual(60)
         expect(metadataOf(ofType(ended, ActionType.EndGame))).toMatchObject({
@@ -110,7 +118,7 @@ describe('the end check (Check for End of Game; rules-interpretations: End check
 
     it('ends the game when a player has empty Holdings, but only once the round is over', () => {
         const midRound = shutDownTopMine(roundStart({ holdings: { ...aspenEach(3), dana: {} } }))
-        expect(midRound.state.endTriggers).toEqual(['empty-holdings'])
+        expect(midRound.state.getPlayerState('dana').holdings).toEqual({})
         expect(midRound.state.machineState).toBe(MachineState.ChoosingAction)
         const ended = finishRound(midRound)
         expect(metadataOf(ofType(ended, ActionType.EndGame))).toMatchObject({

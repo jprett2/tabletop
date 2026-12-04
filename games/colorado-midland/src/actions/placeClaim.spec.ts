@@ -10,13 +10,13 @@ import {
     freshState,
     hydrated,
     metadataOf,
-    mine,
     runAction,
     seatIds,
     stateAt,
     undoRun,
     validActions
 } from '../testing/fixtures.js'
+import { placedMine } from '../testing/placedMine.js'
 import { HydratedPlaceClaim } from './placeClaim.js'
 
 vi.mock('../data/coloradoMap.js', async (importOriginal) =>
@@ -77,10 +77,24 @@ describe('filling the Mine Track (Setup)', () => {
         const before = state.getPlayerState('dana').holdings
         const after = hydrated(run(state, 'dana', districtId).after)
         const holdings = after.getPlayerState('dana').holdings
-        expect(after.mineTrack[0]).toEqual(mine(districtId, 'dana'))
+        expect(after.mineTrack[0]).toEqual(placedMine(districtId, 'dana'))
         expect(after.mineTrack.slice(1).every((position) => position === null)).toBe(true)
         expect(claimCount(holdings, districtId)).toBe(claimCount(before, districtId) - 1)
         expect(totalClaims(holdings)).toBe(totalClaims(before) - 1)
+    })
+
+    it('gives each placed claim an id of its own from the public stream, the same each time from the same position (rules-interpretations: A mine named by its id)', () => {
+        const state = filling()
+        const first = hydrated(run(state, 'dana', firstHolding(state, 'dana')).after)
+        const again = hydrated(run(state, 'dana', firstHolding(state, 'dana')).after)
+        const second = hydrated(run(first, 'rhys', firstHolding(first, 'rhys')).after)
+        const [danasMine, rhyssMine] = second.mineTrack
+        assertExists(danasMine, 'Dana placed first')
+        assertExists(rhyssMine, 'Rhys placed second')
+        expect(danasMine.mineId).not.toBe(rhyssMine.mineId)
+        expect(first.mineTrack[0]?.mineId).toBe(danasMine.mineId)
+        expect(again.mineTrack[0]?.mineId).toBe(danasMine.mineId)
+        expect(first.prng.invocations).toBeGreaterThan(state.prng.invocations)
     })
 
     it('records the position the claim went to, counted from the top', () => {

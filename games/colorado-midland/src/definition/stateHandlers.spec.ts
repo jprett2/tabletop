@@ -17,7 +17,11 @@ const SUBMITTED: Record<ActionType, Record<string, unknown>> = {
     [ActionType.TakeOverGroup]: { playerId: 'dana', groupId: 'railroad.red' },
     [ActionType.DeclineTakeover]: { playerId: 'dana' },
     [ActionType.StartRailroad]: { playerId: 'dana', groupId: 'railroad.red', cityId: 'pueblo' },
-    [ActionType.ShutDownMine]: { playerId: 'dana', position: 0, replacementDistrictId: 'aspen' },
+    [ActionType.ShutDownMine]: {
+        playerId: 'dana',
+        mineId: 'mine-1',
+        replacementDistrictId: 'aspen'
+    },
     [ActionType.ScoreMines]: {},
     [ActionType.CloseMines]: {},
     [ActionType.EndRound]: {},

@@ -31,10 +31,10 @@ function midGameState(): HydratedColoradoMidlandGameState {
     ]
     state.declinedTakeover = ['railroad.red']
     state.mineTrack = [
-        { districtId: 'creede', playerId: 'ann', scored: true },
-        { districtId: 'ouray', playerId: 'dana', scored: false },
+        { mineId: 'mine-a', districtId: 'creede', playerId: 'ann', scored: true },
+        { mineId: 'mine-b', districtId: 'ouray', playerId: 'dana', scored: false },
         null,
-        { districtId: 'leadville', playerId: 'rhys', scored: false },
+        { mineId: 'mine-c', districtId: 'leadville', playerId: 'rhys', scored: false },
         null,
         null,
         null,
@@ -74,6 +74,24 @@ describe('state round trip', () => {
         expect(hydrated.roundManager.currentRound?.number).toBe(2)
         expect(hydrated.getPlayerState('ann').vp).toBe(22)
         expect(hydrated.turnManager.turnOrder).toEqual(['dana', 'rhys', 'ann'])
+    })
+
+    it('refuses a Mine Track with two mines under one id', () => {
+        const state = midGameState().dehydrate()
+        state.mineTrack[2] = {
+            mineId: 'mine-a',
+            districtId: 'aspen',
+            playerId: 'rhys',
+            scored: false
+        }
+        expect(ColoradoMidlandGameStateValidator.Check(state)).toBe(false)
+        state.mineTrack[2] = {
+            mineId: 'mine-d',
+            districtId: 'aspen',
+            playerId: 'rhys',
+            scored: false
+        }
+        expect(ColoradoMidlandGameStateValidator.Check(state)).toBe(true)
     })
 })
 

@@ -6,12 +6,23 @@ import { closuresPerRound, type PlayerCount } from '../data/playerCounts.js'
 import {
     emptyMineTrack,
     type ColoradoMidlandGameState,
+    type HydratedColoradoMidlandGameState,
     type MineOnTrack,
     type MineTrackPosition,
     type ReplacementBox,
     type Track
 } from '../model/gameState.js'
 import { railroadsIn } from './track.js'
+
+// A claim placed on the Mine Track becomes a mine with an id of its own, drawn from the public
+// stream so a game replays it identically (rules-interpretations: A mine named by its id).
+export function newMine(
+    state: HydratedColoradoMidlandGameState,
+    districtId: DistrictId,
+    playerId: string
+): MineOnTrack {
+    return { mineId: state.getPublicPrng().randId(), districtId, playerId, scored: false }
+}
 
 // Score Mining VP: nothing with no railroad in the district's hex, the claim's value with one,
 // double with two or three. A large railroad is one railroad
@@ -100,11 +111,11 @@ export function mineTrackAfterClosing(
 // (rules-interpretations: Shut down).
 export function mineTrackAfterShutDown(
     mineTrack: readonly MineTrackPosition[],
-    shutDown: number,
+    shutDownMineId: string,
     replacement: MineOnTrack | undefined
 ): MineTrackPosition[] {
-    const remaining = mineTrack.flatMap((position, index): MineOnTrack[] =>
-        position === null || index === shutDown ? [] : [position]
+    const remaining = mineTrack.flatMap((position): MineOnTrack[] =>
+        position === null || position.mineId === shutDownMineId ? [] : [position]
     )
     const placed = replacement === undefined ? remaining : [...remaining, replacement]
     return [...placed, ...emptyMineTrack(mineTrack.length - placed.length)]

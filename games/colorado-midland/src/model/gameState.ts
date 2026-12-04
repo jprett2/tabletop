@@ -37,9 +37,12 @@ export const StartedRailroad = Type.Object({
 })
 
 // A mine on the Mine Track: a claim of a district with its owner's cube; `scored` marks it as
-// scoring this round, for the closing step.
+// scoring this round, for the closing step. `mineId` is given when the claim is placed and kept
+// while the mine moves up the track, so an action names the mine itself
+// (rules-interpretations: A mine named by its id).
 export type MineOnTrack = Type.Static<typeof MineOnTrack>
 export const MineOnTrack = Type.Object({
+    mineId: Type.String({ minLength: 1 }),
     districtId: DistrictId,
     playerId: Type.String(),
     scored: Type.Boolean()
@@ -84,6 +87,11 @@ function mineTrackFitsPlayerCount(playerCount: number, mineTrack: readonly unkno
     return isPlayerCount(playerCount) && mineTrack.length === MINE_TRACK_LENGTH[playerCount]
 }
 
+function minesNamedOnce(mineTrack: readonly MineTrackPosition[]): boolean {
+    const mineIds = mineTrack.flatMap((position) => (position === null ? [] : [position.mineId]))
+    return new Set(mineIds).size === mineIds.length
+}
+
 export type ColoradoMidlandGameState = Type.Static<typeof ColoradoMidlandGameState>
 export const ColoradoMidlandGameState = Type.Refine(
     Type.Refine(
@@ -108,7 +116,8 @@ export const ColoradoMidlandGameState = Type.Refine(
                     setAside: ClaimCounts,
                     discards: ClaimCounts,
                     building: Type.Optional(BuildingTurn),
-                    // The end conditions met this round, checked when the round ends.
+                    // End conditions met during this round that the position at its end does not
+                    // show, checked when the round ends: a Build that could not spend its points.
                     endTriggers: Type.Array(EndTrigger, { uniqueItems: true })
                 })
             ])
@@ -116,8 +125,10 @@ export const ColoradoMidlandGameState = Type.Refine(
         (state) => railroadsNamedByFirstGroup(state.railroads),
         'a railroad is named by the first colour group it holds'
     ),
-    (state) => mineTrackFitsPlayerCount(state.players.length, state.mineTrack),
-    'the Mine Track has three positions per player'
+    (state) =>
+        mineTrackFitsPlayerCount(state.players.length, state.mineTrack) &&
+        minesNamedOnce(state.mineTrack),
+    'the Mine Track has three positions per player, each mine on it with an id of its own'
 )
 
 export const ColoradoMidlandGameStateValidator = Compile(ColoradoMidlandGameState)

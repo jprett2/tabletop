@@ -73,8 +73,12 @@ export function freshState(playerCount = 4): HydratedColoradoMidlandGameState {
     return new HydratedColoradoMidlandGameState(initialState)
 }
 
+let fixtureMines = 0
+
+// A mine with an id of its own, as every claim placed on the Mine Track has.
 export function mine(districtId: DistrictId, playerId: string, scored = false): MineOnTrack {
-    return { districtId, playerId, scored }
+    fixtureMines += 1
+    return { mineId: `mine-${fixtureMines}`, districtId, playerId, scored }
 }
 
 export function railroad(id: RailroadId, ...takenOver: RailroadId[]): StartedRailroad {

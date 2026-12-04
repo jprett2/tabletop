@@ -70,7 +70,7 @@ describe('scoring the mines (Score Mining VP; rules-interpretations: Scoring cou
         const state = endingRound()
         scoreMines(state)
         expect(state.getPlayerState('ann').vp).toBe(0)
-        expect(state.mineTrack[2]).toEqual(mine('silverton', 'ann', false))
+        expect(state.mineTrack[2]).toEqual({ ...MINES[2], scored: false })
     })
 
     it('scores the claim’s value with one railroad, and double with two', () => {
