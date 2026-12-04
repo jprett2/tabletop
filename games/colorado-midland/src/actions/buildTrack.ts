@@ -7,6 +7,7 @@ import { RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { isBuildingTurnOf } from '../rules/buildingTurn.js'
+import { bigBonusPayees } from '../rules/mines.js'
 import { placementTest, type PlacementRefusal } from '../rules/placement.js'
 import { trackWith } from '../rules/track.js'
 
@@ -18,7 +19,9 @@ export type BuildTrackVerdict =
 export type BuildTrackMetadata = Type.Static<typeof BuildTrackMetadata>
 export const BuildTrackMetadata = Type.Object({
     cost: Type.Integer({ minimum: 1 }),
-    pointsLeft: Type.Integer({ minimum: 0 })
+    pointsLeft: Type.Integer({ minimum: 0 }),
+    // The players the Big Bonus paid 1 VP each, in Mine Track order.
+    bigBonusPayees: Type.Array(Type.String())
 })
 
 export type BuildTrack = Type.Static<typeof BuildTrack>
@@ -76,6 +79,21 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         const pointsLeft = state.building.pointsLeft - verdict.cost
         state.track = trackWith(state.track, { hexId: this.hexId, railroadId: this.railroadId })
         state.building = { pointsLeft }
-        this.metadata = { cost: verdict.cost, pointsLeft }
+        const payees = this.payBigBonus(state)
+        this.metadata = { cost: verdict.cost, pointsLeft, bigBonusPayees: payees }
+    }
+
+    // Big Bonus: a cube in a mine district pays 1 VP to each player with a mine of that district on
+    // the Mine Track, once each, the builder included (rules-interpretations: Big Bonus).
+    private payBigBonus(state: HydratedColoradoMidlandGameState): string[] {
+        const districtId = coloradoBoard().districtIn(this.hexId)
+        if (districtId === undefined) {
+            return []
+        }
+        const payees = bigBonusPayees(state.mineTrack, districtId)
+        for (const playerId of payees) {
+            state.getPlayerState(playerId).vp += 1
+        }
+        return payees
     }
 }
