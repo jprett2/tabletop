@@ -190,9 +190,13 @@ describe('a Build (Build Railroad Track: five points)', () => {
 
     it('hands the round to its end after the last player’s Build', () => {
         const last = stateAt({ ...startedAt('railroad.purple'), turnPlayerId: 'tovah' })
-        const { state } = buildCosting(last, [1, 1, 1, 1, 1], 'tovah')
-        expect(state.machineState).toBe(MachineState.EndingRound)
-        expect(state.turnManager.currentTurn()).toBeUndefined()
+        const { state, runs } = buildCosting(last, [1, 1, 1, 1, 1], 'tovah')
+        expect(runs[4].processed.map((action) => action.type).slice(0, 3)).toEqual([
+            ActionType.BuildTrack,
+            ActionType.FinishBuild,
+            ActionType.ScoreMines
+        ])
+        expect(state.machineState).toBe(MachineState.ReplacingMines)
     })
 
     it('can be undone, the Build itself and a placement with the finish it carried', () => {

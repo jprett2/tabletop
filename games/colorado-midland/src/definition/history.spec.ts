@@ -25,7 +25,7 @@ function turnPlayer(state: HydratedColoradoMidlandGameState): string {
 }
 
 // Setup, then the first round's actions: Dana starts a railroad, Rhys builds it out, Ann shuts a
-// mine down and the mines score.
+// mine down, and the mines score and close.
 function setupAndActions(): Played {
     let played: Played = { state: freshState(3), processed: [] }
     played = play(played, {
@@ -81,7 +81,8 @@ describe('history numbering (every action records the round it was taken in)', (
                 ActionType.BuildTrack,
                 ActionType.FinishBuild,
                 ActionType.ShutDownMine,
-                ActionType.ScoreMines
+                ActionType.ScoreMines,
+                ActionType.CloseMines
             ])
         )
         for (const action of processed) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BoardMap } from '../data/boardMap.js'
+import type { ClaimCounts } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
 import type { MineOnTrack, MineTrackPosition, StartedRailroad } from '../model/gameState.js'
 import { FIXTURE_MAP } from '../testing/fixtureMap.js'
@@ -9,7 +10,8 @@ import {
     emptyPositions,
     mineScore,
     mineTrackAfterClosing,
-    replacementOrderOf,
+    nextRefill,
+    replacementBoxes,
     withScoringMarks
 } from './mines.js'
 import { trackWith } from './track.js'
@@ -126,18 +128,65 @@ describe('closing (close mines: the rulebook’s three examples)', () => {
 describe('the Replacement Order', () => {
     it('gives each closure’s owner the next box, in closing order, twice for two closures', () => {
         const mineTrack = trackScoring(12, 4, [4, 6, 7])
-        expect(replacementOrderOf(mineTrack, closingPositions(mineTrack, 4))).toEqual([
-            'tovah',
-            'rhys',
-            'ann',
-            'dana'
-        ])
+        const boxes = replacementBoxes(mineTrack, closingPositions(mineTrack, 4))
+        expect(boxes.map((box) => box.playerId)).toEqual(['tovah', 'rhys', 'ann', 'dana'])
         const twice = trackScoring(9, 3, [1, 4])
-        expect(replacementOrderOf(twice, closingPositions(twice, 3))).toEqual([
-            'dana',
-            'dana',
-            'rhys'
-        ])
+        expect(
+            replacementBoxes(twice, closingPositions(twice, 3)).map((box) => box.playerId)
+        ).toEqual(['dana', 'dana', 'rhys'])
+    })
+
+    it('fills the gap from its top: box by box, the positions below the remaining mines', () => {
+        const mineTrack = trackScoring(12, 4, [4, 6, 7])
+        expect(
+            replacementBoxes(mineTrack, closingPositions(mineTrack, 4)).map((box) => box.position)
+        ).toEqual([8, 9, 10, 11])
+        const gapped = [...trackScoring(8, 3, [2, 3]), null]
+        expect(
+            replacementBoxes(gapped, closingPositions(gapped, 3)).map((box) => box.position)
+        ).toEqual([5, 6, 7])
+    })
+})
+
+describe('the next refill (Close Mines: refilling in Replacement Order)', () => {
+    const remaining = trackScoring(6, 3, [])
+    const replacementOrder = [
+        { playerId: 'rhys', position: 6 },
+        { playerId: 'ann', position: 7 },
+        { playerId: 'rhys', position: 8 }
+    ]
+    const holding = (counts: Record<string, ClaimCounts>) =>
+        SEAT_IDS.slice(0, 3).map((playerId) => ({ playerId, holdings: counts[playerId] ?? {} }))
+
+    it('is the first box whose position is still empty', () => {
+        const players = holding({ rhys: { aspen: 2 }, ann: { aspen: 1 } })
+        const mineTrack = [...remaining, null, null, null]
+        expect(nextRefill({ mineTrack, replacementOrder, players })).toEqual(replacementOrder[0])
+        mineTrack[6] = mine('aspen', 'rhys')
+        expect(nextRefill({ mineTrack, replacementOrder, players })).toEqual(replacementOrder[1])
+        mineTrack[7] = mine('aspen', 'ann')
+        expect(nextRefill({ mineTrack, replacementOrder, players })).toEqual(replacementOrder[2])
+        mineTrack[8] = mine('aspen', 'rhys')
+        expect(nextRefill({ mineTrack, replacementOrder, players })).toBeUndefined()
+    })
+
+    it('skips a player with empty Holdings, whose position stays empty', () => {
+        const mineTrack = [...remaining, mine('aspen', 'rhys'), null, null]
+        const players = holding({ rhys: { aspen: 1 }, ann: {} })
+        expect(nextRefill({ mineTrack, replacementOrder, players })).toEqual(replacementOrder[2])
+        expect(
+            nextRefill({ mineTrack, replacementOrder, players: holding({ ann: {} }) })
+        ).toBeUndefined()
+    })
+
+    it('is nothing outside the refills', () => {
+        expect(
+            nextRefill({
+                mineTrack: [...remaining, null, null, null],
+                replacementOrder: [],
+                players: holding({ rhys: { aspen: 2 } })
+            })
+        ).toBeUndefined()
     })
 })
 

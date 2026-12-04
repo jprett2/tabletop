@@ -5,7 +5,7 @@ import { claimCount, withClaims } from '../data/claims.js'
 import { DistrictId } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
-import { emptyPositions } from '../rules/mines.js'
+import { emptyPositions, nextRefill } from '../rules/mines.js'
 import { ActionRound, roundNumber } from '../rules/round.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
 
@@ -40,6 +40,12 @@ export function isPlaceClaim(action?: GameAction): action is PlaceClaim {
     return action?.type === ActionType.PlaceClaim
 }
 
+// In setup, the top empty position; at the end of a round, the position of the Replacement Order box
+// being refilled (rules-interpretations: Refilling).
+function placementPosition(state: HydratedColoradoMidlandGameState): number | undefined {
+    return nextRefill(state)?.position ?? emptyPositions(state.mineTrack)[0]
+}
+
 export class HydratedPlaceClaim extends HydratableAction<typeof PlaceClaim> implements PlaceClaim {
     declare type: ActionType.PlaceClaim
     declare playerId: string
@@ -59,21 +65,20 @@ export class HydratedPlaceClaim extends HydratableAction<typeof PlaceClaim> impl
         if (claimCount(state.getPlayerState(this.playerId).holdings, this.districtId) === 0) {
             return { legal: false, reason: 'district-not-in-holdings' }
         }
-        if (emptyPositions(state.mineTrack).length === 0) {
+        if (placementPosition(state) === undefined) {
             return { legal: false, reason: 'mine-track-full' }
         }
         return { legal: true }
     }
 
-    // The claim goes to the next empty Mine Track position from the top, marked with its owner's
-    // cube.
+    // The claim goes to the next Mine Track position, marked with its owner's cube.
     apply(state: HydratedColoradoMidlandGameState, _context?: MachineContext) {
         const verdict = this.verdict(state)
         if (!verdict.legal) {
             throw new Error(`A ${this.districtId} claim cannot be placed: ${verdict.reason}`)
         }
-        const position = emptyPositions(state.mineTrack)[0]
-        assertExists(position, 'The Mine Track has no empty position')
+        const position = placementPosition(state)
+        assertExists(position, 'The Mine Track has no position to fill')
         const player = state.getPlayerState(this.playerId)
         player.holdings = withClaims(player.holdings, this.districtId, -1)
         state.mineTrack[position] = {

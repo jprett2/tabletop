@@ -8,5 +8,6 @@ export enum ActionType {
     DeclineTakeover = 'DeclineTakeover',
     StartRailroad = 'StartRailroad',
     ShutDownMine = 'ShutDownMine',
-    ScoreMines = 'ScoreMines'
+    ScoreMines = 'ScoreMines',
+    CloseMines = 'CloseMines'
 }

@@ -49,6 +49,14 @@ export const MineOnTrack = Type.Object({
 export type MineTrackPosition = Type.Static<typeof MineTrackPosition>
 export const MineTrackPosition = Type.Union([MineOnTrack, Type.Null()])
 
+// A Replacement Order box: the player who refills, and the position their refill fills.
+export type ReplacementBox = Type.Static<typeof ReplacementBox>
+export const ReplacementBox = Type.Object({
+    playerId: Type.String(),
+    // Counted from the top, 0 for position 1.
+    position: Type.Integer({ minimum: 0 })
+})
+
 export function emptyMineTrack(length: number): MineTrackPosition[] {
     return Array.from({ length }, (): MineTrackPosition => null)
 }
@@ -95,7 +103,8 @@ export const ColoradoMidlandGameState = Type.Refine(
                     // Railroads whose takeover of another colour group was declined; declining is final.
                     declinedTakeover: Type.Array(RailroadId, { uniqueItems: true }),
                     mineTrack: Type.Array(MineTrackPosition),
-                    replacementOrder: Type.Array(Type.String()),
+                    // This round's refills, in order; empty outside the end of a round.
+                    replacementOrder: Type.Array(ReplacementBox),
                     setAside: ClaimCounts,
                     discards: ClaimCounts,
                     building: Type.Optional(BuildingTurn),
@@ -134,7 +143,7 @@ export class HydratedColoradoMidlandGameState
     declare railroads: StartedRailroad[]
     declare declinedTakeover: RailroadId[]
     declare mineTrack: MineTrackPosition[]
-    declare replacementOrder: string[]
+    declare replacementOrder: ReplacementBox[]
     declare setAside: ClaimCounts
     declare discards: ClaimCounts
     declare building?: BuildingTurn

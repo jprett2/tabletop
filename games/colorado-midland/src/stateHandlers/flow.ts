@@ -2,6 +2,7 @@ import type { MachineContext } from '@tabletop/common'
 import { ScoreMines } from '../actions/scoreMines.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
+import { nextRefill } from '../rules/mines.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
 
 // Ends the current turn and opens the next player's, clockwise.
@@ -26,4 +27,15 @@ export function endActionTurn(
     }
     passToNextPlayer(state)
     return MachineState.ChoosingAction
+}
+
+// Refilling: the next Replacement Order box opens its player's turn, while one is left. The turn
+// order is untouched; the Replacement Order only says whose turn comes next.
+export function openNextRefill(state: HydratedColoradoMidlandGameState): boolean {
+    const box = nextRefill(state)
+    if (box === undefined) {
+        return false
+    }
+    state.turnManager.startTurn(box.playerId, state.actionCount + 1)
+    return true
 }

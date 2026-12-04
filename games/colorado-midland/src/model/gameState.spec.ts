@@ -41,7 +41,10 @@ function midGameState(): HydratedColoradoMidlandGameState {
         null,
         null
     ]
-    state.replacementOrder = ['ann', 'dana']
+    state.replacementOrder = [
+        { playerId: 'ann', position: 2 },
+        { playerId: 'dana', position: 4 }
+    ]
     state.setAside = { telluride: 1, leadville: 1, aspen: 1, creede: 1, georgetown: 1 }
     state.discards = { silverton: 1 }
     state.building = { pointsLeft: 3 }

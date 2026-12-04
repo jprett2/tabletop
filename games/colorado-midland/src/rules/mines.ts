@@ -1,12 +1,14 @@
 import { assertExists } from '@tabletop/common'
 import type { BoardMap } from '../data/boardMap.js'
-import { DISTRICT_VP } from '../data/claims.js'
+import { DISTRICT_VP, totalClaims } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
 import { closuresPerRound, type PlayerCount } from '../data/playerCounts.js'
 import {
     emptyMineTrack,
+    type ColoradoMidlandGameState,
     type MineOnTrack,
     type MineTrackPosition,
+    type ReplacementBox,
     type Track
 } from '../model/gameState.js'
 import { railroadsIn } from './track.js'
@@ -47,12 +49,37 @@ export function closingPositions(
     return [...scored, ...unscored].slice(0, closuresPerRound(playerCount))
 }
 
-// Close Mines: each closure's owner takes the next Replacement Order box.
-export function replacementOrderOf(
+// Close Mines: each closure's owner takes the next Replacement Order box. Once the remaining mines
+// move up, the boxes refill the gap from its top: the first box the position just below the last
+// remaining mine, and so on down.
+export function replacementBoxes(
     mineTrack: readonly MineTrackPosition[],
     closing: readonly number[]
-): string[] {
-    return closing.map((index) => mineAt(mineTrack, index).playerId)
+): ReplacementBox[] {
+    const remaining = mineTrack.filter((position) => position !== null).length - closing.length
+    return closing.map((index, box) => ({
+        playerId: mineAt(mineTrack, index).playerId,
+        position: remaining + box
+    }))
+}
+
+// What the refills read: the track, the Replacement Order and each player's Holdings.
+export type RefillPosition = Pick<ColoradoMidlandGameState, 'mineTrack' | 'replacementOrder'> & {
+    players: readonly Pick<ColoradoMidlandGameState['players'][number], 'playerId' | 'holdings'>[]
+}
+
+// Refilling: in Replacement Order, the first box whose position is still empty and whose player
+// still holds a claim. A player with empty Holdings is skipped and their position stays empty
+// (rules-interpretations: Refilling). Nothing once every box is filled or skipped, or outside the
+// end of a round.
+export function nextRefill(position: RefillPosition): ReplacementBox | undefined {
+    return position.replacementOrder.find(
+        (box) =>
+            position.mineTrack[box.position] === null &&
+            position.players.some(
+                (player) => player.playerId === box.playerId && totalClaims(player.holdings) > 0
+            )
+    )
 }
 
 // Close Mines: the remaining mines move up to close the gaps; the round's scoring marks go with the
