@@ -148,6 +148,30 @@ describe('placing a cube (Build Railroad Track)', () => {
         )
     })
 
+    it('refuses a full hex, and a hex away from the railroad’s own track', () => {
+        const nextToDenver = board.adjacentHexIds(DENVER)[0]
+        const others: RailroadId[] = ['railroad.red', 'railroad.green']
+        const full = building({
+            railroads: [railroad('railroad.purple'), ...others.map((id) => railroad(id))],
+            track: { [DENVER]: ['railroad.purple'], [nextToDenver]: others }
+        })
+        expect(buildTrack('railroad.purple', nextToDenver).verdict(full)).toEqual({
+            legal: false,
+            reason: 'hex-full'
+        })
+        const away = board.hexes.find(
+            (hex) =>
+                hex.terrain === 'normal' &&
+                hex.id !== DENVER &&
+                !board.adjacentHexIds(hex.id).includes(DENVER)
+        )
+        assertExists(away, 'A normal hex lies away from Denver')
+        expect(buildTrack('railroad.purple', away.id).verdict(building())).toEqual({
+            legal: false,
+            reason: 'not-adjacent-to-own-track'
+        })
+    })
+
     it('can be undone within the builder’s turn', () => {
         const state = building()
         const placement = run(state, firstLegal(state, 'railroad.purple', 1))

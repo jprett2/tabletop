@@ -117,6 +117,13 @@ describe('shutting down a mine (Shut Down a Mine; rules-interpretations: Shut do
         expect(after.turnManager.currentTurn()?.playerId).toBe('rhys')
     })
 
+    it('refuses a player whose turn it is not', () => {
+        expect(shutDownAction(AT_TWO.claimId, undefined, 'rhys').verdict(choosing())).toEqual({
+            legal: false,
+            reason: 'not-your-turn'
+        })
+    })
+
     it('refuses another player’s mine, or a claim not on the track', () => {
         const state = choosing()
         expect(shutDownAction(AT_TWO.claimId, SILVERTON_1).verdict(state)).toEqual({

@@ -12,6 +12,7 @@ import {
     mine,
     runAction,
     seatIds,
+    stateAt,
     undoRun,
     validActions
 } from '../testing/fixtures.js'
@@ -102,6 +103,19 @@ describe('filling the Mine Track (Setup)', () => {
         expect(placeClaim('dana', setAside).verdict(state)).toEqual({
             legal: false,
             reason: 'claim-not-in-holdings'
+        })
+    })
+
+    it('refuses a claim out of turn, or once the track is full', () => {
+        const state = filling()
+        expect(placeClaim('rhys', firstHolding(state, 'rhys')).verdict(state)).toEqual({
+            legal: false,
+            reason: 'not-your-turn'
+        })
+        const full = stateAt({ machineState: MachineState.FillingMineTrack })
+        expect(placeClaim('dana', firstHolding(full, 'dana')).verdict(full)).toEqual({
+            legal: false,
+            reason: 'mine-track-full'
         })
     })
 
