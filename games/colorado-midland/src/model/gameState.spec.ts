@@ -21,9 +21,9 @@ function midGameState(): HydratedColoradoMidlandGameState {
     state.getPlayerState('rhys').holdings = ['claim.silverton.2']
     state.getPlayerState('ann').vp = 22
     state.track = {
-        'hex.4-6': ['railroad.purple', 'railroad.red'],
-        'hex.5-7': ['railroad.purple'],
-        'hex.6-6': ['railroad.red']
+        'hex.4.6': ['railroad.purple', 'railroad.red'],
+        'hex.5.6': ['railroad.purple'],
+        'hex.3.7': ['railroad.red']
     }
     state.railroads = [
         { id: 'railroad.purple', groups: ['railroad.purple', 'railroad.green'] },
