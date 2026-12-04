@@ -1,17 +1,22 @@
 import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
 import { HydratedBuildTrack } from '../actions/buildTrack.js'
+import { HydratedDeclineTakeover } from '../actions/declineTakeover.js'
 import { HydratedFinishBuild, isFinishBuild, scheduleFinishBuild } from '../actions/finishBuild.js'
+import { HydratedTakeOverGroup } from '../actions/takeOverGroup.js'
 import { coloradoBoard } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { buildIsOver, isBuildingTurnOf } from '../rules/buildingTurn.js'
+import { takeoverOffer } from '../rules/supply.js'
 import { turnPlayerId } from '../rules/turnOrder.js'
 import { endActionTurn } from './flow.js'
 
-type BuildingAction = HydratedBuildTrack | HydratedFinishBuild
+type BuildingAction =
+    HydratedBuildTrack | HydratedTakeOverGroup | HydratedDeclineTakeover | HydratedFinishBuild
 
-// Build Railroad Track: the builder places cube by cube until the Build is over.
+// Build Railroad Track: the builder places cube by cube until the Build is over, answering a
+// takeover offer as soon as a railroad's last cube is placed.
 export class BuildingStateHandler implements MachineStateHandler<
     BuildingAction,
     HydratedColoradoMidlandGameState
@@ -20,7 +25,11 @@ export class BuildingStateHandler implements MachineStateHandler<
         action: HydratedAction,
         context: MachineContext<HydratedColoradoMidlandGameState>
     ): action is BuildingAction {
-        if (action instanceof HydratedBuildTrack) {
+        if (
+            action instanceof HydratedBuildTrack ||
+            action instanceof HydratedTakeOverGroup ||
+            action instanceof HydratedDeclineTakeover
+        ) {
             return action.verdict(context.gameState).legal
         }
         return isFinishBuild(action)
@@ -31,12 +40,16 @@ export class BuildingStateHandler implements MachineStateHandler<
         context: MachineContext<HydratedColoradoMidlandGameState>
     ): ActionType[] {
         const state = context.gameState
-        return isBuildingTurnOf(state, playerId) && !buildIsOver(coloradoBoard(), state)
-            ? [ActionType.BuildTrack]
-            : []
+        if (!isBuildingTurnOf(state, playerId)) {
+            return []
+        }
+        if (takeoverOffer(state) !== undefined) {
+            return [ActionType.TakeOverGroup, ActionType.DeclineTakeover]
+        }
+        return buildIsOver(coloradoBoard(), state) ? [] : [ActionType.BuildTrack]
     }
 
-    // The Build ends by itself once it is over, as it opens or after a placement.
+    // The Build ends by itself once it is over, as it opens or after any choice in it.
     enter(context: MachineContext<HydratedColoradoMidlandGameState>) {
         const playerId = turnPlayerId(context.gameState)
         context.gameState.activePlayerIds = [playerId]
@@ -47,9 +60,9 @@ export class BuildingStateHandler implements MachineStateHandler<
         action: BuildingAction,
         context: MachineContext<HydratedColoradoMidlandGameState>
     ): MachineState {
-        if (action instanceof HydratedBuildTrack) {
-            return MachineState.Building
+        if (action instanceof HydratedFinishBuild) {
+            return endActionTurn(context.gameState)
         }
-        return endActionTurn(context.gameState)
+        return MachineState.Building
     }
 }

@@ -5,8 +5,10 @@ import {
     HydratedChooseFirstRailroad,
     isChooseFirstRailroad
 } from '../actions/chooseFirstRailroad.js'
+import { HydratedDeclineTakeover, isDeclineTakeover } from '../actions/declineTakeover.js'
 import { HydratedFinishBuild, isFinishBuild } from '../actions/finishBuild.js'
 import { HydratedPlaceClaim, isPlaceClaim } from '../actions/placeClaim.js'
+import { HydratedTakeOverGroup, isTakeOverGroup } from '../actions/takeOverGroup.js'
 import {
     HydratedColoradoMidlandGameState,
     type ColoradoMidlandGameState
@@ -28,6 +30,10 @@ export class ColoradoMidlandHydrator implements GameHydrator<
                 return new HydratedBuildTrack(data)
             case isFinishBuild(data):
                 return new HydratedFinishBuild(data)
+            case isTakeOverGroup(data):
+                return new HydratedTakeOverGroup(data)
+            case isDeclineTakeover(data):
+                return new HydratedDeclineTakeover(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

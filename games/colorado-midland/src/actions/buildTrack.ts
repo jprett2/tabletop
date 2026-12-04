@@ -9,9 +9,11 @@ import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { isBuildingTurnOf } from '../rules/buildingTurn.js'
 import { bigBonusPayees } from '../rules/mines.js'
 import { placementTest, type PlacementRefusal } from '../rules/placement.js'
+import { takeoverOffer } from '../rules/supply.js'
 import { trackWith } from '../rules/track.js'
 
-export type BuildTrackRefusal = 'not-building-turn' | 'off-map' | PlacementRefusal
+export type BuildTrackRefusal =
+    'not-building-turn' | 'takeover-pending' | 'off-map' | PlacementRefusal
 
 export type BuildTrackVerdict =
     { legal: true; cost: number } | { legal: false; reason: BuildTrackRefusal }
@@ -21,7 +23,9 @@ export const BuildTrackMetadata = Type.Object({
     cost: Type.Integer({ minimum: 1 }),
     pointsLeft: Type.Integer({ minimum: 0 }),
     // The players the Big Bonus paid 1 VP each, in Mine Track order.
-    bigBonusPayees: Type.Array(Type.String())
+    bigBonusPayees: Type.Array(Type.String()),
+    // The cube was the railroad's last, and its placer is offered a colour group to take over.
+    takeoverOffered: Type.Boolean()
 })
 
 export type BuildTrack = Type.Static<typeof BuildTrack>
@@ -61,6 +65,9 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         if (!isBuildingTurnOf(state, this.playerId)) {
             return { legal: false, reason: 'not-building-turn' }
         }
+        if (takeoverOffer(state) !== undefined) {
+            return { legal: false, reason: 'takeover-pending' }
+        }
         const board = coloradoBoard()
         if (!board.hasHex(this.hexId)) {
             return { legal: false, reason: 'off-map' }
@@ -80,7 +87,12 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         state.track = trackWith(state.track, { hexId: this.hexId, railroadId: this.railroadId })
         state.building = { pointsLeft }
         const payees = this.payBigBonus(state)
-        this.metadata = { cost: verdict.cost, pointsLeft, bigBonusPayees: payees }
+        this.metadata = {
+            cost: verdict.cost,
+            pointsLeft,
+            bigBonusPayees: payees,
+            takeoverOffered: takeoverOffer(state) === this.railroadId
+        }
     }
 
     // Big Bonus: a cube in a mine district pays 1 VP to each player with a mine of that district on

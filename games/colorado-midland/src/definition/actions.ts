@@ -3,5 +3,7 @@ export enum ActionType {
     PlaceClaim = 'PlaceClaim',
     Build = 'Build',
     BuildTrack = 'BuildTrack',
-    FinishBuild = 'FinishBuild'
+    FinishBuild = 'FinishBuild',
+    TakeOverGroup = 'TakeOverGroup',
+    DeclineTakeover = 'DeclineTakeover'
 }

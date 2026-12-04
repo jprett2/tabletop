@@ -84,7 +84,7 @@ describe('placing a cube (Build Railroad Track)', () => {
         const state = building()
         const placement = firstLegal(state, 'railroad.purple', 1)
         expect(run(state, placement).processed.map(metadataOf)).toEqual([
-            { cost: 1, pointsLeft: BUILD_POINTS - 1, bigBonusPayees: [] }
+            { cost: 1, pointsLeft: BUILD_POINTS - 1, bigBonusPayees: [], takeoverOffered: false }
         ])
     })
 

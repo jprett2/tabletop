@@ -95,7 +95,8 @@ describe('the Big Bonus (Build Railroad Track; rules-interpretations: Big Bonus)
         expect(run.processed.map(metadataOf)[0]).toEqual({
             cost: 1,
             pointsLeft: BUILD_POINTS - 1,
-            bigBonusPayees: ['dana', 'rhys']
+            bigBonusPayees: ['dana', 'rhys'],
+            takeoverOffered: false
         })
     })
 
