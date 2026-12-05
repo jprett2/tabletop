@@ -31,6 +31,10 @@ const RUNS: readonly Run[] = [3, 4, 5].flatMap((count) =>
     }))
 )
 
+// Each seeded game replays and undoes several hundred actions, comparing whole states at every
+// step: about a second on its own, several times that while the monorepo builds beside it.
+const SEEDED_GAME_TIMEOUT_MS = 30_000
+
 const played = new Map<Run, Playthrough>()
 
 function play(run: Run): Playthrough {
@@ -91,7 +95,8 @@ describe.each(RUNS)(
             }
             expect(undone).toEqual(initial)
         })
-    }
+    },
+    SEEDED_GAME_TIMEOUT_MS
 )
 
 describe('the seeded games together', () => {
