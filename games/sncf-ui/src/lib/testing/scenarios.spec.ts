@@ -12,6 +12,9 @@ import {
     boardMap,
     buildableRailroads,
     emptyBoxCount,
+    isEndGame,
+    railroadsIn,
+    startIsForced,
     type SncfGameState
 } from '@tabletop/sncf'
 import { cubeAccountingErrors } from '@tabletop/sncf/testing'
@@ -20,8 +23,10 @@ import {
     SCENARIO_RECIPES,
     SCENARIO_SEATS,
     endOf,
+    germanStarts,
     lastTrackGain,
     marseilleBuilders,
+    sellableNow,
     scenarioFile,
     sealingHexes,
     sharedPicks,
@@ -163,7 +168,7 @@ describe('the harness scenarios', () => {
             expect(actions).toHaveLength(state.actionCount)
             expect(actions.every((action) => action.gameId === game.id)).toBe(true)
             expect(game.players.map((player) => player.name)).toEqual([...SCENARIO_SEATS])
-            expect(state.mapId).toBe('map.fr')
+            expect(state.mapId).toBe(recipe.mapId)
             expect(cubeAccountingErrors(state)).toEqual([])
             const session = await openSessionOn(position)
             expect(session.gameState.machineState).toBe(state.machineState)
@@ -219,5 +224,38 @@ describe('the harness scenarios', () => {
         expect(end.state.result).toBeDefined()
         expect(endOf(end)).toEqual({ overLimit: expect.any(Number), tied: true })
         expect(endOf(end)?.overLimit).toBeGreaterThan(0)
+    })
+
+    it('shows what each Germany scenario is named for', () => {
+        const germany = boardMap('map.de')
+        const scenarios = SCENARIO_RECIPES.filter((recipe) => recipe.mapId === 'map.de')
+        expect(scenarios.map((recipe) => recipe.slug)).toEqual([
+            'germany-opening-turn',
+            'germany-start-or-build',
+            'germany-end'
+        ])
+
+        // The Locomotive's first turn: no railroad on the map, a start the only action.
+        const opening = load('germany-opening-turn')
+        expect(opening.actions).toEqual([])
+        expect(opening.state.machineState).toBe(MachineState.ChoosingAction)
+        expect(startIsForced(opening.state)).toBe(true)
+        expect(germanStarts(opening.state)).toHaveLength(6)
+        expect(Object.values(opening.state.track).flat()).toEqual([])
+
+        // Later: some railroads to start, some to build, and the seat on the clock may sell.
+        const later = load('germany-start-or-build').state
+        expect(later.machineState).toBe(MachineState.ChoosingAction)
+        expect(germanStarts(later).length).toBeGreaterThanOrEqual(2)
+        expect(buildableRailroads(germany, later).length).toBeGreaterThanOrEqual(2)
+        expect(sellableNow(later).length).toBeGreaterThan(0)
+
+        // The end: every purple city holds a railroad.
+        const end = load('germany-end')
+        expect(end.state.result).toBeDefined()
+        expect(end.actions.findLast(isEndGame)?.metadata?.triggers).toEqual(['purple-filled'])
+        for (const city of germany.cities.filter((one) => one.colour === 'purple')) {
+            expect(railroadsIn(end.state.track, city.hexId).length).toBeGreaterThan(0)
+        }
     })
 })

@@ -26,14 +26,18 @@ import {
     placementTest,
     railroadsIn,
     roundNumber,
+    startCities,
+    startableRailroads,
     type CityId,
     type HexId,
+    type MapId,
     type RailroadId,
     type SncfGameState
 } from '@tabletop/sncf'
 import { TestDriver, seededMasterSeed, type DriverHabit } from '@tabletop/sncf/testing'
 
-// The harness's scenarios: positions reached by legal play on the fixture France. Each is a game
+// The harness's scenarios: positions reached by legal play on the fixture France and Germany. Each
+// is a game
 // the engine's spec driver (no player of the game) played through the engine from its setup, cut
 // at the first position the recipe asks for. scenarios.spec.ts writes the files in src/scenarios by
 // file snapshot and fails when one drifts; after a change to the state, an action or a recipe,
@@ -50,6 +54,7 @@ export type ScenarioRecipe = {
     slug: string
     // The menu's name: the slug with its first letter capitalised.
     name: string
+    mapId: MapId
     seed: number
     habit: TableHabit
     // Where the game is cut: the first position, its setup or after a player's action, at which
@@ -73,16 +78,16 @@ function canonical(state: unknown): SncfGameState {
     return state
 }
 
-// A started four-seat France game for the scenario, its seats Dana to Tovah in turn order, Dana
+// A started four-seat game on the map for the scenario, its seats Dana to Tovah in turn order, Dana
 // holding the Locomotive.
-function startPosition(slug: string, seed: number): Position {
+function startPosition(slug: string, mapId: MapId, seed: number): Position {
     const game = SncfRuntime.initializer.initializeGame(
         {
             id: `scenario-${slug}`,
             typeId: Definition.info.id,
             ownerId: 'owner',
             seed,
-            config: { map: 'map.fr' },
+            config: { map: mapId },
             players: SCENARIO_SEATS.map((name) => ({
                 id: seatId(name),
                 name,
@@ -175,8 +180,13 @@ function scriptedInput(canonicalState: SncfGameState): Input {
 
 // Every position of the driver's game in order: its setup, then one after each player's action
 // and its cascade, to the end.
-export function* positionsOf(slug: string, seed: number, habit: TableHabit): Generator<Position> {
-    let position = startPosition(slug, seed)
+export function* positionsOf(
+    slug: string,
+    mapId: MapId,
+    seed: number,
+    habit: TableHabit
+): Generator<Position> {
+    let position = startPosition(slug, mapId, seed)
     const driver = habit === 'penalty' ? undefined : new TestDriver(seed, habit)
     yield position
     while (position.state.result === undefined) {
@@ -209,7 +219,7 @@ export function* positionsOf(slug: string, seed: number, habit: TableHabit): Gen
 }
 
 export function scenarioPosition(recipe: ScenarioRecipe): Position {
-    for (const position of positionsOf(recipe.slug, recipe.seed, recipe.habit)) {
+    for (const position of positionsOf(recipe.slug, recipe.mapId, recipe.seed, recipe.habit)) {
         if (recipe.where(position)) {
             return position
         }
@@ -318,12 +328,36 @@ function recipe(
     slug: string,
     seed: number,
     habit: TableHabit,
-    where: (position: Position) => boolean
+    where: (position: Position) => boolean,
+    mapId: MapId = 'map.fr'
 ): ScenarioRecipe {
-    return { slug, name: nameOf(slug), seed, habit, where }
+    return { slug, name: nameOf(slug), mapId, seed, habit, where }
 }
 
-// The seven positions the table must show, named for what they show.
+const germany = () => boardMap('map.de')
+
+// The colours the seat on the clock may sell now.
+export function sellableNow(state: SncfGameState): RailroadId[] {
+    const [playerId] = state.activePlayerIds
+    if (playerId === undefined) {
+        return []
+    }
+    return sellableRailroads(new HydratedSncfGameState(structuredClone(state)), playerId)
+}
+
+// From a choice of action on Germany, the railroads that may start now: none once every railroad
+// is on the map or no city lies far enough from every track.
+export function germanStarts(state: SncfGameState): RailroadId[] {
+    if (
+        !atStep(state, MachineState.ChoosingAction) ||
+        startCities(germany(), state.track).length === 0
+    ) {
+        return []
+    }
+    return startableRailroads(state)
+}
+
+// The positions the table must show, named for what they show: seven on France, three on Germany.
 export const SCENARIO_RECIPES: readonly ScenarioRecipe[] = [
     // The first turn: Dana chooses between every railroad to build and her colours to sell.
     recipe('opening-turn', 1, 'cities', () => true),
@@ -371,5 +405,31 @@ export const SCENARIO_RECIPES: readonly ScenarioRecipe[] = [
     recipe('end-with-a-penalty', 3, 'penalty', (position) => {
         const ended = endOf(position)
         return ended !== undefined && ended.overLimit > 0 && ended.tied
-    })
+    }),
+    // Germany's first turn: the Locomotive may only start a railroad.
+    recipe('germany-opening-turn', 1, 'cities', () => true, 'map.de'),
+    // A later choice on Germany: some railroads may start, some may build, and the seat on the
+    // clock may sell.
+    recipe(
+        'germany-start-or-build',
+        4,
+        'cities',
+        ({ state }) => {
+            return (
+                germanStarts(state).length >= 2 &&
+                buildableRailroads(germany(), state).length >= 2 &&
+                sellableNow(state).length > 0
+            )
+        },
+        'map.de'
+    ),
+    // Germany's end: every purple city holds a railroad.
+    recipe(
+        'germany-end',
+        3,
+        'cities',
+        ({ actions }) =>
+            actions.findLast(isEndGame)?.metadata?.triggers.includes('purple-filled') === true,
+        'map.de'
+    )
 ]

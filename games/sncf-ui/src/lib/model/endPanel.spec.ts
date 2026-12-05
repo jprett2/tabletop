@@ -20,7 +20,7 @@ function endTable(): PlayedTable {
 
 // The end of a seeded game in which no two seats tie at the top.
 function untiedEnd(): PlayedTable {
-    const positions = [...positionsOf('untied', 1, 'cities')]
+    const positions = [...positionsOf('untied', 'map.fr', 1, 'cities')]
     const last = positions.at(-1)
     if (!last) throw Error('No game')
     return last

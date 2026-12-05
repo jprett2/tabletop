@@ -82,7 +82,7 @@ describe('history', () => {
 
     it('describes a build that finished by itself by the track it placed', () => {
         const games = Array.from({ length: 20 }, (_, seed) => [
-            ...positionsOf('history', seed + 1, 'cities')
+            ...positionsOf('history', 'map.fr', seed + 1, 'cities')
         ])
         for (const position of games.flatMap((positions) => positions.slice(-1))) {
             const finish = position.actions.findLast(isFinishBuild)

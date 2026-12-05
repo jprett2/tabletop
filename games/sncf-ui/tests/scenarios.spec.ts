@@ -18,7 +18,10 @@ const SCENARIOS = [
     ['Empty box', 'ChoosingAction'],
     ['Sealed suburb', 'Building'],
     ['Last turn', 'ChoosingAction'],
-    ['End with a penalty', 'EndOfGame']
+    ['End with a penalty', 'EndOfGame'],
+    ['Germany opening turn', 'ChoosingAction'],
+    ['Germany start or build', 'ChoosingAction'],
+    ['Germany end', 'EndOfGame']
 ] as const
 
 test.describe('the harness scenarios', () => {

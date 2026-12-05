@@ -1,0 +1,1642 @@
+{
+ "game": {
+  "id": "scenario-germany-end",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "sncf",
+  "deleted": false,
+  "name": "Germany end",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {
+   "map": "map.de"
+  },
+  "hotseat": false,
+  "winningPlayerIds": [],
+  "seed": 2826756008,
+  "activePlayerIds": [],
+  "createdAt": "2026-12-01T12:00:00.000Z",
+  "storage": "remote",
+  "category": "standard",
+  "startedAt": "2026-12-01T12:00:00.000Z",
+  "protectedInformation": true,
+  "progress": {
+   "fraction": 0,
+   "label": "0 of 3 purple cities filled, top railroad 0 points"
+  },
+  "updatedAt": "2026-12-01T12:00:00.000Z",
+  "lastActionAt": "2026-12-01T12:00:00.000Z"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "state-germany-end",
+  "gameId": "scenario-germany-end",
+  "seed": 2826756008,
+  "prng": {
+   "seed": 2826756008,
+   "invocations": 112
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "dae5859480df3f3a3ade64a297eadb536e1db1601c6e660ee3002f105bfce27f",
+   "invocations": 191
+  },
+  "masterSeed": "0123456789abcdef0123456789abcd03",
+  "activePlayerIds": [],
+  "winningPlayerIds": [
+   "ann"
+  ],
+  "actionCount": 27,
+  "actionChecksum": -1948996807,
+  "result": "Win",
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "white",
+    "shares": {
+     "railroad.black": 1,
+     "railroad.red": 2,
+     "railroad.green": 1,
+     "railroad.yellow": 5
+    },
+    "shareCount": 9
+   },
+   {
+    "playerId": "rhys",
+    "color": "gray",
+    "shares": {
+     "railroad.purple": 5,
+     "railroad.red": 1,
+     "railroad.yellow": 2
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "ann",
+    "color": "orange",
+    "shares": {
+     "railroad.green": 1,
+     "railroad.yellow": 2,
+     "railroad.blue": 3,
+     "railroad.red": 1,
+     "railroad.purple": 2
+    },
+    "shareCount": 9
+   },
+   {
+    "playerId": "tovah",
+    "color": "brown",
+    "shares": {
+     "railroad.green": 3,
+     "railroad.yellow": 1,
+     "railroad.purple": 1,
+     "railroad.red": 3
+    },
+    "shareCount": 8
+   }
+  ],
+  "machineState": "EndOfGame",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 0,
+     "end": 1
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 1,
+     "end": 2
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 2,
+     "end": 6
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 6,
+     "end": 7
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 7,
+     "end": 9
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 9,
+     "end": 10
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 10,
+     "end": 12
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 12,
+     "end": 19
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 19,
+     "end": 26
+    }
+   ],
+   "turnOrder": [
+    "dana",
+    "rhys",
+    "ann",
+    "tovah"
+   ],
+   "turnCounts": {
+    "dana": 3,
+    "rhys": 2,
+    "ann": 2,
+    "tovah": 2
+   }
+  },
+  "sncfRevision": 1,
+  "mapId": "map.de",
+  "track": {
+   "hex.de.5-3": [
+    "railroad.yellow"
+   ],
+   "hex.de.0-0": [
+    "railroad.blue"
+   ],
+   "hex.de.6-4": [
+    "railroad.yellow"
+   ],
+   "hex.de.7-3": [
+    "railroad.yellow"
+   ],
+   "hex.de.3-9": [
+    "railroad.red"
+   ],
+   "hex.de.8-10": [
+    "railroad.black"
+   ],
+   "hex.de.1-1": [
+    "railroad.blue"
+   ],
+   "hex.de.2-0": [
+    "railroad.blue"
+   ],
+   "hex.de.2-2": [
+    "railroad.blue"
+   ],
+   "hex.de.2-4": [
+    "railroad.blue"
+   ],
+   "hex.de.3-3": [
+    "railroad.blue"
+   ],
+   "hex.de.0-2": [
+    "railroad.blue"
+   ],
+   "hex.de.2-6": [
+    "railroad.blue"
+   ],
+   "hex.de.1-7": [
+    "railroad.blue"
+   ],
+   "hex.de.0-4": [
+    "railroad.blue"
+   ],
+   "hex.de.1-3": [
+    "railroad.blue"
+   ]
+  },
+  "boxes": {
+   "railroad.red": 24,
+   "railroad.blue": 18,
+   "railroad.green": 27,
+   "railroad.yellow": 19,
+   "railroad.purple": 24,
+   "railroad.black": 30
+  },
+  "points": {
+   "railroad.red": 3,
+   "railroad.blue": 16,
+   "railroad.green": 0,
+   "railroad.yellow": 3,
+   "railroad.purple": 0,
+   "railroad.black": 2
+  }
+ },
+ "actions": [
+  {
+   "id": "germany-end-0",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "StartRailroad",
+   "playerId": "dana",
+   "railroadId": "railroad.yellow",
+   "cityId": "city.de.main",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "pointsGained": 2
+   },
+   "index": 0,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.5-3"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.yellow",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "germany-end-1",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "StartRailroad",
+   "playerId": "rhys",
+   "railroadId": "railroad.blue",
+   "cityId": "city.de.berlin",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 2,
+    "round": 1,
+    "pointsGained": 8
+   },
+   "index": 1,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1728615172
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.0-0"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 31
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.blue",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "germany-end-2",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "ann",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.yellow"
+   },
+   "index": 2,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 113725741
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "germany-end-3",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.de.6-4",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.yellow",
+    "pointsGained": 1
+   },
+   "index": 3,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1765527686
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.6-4"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.yellow",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "germany-end-4",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.de.7-3",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.yellow",
+    "pointsGained": 0
+   },
+   "index": 4,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 65058728
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.7-3"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "germany-end-5",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "EndBuild",
+   "playerId": "ann",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.yellow",
+    "placed": 2
+   },
+   "index": 5,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 5
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2040071333
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.yellow",
+      "placed": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "germany-end-6",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "StartRailroad",
+   "playerId": "tovah",
+   "railroadId": "railroad.red",
+   "cityId": "city.de.rhein",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 4,
+    "round": 1,
+    "pointsGained": 3
+   },
+   "index": 6,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 215613211
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.3-9"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.red",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "germany-end-7",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "dana",
+   "railroadId": "railroad.green",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 5,
+    "round": 2,
+    "railroadId": "railroad.green"
+   },
+   "index": 7,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1883802613
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/shares/railroad.green",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 25
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "germany-end-8",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "dana",
+   "railroadId": "railroad.yellow",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 5,
+    "round": 2,
+    "soldRailroadId": "railroad.green",
+    "railroadId": "railroad.yellow",
+    "count": 2
+   },
+   "index": 8,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -265874068
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/shares/railroad.yellow",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/shareCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 21
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "germany-end-9",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "StartRailroad",
+   "playerId": "rhys",
+   "railroadId": "railroad.black",
+   "cityId": "city.de.ruhr",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 6,
+    "round": 2,
+    "pointsGained": 2
+   },
+   "index": 9,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -825849150
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.8-10"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.black",
+     "value": 31
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.black",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "germany-end-10",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "ann",
+   "railroadId": "railroad.green",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.green"
+   },
+   "index": 10,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -170077211
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/shares/railroad.green",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 26
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "germany-end-11",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "ann",
+   "railroadId": "railroad.blue",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "soldRailroadId": "railroad.green",
+    "railroadId": "railroad.blue",
+    "count": 2
+   },
+   "index": 11,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 11
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1952160268
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/shares/railroad.blue",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/shareCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 30
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "germany-end-12",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "tovah",
+   "railroadId": "railroad.blue",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue"
+   },
+   "index": 12,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -710087420
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "germany-end-13",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "tovah",
+   "hexId": "hex.de.1-1",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue",
+    "pointsGained": 0
+   },
+   "index": 13,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 13
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2065110846
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.1-1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 28
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "germany-end-14",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "tovah",
+   "hexId": "hex.de.2-0",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue",
+    "pointsGained": 4
+   },
+   "index": 14,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 14
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1928918423
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.2-0"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 27
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.blue",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "germany-end-15",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "tovah",
+   "hexId": "hex.de.2-2",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue",
+    "pointsGained": 0
+   },
+   "index": 15,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 15
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1881963715
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.2-2"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 26
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "germany-end-16",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "tovah",
+   "hexId": "hex.de.2-4",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue",
+    "pointsGained": 1
+   },
+   "index": 16,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 16
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 412584727
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.2-4"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.blue",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "germany-end-17",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "tovah",
+   "hexId": "hex.de.3-3",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue",
+    "pointsGained": 0
+   },
+   "index": 17,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 17
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 338272389
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.3-3"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": "WPinjfY2bGG9lhXzyEhOz",
+   "gameId": "scenario-germany-end",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "tovah",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue",
+    "placed": 5,
+    "reason": "limit"
+   },
+   "index": 18,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 18
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 9053738
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.blue",
+      "placed": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "germany-end-19",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "dana",
+   "railroadId": "railroad.blue",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.blue"
+   },
+   "index": 19,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 19
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1111781622
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "germany-end-20",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.de.0-2",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.blue",
+    "pointsGained": 0
+   },
+   "index": 20,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 20
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -711039594
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.0-2"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "germany-end-21",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.de.2-6",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.blue",
+    "pointsGained": 0
+   },
+   "index": 21,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1897509975
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.2-6"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "germany-end-22",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.de.1-7",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.blue",
+    "pointsGained": 2
+   },
+   "index": 22,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1239977115
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.1-7"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.blue",
+     "value": 13
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "germany-end-23",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.de.0-4",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.blue",
+    "pointsGained": 1
+   },
+   "index": 23,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 115442976
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.0-4"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 20
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.blue",
+     "value": 15
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "germany-end-24",
+   "gameId": "scenario-germany-end",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.de.1-3",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.blue",
+    "pointsGained": 0
+   },
+   "index": 24,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 42
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1853023250
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.de.1-3"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 19
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": "ayrbUGzX4PT9XGEWLurzp",
+   "gameId": "scenario-germany-end",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "dana",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.blue",
+    "placed": 5,
+    "reason": "limit"
+   },
+   "index": 25,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 77
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1011132038
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8/end"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.blue",
+      "placed": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "KO8rzn39M6b29AnA7CzWg",
+   "gameId": "scenario-germany-end",
+   "source": "system",
+   "type": "EndGame",
+   "revealsInfo": true,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "triggers": [
+     "purple-filled"
+    ],
+    "scores": [
+     {
+      "playerId": "dana",
+      "score": 23,
+      "overLimit": 0
+     },
+     {
+      "playerId": "rhys",
+      "score": 9,
+      "overLimit": 0
+     },
+     {
+      "playerId": "ann",
+      "score": 57,
+      "overLimit": 0
+     },
+     {
+      "playerId": "tovah",
+      "score": 12,
+      "overLimit": 0
+     }
+    ],
+    "winningPlayerIds": [
+     "ann"
+    ]
+   },
+   "index": 26,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/winningPlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 26
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1564864829
+    },
+    {
+     "op": "remove",
+     "path": "/result"
+    }
+   ]
+  }
+ ]
+}

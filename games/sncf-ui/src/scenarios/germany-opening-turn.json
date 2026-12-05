@@ -1,0 +1,168 @@
+{
+ "game": {
+  "id": "scenario-germany-opening-turn",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "sncf",
+  "deleted": false,
+  "name": "Germany opening turn",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {
+   "map": "map.de"
+  },
+  "hotseat": false,
+  "winningPlayerIds": [],
+  "seed": 1695749942,
+  "activePlayerIds": [
+   "dana"
+  ],
+  "createdAt": "2026-12-01T12:00:00.000Z",
+  "storage": "remote",
+  "category": "standard",
+  "startedAt": "2026-12-01T12:00:00.000Z",
+  "protectedInformation": true,
+  "progress": {
+   "fraction": 0,
+   "label": "0 of 3 purple cities filled, top railroad 0 points"
+  },
+  "updatedAt": "2026-12-01T12:00:00.000Z"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "state-germany-opening-turn",
+  "gameId": "scenario-germany-opening-turn",
+  "seed": 1695749942,
+  "prng": {
+   "seed": 1695749942,
+   "invocations": 7
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "83a62660760639043fd2db1011d12ae63bcc98441e130128c0f8c99a73de1119",
+   "invocations": 191
+  },
+  "masterSeed": "0123456789abcdef0123456789abcd01",
+  "activePlayerIds": [
+   "dana"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 0,
+  "actionChecksum": 0,
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "pink",
+    "shares": {
+     "railroad.purple": 3,
+     "railroad.blue": 3,
+     "railroad.black": 1,
+     "railroad.red": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "rhys",
+    "color": "white",
+    "shares": {
+     "railroad.red": 1,
+     "railroad.blue": 2,
+     "railroad.green": 3,
+     "railroad.yellow": 1,
+     "railroad.purple": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "ann",
+    "color": "gray",
+    "shares": {
+     "railroad.blue": 3,
+     "railroad.yellow": 2,
+     "railroad.purple": 2,
+     "railroad.red": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "tovah",
+    "color": "orange",
+    "shares": {
+     "railroad.purple": 1,
+     "railroad.black": 2,
+     "railroad.red": 3,
+     "railroad.green": 1,
+     "railroad.blue": 1
+    },
+    "shareCount": 8
+   }
+  ],
+  "machineState": "ChoosingAction",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 0
+    }
+   ],
+   "turnOrder": [
+    "dana",
+    "rhys",
+    "ann",
+    "tovah"
+   ],
+   "turnCounts": {
+    "dana": 0,
+    "rhys": 0,
+    "ann": 0,
+    "tovah": 0
+   }
+  },
+  "sncfRevision": 1,
+  "mapId": "map.de",
+  "track": {},
+  "boxes": {
+   "railroad.red": 26,
+   "railroad.blue": 23,
+   "railroad.green": 28,
+   "railroad.yellow": 29,
+   "railroad.purple": 25,
+   "railroad.black": 29
+  },
+  "points": {
+   "railroad.red": 0,
+   "railroad.blue": 0,
+   "railroad.green": 0,
+   "railroad.yellow": 0,
+   "railroad.purple": 0,
+   "railroad.black": 0
+  }
+ },
+ "actions": []
+}
