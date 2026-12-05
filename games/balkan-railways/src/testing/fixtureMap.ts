@@ -1,5 +1,7 @@
 import { BoardMap, type MapHex } from '../data/boardMap.js'
+import type { BusinessInterest } from '../data/cards.js'
 import type { HexId } from '../data/hexes.js'
+import type { TrackCube } from '../model/gameState.js'
 
 // A small board holding every hex kind, for specs only. In printed rows (doubled columns):
 //
@@ -62,3 +64,15 @@ const FIXTURE_HEXES: readonly MapHex[] = [
 ]
 
 export const FIXTURE_MAP = new BoardMap({ hexes: FIXTURE_HEXES })
+
+// Business Interests on the fixture board, for specs only.
+export const FIXTURE_CARDS: readonly BusinessInterest[] = [
+    { id: 'card.alba', hexId: FX.alba, value: 4 },
+    { id: 'card.brena', hexId: FX.brena, value: 3 },
+    { id: 'card.corvo', hexId: FX.corvo, value: 5 }
+]
+
+// Cubes placed in the order listed.
+export function trackOf(...placements: [HexId, string][]): TrackCube[] {
+    return placements.map(([hexId, playerId], index) => ({ hexId, playerId, order: index + 1 }))
+}

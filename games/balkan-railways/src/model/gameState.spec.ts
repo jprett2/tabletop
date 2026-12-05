@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BALKAN_MAP } from '../data/balkanMap.js'
 import { BUSINESS_INTERESTS } from '../data/cards.js'
 import type { HexId } from '../data/hexes.js'
-import { freshState, stateWith } from '../testing/fixtures.js'
+import { freshState, stateWith, stateWithPlayers } from '../testing/fixtures.js'
 import {
     BalkanRailwaysGameStateValidator,
     HydratedBalkanRailwaysGameState,
@@ -108,4 +108,27 @@ describe('derived player figures', () => {
             expect(player.isInsolvent).toBe(insolvent)
         }
     )
+})
+
+describe('raising income (rules-interpretations.md, Cubes)', () => {
+    it('takes the marker past $20 out of the player’s supply', () => {
+        const state = stateWithPlayers({ dana: { income: 18 } })
+        expect(state.raiseIncome('dana', 5)).toEqual({
+            income: 23,
+            incomeMarkers: 2,
+            gained: 5,
+            markersTaken: 1
+        })
+        expect(state.getPlayerState('dana')).toMatchObject({ income: 23, incomeMarkers: 2 })
+        expect(state.supplyOf('dana')).toBe(28)
+    })
+
+    it('keeps income at $20 for a player whose supply is empty', () => {
+        const track = BALKAN_MAP.hexes
+            .slice(0, 29)
+            .map((hex, index) => cube(hex.id, 'dana', index + 1))
+        const state = stateWithPlayers({ dana: { income: 18 } }, { track })
+        expect(state.raiseIncome('dana', 5).income).toBe(20)
+        expect(state.getPlayerState('dana')).toMatchObject({ income: 20, incomeMarkers: 1 })
+    })
 })

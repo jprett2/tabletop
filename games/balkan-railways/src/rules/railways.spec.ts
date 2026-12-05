@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { HexId } from '../data/hexes.js'
-import type { TrackCube } from '../model/gameState.js'
-import { FIXTURE_MAP, FX } from '../testing/fixtureMap.js'
+import { FIXTURE_MAP, FX, trackOf } from '../testing/fixtureMap.js'
 import {
     arrivalRank,
     cubesIn,
@@ -11,11 +9,6 @@ import {
     roomRefusal,
     urbanHexesReached
 } from './railways.js'
-
-// Cubes placed in the order listed.
-function trackOf(...placements: [HexId, string][]): TrackCube[] {
-    return placements.map(([hexId, playerId], index) => ({ hexId, playerId, order: index + 1 }))
-}
 
 describe('railways (rules-interpretations.md, Railways)', () => {
     it('joins a player’s cubes in adjacent hexes into one railway', () => {

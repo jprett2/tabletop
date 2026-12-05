@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ActionSpace, type BuildAction } from '../data/actionSpaces.js'
 import type { HexId } from '../data/hexes.js'
-import type { TrackCube } from '../model/gameState.js'
-import { FIXTURE_MAP, FX } from '../testing/fixtureMap.js'
+import { FIXTURE_MAP, FX, trackOf } from '../testing/fixtureMap.js'
 import { stateWith } from '../testing/fixtures.js'
 import {
     buildSituation,
@@ -14,10 +13,6 @@ import {
 } from './build.js'
 
 const { Start, Expand, Merge } = ActionSpace
-
-function trackOf(...placements: [HexId, string][]): TrackCube[] {
-    return placements.map(([hexId, playerId], index) => ({ hexId, playerId, order: index + 1 }))
-}
 
 // Dana builds on the fixture board: build limit 3, a full supply, no cash and no loans unless
 // the spec says otherwise.

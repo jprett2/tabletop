@@ -14,6 +14,7 @@ import { BUSINESS_INTERESTS, CardId } from '../data/cards.js'
 import { HexId } from '../data/hexes.js'
 import { RULE_TABLES } from '../data/ruleTables.js'
 import { MachineState } from '../definition/states.js'
+import { incomeAfterRaise, type IncomeRaise } from '../rules/income.js'
 import { supplyOf } from '../rules/supply.js'
 import { BalkanRailwaysPlayerState, HydratedBalkanRailwaysPlayerState } from './playerState.js'
 
@@ -144,5 +145,14 @@ export class HydratedBalkanRailwaysGameState
     // The player's cubes not on the board or a track.
     supplyOf(playerId: string): number {
         return supplyOf(this.track, this.getPlayerState(playerId))
+    }
+
+    // The only way income changes, so the markers it takes from the supply always match it.
+    raiseIncome(playerId: string, amount: number): IncomeRaise {
+        const player = this.getPlayerState(playerId)
+        const raise = incomeAfterRaise(player, this.supplyOf(playerId), amount)
+        player.income = raise.income
+        player.incomeMarkers = raise.incomeMarkers
+        return raise
     }
 }

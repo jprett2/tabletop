@@ -10,6 +10,7 @@ import {
     HydratedBalkanRailwaysGameState,
     type BalkanRailwaysGameState
 } from '../model/gameState.js'
+import type { BalkanRailwaysPlayerState } from '../model/playerState.js'
 
 export const engine = new GameEngine(BalkanRailwaysRuntime)
 export const masterSeed = '0123456789abcdef0123456789abcdef'
@@ -73,4 +74,20 @@ export function stateWith(
         startingPositions: { playerIds: seatIds(playerCount) }
     })
     return new HydratedBalkanRailwaysGameState({ ...fresh.dehydrate(), ...changes })
+}
+
+export type PlayerChanges = Readonly<Record<string, Partial<BalkanRailwaysPlayerState>>>
+
+// As stateWith, with some players' fields replaced too, by player id.
+export function stateWithPlayers(
+    playerChanges: PlayerChanges,
+    changes: Partial<BalkanRailwaysGameState> = {},
+    playerCount = 4
+): HydratedBalkanRailwaysGameState {
+    const players = freshState(playerCount, {
+        startingPositions: { playerIds: seatIds(playerCount) }
+    })
+        .dehydrate()
+        .players.map((player) => ({ ...player, ...playerChanges[player.playerId] }))
+    return stateWith({ players, ...changes }, playerCount)
 }
