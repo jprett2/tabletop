@@ -49,9 +49,12 @@
     // The zoom and full-screen controls sit at the map's top left, and at its foot on a phone.
     const phone = new MediaQuery('(width < 40rem)')
 
+    // The strip at the frame's top kept clear of the map for the zoom controls: a desktop's only.
+    const insetTop = $derived(phone.current ? 0 : BOARD_VIEW.desktopInsetTop)
+
     // The part of the frame the map shows.
     function viewOf(frame: HTMLElement): ViewSize {
-        return { width: frame.clientWidth, height: frame.clientHeight - BOARD_VIEW.insetTop }
+        return { width: frame.clientWidth, height: frame.clientHeight - insetTop }
     }
 
     // The part of the board the frame shows now, in map units, read from where the map is drawn:
@@ -67,9 +70,9 @@
         const scale = board.width / session.layout.width
         return {
             x: (view.left - board.left) / scale,
-            y: (view.top + BOARD_VIEW.insetTop - board.top) / scale,
+            y: (view.top + insetTop - board.top) / scale,
             width: view.width / scale,
-            height: (view.height - BOARD_VIEW.insetTop) / scale
+            height: (view.height - insetTop) / scale
         }
     }
 
@@ -252,7 +255,7 @@
                                 bind:this={wrapper}
                                 justify="center"
                                 controls={phone.current ? 'bottom-left' : 'top-left'}
-                                insetTop={BOARD_VIEW.insetTop}
+                                {insetTop}
                                 maxScale={BOARD_VIEW.maxScale}
                                 maxFitScale={BOARD_VIEW.maxFitScale}
                                 coverBelowScale={BOARD_VIEW.coverBelowScale}

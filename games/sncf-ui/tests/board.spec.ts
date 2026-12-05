@@ -91,6 +91,41 @@ test.describe('the board', () => {
     })
 })
 
+test.describe('the zoom controls on a desktop', () => {
+    test.skip(({ isMobile }) => isMobile, 'desktop only')
+
+    for (const mapId of ['map.fr', 'map.de'] as const) {
+        test(`sit clear of every hex at rest: ${mapId}`, async ({ page }) => {
+            await createGame(page, ['Dana', 'Rhys', 'Ann', 'Tovah'], mapId)
+            const controls = page
+                .getByRole('button', { name: 'Zoom in', exact: true })
+                .locator('..')
+            await expect(controls).toBeVisible()
+            await expect
+                .poll(async () => {
+                    const box = await controls.boundingBox()
+                    if (!box) return -1
+                    return map(page)
+                        .locator('polygon[data-hex]')
+                        .evaluateAll(
+                            (hexes, bar) =>
+                                hexes.filter((hex) => {
+                                    const r = hex.getBoundingClientRect()
+                                    return (
+                                        r.left < bar.x + bar.width &&
+                                        r.right > bar.x &&
+                                        r.top < bar.y + bar.height &&
+                                        r.bottom > bar.y
+                                    )
+                                }).length,
+                            box
+                        )
+                })
+                .toBe(0)
+        })
+    }
+})
+
 test.describe('at 390 × 844', () => {
     test.skip(({ isMobile }) => !isMobile, 'phone only')
 

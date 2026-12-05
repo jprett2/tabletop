@@ -11,6 +11,9 @@ import {
 
 failOnPageErrors()
 
+// The least room between a points figure and "Empty" beside it, in px.
+const EMPTY_GAP = 12
+
 function panel(page: Page) {
     return table(page).getByRole('region', { name: 'Railroads' })
 }
@@ -94,6 +97,36 @@ test.describe('the Railroads panel and the points track', () => {
         expect(buildable).toContain(true)
         expect(buildable).toContain(false)
         await expect(panel(page).getByText('Empty', { exact: true }).first()).toBeAttached()
+    })
+
+    test('keeps a clear gap between a railroad’s points and its red "Empty", a one-digit figure included', async ({
+        page
+    }) => {
+        await openScenario(page, 'Empty box')
+        // The ink of each figure, measured from its text, not its grid cell.
+        const gaps = await panel(page)
+            .locator('.row')
+            .evaluateAll((rows) =>
+                rows.flatMap((row) => {
+                    const empty = row.querySelector('.box.empty')
+                    const points = row.querySelector('.points')
+                    if (!empty?.firstChild || !points?.firstChild) return []
+                    const ink = (node: Node) => {
+                        const range = document.createRange()
+                        range.selectNodeContents(node)
+                        return range.getBoundingClientRect()
+                    }
+                    return [
+                        {
+                            digits: (points.textContent ?? '').trim().length,
+                            gap: ink(empty.firstChild).left - ink(points.firstChild).right
+                        }
+                    ]
+                })
+            )
+        expect(gaps.length).toBeGreaterThan(0)
+        expect(gaps.some((row) => row.digits === 1)).toBe(true)
+        for (const { gap } of gaps) expect(gap).toBeGreaterThanOrEqual(EMPTY_GAP)
     })
 })
 

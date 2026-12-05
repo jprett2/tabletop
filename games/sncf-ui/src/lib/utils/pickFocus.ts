@@ -5,13 +5,14 @@ export type { BoardRect }
 export type ViewSize = { width: number; height: number }
 type BoardPoint = { x: number; y: number }
 
-// How the map's wrapper shows the board: no strip kept clear at the top (the zoom controls sit
-// over the ground at the board's corner), its largest zoom, the largest scale it rests at with the
+// How the map's wrapper shows the board: on a desktop a strip kept clear at the top for the zoom
+// controls (36 px tall, at the frame's top left), so a hex in the board's corner is never under
+// them (a phone has them at its foot), its largest zoom, the largest scale it rests at with the
 // whole map fitted, and the fit below which it rests at a cover fit instead (a phone). A phone's
 // cover fit could draw hexes under the floor, so the table rests a phone at least this wide a hex
 // instead, centred on the board, and the map pans.
 export const BOARD_VIEW = {
-    insetTop: 0,
+    desktopInsetTop: 40,
     maxScale: 3,
     maxFitScale: 1.2,
     coverBelowScale: 0.35,

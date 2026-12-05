@@ -73,10 +73,11 @@
         color: var(--sn-ink);
     }
 
+    /* The box column leaves room for "Empty" clear of a one-digit points figure beside it. */
     .head,
     .row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 54px 46px 40px;
+        grid-template-columns: minmax(0, 1fr) 54px 60px 40px;
         align-items: center;
     }
 
