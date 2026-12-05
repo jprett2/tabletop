@@ -10,8 +10,9 @@ export const RAILROAD_FREE_SEAT_COLORS = [
 ]
 
 // The six-player exception: the platform offers only five seat colours apart from the six
-// railroad colours, so the sixth seat is green. Green appears only in six-player games, and the UI
-// draws that seat in a mint hue well apart from the green railroad.
+// railroad colours, so the sixth seat is green. The engine deals green only in six-player games, but
+// a viewer's preferred colour can also be green at any player count, so the UI draws every green
+// seat in a mint hue well apart from the green railroad.
 export const SIXTH_SEAT_COLOR = Color.Green
 
 export const SncfColors = [...RAILROAD_FREE_SEAT_COLORS, SIXTH_SEAT_COLOR]
