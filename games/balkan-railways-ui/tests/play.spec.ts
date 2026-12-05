@@ -170,7 +170,7 @@ test('picks the Orient Express route railway by railway from the map and confirm
     ).toHaveText('Orient Express')
 })
 
-test('the chooser where railways meet holds focus, closes on Escape and hands focus back', async ({
+test('the chooser where railways meet holds focus, closes on Escape or a tap elsewhere and hands focus back', async ({
     page,
     isMobile
 }) => {
@@ -197,6 +197,14 @@ test('the chooser where railways meet holds focus, closes on Escape and hands fo
     await expect(shared).toBeFocused()
     const picked = await session(page, (current) => current.routePicked.length)
     expect(picked).toBe(0)
+
+    // A tap anywhere else closes it too, picking nothing.
+    await shared.focus()
+    await page.keyboard.press('Enter')
+    await expect(chooser).toBeVisible()
+    await actionArea(page).locator('.band').click()
+    await expect(chooser).toHaveCount(0)
+    expect(await session(page, (current) => current.routePicked.length)).toBe(0)
 })
 
 test('reads the end panel of a finished game: the winner line, the ranking and the awards', async ({

@@ -6,8 +6,9 @@
     import SeatChip from './SeatChip.svelte'
 
     // Beside a hex where two or more railways that may come next meet: one button a railway, its
-    // owner's chip and name. Focus moves in and stays in; Escape closes it; focus then returns to
-    // the hex, or to the map when the pick took the hex out of the route's reach.
+    // owner's chip and name. Focus moves in and stays in; Escape or a tap anywhere else closes it
+    // (the browser's own light dismiss); focus then returns to the hex, or to the map when the
+    // pick took the hex out of the route's reach.
     const gameSession = getGameSession()
 
     const choice = $derived(gameSession.routeChoice)
@@ -59,7 +60,8 @@
         reference={`[data-route-hex="${choice.hexId}"]`}
         placement="right"
         offset={6}
-        trigger="manual"
+        trigger="auto"
+        onClose={() => gameSession.closeRouteChooser()}
     >
         <div
             class="chooser"
