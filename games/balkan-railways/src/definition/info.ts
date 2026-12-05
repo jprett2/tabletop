@@ -1,4 +1,5 @@
 import { GameVisibility, type GameInfo } from '@tabletop/common'
+import { BalkanRailwaysPreferenceDefinition } from './preferences.js'
 import { GAME_VERSION } from './version.js'
 
 // Three to five players, as the box holds five cube sets. One board, so no configuration.
@@ -18,5 +19,6 @@ export const BalkanRailwaysInfo: GameInfo = {
         version: GAME_VERSION,
         beta: true,
         visibility: GameVisibility.Alpha
-    }
+    },
+    preferences: BalkanRailwaysPreferenceDefinition
 }

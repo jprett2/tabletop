@@ -4,7 +4,13 @@ import { BoardMap } from '../data/boardMap.js'
 import { hexIdAt, type HexId } from '../data/hexes.js'
 import type { Railway, TrackCube } from '../model/gameState.js'
 import { FIXTURE_MAP, FX, trackOf } from '../testing/fixtureMap.js'
-import { railwayAt, routeExists, routePayout, routeRefusal } from './orientExpress.js'
+import {
+    railwayAt,
+    routeContinuations,
+    routeExists,
+    routePayout,
+    routeRefusal
+} from './orientExpress.js'
 
 // Trieste, eight plain hexes and an Istanbul Approach in one row, each touching only its
 // neighbours along the row.
@@ -154,5 +160,47 @@ describe('refused routes', () => {
         expect(
             railwayAt(FIXTURE_MAP, DANA_IN_CORVO, { playerId: 'ann', hexId: FX.trieste })
         ).toBeUndefined()
+    })
+})
+
+describe('the railways that may continue a route being picked', () => {
+    const annToo = [
+        ...DANA_IN_CORVO,
+        { hexId: FX.brena, playerId: 'ann', order: 20 },
+        { hexId: FX.plainBrenaDravo, playerId: 'ann', order: 21 },
+        { hexId: FX.approachNorth, playerId: 'ann', order: 22 }
+    ]
+    const dana = railway(annToo, 'dana', FX.trieste)
+    const rhys = railway(annToo, 'rhys', FX.corvo)
+    const ann = railway(annToo, 'ann', FX.brena)
+
+    it('starts from the railways in Trieste that can reach an Approach', () => {
+        expect(routeContinuations(FIXTURE_MAP, annToo, [])).toEqual([dana])
+    })
+
+    it('offers each railway meeting the last pick that can still reach an Approach without reuse', () => {
+        const next = routeContinuations(FIXTURE_MAP, annToo, [dana])
+        expect(next).toHaveLength(2)
+        expect(next).toEqual(expect.arrayContaining([rhys, ann]))
+    })
+
+    it('offers nothing once the last pick reaches an Approach', () => {
+        expect(routeContinuations(FIXTURE_MAP, annToo, [dana, rhys])).toEqual([])
+        expect(routeContinuations(FIXTURE_MAP, annToo, [dana, ann])).toEqual([])
+    })
+
+    it('leaves out a railway that meets the last pick but reaches an Approach only through a railway already picked', () => {
+        const spur = { hexId: LINE[1], playerId: 'ann', order: 40 }
+        const track = [...CHAIN_TRACK, spur]
+        expect(routeContinuations(LINE_MAP, track, CHAIN.slice(0, 2))).toEqual([CHAIN[2]])
+        const fromFirst = routeContinuations(LINE_MAP, track, CHAIN.slice(0, 1))
+        expect(fromFirst).toHaveLength(2)
+        expect(fromFirst).toEqual(
+            expect.arrayContaining([CHAIN[1], { playerId: 'ann', hexIds: [LINE[1]] }])
+        )
+    })
+
+    it('offers nothing to start from when no railway joins Trieste to an Approach', () => {
+        expect(routeContinuations(FIXTURE_MAP, DANA_FROM_TRIESTE, [])).toEqual([])
     })
 })

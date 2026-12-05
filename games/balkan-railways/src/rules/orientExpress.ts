@@ -90,6 +90,43 @@ export function routePayout(route: readonly Railway[]): RoutePayout[] {
     })
 }
 
+// The railways that may come next in a route being picked from Trieste: with nothing picked,
+// those in Trieste; then those meeting the last pick. Each must still reach an Approach through
+// railways not yet picked. Once the last pick reaches an Approach the route is whole.
+export function routeContinuations(
+    map: BoardMap,
+    track: readonly TrackCube[],
+    picked: readonly Railway[]
+): Railway[] {
+    const last = picked.at(-1)
+    if (last && reaches(map, last, ROUTE_TO)) {
+        return []
+    }
+    const railways = allRailways(map, track)
+    const unpicked = railways.filter(
+        (railway) => !picked.some((pick) => railwayKey(pick) === railwayKey(railway))
+    )
+    return unpicked.filter(
+        (railway) =>
+            (last ? railwaysMeet(last, railway) : reaches(map, railway, ROUTE_FROM)) &&
+            reachesApproachWithin(map, railway, unpicked)
+    )
+}
+
+function reachesApproachWithin(map: BoardMap, start: Railway, open: readonly Railway[]): boolean {
+    const reached = [start]
+    for (let index = 0; index < reached.length; index++) {
+        const railway = reached[index]
+        if (reaches(map, railway, ROUTE_TO)) {
+            return true
+        }
+        reached.push(
+            ...open.filter((other) => !reached.includes(other) && railwaysMeet(railway, other))
+        )
+    }
+    return false
+}
+
 function reaches(map: BoardMap, railway: Railway, kind: HexKind): boolean {
     return railway.hexIds.some((hexId) => map.kind(hexId) === kind)
 }
