@@ -83,17 +83,26 @@ export async function press(page: Page, target: Locator) {
 }
 
 // Nothing in the game column scrolls sideways or sticks out of the screen, and the page itself
-// does not scroll sideways.
-export async function expectNoSidewaysScroll(page: Page) {
-    const widths = await page.evaluate(() => {
-        const column = document.querySelector('[data-game-ui="gulf-mobile-ohio"] .column')
+// does not scroll sideways. Below 390 px the harness's own top bar, outside the title, is wider
+// than the window; there `{ page: 'title' }` measures the page by the title's root instead: the
+// root inside the window, spilling nothing past its own width.
+export async function expectNoSidewaysScroll(page: Page, { page: measure = 'document' } = {}) {
+    const widths = await page.evaluate((byTitle) => {
+        const root = document.querySelector('[data-game-ui="gulf-mobile-ohio"]')
+        const column = root?.querySelector('.column')
         const box = column?.getBoundingClientRect()
+        const right = window.innerWidth + 0.5
+        const rootInside = (root?.getBoundingClientRect().right ?? Infinity) <= right
         return {
             column: column ? column.scrollWidth - column.clientWidth : -1,
-            columnInside: box ? box.right <= window.innerWidth + 0.5 : false,
-            page: document.documentElement.scrollWidth - document.documentElement.clientWidth
+            columnInside: box ? box.right <= right : false,
+            page: byTitle
+                ? root && rootInside
+                    ? root.scrollWidth - root.clientWidth
+                    : -1
+                : document.documentElement.scrollWidth - document.documentElement.clientWidth
         }
-    })
+    }, measure === 'title')
     expect(widths).toEqual({ column: 0, columnInside: true, page: 0 })
 }
 

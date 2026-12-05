@@ -125,11 +125,13 @@
         list-style: none;
     }
 
-    /* A round token: the seat's circle with its initial, its bid, and its name on desktop. */
+    /* A round token: the seat's circle with its initial, its bid, and its name on desktop, a long
+       name cut with an ellipsis rather than pushing the row wider. */
     .seat {
         display: inline-flex;
         align-items: center;
         gap: 5px;
+        min-width: 0;
         white-space: nowrap;
     }
 
@@ -151,8 +153,11 @@
     }
 
     .name {
+        overflow: hidden;
+        min-width: 0;
         color: var(--gmo-muted);
         font-size: 14px;
+        text-overflow: ellipsis;
     }
 
     /* A seat that dropped out turns grey. */
