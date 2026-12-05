@@ -3,8 +3,10 @@
     import type { Attachment } from 'svelte/attachments'
     import { MediaQuery } from 'svelte/reactivity'
     import {
-        DefaultSideContent,
         DefaultTableLayout,
+        DefaultTabs,
+        GameChat,
+        HistoryControls,
         ScalingWrapper,
         visualClientRect,
         type GameSession
@@ -22,6 +24,7 @@
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import RailroadCards from './RailroadCards.svelte'
+    import StatusBlock from './StatusBlock.svelte'
     import { TableLayout } from '$lib/utils/phoneLayout.svelte.js'
     import {
         BOARD_VIEW,
@@ -220,14 +223,34 @@
             </div>
         {/snippet}
         {#snippet sideContent()}
-            <DefaultSideContent>
+            <div class="max-sm:hidden">
+                <HistoryControls />
+            </div>
+            <!-- The tabs and chat in the title's ink on its panels, so every word reads. -->
+            <DefaultTabs
+                playersTitle="Players"
+                activeTabClass="py-1 px-3 bg-[var(--gmo-ink)] border border-transparent rounded-[8px] text-[var(--gmo-panel)] font-semibold"
+                inactiveTabClass="text-[var(--gmo-ink)] py-1 px-3 rounded-[8px] border border-transparent hover:border-[var(--gmo-line)] font-semibold"
+            >
                 {#snippet playersPanel()}
                     <PlayersPanel />
                 {/snippet}
                 {#snippet history()}
                     <History />
                 {/snippet}
-            </DefaultSideContent>
+                {#snippet chat()}
+                    <GameChat
+                        timeColor="text-[var(--gmo-muted)]"
+                        messageTextColor="text-[var(--gmo-ink)]"
+                        composerTextColor="text-[var(--gmo-ink)]"
+                        messageHoverColor="hover:bg-[var(--gmo-hover-tint)]"
+                        bgColor="bg-[var(--gmo-panel)]"
+                        inputBgColor="bg-[var(--gmo-panel)]"
+                        inputBorderColor="border-[var(--gmo-line)]"
+                        borderColor="border-[var(--gmo-line)]"
+                    />
+                {/snippet}
+            </DefaultTabs>
         {/snippet}
         {#snippet gameContent()}
             <div class="column">
@@ -259,6 +282,9 @@
                                 </div>
                             {/snippet}
                         </ScalingWrapper>
+                    </div>
+                    <div class="side">
+                        <StatusBlock />
                     </div>
                 </div>
                 {#if !layout.railroadsInPane}
@@ -313,6 +339,14 @@
         margin-top: 6px;
     }
 
+    /* The status block's column beside the map. */
+    .side {
+        flex: none;
+        width: 214px;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
     .cards-row {
         flex: none;
         margin-top: 6px;
@@ -355,6 +389,10 @@
         .board-frame {
             flex: none;
             height: 572px;
+        }
+
+        .side {
+            width: auto;
         }
 
         .cards-row {

@@ -118,7 +118,9 @@ describe('the palette', () => {
             ['gmo-panel', 'gmo-ink'],
             ['gmo-panel', 'gmo-muted'],
             ['gmo-panel-quiet', 'gmo-ink'],
-            ['gmo-panel-quiet', 'gmo-muted']
+            ['gmo-panel-quiet', 'gmo-muted'],
+            ['gmo-hover-tint', 'gmo-ink'],
+            ['gmo-hover-tint', 'gmo-muted']
         ]
         for (const [fill, text] of pairs) {
             expect(contrast(token(fill), token(text)), `${text} on ${fill}`).toBeGreaterThanOrEqual(

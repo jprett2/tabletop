@@ -40,6 +40,12 @@ import {
 import { boardGeometry, type BoardGeometry } from '$lib/utils/boardGeometry.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
 import { railroadCards, type RailroadCardView } from '$lib/utils/railroadCards.js'
+import {
+    playerCards,
+    statusView,
+    type PlayerCardView,
+    type StatusView
+} from '$lib/utils/tableStatus.js'
 import { TurnStageOrder, stageAction, type StagedAction, type TurnSelection } from './selection.js'
 
 type SessionOptions = ConstructorParameters<
@@ -344,6 +350,18 @@ export class GulfMobileOhioGameSession extends GameSession<
               }))
             : []
     )
+
+    // The status block: progress, the seats with the seat to act, the sale marker and the cubes
+    // left, the tied colours edged while the player chooses one.
+    tableStatus: StatusView = $derived(
+        statusView(this.gameState, {
+            actingPlayerId: this.actingPlayerId,
+            tiedColours: this.colourChoices.map((choice) => choice.colour)
+        })
+    )
+
+    // The Players tab's cards, in turn order.
+    playerCards: PlayerCardView[] = $derived(playerCards(this.gameState, this.actingPlayerId))
 
     async chooseColour(colour: RailroadColour) {
         if (this.canAct && this.colourChoices.some((choice) => choice.colour === colour)) {
