@@ -21,7 +21,7 @@ export function failOnPageErrors() {
     })
 
     test.afterEach(({ page }) => {
-        expect(pageErrors.get(page)).toEqual([])
+        expect(pageErrors.get(page) ?? []).toEqual([])
     })
 }
 

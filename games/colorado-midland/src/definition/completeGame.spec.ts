@@ -26,6 +26,22 @@ const SCRIPTS: Script[] = PLAYER_COUNTS.flatMap((playerCount) =>
 
 const games = new Map<string, DrivenGame>()
 
+// Each seeded game's winners and final victory points, in seat order, pinned so a change to a
+// rule or to the driver that plays them shows here. The driver plays no better than chance, so
+// its games are short and score little; they pin the rules, not good play.
+type Pinned = { winners: string[]; vp: number[] }
+const PINNED: Readonly<Record<string, Pinned>> = {
+    '3:1': { winners: ['rhys'], vp: [0, 3, 0] },
+    '3:2': { winners: ['dana', 'rhys', 'ann'], vp: [0, 0, 0] },
+    '3:3': { winners: ['dana', 'rhys', 'ann'], vp: [0, 0, 0] },
+    '4:1': { winners: ['rhys'], vp: [2, 3, 1, 2] },
+    '4:2': { winners: ['dana', 'rhys', 'ann', 'tovah'], vp: [0, 0, 0, 0] },
+    '4:3': { winners: ['dana', 'rhys', 'ann', 'tovah'], vp: [0, 0, 0, 0] },
+    '5:1': { winners: ['dana', 'rhys', 'ann', 'tovah', 'imre'], vp: [0, 0, 0, 0, 0] },
+    '5:2': { winners: ['dana', 'rhys', 'ann', 'tovah', 'imre'], vp: [0, 0, 0, 0, 0] },
+    '5:3': { winners: ['tovah', 'imre'], vp: [0, 0, 0, 3, 3] }
+}
+
 function played({ playerCount, seed }: Script): DrivenGame {
     const key = `${playerCount}:${seed}`
     const game = games.get(key) ?? driveGame(playerCount, seed)
@@ -98,6 +114,18 @@ describe('whole seeded games (a test-only driver plays every seat)', () => {
             expect(ColoradoMidlandRuntime.scoring.finalScores(final)).toEqual(
                 Object.fromEntries(final.players.map((player) => [player.playerId, player.vp]))
             )
+        },
+        WHOLE_GAME_TIMEOUT
+    )
+
+    it.each(SCRIPTS)(
+        'ends the $playerCount-player game (seed $seed) with its pinned winners and final victory points',
+        (script) => {
+            const final = played(script).final
+            expect({
+                winners: final.winningPlayerIds,
+                vp: final.players.map((player) => player.vp)
+            }).toEqual(PINNED[`${script.playerCount}:${script.seed}`])
         },
         WHOLE_GAME_TIMEOUT
     )
