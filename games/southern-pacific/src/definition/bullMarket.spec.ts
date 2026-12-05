@@ -5,7 +5,7 @@ import { AuctionKind } from '../model/auction.js'
 import { bullMarketCardTaker } from '../model/bullMarketRules.js'
 import { HydratedSpGameState, type SpGameState } from '../model/gameState.js'
 import { RAILROAD_ORDER } from '../model/railroads.js'
-import { Table, playerData, railroadData } from '../testing/table.js'
+import { Table, playerData, railroadData, operateAt } from '../testing/table.js'
 import { ActionType } from './actions.js'
 import { MachineState } from './states.js'
 
@@ -26,11 +26,8 @@ function arrange(state: SpGameState, { cash, presidents, holderId }: Setting) {
         playerData(state, playerId).cash = amount
     }
     state.bullMarketHolderId = holderId
-    state.auction = undefined
     state.roundManager.series = [{ type: 'round', start: 0, number: 1 }]
-    state.operation = { railroadId: RailroadId.GHH, built: 0, bought: 0 }
-    state.machineState = MachineState.PayingDividends
-    state.activePlayerIds = [presidents[RailroadId.GHH] ?? 'dana']
+    operateAt(state, RailroadId.GHH, MachineState.PayingDividends)
 }
 
 function tableAt(count: number, setting: Setting): Table {
@@ -213,7 +210,6 @@ describe('Bull Market offers (rules interpretations: Bull Market offers)', () =>
             ActionType.PassOffer,
             ActionType.EndRound
         ])
-        expect(table.state.bullMarket).toBeUndefined()
         expect(table.state.machineState).toBe(MachineState.OfferingStock)
     })
 

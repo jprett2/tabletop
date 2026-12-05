@@ -47,7 +47,6 @@ export class HydratedAwardBullMarketCard
         const formerHolderId = state.bullMarketHolderId
         const holderId = bullMarketCardTaker(state)
         state.bullMarketHolderId = holderId
-        state.bullMarket = { actedPlayerIds: [] }
         this.metadata = {
             holderId,
             ...(formerHolderId === undefined ? {} : { formerHolderId }),

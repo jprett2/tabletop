@@ -10,7 +10,7 @@ import {
     enterAuction,
     isAuctionAction
 } from './auctionTurn.js'
-import { afterBullMarketTurn } from './flow.js'
+import { endBullMarketTurn } from './flow.js'
 
 type BullMarketAuctionAction = AuctionAction | HydratedNoSale
 
@@ -41,7 +41,7 @@ export class BullMarketAuctionStateHandler implements MachineStateHandler<
         context: MachineContext<HydratedSpGameState>
     ): MachineState {
         return isAwardShare(action) || isNoSale(action)
-            ? afterBullMarketTurn(context.gameState)
+            ? endBullMarketTurn(context.gameState)
             : MachineState.BullMarketAuction
     }
 }

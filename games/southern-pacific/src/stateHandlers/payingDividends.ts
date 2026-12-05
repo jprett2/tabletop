@@ -4,7 +4,7 @@ import type { MachineState } from '../definition/states.js'
 import { HydratedPayDividends, isPayDividends } from '../actions/payDividends.js'
 import { HydratedSkipStep, isSkipStep } from '../actions/skipStep.js'
 import type { HydratedSpGameState } from '../model/gameState.js'
-import { endOperation } from './flow.js'
+import { activateTurnPlayer, endOperation } from './flow.js'
 
 type PayingAction = HydratedPayDividends | HydratedSkipStep
 
@@ -32,8 +32,7 @@ export class PayingDividendsStateHandler implements MachineStateHandler<
     }
 
     enter(context: MachineContext<HydratedSpGameState>) {
-        const state = context.gameState
-        state.activePlayerIds = [state.operatingPresidentId()]
+        activateTurnPlayer(context.gameState)
     }
 
     onAction(_action: PayingAction, context: MachineContext<HydratedSpGameState>): MachineState {

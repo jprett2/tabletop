@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { RailroadId } from '../maps/types.js'
 import { OperationStep } from '../model/operation.js'
 import { firstRound } from '../testing/initialAuctions.js'
-import { railroadData, type Table } from '../testing/table.js'
+import { railroadData, type Table, operateAt } from '../testing/table.js'
 import { ActionType } from './actions.js'
 import { MachineState } from './states.js'
 
@@ -19,9 +19,7 @@ function mktPaying(owners: string[] = ['ann', 'ann', 'rhys']): Table {
             { linkId: 'mcalester~paris', railroadId: RailroadId.MP }
         )
         Object.assign(railroadData(state, RailroadId.MKT), { treasury: 0, owners })
-        state.operation = { railroadId: RailroadId.MKT, built: 0, bought: 0 }
-        state.machineState = MachineState.PayingDividends
-        state.activePlayerIds = ['ann']
+        operateAt(state, RailroadId.MKT, MachineState.PayingDividends)
     })
     return table
 }
@@ -111,9 +109,7 @@ describe('Pay Dividends (rules interpretations: only players’ shares are paid,
     it('after the GH&H, ends the round’s operations and turns to the Bull Market', () => {
         const table = firstRound()
         table.setUp((state) => {
-            state.operation = { railroadId: RailroadId.GHH, built: 0, bought: 0 }
-            state.machineState = MachineState.PayingDividends
-            state.activePlayerIds = ['rhys']
+            operateAt(state, RailroadId.GHH, MachineState.PayingDividends)
         })
         const processed = table.play('rhys', {
             type: ActionType.SkipStep,

@@ -7,7 +7,7 @@ import {
     isAwardBullMarketCard
 } from '../actions/awardBullMarketCard.js'
 import type { HydratedSpGameState } from '../model/gameState.js'
-import { afterBullMarketTurn } from './flow.js'
+import { afterBullMarketCard } from './flow.js'
 
 export class BullMarketCardStateHandler implements MachineStateHandler<
     HydratedAwardBullMarketCard,
@@ -36,6 +36,6 @@ export class BullMarketCardStateHandler implements MachineStateHandler<
         _action: HydratedAwardBullMarketCard,
         context: MachineContext<HydratedSpGameState>
     ): MachineState {
-        return afterBullMarketTurn(context.gameState)
+        return afterBullMarketCard(context.gameState)
     }
 }

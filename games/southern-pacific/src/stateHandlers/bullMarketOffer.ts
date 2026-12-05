@@ -1,16 +1,10 @@
-import {
-    type HydratedAction,
-    type MachineStateHandler,
-    MachineContext,
-    assertExists
-} from '@tabletop/common'
+import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import { HydratedOfferBullShare, isOfferBullShare } from '../actions/offerBullShare.js'
 import { HydratedPassOffer, isPassOffer } from '../actions/passOffer.js'
-import { bullMarketOffererId } from '../model/bullMarketRules.js'
 import type { HydratedSpGameState } from '../model/gameState.js'
-import { afterBullMarketTurn } from './flow.js'
+import { activateTurnPlayer, endBullMarketTurn } from './flow.js'
 
 type OfferAction = HydratedOfferBullShare | HydratedPassOffer
 
@@ -38,14 +32,12 @@ export class BullMarketOfferStateHandler implements MachineStateHandler<
     }
 
     enter(context: MachineContext<HydratedSpGameState>) {
-        const offererId = bullMarketOffererId(context.gameState)
-        assertExists(offererId, 'A Bull Market offer is due')
-        context.gameState.activePlayerIds = [offererId]
+        activateTurnPlayer(context.gameState)
     }
 
     onAction(action: OfferAction, context: MachineContext<HydratedSpGameState>): MachineState {
         return isOfferBullShare(action)
             ? MachineState.BullMarketAuction
-            : afterBullMarketTurn(context.gameState)
+            : endBullMarketTurn(context.gameState)
     }
 }

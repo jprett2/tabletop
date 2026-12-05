@@ -18,7 +18,6 @@ import { MachineState } from '../definition/states.js'
 import { SP_MAP, type SpMap } from '../maps/map.js'
 import type { RailroadId } from '../maps/types.js'
 import { ShareAuction } from './auction.js'
-import { BullMarket } from './bullMarket.js'
 import {
     cityIncome,
     cityRailroadCount,
@@ -61,8 +60,7 @@ export const SpGameState = Type.Object({
     bullMarketHolderId: Type.Optional(Type.String()),
     auction: Type.Optional(ShareAuction),
     operation: Type.Optional(Operation),
-    sale: Type.Optional(TrackSale),
-    bullMarket: Type.Optional(BullMarket)
+    sale: Type.Optional(TrackSale)
 })
 
 export const SpGameStateValidator = Compile(SpGameState)
@@ -92,7 +90,6 @@ export class HydratedSpGameState
     declare auction?: ShareAuction
     declare operation?: Operation
     declare sale?: TrackSale
-    declare bullMarket?: BullMarket
 
     constructor(data: SpGameState) {
         super(data, SpGameStateValidator)
@@ -117,6 +114,14 @@ export class HydratedSpGameState
         return presidentId
     }
 
+    // Whose turn it is, from the turn manager; bidders and a seller answering an offer act within
+    // it.
+    turnPlayerId(): string {
+        const turn = this.turnManager.currentTurn()
+        assertExists(turn, 'No turn is in progress')
+        return turn.playerId
+    }
+
     currentOperation(): Operation {
         const operation = this.operation
         assertExists(operation, 'No railroad is operating')
@@ -125,12 +130,6 @@ export class HydratedSpGameState
 
     operatingRailroadId(): RailroadId {
         return this.currentOperation().railroadId
-    }
-
-    currentBullMarket(): BullMarket {
-        const bullMarket = this.bullMarket
-        assertExists(bullMarket, 'No Bull Market is under way')
-        return bullMarket
     }
 
     currentSale(): TrackSale {

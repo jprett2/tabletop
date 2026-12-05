@@ -1,4 +1,5 @@
 import { assertExists, turnOrderFrom } from '@tabletop/common'
+import { MachineState } from '../definition/states.js'
 import type { RailroadId } from '../maps/types.js'
 import { AuctionKind } from './auction.js'
 import type { HydratedSpGameState } from './gameState.js'
@@ -38,17 +39,21 @@ function firstOf(order: readonly string[], tied: readonly string[]): string {
     return playerId
 }
 
-// Each player, clockwise from the card holder, offers a share or passes once; there is nothing
-// to offer once every share is held.
-export function bullMarketOffererId(state: HydratedSpGameState): string | undefined {
-    const bullMarket = state.bullMarket
+// A Bull Market offer is made in the offerer's own turn.
+export function isBullMarketOfferer(state: HydratedSpGameState, playerId: string): boolean {
+    return state.machineState === MachineState.BullMarketOffer && state.turnPlayerId() === playerId
+}
+
+// Each player, clockwise from the card holder, offers a share or passes once: after the turn
+// just ended, the next player clockwise offers, unless the offers are back at the holder or no
+// railroad has an unsold share left.
+export function nextBullMarketOffererId(state: HydratedSpGameState): string | undefined {
     const holderId = state.bullMarketHolderId
-    if (bullMarket === undefined || holderId === undefined || !anyUnsoldShare(state)) {
-        return undefined
-    }
-    return turnOrderFrom(state.turnManager.turnOrder, holderId).find(
-        (playerId) => !bullMarket.actedPlayerIds.includes(playerId)
-    )
+    assertExists(holderId, 'The Bull Market card has a holder')
+    const lastOffererId = state.turnManager.lastPlayer()
+    assertExists(lastOffererId, 'A Bull Market offer turn has ended')
+    const nextId = state.turnManager.nextPlayer(lastOffererId)
+    return nextId === holderId || !anyUnsoldShare(state) ? undefined : nextId
 }
 
 export function anyUnsoldShare(state: HydratedSpGameState): boolean {

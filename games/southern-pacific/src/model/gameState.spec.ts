@@ -40,7 +40,6 @@ function filledState(): SpGameState {
     }
     state.operation = { railroadId: RailroadId.SP, built: 1, bought: 0 }
     state.sale = { linkId: 'mcalester~sherman', price: 9, awaiting: SaleParty.Seller }
-    state.bullMarket = { actedPlayerIds: [ann] }
     return state
 }
 
@@ -104,7 +103,6 @@ describe('Southern Pacific game state', () => {
                 'actionCount',
                 'activePlayerIds',
                 'auction',
-                'bullMarket',
                 'bullMarketHolderId',
                 'gameId',
                 'id',

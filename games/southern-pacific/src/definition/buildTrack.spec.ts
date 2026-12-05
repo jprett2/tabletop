@@ -4,7 +4,7 @@ import { RailroadId } from '../maps/types.js'
 import { SP_MAP } from '../maps/map.js'
 import { RAILROAD_ORDER } from '../model/railroads.js'
 import { firstRound } from '../testing/initialAuctions.js'
-import { railroadData, type Table } from '../testing/table.js'
+import { railroadData, type Table, operateAt } from '../testing/table.js'
 import { ActionType } from './actions.js'
 import { MachineState } from './states.js'
 
@@ -32,10 +32,7 @@ function spBuildingWithCubes(cubes: number): Table {
     table.setUp((state) => {
         state.links.push(...spare.map((linkId) => ({ linkId, railroadId: RailroadId.SP })))
         railroadData(state, RailroadId.SP).treasury = 50
-        state.auction = undefined
-        state.operation = { railroadId: RailroadId.SP, built: 0, bought: 0 }
-        state.machineState = MachineState.BuildingTrack
-        state.activePlayerIds = ['tovah']
+        operateAt(state, RailroadId.SP, MachineState.BuildingTrack)
     })
     return table
 }

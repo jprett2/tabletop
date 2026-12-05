@@ -67,7 +67,12 @@ describe.each([3, 4, 5] as const)('setup with %i players', (count) => {
         expect(state.bullMarketHolderId).toBeUndefined()
         expect(state.operation).toBeUndefined()
         expect(state.sale).toBeUndefined()
-        expect(state.bullMarket).toBeUndefined()
+    })
+
+    it('starts the start player’s turn, in which they open the SP’s auction', () => {
+        expect(state.turnManager.series).toEqual([
+            { type: 'turn', playerId: state.startPlayerId, start: 0 }
+        ])
     })
 })
 

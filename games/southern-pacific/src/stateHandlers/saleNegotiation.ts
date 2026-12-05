@@ -43,6 +43,7 @@ export class SaleNegotiationStateHandler implements MachineStateHandler<
         return available.filter(([, allowed]) => allowed).map(([type]) => type)
     }
 
+    // The buyer's President keeps the turn while the seller's President answers out of it.
     enter(context: MachineContext<HydratedSpGameState>) {
         context.gameState.activePlayerIds = [awaitedPresidentId(context.gameState)]
     }

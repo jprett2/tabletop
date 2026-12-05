@@ -5,6 +5,7 @@ import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
 import { FinishTrack, HydratedFinishTrack, isFinishTrack } from '../actions/finishTrack.js'
 import { HydratedOfferPurchase, isOfferPurchase } from '../actions/offerPurchase.js'
 import type { HydratedSpGameState } from '../model/gameState.js'
+import { activateTurnPlayer } from './flow.js'
 
 type BuildingAction = HydratedBuildTrack | HydratedOfferPurchase | HydratedFinishTrack
 
@@ -35,8 +36,8 @@ export class BuildingTrackStateHandler implements MachineStateHandler<
     // Build/Buy finishes without asking once nothing more can be built or bought.
     enter(context: MachineContext<HydratedSpGameState>) {
         const state = context.gameState
-        const presidentId = state.operatingPresidentId()
-        state.activePlayerIds = [presidentId]
+        activateTurnPlayer(state)
+        const presidentId = state.turnPlayerId()
         if (
             !HydratedBuildTrack.canBuild(state, presidentId) &&
             !HydratedOfferPurchase.canOffer(state, presidentId)

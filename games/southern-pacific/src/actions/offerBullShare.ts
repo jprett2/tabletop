@@ -2,9 +2,8 @@ import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { GameAction, HydratableAction, MachineContext, assert } from '@tabletop/common'
 import { ActionType } from '../definition/actions.js'
-import { MachineState } from '../definition/states.js'
 import { RailroadId } from '../maps/types.js'
-import { bullMarketOffererId, openBullMarketAuction } from '../model/bullMarketRules.js'
+import { isBullMarketOfferer, openBullMarketAuction } from '../model/bullMarketRules.js'
 import type { HydratedSpGameState } from '../model/gameState.js'
 
 export type OfferBullShareMetadata = Type.Static<typeof OfferBullShareMetadata>
@@ -47,15 +46,13 @@ export class HydratedOfferBullShare
     }
 
     apply(state: HydratedSpGameState, _context?: MachineContext) {
-        assert(state.machineState === MachineState.BullMarketOffer, 'No Bull Market offer is due')
-        assert(bullMarketOffererId(state) === this.playerId, 'It is another player’s offer')
+        assert(isBullMarketOfferer(state, this.playerId), 'It is not this player’s offer')
         assert(state.unsoldShares(this.railroadId) > 0, 'The railroad has no unsold share')
-        state.currentBullMarket().actedPlayerIds.push(this.playerId)
         const withdrawnPlayerIds = openBullMarketAuction(state, this.railroadId, this.playerId)
         this.metadata = { withdrawnPlayerIds, round: state.roundNumber() }
     }
 
     static canOffer(state: HydratedSpGameState, playerId: string): boolean {
-        return bullMarketOffererId(state) === playerId
+        return isBullMarketOfferer(state, playerId)
     }
 }

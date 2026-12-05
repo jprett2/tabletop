@@ -4,7 +4,7 @@ import { SP_MAP } from '../maps/map.js'
 import { RailroadId } from '../maps/types.js'
 import { SaleParty } from '../model/sale.js'
 import { firstRound } from '../testing/initialAuctions.js'
-import { railroadData, type Table } from '../testing/table.js'
+import { railroadData, type Table, operateAt } from '../testing/table.js'
 import { ActionType } from './actions.js'
 import { MachineState } from './states.js'
 
@@ -18,9 +18,7 @@ function mktBuilding(): Table {
             { linkId: 'acme~oklahoma-city', railroadId: RailroadId.MKT },
             { linkId: 'mcalester~paris', railroadId: RailroadId.MP }
         )
-        state.operation = { railroadId: RailroadId.MKT, built: 0, bought: 0 }
-        state.machineState = MachineState.BuildingTrack
-        state.activePlayerIds = ['ann']
+        operateAt(state, RailroadId.MKT, MachineState.BuildingTrack)
     })
     return table
 }

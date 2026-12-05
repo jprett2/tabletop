@@ -2,8 +2,7 @@ import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { GameAction, HydratableAction, MachineContext, assert } from '@tabletop/common'
 import { ActionType } from '../definition/actions.js'
-import { MachineState } from '../definition/states.js'
-import { bullMarketOffererId } from '../model/bullMarketRules.js'
+import { isBullMarketOfferer } from '../model/bullMarketRules.js'
 import type { HydratedSpGameState } from '../model/gameState.js'
 
 export type PassOfferMetadata = Type.Static<typeof PassOfferMetadata>
@@ -40,13 +39,11 @@ export class HydratedPassOffer extends HydratableAction<typeof PassOffer> implem
     }
 
     apply(state: HydratedSpGameState, _context?: MachineContext) {
-        assert(state.machineState === MachineState.BullMarketOffer, 'No Bull Market offer is due')
-        assert(bullMarketOffererId(state) === this.playerId, 'It is another player’s offer')
-        state.currentBullMarket().actedPlayerIds.push(this.playerId)
+        assert(isBullMarketOfferer(state, this.playerId), 'It is not this player’s offer')
         this.metadata = { round: state.roundNumber() }
     }
 
     static canPass(state: HydratedSpGameState, playerId: string): boolean {
-        return bullMarketOffererId(state) === playerId
+        return isBullMarketOfferer(state, playerId)
     }
 }

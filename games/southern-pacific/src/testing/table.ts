@@ -6,6 +6,7 @@ import {
     type GameAction
 } from '@tabletop/common'
 import type { ActionType } from '../definition/actions.js'
+import type { MachineState } from '../definition/states.js'
 import { SpRuntime } from '../definition/runtime.js'
 import type { RailroadId } from '../maps/types.js'
 import { HydratedSpGameState, type SpGameState } from '../model/gameState.js'
@@ -23,6 +24,8 @@ export class Table {
     readonly game: Game
     state: SpGameState
     readonly actions: GameAction[] = []
+    // Every machine state the table has been in, the passing ones included.
+    readonly visited = new Set<string>()
     private moves = 0
 
     constructor(count: number, seats: readonly string[] = SEATS.slice(0, count)) {
@@ -31,6 +34,7 @@ export class Table {
             masterSeed: MASTER_SEED,
             startingPositions: { playerIds: [...seats] }
         }).initialState
+        this.visited.add(this.state.machineState)
     }
 
     play(playerId: string, move: Move): GameAction[] {
@@ -44,6 +48,9 @@ export class Table {
         const result = engine.executeCanonicalAction({ game: this.game, state: this.state, action })
         this.state = result.updatedState
         this.actions.push(...result.processedActions)
+        for (const transition of result.actionCascade.transitions) {
+            this.visited.add(transition.after.machineState)
+        }
         return result.processedActions
     }
 
@@ -74,4 +81,30 @@ export function railroadData(state: SpGameState, railroadId: RailroadId): Railro
     const railroad = state.railroads.find((candidate) => candidate.id === railroadId)
     assertExists(railroad, `No railroad ${railroadId}`)
     return railroad
+}
+
+// Hands the turn to a player as play does: the current turn ends and theirs begins with the next
+// action.
+export function giveTurn(state: SpGameState, playerId: string) {
+    const current = state.turnManager.series.findLast((turn) => turn.end === undefined)
+    if (current !== undefined) {
+        current.end = state.actionCount
+        state.turnManager.turnCounts[current.playerId] += 1
+    }
+    state.turnManager.series.push({ type: 'turn', playerId, start: state.actionCount })
+    state.activePlayerIds = [playerId]
+}
+
+// A railroad at a step of its operation, run by its President in their turn.
+export function operateAt(
+    state: SpGameState,
+    railroadId: RailroadId,
+    machineState: MachineState.BuildingTrack | MachineState.PayingDividends
+) {
+    const presidentId = railroadData(state, railroadId).presidentId
+    assertExists(presidentId, `The ${railroadId} has a President`)
+    state.auction = undefined
+    state.operation = { railroadId, built: 0, bought: 0 }
+    state.machineState = machineState
+    giveTurn(state, presidentId)
 }

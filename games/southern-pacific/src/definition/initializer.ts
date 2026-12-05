@@ -64,7 +64,7 @@ export class SpGameInitializer
             railroadId: RAILROAD_ORDER[0],
             openerId: startPlayerId
         })
-        hydrated.activePlayerIds = [startPlayerId]
+        hydrated.turnManager.startTurn(startPlayerId, hydrated.actionCount)
         return hydrated
     }
 }

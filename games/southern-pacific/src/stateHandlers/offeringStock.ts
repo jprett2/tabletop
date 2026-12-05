@@ -11,6 +11,7 @@ import {
     enterAuction,
     isAuctionAction
 } from './auctionTurn.js'
+import { activateTurnPlayer, followOperatingPresident } from './flow.js'
 
 type OfferingAction = HydratedOfferStock | HydratedSkipStep | AuctionAction
 
@@ -49,12 +50,14 @@ export class OfferingStockStateHandler implements MachineStateHandler<
             enterAuction(context)
             return
         }
-        state.activePlayerIds = [state.operatingPresidentId()]
+        activateTurnPlayer(state)
     }
 
-    onAction(action: OfferingAction, _context: MachineContext<HydratedSpGameState>): MachineState {
-        return isSkipStep(action) || isAwardShare(action)
-            ? MachineState.BuildingTrack
-            : MachineState.OfferingStock
+    onAction(action: OfferingAction, context: MachineContext<HydratedSpGameState>): MachineState {
+        if (isAwardShare(action)) {
+            followOperatingPresident(context.gameState)
+            return MachineState.BuildingTrack
+        }
+        return isSkipStep(action) ? MachineState.BuildingTrack : MachineState.OfferingStock
     }
 }
