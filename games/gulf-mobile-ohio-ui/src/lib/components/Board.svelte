@@ -1,1 +1,39 @@
-<div class="relative h-[800px] w-[1280px]"></div>
+<script lang="ts">
+    import type { HexId } from '@tabletop/gulf-mobile-ohio'
+    import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import HexLayer from './board/HexLayer.svelte'
+    import PickLayer from './board/PickLayer.svelte'
+    import RailroadTag from './board/RailroadTag.svelte'
+    import TrackLayer from './board/TrackLayer.svelte'
+
+    const gameSession = getGameSession()
+
+    const geometry = $derived(gameSession.geometry)
+
+    // The hex whose railroads the tag names, while hovered or held.
+    let tagged: HexId | undefined = $state()
+</script>
+
+<!-- One surface: every layer is a group of this one SVG, drawn at the size it is shown. -->
+<svg
+    class="board"
+    width={geometry.width}
+    height={geometry.height}
+    viewBox="0 0 {geometry.width} {geometry.height}"
+    role="group"
+    aria-label="Map"
+>
+    <HexLayer />
+    <TrackLayer bind:shown={tagged} />
+    <PickLayer />
+    <RailroadTag hexId={tagged} />
+</svg>
+
+<style>
+    .board {
+        display: block;
+        overflow: visible;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+</style>

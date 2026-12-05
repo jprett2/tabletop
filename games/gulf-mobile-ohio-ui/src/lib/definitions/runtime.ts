@@ -4,10 +4,11 @@ import type {
     GulfMobileOhioGameState
 } from '@tabletop/gulf-mobile-ohio'
 import { GulfMobileOhioRuntime } from '@tabletop/gulf-mobile-ohio'
-import { DefaultColorizer } from '@tabletop/frontend-components'
 import { mountDynamicComponent } from '@tabletop/frontend-components/utils/dynamicComponent'
 import GameTable from '../components/GameTable.svelte'
 import { GulfMobileOhioGameSession } from '$lib/model/session.svelte.js'
+import { GulfMobileOhioColorizer } from './colorizer.js'
+import { GulfMobileOhioSeatPalette } from './seatPalette.js'
 import '../../app.css'
 
 export const GulfMobileOhioUiRuntime: GameUIRuntime<
@@ -21,5 +22,6 @@ export const GulfMobileOhioUiRuntime: GameUIRuntime<
         mount: mountDynamicComponent
     },
     sessionClass: GulfMobileOhioGameSession,
-    colorizer: new DefaultColorizer()
+    colorizer: new GulfMobileOhioColorizer(),
+    playerColorPalette: GulfMobileOhioSeatPalette
 }

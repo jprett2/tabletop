@@ -27,6 +27,67 @@
     --color-secondary-900: #0c4a6e;
 }
 
+/* Gulf, Mobile & Ohio's palette. Components name these tokens, never a raw colour. The scope plugin in
+   postcss.config.js rewrites `:root` to the title root, `[data-game-ui="gulf-mobile-ohio"]`. Gold
+   marks what the player may choose and nothing else, so the yellow railroad is drawn lemon. Seat
+   colours keep ΔE 30 from every colour the table draws for no player (palette.spec.ts). Like a
+   printed board, the table keeps one look in the site's light and dark themes. The map's names,
+   tags and figures use a condensed system face; every other word the platform's face. */
+:root {
+    --gmo-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --gmo-font-map:
+        'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+
+    /* Interface */
+    --gmo-ink: #1f2a36;
+    --gmo-muted: #5d6873;
+    --gmo-line: #c9d0d6;
+    --gmo-table: #e7ebee;
+    --gmo-panel: #ffffff;
+    --gmo-band: #2c3a48;
+    --gmo-on-band: #f4f6f8;
+    --gmo-gold: #a87d00;
+    --gmo-gold-fill: #fff4cf;
+    --gmo-disabled: #737c85;
+    --gmo-disabled-fill: #eef0f2;
+    --gmo-disabled-line: #c3c9ce;
+    --gmo-out: #8b949c;
+
+    /* Board */
+    --gmo-ground: #e2dccb;
+    --gmo-rural: #efe6c8;
+    --gmo-rural-square: #f6f0db;
+    --gmo-city: #cfe0c6;
+    --gmo-city-quiet: #d3d3cf;
+    --gmo-mountain: #6f7378;
+    --gmo-hex-edge: #fbf8f1;
+    --gmo-city-name: #1d2a1c;
+    --gmo-tag: #ffffff;
+    --gmo-tag-quiet: #e6e8eb;
+    --gmo-tag-quiet-line: #8b949c;
+    --gmo-tag-quiet-text: #56616c;
+    --gmo-disc: #ffffff;
+    --gmo-dim: #2a2722;
+
+    /* Railroad colours; yellow is drawn lemon, apart from the selectable gold */
+    --gmo-railroad-green: #2e7d32;
+    --gmo-railroad-yellow: #f2e04a;
+    --gmo-railroad-red: #c62f2a;
+    --gmo-railroad-blue: #2f6db5;
+    --gmo-railroad-black: #1f1f1f;
+    --gmo-railroad-purple: #7b4fa6;
+    --gmo-on-railroad-dark: #ffffff;
+
+    /* Seats, by engine colour: grey is drawn teal and white lime */
+    --gmo-seat-orange: #f47c20;
+    --gmo-seat-gray: #16a5a1;
+    --gmo-seat-pink: #e85fa8;
+    --gmo-seat-brown: #7a4a26;
+    --gmo-seat-white: #90c83c;
+
+    --gmo-radius: 8px;
+}
+
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";
