@@ -1,4 +1,12 @@
-import { GameEngine, PlayerStatus, assert, assertExists, type Game } from '@tabletop/common'
+import {
+    ActionSource,
+    GameEngine,
+    PlayerStatus,
+    assert,
+    assertExists,
+    type Game,
+    type GameAction
+} from '@tabletop/common'
 import type { MapId } from '../data/maps.js'
 import {
     CUBES_PER_RAILROAD,
@@ -156,4 +164,58 @@ function cubesLeftForBox(state: HydratedSncfGameState, railroadId: RailroadId): 
     const track = trackCount(state.track, railroadId)
     const shares = state.players.reduce((sum, player) => sum + player.sharesOf(railroadId), 0)
     return CUBES_PER_RAILROAD - MARKERS_PER_RAILROAD - track - shares
+}
+
+export type ActionRun = {
+    before: SncfGameState
+    after: HydratedSncfGameState
+    processed: GameAction[]
+}
+
+// Runs one user action and its whole cascade of system actions through the engine, as the host
+// does.
+export function runAction(
+    state: HydratedSncfGameState,
+    fields: Omit<GameAction, 'id' | 'gameId' | 'source'> & Record<string, unknown>
+): ActionRun {
+    const before = canonicalOf(state)
+    const result = engine.executeCanonicalAction({
+        game: createGame(state.players.length, 11, state.mapId),
+        state: before,
+        action: {
+            id: `a${before.actionCount}`,
+            gameId: before.gameId,
+            source: ActionSource.User,
+            ...fields
+        }
+    })
+    return {
+        before,
+        after: new HydratedSncfGameState(result.updatedState),
+        processed: result.processedActions
+    }
+}
+
+// Runs the actions one after another, returning every run.
+export function runActions(
+    state: HydratedSncfGameState,
+    fieldsList: readonly (Omit<GameAction, 'id' | 'gameId' | 'source'> & Record<string, unknown>)[]
+): ActionRun[] {
+    const runs: ActionRun[] = []
+    let current = state
+    for (const fields of fieldsList) {
+        const run = runAction(current, fields)
+        runs.push(run)
+        current = run.after
+    }
+    return runs
+}
+
+// The action types the engine offers the seat in the state.
+export function offeredTo(state: HydratedSncfGameState, playerId: string): string[] {
+    return engine.getValidActionTypesForPlayer(
+        createGame(state.players.length, 11, state.mapId),
+        canonicalOf(state),
+        playerId
+    )
 }

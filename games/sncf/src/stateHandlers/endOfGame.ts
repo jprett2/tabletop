@@ -1,4 +1,5 @@
 import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
+import type { ActionType } from '../definition/actions.js'
 import type { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 
@@ -17,7 +18,7 @@ export class EndOfGameStateHandler implements MachineStateHandler<
     validActionsForPlayer(
         _playerId: string,
         _context: MachineContext<HydratedSncfGameState>
-    ): string[] {
+    ): ActionType[] {
         return []
     }
 

@@ -1,8 +1,9 @@
-import { Visibility } from '@tabletop/common'
+import { ActionSource, Visibility } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
 import { BoardMap } from '../data/boardMap.js'
 import { RAILROAD_IDS } from '../data/railroads.js'
 import { HydratedSncfGameState } from '../model/gameState.js'
+import { ActionType } from './actions.js'
 import { buildableRailroads } from '../rules/placement.js'
 import { overLimitCount, scoreOf } from '../rules/scoring.js'
 import { emptyBoxCount, sharesHeld } from '../rules/supply.js'
@@ -60,6 +61,32 @@ describe('rules read only public counts and a seat’s own holdings (rules-inter
         expect(() => view.getPlayerState('dana').sharesOf('railroad.red')).toThrow(
             Visibility.UnavailableProjectedValueError
         )
+    })
+
+    it('plays the turn seat’s whole build from its own guarded view', () => {
+        const dana = { kind: 'player', playerId: 'dana' } as const
+        let view = seatView(state, 'dana')
+        for (const fields of [
+            { type: ActionType.ChooseBuild, railroadId: 'railroad.red' },
+            { type: ActionType.BuildTrack, hexId: 'hex.fr.3-1' },
+            { type: ActionType.EndBuild }
+        ]) {
+            const result = engine.executeAction({
+                game,
+                state: view,
+                action: {
+                    id: `a${view.actionCount}`,
+                    gameId: view.gameId,
+                    source: ActionSource.User,
+                    playerId: 'dana',
+                    ...fields
+                },
+                perspective: dana
+            })
+            view = result.updatedState
+        }
+        expect(view.track['hex.fr.3-1']).toEqual(['railroad.red'])
+        expect(view.activePlayerIds).toEqual(['rhys'])
     })
 
     it('lists the turn seat’s actions from its own view alone', () => {

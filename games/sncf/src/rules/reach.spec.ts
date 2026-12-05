@@ -8,6 +8,7 @@ import {
     CAUX_HEX,
     DOLE_HEX,
     ELBE_HEX,
+    EURE_HEX,
     FIXTURE_MAP,
     FIXTURE_MARSEILLE_HEX,
     FIXTURE_PARIS_HEX,
@@ -29,6 +30,7 @@ const RED_IN_EVERY_CITY_BUT_BRIE: Track = {
     [AUBE_HEX]: ['railroad.red'],
     [CAUX_HEX]: ['railroad.red'],
     [DOLE_HEX]: ['railroad.red'],
+    [EURE_HEX]: ['railroad.red'],
     [FIXTURE_MARSEILLE_HEX]: ['railroad.red']
 }
 
@@ -44,7 +46,7 @@ describe('the reach search (Build Railroad Track)', () => {
         const track: Track = {
             [DOLE_HEX]: ['railroad.blue'],
             'hex.fr.5-3': ['railroad.red', 'railroad.green'],
-            'hex.fr.4-6': ['railroad.red', 'railroad.green'],
+            [EURE_HEX]: ['railroad.red'],
             'hex.fr.4-2': ['railroad.red', 'railroad.green'],
             [SUBURB_2]: ['railroad.red', 'railroad.green'],
             'hex.fr.3-5': ['railroad.red', 'railroad.green']
@@ -56,7 +58,7 @@ describe('the reach search (Build Railroad Track)', () => {
         const track: Track = {
             [DOLE_HEX]: ['railroad.blue'],
             'hex.fr.5-3': ['railroad.red', 'railroad.green'],
-            'hex.fr.4-6': ['railroad.red', 'railroad.green']
+            [EURE_HEX]: ['railroad.red']
         }
         const reached = reachableHexIds(board, track, 'railroad.blue')
         expect(reached).toContain('hex.fr.4-2')

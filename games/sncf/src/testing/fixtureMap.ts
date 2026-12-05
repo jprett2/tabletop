@@ -15,12 +15,12 @@ import type { HexId } from '../data/hexes.js'
 //   drow 3              S6                    S2                    5-3
 //   drow 4   Caux R                PARIS                 Dole Y
 //   drow 5              S5                    S3                    5-5
-//   drow 6   0-6                   S4                    4-6
+//   drow 6   0-6                   S4                    Eure Y
 //   drow 7              1-7                   3-7                   5-7
 //   drow 8   0-8                   Marseille B           4-8
 //
-// Paris (2-4) is closed, ringed by the six suburbs S1 to S6. Cities: Aube and Dole yellow, Brie
-// purple, Caux red, Marseille blue. A heavy black line parts Dole (4-4) from 5-5.
+// Paris (2-4) is closed, ringed by the six suburbs S1 to S6. Cities: Aube, Dole and Eure yellow,
+// Brie purple, Caux red, Marseille blue. A heavy black line parts Dole (4-4) from 5-5.
 
 export const FIXTURE_PARIS_HEX: HexId = 'hex.fr.2-4'
 export const FIXTURE_SUBURB_HEXES: readonly HexId[] = [
@@ -35,11 +35,13 @@ export const AUBE: CityId = 'city.fr.aube'
 export const BRIE: CityId = 'city.fr.brie'
 export const CAUX: CityId = 'city.fr.caux'
 export const DOLE: CityId = 'city.fr.dole'
+export const EURE: CityId = 'city.fr.eure'
 export const FIXTURE_MARSEILLE: CityId = 'city.fr.marseille'
 export const AUBE_HEX: HexId = 'hex.fr.2-0'
 export const BRIE_HEX: HexId = 'hex.fr.5-1'
 export const CAUX_HEX: HexId = 'hex.fr.0-4'
 export const DOLE_HEX: HexId = 'hex.fr.4-4'
+export const EURE_HEX: HexId = 'hex.fr.4-6'
 export const FIXTURE_MARSEILLE_HEX: HexId = 'hex.fr.2-8'
 export const IMPASSABLE_FROM_DOLE: HexId = 'hex.fr.5-5'
 
@@ -48,6 +50,7 @@ const FIXTURE_CITIES: readonly City[] = [
     { id: BRIE, name: 'Brie', hexId: BRIE_HEX, colour: 'purple' },
     { id: CAUX, name: 'Caux', hexId: CAUX_HEX, colour: 'red' },
     { id: DOLE, name: 'Dole', hexId: DOLE_HEX, colour: 'yellow' },
+    { id: EURE, name: 'Eure', hexId: EURE_HEX, colour: 'yellow' },
     { id: FIXTURE_MARSEILLE, name: 'Marseille', hexId: FIXTURE_MARSEILLE_HEX, colour: 'blue' }
 ]
 
@@ -75,7 +78,7 @@ const FIXTURE_HEXES: readonly Hex[] = [
     rural(IMPASSABLE_FROM_DOLE),
     rural('hex.fr.0-6'),
     { id: 'hex.fr.2-6', kind: 'suburb', suburbId: 'suburb-4' },
-    rural('hex.fr.4-6'),
+    city(EURE_HEX, EURE),
     rural('hex.fr.1-7'),
     rural('hex.fr.3-7'),
     rural('hex.fr.5-7'),

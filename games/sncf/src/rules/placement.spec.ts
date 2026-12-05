@@ -9,6 +9,7 @@ import {
     CAUX_HEX,
     DOLE_HEX,
     ELBE_HEX,
+    EURE_HEX,
     FIXTURE_MAP,
     FIXTURE_MARSEILLE_HEX,
     FIXTURE_PARIS_HEX,
@@ -231,6 +232,7 @@ describe('the suburb rule (Build Railroad Track, rules-interpretations: The subu
         [AUBE_HEX]: ['railroad.red'],
         [CAUX_HEX]: ['railroad.red'],
         [DOLE_HEX]: ['railroad.red'],
+        [EURE_HEX]: ['railroad.red'],
         [FIXTURE_MARSEILLE_HEX]: ['railroad.red']
     }
     // Two of Brie's neighbours are full; purple, beside Brie, holds the third alone.
@@ -275,6 +277,7 @@ describe('the suburb rule (Build Railroad Track, rules-interpretations: The subu
             [AUBE_HEX]: ['railroad.blue'],
             [CAUX_HEX]: ['railroad.blue'],
             [DOLE_HEX]: ['railroad.blue'],
+            [EURE_HEX]: ['railroad.blue'],
             [FIXTURE_MARSEILLE_HEX]: ['railroad.blue'],
             [SUBURB_1]: ['railroad.blue'],
             'hex.fr.3-1': ['railroad.blue'],
@@ -316,9 +319,10 @@ describe('the suburb rule (Build Railroad Track, rules-interpretations: The subu
             'hex.fr.5-5',
             'hex.fr.0-6',
             'hex.fr.2-6',
-            'hex.fr.4-6',
             'hex.fr.1-7',
-            'hex.fr.3-7'
+            'hex.fr.3-7',
+            'hex.fr.5-7',
+            'hex.fr.4-8'
         ])
     })
 
