@@ -74,6 +74,13 @@ export const END_TRIGGERS = [
 export const EndTrigger = Type.Enum(END_TRIGGERS)
 export type EndTrigger = Type.Static<typeof EndTrigger>
 
+// The one end condition a round records when it is met, as the position at the round's end does not
+// show it; the end check reads the others from that position.
+export const RECORDED_END_TRIGGERS = ['could-not-spend'] as const satisfies readonly EndTrigger[]
+
+export const RecordedEndTrigger = Type.Enum(RECORDED_END_TRIGGERS)
+export type RecordedEndTrigger = Type.Static<typeof RecordedEndTrigger>
+
 export type BuildingTurn = Type.Static<typeof BuildingTurn>
 export const BuildingTurn = Type.Object({
     pointsLeft: Type.Integer({ minimum: 0, maximum: BUILD_POINTS })
@@ -118,7 +125,7 @@ export const ColoradoMidlandGameState = Type.Refine(
                     building: Type.Optional(BuildingTurn),
                     // End conditions met during this round that the position at its end does not
                     // show, checked when the round ends: a Build that could not spend its points.
-                    endTriggers: Type.Array(EndTrigger, { uniqueItems: true })
+                    endTriggers: Type.Array(RecordedEndTrigger, { uniqueItems: true })
                 })
             ])
         ),
@@ -158,7 +165,7 @@ export class HydratedColoradoMidlandGameState
     declare setAside: ClaimCounts
     declare discards: ClaimCounts
     declare building?: BuildingTurn
-    declare endTriggers: EndTrigger[]
+    declare endTriggers: RecordedEndTrigger[]
 
     constructor(data: ColoradoMidlandGameState) {
         super(data, ColoradoMidlandGameStateValidator)

@@ -13,6 +13,7 @@ export type ClosedMine = Type.Static<typeof ClosedMine>
 export const ClosedMine = Type.Object({
     // Where the mine was, counted from the top, 0 for position 1.
     position: Type.Integer({ minimum: 0 }),
+    mineId: Type.String({ minLength: 1 }),
     playerId: Type.String(),
     districtId: DistrictId,
     scored: Type.Boolean()

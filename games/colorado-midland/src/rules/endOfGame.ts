@@ -4,8 +4,10 @@ import { DISTRICT_IDS, type DistrictId } from '../data/coloradoMap.js'
 import { END_VP_THRESHOLD } from '../data/endConditions.js'
 import {
     END_TRIGGERS,
+    RECORDED_END_TRIGGERS,
     type ColoradoMidlandGameState,
     type EndTrigger,
+    type RecordedEndTrigger,
     type Track
 } from '../model/gameState.js'
 import { railroadsIn } from './track.js'
@@ -43,10 +45,12 @@ export function endTriggersAtRoundEnd(board: BoardMap, position: EndCheckPositio
 
 // A condition met during the round is recorded once, for the end check at the round's end.
 export function withEndTriggers(
-    recorded: readonly EndTrigger[],
+    recorded: readonly RecordedEndTrigger[],
     met: readonly EndTrigger[]
-): EndTrigger[] {
-    return END_TRIGGERS.filter((trigger) => recorded.includes(trigger) || met.includes(trigger))
+): RecordedEndTrigger[] {
+    return RECORDED_END_TRIGGERS.filter(
+        (trigger) => recorded.includes(trigger) || met.includes(trigger)
+    )
 }
 
 // End of game: most victory points wins; tied players share the win, with no tiebreak

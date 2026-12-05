@@ -19,7 +19,7 @@ import {
     HydratedColoradoMidlandGameState,
     type BuildingTurn,
     type ColoradoMidlandGameState,
-    type EndTrigger,
+    type RecordedEndTrigger,
     type MineOnTrack,
     type MineTrackPosition,
     type StartedRailroad,
@@ -143,7 +143,7 @@ export type StateRecipe = {
     holdings?: Record<string, ClaimCounts>
     vp?: Record<string, number>
     building?: BuildingTurn
-    endTriggers?: EndTrigger[]
+    endTriggers?: RecordedEndTrigger[]
 }
 
 export function stateAt(recipe: StateRecipe = {}): HydratedColoradoMidlandGameState {

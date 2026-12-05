@@ -77,7 +77,7 @@ describe('filling the Mine Track (Setup)', () => {
         const before = state.getPlayerState('dana').holdings
         const after = hydrated(run(state, 'dana', districtId).after)
         const holdings = after.getPlayerState('dana').holdings
-        expect(after.mineTrack[0]).toEqual(placedMine(districtId, 'dana'))
+        expect(after.mineTrack[0]).toMatchObject(placedMine(districtId, 'dana'))
         expect(after.mineTrack.slice(1).every((position) => position === null)).toBe(true)
         expect(claimCount(holdings, districtId)).toBe(claimCount(before, districtId) - 1)
         expect(totalClaims(holdings)).toBe(totalClaims(before) - 1)

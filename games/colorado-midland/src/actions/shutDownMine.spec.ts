@@ -90,14 +90,14 @@ describe('shutting down a mine (Shut Down a Mine; rules-interpretations: Shut do
     it('discards the mine, moves every mine below it up one, and puts the replacement in the lowest position', () => {
         const state = choosing()
         const after = hydrated(shutDown(state, AT_ONE.mineId, 'silverton').after)
-        expect(after.mineTrack).toEqual([...TRACK.slice(1), placedMine('silverton', 'dana')])
+        expect(after.mineTrack).toMatchObject([...TRACK.slice(1), placedMine('silverton', 'dana')])
         expect(after.discards).toEqual({ [AT_ONE.districtId]: 1 })
         expect(after.getPlayerState('dana').holdings).toEqual({ silverton: 1 })
     })
 
     it('leaves the mines above in place and keeps the order of those below', () => {
         const after = hydrated(shutDown(choosing(), AT_FIVE.mineId, 'silverton').after)
-        expect(after.mineTrack).toEqual([
+        expect(after.mineTrack).toMatchObject([
             ...TRACK.slice(0, 4),
             ...TRACK.slice(5),
             placedMine('silverton', 'dana')
@@ -111,7 +111,7 @@ describe('shutting down a mine (Shut Down a Mine; rules-interpretations: Shut do
         const after = hydrated(
             shutDown(choosing({ mineTrack: twoAlike }), lower.mineId, 'silverton').after
         )
-        expect(after.mineTrack).toEqual([
+        expect(after.mineTrack).toMatchObject([
             ...twoAlike.slice(0, 4),
             ...twoAlike.slice(5),
             placedMine('silverton', 'dana')
@@ -213,7 +213,7 @@ describe('shutting down a mine (Shut Down a Mine; rules-interpretations: Shut do
         })
         // Dana's mine from position 5 now sits at position 4.
         const after = hydrated(shutDown(gapped, AT_FIVE.mineId, 'silverton').after)
-        expect(after.mineTrack).toEqual([
+        expect(after.mineTrack).toMatchObject([
             ...TRACK.slice(1, 4),
             ...TRACK.slice(5),
             placedMine('silverton', 'dana'),

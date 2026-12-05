@@ -158,4 +158,13 @@ describe('state shape', () => {
         state.building = { pointsLeft: 6 }
         expect(ColoradoMidlandGameStateValidator.Check(state)).toBe(false)
     })
+
+    it('records during a round only a Build that could not spend its points, no other end condition', () => {
+        const state = midGameState().dehydrate()
+        expect(ColoradoMidlandGameStateValidator.Check(state)).toBe(true)
+        for (const trigger of ['sixty-vp', 'empty-holdings', 'every-district-reached']) {
+            const recorded = { ...state, endTriggers: [trigger] }
+            expect(ColoradoMidlandGameStateValidator.Check(recorded)).toBe(false)
+        }
+    })
 })

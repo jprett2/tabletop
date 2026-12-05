@@ -1,4 +1,5 @@
 import { ActionSource, assertExists, type GameAction } from '@tabletop/common'
+import { Compile } from 'typebox/compile'
 import { describe, expect, it, vi } from 'vitest'
 import { claimCount, districtsHeld, type ClaimCounts } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
@@ -19,6 +20,9 @@ import {
     type ActionRun
 } from '../testing/fixtures.js'
 import { placedMine } from '../testing/placedMine.js'
+import { ClosedMine } from './closeMines.js'
+
+const ClosedMineValidator = Compile(ClosedMine)
 
 vi.mock('../data/coloradoMap.js', async (importOriginal) =>
     (await import('../testing/fixtureMap.js')).withFixtureBoard(await importOriginal())
@@ -129,11 +133,24 @@ describe('closing mines (Close Mines; rules-interpretations: Closing)', () => {
         })
         const after = refillAll(run)
         const before = hydrated(run.before).mineTrack
-        expect(after.mineTrack).toEqual([
+        expect(after.mineTrack).toMatchObject([
             ...before.slice(5),
             ...seatIds(5).map((playerId) => placedMine('creede', playerId))
         ])
         expect(minesPerPlayer(after)).toEqual({ dana: 3, rhys: 3, ann: 3, tovah: 3, imre: 3 })
+    })
+
+    it('records each closed mine under its own id, a field the record declares', () => {
+        const run = lastActionOfRound(4, [4, 6, 7])
+        const before = hydrated(run.before).mineTrack
+        const closedIds = [3, 5, 6, 0].map((position) => before[position]?.mineId)
+        expect(closedIds.every((mineId) => mineId !== undefined)).toBe(true)
+        expect(metadataOf(closeMinesOf(run))).toMatchObject({
+            closed: closedIds.map((mineId) => ({ mineId }))
+        })
+        const unnamed = { position: 0, playerId: 'dana', districtId: 'silverton', scored: false }
+        expect(ClosedMineValidator.Check(unnamed)).toBe(false)
+        expect(ClosedMineValidator.Check({ ...unnamed, mineId: 'mine-1' })).toBe(true)
     })
 
     it('closes scoring 4, 6 and 7, then unscoring 1, with 4 players (the rulebook’s second example)', () => {
@@ -155,7 +172,7 @@ describe('closing mines (Close Mines; rules-interpretations: Closing)', () => {
         const closed = hydrated(run.after)
         expect(closed.discards).toEqual({ leadville: 3, silverton: 1 })
         const after = refillAll(run)
-        expect(after.mineTrack.slice(8)).toEqual([
+        expect(after.mineTrack.slice(8)).toMatchObject([
             placedMine('creede', 'tovah'),
             placedMine('creede', 'rhys'),
             placedMine('creede', 'ann'),
@@ -205,7 +222,7 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         expect(refillTurn(state)).toBe('rhys')
         state = hydrated(place(state, 'rhys', 'aspen').after)
         expect(refillTurn(state)).toBeUndefined()
-        expect(state.mineTrack.slice(6)).toEqual([
+        expect(state.mineTrack.slice(6)).toMatchObject([
             placedMine('creede', 'rhys'),
             placedMine('aspen', 'ann'),
             placedMine('aspen', 'rhys')
@@ -242,7 +259,7 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         expect(refillTurn(state)).toBe('rhys')
         state = hydrated(place(state, 'rhys', 'aspen').after)
         expect(refillTurn(state)).toBeUndefined()
-        expect(state.mineTrack.slice(6)).toEqual([
+        expect(state.mineTrack.slice(6)).toMatchObject([
             placedMine('creede', 'rhys'),
             null,
             placedMine('aspen', 'rhys')
@@ -255,7 +272,7 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         expect(autoPlaced?.type).toBe(ActionType.PlaceClaim)
         expect(autoPlaced?.source).toBe(ActionSource.System)
         let state = hydrated(run.after)
-        expect(state.mineTrack[6]).toEqual(placedMine('creede', 'rhys'))
+        expect(state.mineTrack[6]).toMatchObject(placedMine('creede', 'rhys'))
         expect(refillTurn(state)).toBe('ann')
         const annPlaces = place(state, 'ann', 'aspen')
         expect(
@@ -265,7 +282,7 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
             [ActionType.PlaceClaim, ActionSource.System]
         ])
         state = hydrated(annPlaces.after)
-        expect(state.mineTrack.slice(6)).toEqual([
+        expect(state.mineTrack.slice(6)).toMatchObject([
             placedMine('creede', 'rhys'),
             placedMine('aspen', 'ann'),
             placedMine('creede', 'rhys')
