@@ -9,6 +9,10 @@
         gameSession.buildingRailroadId ? RAILROAD_STYLE[gameSession.buildingRailroadId] : undefined
     )
 
+    const startStyle = $derived(
+        gameSession.startPick ? RAILROAD_STYLE[gameSession.startPick] : undefined
+    )
+
     // What the last track gained, at the band's right: "Montpellier +2 · Black 7".
     const gained = $derived.by(() => {
         const track = gameSession.lastTrack
@@ -41,6 +45,13 @@
                 >
             {/if}
             <span class="hint">Pick a ringed hex</span>
+        </div>
+    {:else if gameSession.starting && startStyle}
+        <div class="band" style:--band={startStyle.fill} style:--on-band={startStyle.text}>
+            <span>{startStyle.name} · Start in a ringed city</span>
+        </div>
+        <div class="row">
+            <span class="hint">Pick a ringed city</span>
         </div>
     {:else if gameSession.buying && gameSession.soldRailroadId}
         <div class="band">
@@ -88,8 +99,27 @@
             {/each}
         </div>
     {:else}
-        <div class="band">Build, or Sell and buy</div>
+        <div class="band">{gameSession.choicePrompt}</div>
         <div class="row groups">
+            {#if gameSession.startChoices.length > 0}
+                <div class="group" role="group" aria-label="Start">
+                    <span class="group-label" aria-hidden="true">Start</span>
+                    <div class="choices">
+                        {#each gameSession.startChoices as railroadId (railroadId)}
+                            {@const style = RAILROAD_STYLE[railroadId]}
+                            <button
+                                type="button"
+                                class="btn fill"
+                                style:--fill={style.fill}
+                                style:--on-fill={style.text}
+                                disabled={!gameSession.canAct}
+                                onclick={() => gameSession.pickStart(railroadId)}
+                                >{style.name}</button
+                            >
+                        {/each}
+                    </div>
+                </div>
+            {/if}
             {#if gameSession.buildChoices.length > 0}
                 <div class="group" role="group" aria-label="Build">
                     <span class="group-label" aria-hidden="true">Build</span>
@@ -178,7 +208,8 @@
         font-style: italic;
     }
 
-    /* The action choice: "Build" and "Sell one", side by side, each with its label first. */
+    /* The action choice: "Start" (Germany), "Build" and "Sell one", side by side, each with its
+       label first. */
     .groups {
         flex-wrap: nowrap;
         gap: 12px;

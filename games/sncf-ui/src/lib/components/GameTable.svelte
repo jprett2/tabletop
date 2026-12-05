@@ -143,12 +143,12 @@
         return () => observer.disconnect()
     }
 
-    // The map follows a build's picks: it zooms to the first ones, keeps later ones in view, stops
-    // following after a manual pan or zoom, and returns to the view from before the first zoom when
-    // the build ends (pickFocus.ts has the rule).
+    // The map follows the picks of a build or a start: it zooms to the first ones, keeps later ones
+    // in view, stops following after a manual pan or zoom, and returns to the view from before the
+    // first zoom when the build or the start ends (pickFocus.ts has the rule).
     const followPicks: Attachment<HTMLElement> = (frame) => {
-        const picking = session.building
-        const picks = session.legalHexes
+        const picking = session.picking
+        const picks = session.picks
         const layout = session.layout
         const view = wrapper
         if (!view) {

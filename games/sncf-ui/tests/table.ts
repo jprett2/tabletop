@@ -62,11 +62,13 @@ export function session<T>(page: Page, read: (session: SncfGameSession) => T) {
     return page.evaluate<T>(`(${read.toString()})(window.snSession)`)
 }
 
-// A new hotseat game in the harness, the seats as named, so the seat on screen is the one on the
-// clock. The first seat keeps the harness's own player name.
+// A new hotseat game in the harness, the seats as named, on the map picked at creation (France
+// unless named), so the seat on screen is the one on the clock. The first seat keeps the harness's
+// own player name.
 export async function createGame(
     page: Page,
-    seats: readonly string[] = ['Dana', 'Rhys', 'Ann', 'Tovah']
+    seats: readonly string[] = ['Dana', 'Rhys', 'Ann', 'Tovah'],
+    mapId: 'map.fr' | 'map.de' = 'map.fr'
 ) {
     await exposeSession(page)
     await page.goto('/')
@@ -82,6 +84,9 @@ export async function createGame(
     await expect(names).toHaveCount(seats.length)
     for (let index = 1; index < seats.length; index++) {
         await names.nth(index).fill(seats[index] ?? `Seat ${index + 1}`)
+    }
+    if (mapId !== 'map.fr') {
+        await page.locator('select#map').selectOption(mapId)
     }
     await page.getByRole('button', { name: 'Create Game', exact: true }).click()
     await expect(table(page).getByRole('region', { name: 'Status' })).toBeVisible({

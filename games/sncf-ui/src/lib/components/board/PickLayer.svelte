@@ -9,7 +9,7 @@
     // light hex and on the dimmed ones round it.
     const RING = { gold: 3.6, ink: 1, inset: 2.4 }
 
-    const picks = $derived(gameSession.legalHexes)
+    const picks = $derived(gameSession.picks)
 
     // While there are picks, every other hex lies under one flat translucent layer: a single path
     // of their outlines, never opacity on a group.
@@ -33,7 +33,7 @@
     function onKey(event: KeyboardEvent, hexId: HexId) {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault()
-            void gameSession.buildTrack(hexId)
+            void gameSession.pressPick(hexId)
         }
     }
 </script>
@@ -57,8 +57,8 @@
         aria-hidden="true"
     ></polygon>
 {/if}
-<!-- The picks: each whole hex takes the press, inside its ring; nothing else on the map takes a
-     press. -->
+<!-- The picks: the hexes the build may enter, or the cities the picked railroad may start in. Each
+     whole hex takes the press, inside its ring; nothing else on the map takes a press. -->
 <g class="picks">
     {#each picks as hexId (hexId)}
         {@const center = gameSession.layout.center(hexId)}
@@ -69,7 +69,7 @@
             aria-label={label(hexId)}
             aria-disabled={!gameSession.canAct}
             data-pick={hexId}
-            onclick={() => gameSession.buildTrack(hexId)}
+            onclick={() => gameSession.pressPick(hexId)}
             onkeydown={(event) => onKey(event, hexId)}
         >
             <polygon

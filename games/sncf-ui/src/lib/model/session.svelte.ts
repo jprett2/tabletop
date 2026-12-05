@@ -10,6 +10,7 @@ import {
     MachineState,
     OVER_LIMIT_PENALTY,
     SellShare,
+    StartRailroad,
     boardMap,
     buildableRailroads,
     emptyBoxCount,
@@ -25,9 +26,13 @@ import {
     roundNumber,
     scoreOf,
     sellableRailroads,
+    startCities,
+    startIsForced,
+    startableRailroads,
     stockLimit,
     trackCount,
     type BoardMap,
+    type CityId,
     type HexId,
     type HydratedSncfGameState,
     type PurchaseCount,
@@ -106,16 +111,88 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
     building = $derived(this.actingIn(MachineState.Building))
     buying = $derived(this.actingIn(MachineState.Buying))
 
-    // Undo shows only when there is something to undo in the player's own turn: the railroad
-    // picked and the track placed in a build, or a sale awaiting its buy. It is hidden when
-    // choosing an action, on others' turns and at the end.
-    undoShown = $derived(
-        (this.building || this.buying) && this.undoableAction?.playerId === this.myPlayerId
-    )
-
     // The map the state names, and how it is drawn.
     board: BoardMap = $derived(boardMap(this.gameState.mapId))
     layout: BoardLayout = $derived(layoutOf(this.board))
+
+    // The railroads the player may start now (Germany), in railroad order.
+    startChoices: readonly RailroadId[] = $derived(
+        this.choosingAction && this.validActionTypes.includes(ActionType.StartRailroad)
+            ? startableRailroads(this.gameState)
+            : []
+    )
+
+    // The Locomotive's first turn on Germany: a start is the only action offered.
+    startOnly: boolean = $derived(this.startChoices.length > 0 && startIsForced(this.gameState))
+
+    // The railroad picked to start, and how many actions the game had then: the pick lives only in
+    // this client, within the choice it was made in, and lapses once any action lands.
+    private picked = $state<{ railroadId: RailroadId; at: number } | undefined>()
+
+    // The railroad the player picked to start, while that pick still stands.
+    startPick: RailroadId | undefined = $derived(
+        this.picked !== undefined &&
+            this.picked.at === this.actions.length &&
+            this.startChoices.includes(this.picked.railroadId)
+            ? this.picked.railroadId
+            : undefined
+    )
+
+    starting: boolean = $derived(this.startPick !== undefined)
+
+    // Undo shows only when there is something to undo in the player's own turn: the railroad
+    // picked and the track placed in a build, a sale awaiting its buy, or a railroad picked to
+    // start. It is hidden when choosing an action, on others' turns and at the end.
+    undoShown = $derived(
+        ((this.building || this.buying) && this.undoableAction?.playerId === this.myPlayerId) ||
+            this.starting
+    )
+
+    // The band over the action choice.
+    choicePrompt: string = $derived(
+        this.startOnly
+            ? 'Start a railroad'
+            : this.startChoices.length > 0
+              ? 'Start a railroad, Build, or Sell and buy'
+              : 'Build, or Sell and buy'
+    )
+
+    pickStart(railroadId: RailroadId) {
+        if (this.canAct && this.startChoices.includes(railroadId)) {
+            this.picked = { railroadId, at: this.actions.length }
+        }
+    }
+
+    // Undo: a railroad picked to start is only this client's, so taking it back sends nothing;
+    // anything else goes back through the session's own undo.
+    async takeBack() {
+        if (this.starting) {
+            this.picked = undefined
+            return
+        }
+        await this.undo()
+    }
+
+    // The hexes of the cities the picked railroad may start in; none while a save is in flight.
+    startHexes: HexId[] = $derived(
+        this.canAct && this.startPick !== undefined
+            ? startCities(this.board, this.gameState.track).map((cityId) =>
+                  this.board.cityHexId(cityId)
+              )
+            : []
+    )
+
+    async startRailroad(cityId: CityId) {
+        const railroadId = this.startPick
+        if (
+            this.canAct &&
+            railroadId !== undefined &&
+            this.startHexes.includes(this.board.cityHexId(cityId))
+        ) {
+            this.picked = undefined
+            await this.applyAction(this.createPlayerAction(StartRailroad, { railroadId, cityId }))
+        }
+    }
 
     playerInitial(playerId: string): string {
         return this.getPlayerName(playerId).charAt(0).toUpperCase()
@@ -213,16 +290,25 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
 
     // The railroads the player may pick to build now, in railroad order.
     buildChoices: readonly RailroadId[] = $derived(
-        this.choosingAction && this.validActionTypes.includes(ActionType.ChooseBuild)
+        this.choosingAction &&
+            !this.starting &&
+            this.validActionTypes.includes(ActionType.ChooseBuild)
             ? buildableRailroads(this.board, this.gameState)
             : []
     )
 
-    // The colours the player holds, each with its count and whether its sale is offered now.
+    // The colours the player holds, each with its count and whether its sale is offered now; none
+    // while a railroad is picked to start, or on a turn that must be a start.
     sellChoices: SellChoice[] = $derived.by(() => {
         const playerId = this.myPlayerId
         const shares = this.myShares
-        if (!this.choosingAction || playerId === undefined || shares === undefined) {
+        if (
+            !this.choosingAction ||
+            this.starting ||
+            this.startOnly ||
+            playerId === undefined ||
+            shares === undefined
+        ) {
             return []
         }
         const offered = this.validActionTypes.includes(ActionType.SellShare)
@@ -298,6 +384,22 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
         }
         return undefined
     })
+
+    // The hexes the map rings now: the build's, or the cities the picked railroad may start in.
+    picking: boolean = $derived(this.building || this.starting)
+    picks: HexId[] = $derived(this.building ? this.legalHexes : this.startHexes)
+
+    // A ringed hex pressed: a track in a build, or the picked railroad's start in that city.
+    async pressPick(hexId: HexId) {
+        if (this.building) {
+            await this.buildTrack(hexId)
+            return
+        }
+        const city = this.board.cityIn(hexId)
+        if (city) {
+            await this.startRailroad(city.id)
+        }
+    }
 
     async buildTrack(hexId: HexId) {
         if (this.canAct && this.legalHexes.includes(hexId)) {

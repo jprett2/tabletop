@@ -17,7 +17,7 @@
             type="button"
             class="undo"
             disabled={gameSession.busy}
-            onclick={() => gameSession.undo()}>Undo</button
+            onclick={() => gameSession.takeBack()}>Undo</button
         >
     {/if}
 </div>
