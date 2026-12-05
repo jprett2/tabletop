@@ -1,4 +1,10 @@
-import { GameAction, HydratableAction, MachineContext, assert } from '@tabletop/common'
+import {
+    GameAction,
+    HydratableAction,
+    MachineContext,
+    assert,
+    assertExists
+} from '@tabletop/common'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { RailroadId } from '../data/railroads.js'
@@ -7,7 +13,19 @@ import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { knownShares } from '../model/playerState.js'
 import { buyableRailroads, mayBuy, type PurchaseCount } from '../rules/stock.js'
-import { isTurnStepOf } from '../rules/turn.js'
+import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
+
+const PurchaseCountSchema = Type.Union([Type.Literal(1), Type.Literal(2)])
+
+// What history shows of a purchase, all of which everyone sees: the turn, the colour sold before
+// it, and the colour and count bought.
+export type BuySharesMetadata = Type.Static<typeof BuySharesMetadata>
+export const BuySharesMetadata = Type.Object({
+    turn: TurnNumber,
+    soldRailroadId: RailroadId,
+    railroadId: RailroadId,
+    count: PurchaseCountSchema
+})
 
 export type BuyShares = Type.Static<typeof BuyShares>
 export const BuyShares = Type.Evaluate(
@@ -17,7 +35,8 @@ export const BuyShares = Type.Evaluate(
             type: Type.Literal(ActionType.BuyShares),
             playerId: Type.String(),
             railroadId: RailroadId,
-            count: Type.Union([Type.Literal(1), Type.Literal(2)])
+            count: PurchaseCountSchema,
+            metadata: Type.Optional(BuySharesMetadata)
         })
     ])
 )
@@ -33,6 +52,7 @@ export class HydratedBuyShares extends HydratableAction<typeof BuyShares> implem
     declare playerId: string
     declare railroadId: RailroadId
     declare count: PurchaseCount
+    declare metadata?: BuySharesMetadata
 
     constructor(data: BuyShares) {
         super(data, BuySharesValidator)
@@ -48,11 +68,19 @@ export class HydratedBuyShares extends HydratableAction<typeof BuyShares> implem
 
     apply(state: HydratedSncfGameState, _context?: MachineContext) {
         assert(this.isLegal(state), `${this.count} of ${this.railroadId} cannot be bought now`)
+        assertExists(state.trade, 'A buy follows a sale')
+        const { soldRailroadId } = state.trade
         const player = state.getPlayerState(this.playerId)
         knownShares(player)[this.railroadId] = player.sharesOf(this.railroadId) + this.count
         player.shareCount += this.count
         state.boxes[this.railroadId] -= this.count
         state.trade = undefined
+        this.metadata = {
+            turn: turnNumber(state),
+            soldRailroadId,
+            railroadId: this.railroadId,
+            count: this.count
+        }
     }
 
     static canBuy(state: HydratedSncfGameState, playerId: string): boolean {

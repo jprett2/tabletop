@@ -1,4 +1,5 @@
 import { assertExists } from '@tabletop/common'
+import * as Type from 'typebox'
 import { boardMap } from '../data/boardMaps.js'
 import { RAILROAD_IDS } from '../data/railroads.js'
 import type { MachineState } from '../definition/states.js'
@@ -12,6 +13,18 @@ export function turnPlayerId(state: HydratedSncfGameState): string {
     const turn = state.turnManager.currentTurn()
     assertExists(turn, 'No turn is open')
     return turn.playerId
+}
+
+// The Turn: a turn's number in the game, the Locomotive's first turn being 1.
+export const TurnNumber = Type.Integer({ minimum: 1 })
+
+// The Turn: the number of the turn under way, or of the last turn once none is open, from the turn
+// manager: turns ended plus the one open. History numbers each action by it, never by counting the
+// actions a client has loaded (rules-interpretations: History).
+export function turnNumber(state: SncfProjectedState): number {
+    const { turnCounts, series } = state.turnManager
+    const ended = Object.values(turnCounts).reduce((sum, count) => sum + count, 0)
+    return ended + (series.some((turn) => turn.end === undefined) ? 1 : 0)
 }
 
 // The Turn: the seat whose turn it is, at the given step of it.

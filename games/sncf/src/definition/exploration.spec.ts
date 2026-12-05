@@ -1,15 +1,18 @@
-import { getPrng, type Visibility } from '@tabletop/common'
+import { assertExists, getPrng, type GameAction, type Visibility } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
+import type { RailroadId } from '../data/railroads.js'
 import { SncfGameStateValidator, type SncfProjectedState, type Track } from '../model/gameState.js'
 import type { Shares } from '../model/playerState.js'
 import { cubeAccountingErrors } from '../testing/invariants.js'
 import {
     buildState,
+    runActions,
     seatView,
     spectatorView,
     startedTable,
     type StateRecipe
 } from '../testing/fixtures.js'
+import { ActionType } from './actions.js'
 import { SncfRuntime } from './runtime.js'
 import { MachineState } from './states.js'
 
@@ -88,5 +91,93 @@ describe('exploring from a seat’s view (rules-interpretations: What is hidden)
     it('explores from the canonical state as it stands', () => {
         const state = buildState(RHYS_AND_OTHERS).dehydrate()
         expect(SncfRuntime.exploration.createFromCanonicalState(state)).toEqual(state)
+    })
+})
+
+// Rhys's turn; no seat holds red until Rhys buys two of it.
+const RED_UNHELD = {
+    currentPlayerId: 'rhys',
+    shares: {
+        dana: { 'railroad.blue': 8 },
+        rhys: { 'railroad.blue': 8 },
+        ann: { 'railroad.green': 8 },
+        tovah: { 'railroad.purple': 8 }
+    },
+    track: TRACK
+}
+
+function trade(playerId: string, sold: RailroadId, bought: RailroadId, count: 1 | 2) {
+    return [
+        { type: ActionType.SellShare, playerId, railroadId: sold },
+        { type: ActionType.BuyShares, playerId, railroadId: bought, count }
+    ]
+}
+
+// Plays the trades, returning the table after them and the history they made.
+function traded(trades: ReturnType<typeof trade>[]) {
+    const runs = runActions(buildState(RED_UNHELD), trades.flat())
+    const last = runs.at(-1)
+    assertExists(last, 'Some trade was played')
+    return { state: last.after, actions: runs.flatMap((run) => run.processed) }
+}
+
+function populateWithHistory(
+    view: SncfProjectedState,
+    actions: readonly GameAction[],
+    perspective: Visibility.Perspective,
+    seed: number
+) {
+    return SncfRuntime.exploration.createFromProjectedState({
+        game,
+        state: view,
+        actions,
+        perspective,
+        random: getPrng(seed)
+    })
+}
+
+function sharesIn(sample: SncfProjectedState, playerId: string): Shares {
+    const player = sample.players.find((candidate) => candidate.playerId === playerId)
+    assertExists(player?.shares, `${playerId} is dealt a holding`)
+    return player.shares
+}
+
+describe('exploring with the public history (rules-interpretations: What is hidden)', () => {
+    const dana = { kind: 'player', playerId: 'dana' } as const
+
+    it('deals a seat at least the shares of a colour it bought and has not sold since', () => {
+        const { state, actions } = traded([trade('rhys', 'railroad.blue', 'railroad.red', 2)])
+        for (let seed = 0; seed < 40; seed++) {
+            const sample = populateWithHistory(seatView(state, 'dana'), actions, dana, seed)
+            expect(sharesIn(sample, 'rhys')['railroad.red']).toBe(2)
+            expect(cubeAccountingErrors(sample)).toEqual([])
+        }
+    })
+
+    it('takes one from that bound for each share of the colour it sold since', () => {
+        const { state, actions } = traded([
+            trade('rhys', 'railroad.blue', 'railroad.red', 2),
+            trade('ann', 'railroad.green', 'railroad.yellow', 2),
+            trade('tovah', 'railroad.purple', 'railroad.black', 1),
+            trade('dana', 'railroad.blue', 'railroad.green', 1),
+            trade('rhys', 'railroad.red', 'railroad.black', 2)
+        ])
+        for (let seed = 0; seed < 40; seed++) {
+            const sample = populateWithHistory(seatView(state, 'dana'), actions, dana, seed)
+            const rhys = sharesIn(sample, 'rhys')
+            expect(rhys['railroad.red']).toBe(1)
+            expect(rhys['railroad.black'] ?? 0).toBeGreaterThanOrEqual(2)
+            expect(sharesIn(sample, 'ann')['railroad.yellow'] ?? 0).toBeGreaterThanOrEqual(2)
+            expect(sharesIn(sample, 'tovah')['railroad.black'] ?? 0).toBeGreaterThanOrEqual(1)
+            expect(cubeAccountingErrors(sample)).toEqual([])
+        }
+    })
+
+    it('bounds every seat for a spectator, and samples the same from the same history and seed', () => {
+        const { state, actions } = traded([trade('rhys', 'railroad.blue', 'railroad.red', 2)])
+        const spectator = { kind: 'spectator' } as const
+        const sample = populateWithHistory(spectatorView(state), actions, spectator, 3)
+        expect(sharesIn(sample, 'rhys')['railroad.red']).toBe(2)
+        expect(populateWithHistory(spectatorView(state), actions, spectator, 3)).toEqual(sample)
     })
 })

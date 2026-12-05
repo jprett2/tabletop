@@ -7,7 +7,14 @@ import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { knownShares } from '../model/playerState.js'
 import { sellableRailroads } from '../rules/stock.js'
-import { isTurnStepOf } from '../rules/turn.js'
+import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
+
+// What history shows of a sale: the turn and the colour sold, which everyone sees.
+export type SellShareMetadata = Type.Static<typeof SellShareMetadata>
+export const SellShareMetadata = Type.Object({
+    turn: TurnNumber,
+    railroadId: RailroadId
+})
 
 export type SellShare = Type.Static<typeof SellShare>
 export const SellShare = Type.Evaluate(
@@ -16,7 +23,8 @@ export const SellShare = Type.Evaluate(
         Type.Object({
             type: Type.Literal(ActionType.SellShare),
             playerId: Type.String(),
-            railroadId: RailroadId
+            railroadId: RailroadId,
+            metadata: Type.Optional(SellShareMetadata)
         })
     ])
 )
@@ -31,6 +39,7 @@ export class HydratedSellShare extends HydratableAction<typeof SellShare> implem
     declare type: ActionType.SellShare
     declare playerId: string
     declare railroadId: RailroadId
+    declare metadata?: SellShareMetadata
 
     constructor(data: SellShare) {
         super(data, SellShareValidator)
@@ -58,6 +67,7 @@ export class HydratedSellShare extends HydratableAction<typeof SellShare> implem
         player.shareCount -= 1
         state.boxes[this.railroadId] += 1
         state.trade = { soldRailroadId: this.railroadId }
+        this.metadata = { turn: turnNumber(state), railroadId: this.railroadId }
     }
 
     static canSell(state: HydratedSncfGameState, playerId: string): boolean {

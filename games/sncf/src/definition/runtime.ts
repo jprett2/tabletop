@@ -11,6 +11,7 @@ import { SncfColors } from './colors.js'
 import { SncfGameExploration } from './exploration.js'
 import { SncfHydrator } from './hydrator.js'
 import { SncfGameInitializer } from './initializer.js'
+import { SncfProgression } from './progression.js'
 import { SncfScoring } from './scoring.js'
 import { SncfStateHandlers } from './stateHandlers.js'
 
@@ -23,7 +24,9 @@ export const SncfRuntime = {
     stateHandlers: SncfStateHandlers,
     apiActions: SncfApiActions,
     playerColors: SncfColors,
+    // End of the Game: each seat's score, and how far the game has come, from public counts.
     scoring: new SncfScoring(),
+    progression: new SncfProgression(),
     stateLogger: new DefaultStateLogger(),
     visibility: {
         state: Visibility.createProjector(SncfGameState),

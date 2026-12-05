@@ -7,7 +7,14 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { buildableRailroads } from '../rules/placement.js'
-import { isTurnStepOf } from '../rules/turn.js'
+import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
+
+// What history shows of the pick: the turn and the railroad picked.
+export type ChooseBuildMetadata = Type.Static<typeof ChooseBuildMetadata>
+export const ChooseBuildMetadata = Type.Object({
+    turn: TurnNumber,
+    railroadId: RailroadId
+})
 
 export type ChooseBuild = Type.Static<typeof ChooseBuild>
 export const ChooseBuild = Type.Evaluate(
@@ -16,7 +23,8 @@ export const ChooseBuild = Type.Evaluate(
         Type.Object({
             type: Type.Literal(ActionType.ChooseBuild),
             playerId: Type.String(),
-            railroadId: RailroadId
+            railroadId: RailroadId,
+            metadata: Type.Optional(ChooseBuildMetadata)
         })
     ])
 )
@@ -34,6 +42,7 @@ export class HydratedChooseBuild
     declare type: ActionType.ChooseBuild
     declare playerId: string
     declare railroadId: RailroadId
+    declare metadata?: ChooseBuildMetadata
 
     constructor(data: ChooseBuild) {
         super(data, ChooseBuildValidator)
@@ -51,6 +60,7 @@ export class HydratedChooseBuild
     apply(state: HydratedSncfGameState, _context?: MachineContext) {
         assert(this.isLegal(state), `${this.railroadId} cannot be built now`)
         state.building = { railroadId: this.railroadId, placed: 0 }
+        this.metadata = { turn: turnNumber(state), railroadId: this.railroadId }
     }
 
     static canChoose(state: HydratedSncfGameState, playerId: string): boolean {

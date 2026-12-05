@@ -17,9 +17,13 @@ import {
     FinishBuildReason,
     isBuildingTurnOf
 } from '../rules/buildingTurn.js'
+import { TurnNumber, turnNumber } from '../rules/turn.js'
 
+// What history shows of a build that finished by itself: the turn, the railroad, why it finished
+// and the track it placed.
 export type FinishBuildMetadata = Type.Static<typeof FinishBuildMetadata>
 export const FinishBuildMetadata = Type.Object({
+    turn: TurnNumber,
     railroadId: RailroadId,
     reason: FinishBuildReason,
     placed: Type.Integer({ minimum: 1 })
@@ -76,6 +80,6 @@ export class HydratedFinishBuild
         assertExists(state.building, 'No building turn is open')
         const reason = buildingTurnEnd(boardMap(state.mapId), state, state.building)
         assertExists(reason, 'The railroad can still place a track, so its build goes on')
-        this.metadata = { ...closeBuildingTurn(state), reason }
+        this.metadata = { turn: turnNumber(state), ...closeBuildingTurn(state), reason }
     }
 }

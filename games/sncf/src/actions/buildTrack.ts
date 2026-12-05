@@ -11,15 +11,17 @@ import { isBuildingTurnOf } from '../rules/buildingTurn.js'
 import { hasLegalPlacement, placementTest, type PlacementRefusal } from '../rules/placement.js'
 import { pointsForEntering } from '../rules/points.js'
 import { trackWith } from '../rules/track.js'
+import { TurnNumber, turnNumber } from '../rules/turn.js'
 
 export type BuildTrackRefusal = 'not-building-turn' | 'off-map' | 'build-limit' | PlacementRefusal
 
 export type BuildTrackVerdict = { legal: true } | { legal: false; reason: BuildTrackRefusal }
 
-// What history shows of a track: the railroad that built it and the points it gained, which a
-// city's colour gives (the hex is the action's own).
+// What history shows of a track: the turn, the railroad that built it and the points it gained,
+// which a city's colour gives (the hex is the action's own).
 export type BuildTrackMetadata = Type.Static<typeof BuildTrackMetadata>
 export const BuildTrackMetadata = Type.Object({
+    turn: TurnNumber,
     railroadId: RailroadId,
     pointsGained: Type.Integer({ minimum: 0 })
 })
@@ -83,7 +85,7 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         state.boxes[railroadId] -= 1
         state.points[railroadId] += pointsGained
         state.building = { railroadId, placed: placed + 1 }
-        this.metadata = { railroadId, pointsGained }
+        this.metadata = { turn: turnNumber(state), railroadId, pointsGained }
     }
 
     static canBuild(state: HydratedSncfGameState, playerId: string): boolean {
