@@ -2,6 +2,7 @@
     import type { Snippet } from 'svelte'
     import type { BandView } from '$lib/model/session.svelte.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
+    import BullMarketCardMark from './BullMarketCardMark.svelte'
 
     // On a phone a step may give the band a second line in place of its aside (an auction's
     // tokens).
@@ -18,7 +19,9 @@
 >
     <span class="title">{band.title}</span>
     {#if band.aside}
-        <span class="aside" class:desktop-only={phoneLine !== undefined}>{band.aside}</span>
+        <span class="aside" class:desktop-only={phoneLine !== undefined}
+            >{#if band.bullMarketCard}<BullMarketCardMark width={18} />{/if}{band.aside}</span
+        >
     {/if}
     {#if phoneLine}
         <span class="phone-line">{@render phoneLine()}</span>
@@ -45,7 +48,10 @@
     }
 
     .aside {
+        display: inline-flex;
         flex: none;
+        gap: 6px;
+        align-items: center;
         margin-left: auto;
         font-size: 13px;
         font-weight: 500;

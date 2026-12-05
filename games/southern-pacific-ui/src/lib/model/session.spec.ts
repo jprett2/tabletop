@@ -6,7 +6,8 @@ import {
     AuctionKind,
     MachineState,
     RailroadId,
-    SaleParty
+    SaleParty,
+    winnerId
 } from '@tabletop/southern-pacific'
 import {
     act,
@@ -26,6 +27,7 @@ import {
     startTable,
     type PlayedTable
 } from '$lib/testing/sessionHarness.js'
+import { LAYS_TRACK, isOver, tableWhere } from '$lib/testing/scriptedSeats.js'
 import { LinkTargetKind, OperatingStep, PickStep } from './session.svelte.js'
 
 afterEach(() => {
@@ -391,7 +393,8 @@ describe('the Bull Market offers', () => {
         expect(session.myPlayerId).toBe('tovah')
         expect(session.band).toEqual({
             title: 'Bull Market · offer a share',
-            aside: 'Ann holds the card'
+            aside: 'Ann holds the card',
+            bullMarketCard: true
         })
         const apply = spyOnApply()
         await session.offerBullShare(RailroadId.SLSF)
@@ -656,6 +659,105 @@ describe('the railroads and the progress', () => {
         ])
         session = await openSessionOn(mktBuilding())
         expect(session.selectableRailroadIds).toEqual([])
+    })
+})
+
+// A finished four-seat game of scripted seats.
+function finished(): PlayedTable {
+    return tableWhere(isOver, LAYS_TRACK)
+}
+
+describe('the players panel', () => {
+    it('gives each seat its cash, a count per railroad held in Railroad Order with its Presidencies, and its shares, in seat order', async () => {
+        const table = edited(firstRound(), (state) => {
+            state.railroad(RailroadId.MKT).owners.push('tovah', 'dana', 'ann')
+            state.railroad(RailroadId.SP).owners.push('ann')
+        })
+        const session = await openSessionOn(table)
+        expect(session.playerCards.map((card) => card.playerId)).toEqual([
+            'dana',
+            'rhys',
+            'ann',
+            'tovah'
+        ])
+        const ann = session.playerCards[2]
+        expect(ann).toEqual({
+            playerId: 'ann',
+            cash: hydrated(table).getPlayerState('ann').cash,
+            holdings: [
+                { railroadId: RailroadId.SP, count: 1, president: false },
+                { railroadId: RailroadId.MKT, count: 2, president: true }
+            ],
+            shares: 3,
+            holdsCard: false,
+            toAct: false
+        })
+        expect(session.playerCards[3]).toMatchObject({ toAct: true, shares: 3 })
+    })
+
+    it('marks the Bull Market card’s holder and the seat to act', async () => {
+        const session = await openSessionOn(offeringBullShares('Rhys', 'Ann'))
+        expect(
+            session.playerCards.map(({ playerId, holdsCard, toAct }) => ({
+                playerId,
+                holdsCard,
+                toAct
+            }))
+        ).toEqual([
+            { playerId: 'dana', holdsCard: false, toAct: false },
+            { playerId: 'rhys', holdsCard: true, toAct: false },
+            { playerId: 'ann', holdsCard: false, toAct: true },
+            { playerId: 'tovah', holdsCard: false, toAct: false }
+        ])
+        expect(session.band.bullMarketCard).toBe(true)
+    })
+
+    it('counts no shares for a seat that holds none', async () => {
+        const session = await openSessionOn(startTable(4))
+        expect(session.playerCards.every((card) => card.shares === 0)).toBe(true)
+        expect(session.playerCards.every((card) => card.holdings.length === 0)).toBe(true)
+    })
+})
+
+describe('the end of the game', () => {
+    it('names the winner in the band, with the round the game ended after, and ranks every seat by cash', async () => {
+        const table = finished()
+        const state = hydrated(table)
+        const session = await openSessionOn(table)
+        const winner = state.winningPlayerIds[0]
+        expect(session.band).toEqual({
+            title: `${session.getPlayerName(winner)} wins`,
+            aside: `Game over after round ${state.roundNumber()}`
+        })
+        const cash = state.players.map((player) => player.cash).toSorted((a, b) => b - a)
+        expect(session.ranking.map((seat) => seat.cash)).toEqual(cash)
+        expect(session.ranking[0]).toMatchObject({ playerId: winner, place: 1, winner: true })
+        expect(session.ranking.map((seat) => seat.place)).toEqual([1, 2, 3, 4])
+        expect(session.ranking.filter((seat) => seat.winner)).toHaveLength(1)
+        expect(session.tiebreak).toBeUndefined()
+    })
+
+    it('names the tiebreak in one line when seats tie on cash, the winner first', async () => {
+        const table = edited(finished(), (state) => {
+            const most = Math.max(...state.players.map((player) => player.cash)) + 1
+            state.players[0].cash = most
+            state.players[1].cash = most
+            state.winningPlayerIds = [winnerId(state)]
+        })
+        const state = hydrated(table)
+        const winner = state.winningPlayerIds[0]
+        const session = await openSessionOn(table)
+        expect(session.tiebreak).toBe(
+            `${session.getPlayerName(winner)} wins the tie on $${state.players[0].cash} · Bull Market card`
+        )
+        expect(session.ranking[0]).toMatchObject({ playerId: winner, winner: true, place: 1 })
+        expect(session.ranking[1]).toMatchObject({ winner: false, place: 2 })
+    })
+
+    it('shows no ranking before the game ends', async () => {
+        const session = await openSessionOn(firstRound())
+        expect(session.ranking).toEqual([])
+        expect(session.tiebreak).toBeUndefined()
     })
 })
 

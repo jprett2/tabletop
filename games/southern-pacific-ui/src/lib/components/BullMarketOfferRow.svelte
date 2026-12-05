@@ -7,23 +7,47 @@
 </script>
 
 <!-- One button per railroad with a share to offer, in its colour, then Pass. -->
-{#each gameSession.bullMarketOffers as railroadId (railroadId)}
-    <ActionButton
-        {railroadId}
-        onclick={() => gameSession.offerBullShare(railroadId)}
-        disabled={!gameSession.canAct}
+<span class="offers">
+    {#each gameSession.bullMarketOffers as railroadId (railroadId)}
+        <ActionButton
+            {railroadId}
+            onclick={() => gameSession.offerBullShare(railroadId)}
+            disabled={!gameSession.canAct}
+        >
+            {railroadShortName(railroadId)}
+            <span class="unsold">{gameSession.gameState.unsoldShares(railroadId)} unsold</span>
+        </ActionButton>
+    {/each}
+    <ActionButton onclick={() => gameSession.passOffer()} disabled={!gameSession.canAct}
+        >Pass</ActionButton
     >
-        {railroadShortName(railroadId)}
-        <span class="unsold">{gameSession.gameState.unsoldShares(railroadId)} unsold</span>
-    </ActionButton>
-{/each}
-<ActionButton onclick={() => gameSession.passOffer()} disabled={!gameSession.canAct}
-    >Pass</ActionButton
->
+</span>
 
 <style>
+    /* The buttons sit in the row itself, wrapping with it. */
+    .offers {
+        display: contents;
+    }
+
     .unsold {
         font-size: 12px;
         font-weight: 500;
+    }
+
+    /* Beside the sidebar but under 64rem the column can be 320 px wide, where six railroads and
+       Pass would take four lines: each button stacks its count under the railroad's initials, so
+       they keep within the action box's one height. */
+    @media (40rem <= width < 64rem) {
+        .offers :global(.action) {
+            flex-direction: column;
+            gap: 0;
+            justify-content: center;
+            padding: 3px 9px;
+            line-height: 1.15;
+        }
+
+        .unsold {
+            font-size: 11px;
+        }
     }
 </style>

@@ -32,6 +32,7 @@ import {
     awaitedPresidentId,
     cityValue,
     pendingSaleTerms,
+    richestPlayerIds,
     sellerRailroadId,
     type HydratedSpGameState,
     type RailroadId,
@@ -82,7 +83,29 @@ export type OperationView = {
 }
 
 // The prompt band over the action row: in the railroad's colour while one is in play.
-export type BandView = { railroadId?: RailroadId; title: string; aside: string }
+export type BandView = {
+    railroadId?: RailroadId
+    title: string
+    aside: string
+    // The Bull Market card drawn beside the aside, in the Bull Market's offers.
+    bullMarketCard?: boolean
+}
+
+// A seat's shares of one railroad, and whether it presides over it.
+export type HoldingView = { railroadId: RailroadId; count: number; president: boolean }
+
+export type PlayerCardView = {
+    playerId: string
+    cash: number
+    // In Railroad Order, only the railroads the seat holds.
+    holdings: HoldingView[]
+    shares: number
+    holdsCard: boolean
+    toAct: boolean
+}
+
+// A seat in the final ranking, by cash, the winner first.
+export type RankedSeat = { playerId: string; cash: number; place: number; winner: boolean }
 
 export type HighBid = { playerId: string; amount: number }
 
@@ -615,6 +638,65 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
         }))
     })
 
+    // Each seat's card in the Players tab, in seat order: cash, a count of each railroad held,
+    // the Bull Market card and whether it is the seat to act.
+    playerCards: PlayerCardView[] = $derived.by(() => {
+        const state = this.gameState
+        return state.turnManager.turnOrder.map((playerId) => {
+            const holdings = RAILROAD_ORDER.map((railroadId) => ({
+                railroadId,
+                count: state.sharesHeld(railroadId, playerId),
+                president: state.railroad(railroadId).presidentId === playerId
+            })).filter((holding) => holding.count > 0)
+            return {
+                playerId,
+                cash: state.getPlayerState(playerId).cash,
+                holdings,
+                shares: holdings.reduce((sum, holding) => sum + holding.count, 0),
+                holdsCard: state.bullMarketHolderId === playerId,
+                toAct: playerId === this.actingPlayerId && !state.result
+            }
+        })
+    })
+
+    private winnerId: string | undefined = $derived(
+        this.gameState.result ? this.gameState.winningPlayerIds[0] : undefined
+    )
+
+    // Every seat by cash once the game is over, most first; the winner leads a tie.
+    ranking: RankedSeat[] = $derived.by(() => {
+        const winnerId = this.winnerId
+        if (!winnerId) {
+            return []
+        }
+        const state = this.gameState
+        const seats = state.turnManager.turnOrder.map((playerId) => ({
+            playerId,
+            cash: state.getPlayerState(playerId).cash
+        }))
+        return seats
+            .toSorted(
+                (a, b) =>
+                    b.cash - a.cash ||
+                    Number(b.playerId === winnerId) - Number(a.playerId === winnerId)
+            )
+            .map((seat, index) => ({
+                ...seat,
+                place: index + 1,
+                winner: seat.playerId === winnerId
+            }))
+    })
+
+    // One plain line when the most cash was tied: who won the tie, on what, and by what.
+    tiebreak: string | undefined = $derived.by(() => {
+        const winnerId = this.winnerId
+        if (!winnerId || richestPlayerIds(this.gameState).length < 2) {
+            return undefined
+        }
+        const cash = this.gameState.getPlayerState(winnerId).cash
+        return `${this.getPlayerName(winnerId)} wins the tie on $${cash} · Bull Market card`
+    })
+
     seatCash: SeatCash[] = $derived(
         this.gameState.turnManager.turnOrder.map((playerId) => ({
             playerId,
@@ -658,7 +740,13 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
         const auction = this.auction
         const freeRailroadId = this.freeRailroadId
         if (state.result) {
-            return { title: 'Game over', aside: '' }
+            const winnerId = this.winnerId
+            return winnerId
+                ? {
+                      title: `${this.getPlayerName(winnerId)} wins`,
+                      aside: `Game over after round ${state.roundNumber()}`
+                  }
+                : { title: 'Game over', aside: '' }
         }
         if (auction?.kind === AuctionKind.InitialAuction) {
             return {
@@ -675,10 +763,13 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
         }
         if (state.machineState === MachineState.BullMarketOffer) {
             const holderId = state.bullMarketHolderId
-            return {
-                title: 'Bull Market · offer a share',
-                aside: holderId ? `${this.getPlayerName(holderId)} holds the card` : ''
-            }
+            return holderId
+                ? {
+                      title: 'Bull Market · offer a share',
+                      aside: `${this.getPlayerName(holderId)} holds the card`,
+                      bullMarketCard: true
+                  }
+                : { title: 'Bull Market · offer a share', aside: '' }
         }
         if (freeRailroadId) {
             return {
