@@ -1,4 +1,5 @@
 import {
+    assertExists,
     GameResult,
     GameState,
     HydratableGameState,
@@ -147,6 +148,12 @@ export class HydratedBalkanRailwaysGameState
         super(data, BalkanRailwaysGameStateValidator)
         this.players = data.players.map((player) => new HydratedBalkanRailwaysPlayerState(player))
         this.roundManager = new HydratedRoundManager(data.roundManager)
+    }
+
+    turnPlayerId(): string {
+        const turn = this.turnManager.currentTurn()
+        assertExists(turn, 'No turn is in progress')
+        return turn.playerId
     }
 
     // The player's cubes not on the board or a track.

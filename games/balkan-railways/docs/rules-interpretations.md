@@ -17,6 +17,10 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Start player.** The platform draws the seat order at random, and the first seat starts. Seat colours are drawn too; nothing else is random. (`src/definition/initializer.spec.ts`)
 - **Players.** 3 to 5. (`src/definition/initializer.spec.ts`)
 
+## Turn
+
+- **Choosing an action.** A player chooses Start, Expand, Merge or Purchase, but not the box their locomotive sits in, and the locomotive moves there. Every locomotive starts in Expand, so nobody's first action is Expand. A player with no railway may still choose Expand or Merge and build nothing, and an insolvent player may choose any of them but can then only do nothing. (`src/actions/chooseAction.spec.ts`)
+
 ## Cubes
 
 - **Cubes.** Each player has 31: one marks loans and one income from setup, so 29 are free for track. Each time income first passes $20, $40 or $60 another free cube becomes an income marker; with no free cube left, income stops at that figure. A player's supply is what is left: 29, less their track and each income marker past the first. (`src/data/ruleTables.spec.ts`, `src/model/gameState.spec.ts`, `src/rules/income.spec.ts`)

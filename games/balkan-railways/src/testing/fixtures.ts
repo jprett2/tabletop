@@ -1,7 +1,9 @@
 import {
+    ActionSource,
     GameEngine,
     PlayerStatus,
     type Game,
+    type GameAction,
     type StartingPositionAssignment
 } from '@tabletop/common'
 import { Definition } from '../definition/definition.js'
@@ -90,4 +92,31 @@ export function stateWithPlayers(
         .dehydrate()
         .players.map((player) => ({ ...player, ...playerChanges[player.playerId] }))
     return stateWith({ players, ...changes }, playerCount)
+}
+
+export type ActionRun = {
+    after: HydratedBalkanRailwaysGameState
+    processed: GameAction[]
+}
+
+// Runs one user action and the system actions it leads to through the engine.
+export function runAction(
+    state: HydratedBalkanRailwaysGameState,
+    fields: Omit<GameAction, 'id' | 'gameId' | 'source'> & Record<string, unknown>
+): ActionRun {
+    const before = state.dehydrate()
+    const result = engine.executeCanonicalAction({
+        game: createGameFor(before.players.map((player) => player.playerId)),
+        state: before,
+        action: {
+            id: `a${before.actionCount}`,
+            gameId: before.gameId,
+            source: ActionSource.User,
+            ...fields
+        }
+    })
+    return {
+        after: new HydratedBalkanRailwaysGameState(result.updatedState),
+        processed: result.processedActions
+    }
 }

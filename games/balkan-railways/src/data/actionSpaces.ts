@@ -10,6 +10,13 @@ export enum ActionSpace {
 
 export const ActionSpaceSchema = Type.Enum(ActionSpace)
 
+export const ACTION_SPACES: readonly ActionSpace[] = [
+    ActionSpace.Start,
+    ActionSpace.Expand,
+    ActionSpace.Merge,
+    ActionSpace.Purchase
+]
+
 // The actions that place track.
 export type BuildAction = ActionSpace.Start | ActionSpace.Expand | ActionSpace.Merge
 

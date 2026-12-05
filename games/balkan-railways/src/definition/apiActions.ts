@@ -1,3 +1,6 @@
-import type * as Type from 'typebox'
+import { ChooseAction } from '../actions/chooseAction.js'
+import { ActionType } from './actions.js'
 
-export const BalkanRailwaysApiActions: Record<string, Type.TSchema> = {}
+export const BalkanRailwaysApiActions = {
+    [ActionType.ChooseAction]: ChooseAction
+}

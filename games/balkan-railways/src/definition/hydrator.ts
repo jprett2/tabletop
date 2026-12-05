@@ -1,4 +1,5 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
+import { HydratedChooseAction, isChooseAction } from '../actions/chooseAction.js'
 import {
     HydratedBalkanRailwaysGameState,
     type BalkanRailwaysGameState
@@ -9,7 +10,12 @@ export class BalkanRailwaysHydrator implements GameHydrator<
     HydratedBalkanRailwaysGameState
 > {
     hydrateAction(data: GameAction): HydratedAction {
-        throw new Error(`Unknown action type ${data.type}`)
+        switch (true) {
+            case isChooseAction(data):
+                return new HydratedChooseAction(data)
+            default:
+                throw new Error(`Unknown action type ${data.type}`)
+        }
     }
 
     hydrateState(state: BalkanRailwaysGameState): HydratedBalkanRailwaysGameState {
