@@ -1,7 +1,10 @@
 import * as Type from 'typebox'
 import type { HexId } from './hexes.js'
 
-export const CardId = Type.TemplateLiteral([Type.Literal('card.'), Type.String()])
+// The default lets Value.Create build a schema that holds a card; every action sets its own.
+export const CardId = Type.TemplateLiteral([Type.Literal('card.'), Type.String()], {
+    default: 'card.'
+})
 export type CardId = Type.Static<typeof CardId>
 
 // A Business Interest card: one urban hex, and one value that is both its price and the income
