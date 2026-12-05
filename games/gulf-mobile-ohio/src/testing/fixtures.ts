@@ -1,8 +1,16 @@
 import { GameEngine, PlayerStatus, type Game } from '@tabletop/common'
+import type { RailroadColour } from '../data/colours.js'
+import type { CityId } from '../data/ids.js'
 import type { MapId } from '../data/maps.js'
 import { Definition } from '../definition/definition.js'
 import { GulfMobileOhioRuntime } from '../definition/runtime.js'
-import { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
+import {
+    HydratedGulfMobileOhioGameState,
+    type BoardPosition,
+    type RailroadState,
+    type RailroadStates,
+    type Track
+} from '../model/gameState.js'
 
 export const engine = new GameEngine(GulfMobileOhioRuntime)
 export const masterSeed = '0123456789abcdef0123456789abcdef'
@@ -37,6 +45,18 @@ export function createGame(playerCount: number, mapId?: MapId, seed = 11): Game 
         },
         Definition
     )
+}
+
+// A chartered railroad of the colour, with its home city once chosen.
+export function chartered(colour: RailroadColour, homeCityId?: CityId): RailroadState {
+    return homeCityId === undefined
+        ? { status: 'chartered', colour }
+        : { status: 'chartered', colour, homeCityId }
+}
+
+// A position on the board for the rule helpers: the railroads named and the track laid.
+export function boardPosition(railroads: RailroadStates, track: Track = {}): BoardPosition {
+    return { railroads, track }
 }
 
 // The seats in turn order as listed: Dana first.

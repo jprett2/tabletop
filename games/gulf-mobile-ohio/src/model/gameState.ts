@@ -136,6 +136,9 @@ export const GulfMobileOhioGameState = Type.Refine(
 
 export const GulfMobileOhioGameStateValidator = Compile(GulfMobileOhioGameState)
 
+// What the rules on the board read: the track and the railroads' colours.
+export type BoardPosition = Pick<GulfMobileOhioGameState, 'track' | 'railroads'>
+
 export class HydratedGulfMobileOhioGameState
     extends HydratableGameState<typeof GulfMobileOhioGameState, HydratedGulfMobileOhioPlayerState>
     implements GulfMobileOhioGameState

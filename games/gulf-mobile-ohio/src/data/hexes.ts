@@ -23,6 +23,10 @@ export type ColumnCoordinates = {
 
 const HEX_ID_PATTERN = /^hex\.(-?\d+)\.(-?\d+)$/
 
+export function isHexId(value: string): value is HexId {
+    return HEX_ID_PATTERN.test(value)
+}
+
 export function hexIdAt({ q, r }: AxialCoordinates): HexId {
     return `hex.${q}.${r}`
 }
