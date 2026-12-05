@@ -1,60 +1,61 @@
 import { describe, expect, it } from 'vitest'
-import { RAILROAD_IDS } from '@tabletop/colorado-midland'
-import { token } from '$lib/testing/paletteSource.js'
-import { LEGIBLE_NAME_PX } from '$lib/utils/hexLayout.js'
-import cover from './cover.svg?raw'
+import { UiDefinition } from '$lib/definitions/definition.js'
+import coverUrl from './cover.webp'
+import coverInline from './cover.webp?inline'
 
-// The catalogue shows the cover at 80 px on a game card and at 200 px on the title's page.
-const CARD_PX = 80
-const TITLE_PAGE_PX = 200
-const TILE = 400
+// The catalogue's cube rails covers are all 482 × 680.
+const WIDTH = 482
+const HEIGHT = 680
 
-function texts(): { text: string; size: number; length: number | undefined }[] {
-    return [...cover.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map(([, attributes, text]) => ({
-        text: text.trim(),
-        size: Number(/font-size="([\d.]+)"/.exec(attributes)?.[1]),
-        length: Number(/textLength="([\d.]+)"/.exec(attributes)?.[1]) || undefined
-    }))
+function coverBytes(): Uint8Array {
+    const base64 = /^data:image\/webp;base64,(.+)$/.exec(coverInline)?.[1]
+    expect(base64, 'the cover inlines as a WebP data URI').toBeDefined()
+    return Uint8Array.from(atob(base64 ?? ''), (char) => char.charCodeAt(0))
+}
+
+function ascii(bytes: Uint8Array, start: number, end: number): string {
+    return String.fromCharCode(...bytes.subarray(start, end))
+}
+
+const uint24 = (bytes: Uint8Array, at: number) =>
+    (bytes[at] ?? 0) | ((bytes[at + 1] ?? 0) << 8) | ((bytes[at + 2] ?? 0) << 16)
+const uint16 = (bytes: Uint8Array, at: number) => (bytes[at] ?? 0) | ((bytes[at + 1] ?? 0) << 8)
+
+// The canvas size from the first chunk of a WebP file: extended (VP8X), lossy (VP8) or lossless
+// (VP8L).
+function webpSize(bytes: Uint8Array): { width: number; height: number } {
+    const chunk = ascii(bytes, 12, 16)
+    if (chunk === 'VP8X') {
+        return { width: uint24(bytes, 24) + 1, height: uint24(bytes, 27) + 1 }
+    }
+    if (chunk === 'VP8 ') {
+        return { width: uint16(bytes, 26) & 0x3fff, height: uint16(bytes, 28) & 0x3fff }
+    }
+    if (chunk === 'VP8L') {
+        const bits =
+            (bytes[21] ?? 0) |
+            ((bytes[22] ?? 0) << 8) |
+            ((bytes[23] ?? 0) << 16) |
+            ((bytes[24] ?? 0) << 24)
+        return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 }
+    }
+    throw new Error(`not a WebP image chunk: ${chunk}`)
 }
 
 describe('the cover', () => {
-    it('is a 400 × 400 tile drawn in code: no embedded or linked image, no script, no data URI', () => {
-        expect(cover).toMatch(/<svg[^>]*viewBox="0 0 400 400"/)
-        expect(cover).not.toMatch(
-            /<image|<use|href=|data:|<script|foreignObject|url\(|@import|<style/i
-        )
+    it('is a WebP file', () => {
+        const bytes = coverBytes()
+        expect(ascii(bytes, 0, 4)).toBe('RIFF')
+        expect(ascii(bytes, 8, 12)).toBe('WEBP')
+        expect(['VP8 ', 'VP8L', 'VP8X']).toContain(ascii(bytes, 12, 16))
     })
 
-    it('draws flat mountains, a strip of the board’s hexes, a rail line and a cube in each railroad’s colour', () => {
-        expect((cover.match(/<path\b/g) ?? []).length).toBeGreaterThanOrEqual(4)
-        expect((cover.match(/<polygon\b/g) ?? []).length).toBeGreaterThanOrEqual(12)
-        expect(cover).toMatch(/stroke-dasharray/)
-        for (const railroadId of RAILROAD_IDS) {
-            const colour = token(`cm-railroad-${railroadId.replace('railroad.', '')}`)
-            expect(cover, railroadId).toMatch(new RegExp(`<rect[^>]*fill="${colour}"`))
-        }
-        for (const fill of ['cm-normal', 'cm-difficult', 'cm-city']) {
-            expect(cover, fill).toContain(`fill="${token(fill)}"`)
-        }
+    it('is 482 × 680, the size of the other cube rails covers', () => {
+        expect(webpSize(coverBytes())).toEqual({ width: WIDTH, height: HEIGHT })
     })
 
-    it('names the game and its designer, and nothing else', () => {
-        expect(texts().map((line) => line.text)).toEqual(['Colorado Midland', 'JOHN BOHRER'])
-    })
-
-    it('reads the title at the catalogue card’s 80 px and the designer at the title page’s 200 px', () => {
-        const [title, designer] = texts()
-        expect((title?.size ?? 0) * (CARD_PX / TILE)).toBeGreaterThanOrEqual(LEGIBLE_NAME_PX)
-        expect((designer?.size ?? 0) * (TITLE_PAGE_PX / TILE)).toBeGreaterThanOrEqual(
-            LEGIBLE_NAME_PX
-        )
-    })
-
-    it('fits the title to its band in any system face', () => {
-        const [title] = texts()
-        const band = /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"[^>]*fill-opacity/.exec(cover)
-        expect(band).not.toBeNull()
-        expect(title?.length).toBeDefined()
-        expect(title?.length ?? Infinity).toBeLessThan(Number(band?.[2]) - 12)
+    it('is the thumbnail the title’s definition gives the catalogue', () => {
+        expect(coverUrl).toMatch(/cover\.webp$/)
+        expect(UiDefinition.info.thumbnailUrl).toBe(coverUrl)
     })
 })

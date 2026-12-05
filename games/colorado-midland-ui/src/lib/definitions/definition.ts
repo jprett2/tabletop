@@ -7,7 +7,7 @@ import type {
     ColoradoMidlandGameState,
     HydratedColoradoMidlandGameState
 } from '@tabletop/colorado-midland'
-import coverImg from '$lib/images/cover.svg'
+import coverImg from '$lib/images/cover.webp'
 
 export const UiDefinition: GameUiDefinition<
     ColoradoMidlandGameState,
