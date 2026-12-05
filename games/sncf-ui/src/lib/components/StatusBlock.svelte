@@ -79,8 +79,8 @@
         }
 
         .line {
-            max-width: 160px;
-            font-size: 15px;
+            max-width: 140px;
+            font-size: 14px;
         }
 
         .label {

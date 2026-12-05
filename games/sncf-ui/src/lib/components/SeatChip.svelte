@@ -39,12 +39,4 @@
             0 0 0 2px var(--sn-panel),
             0 0 0 4px var(--sn-ink);
     }
-
-    @media (width < 40rem) {
-        .chip {
-            width: 30px;
-            height: 30px;
-            font-size: 14px;
-        }
-    }
 </style>
