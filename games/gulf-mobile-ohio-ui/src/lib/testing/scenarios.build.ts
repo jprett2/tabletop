@@ -1,11 +1,17 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { GameEngine, createGameFork, scenarioJson } from '@tabletop/common'
+import { GameEngine, createGameFork, scenarioJson, type GameAction } from '@tabletop/common'
 import {
     ActionType,
     GulfMobileOhioRuntime,
     MachineState,
-    leadingColours
+    coloursOnTheMap,
+    isCancelCharter,
+    isEndGame,
+    isPayDividends,
+    leadingColours,
+    type BuildKind,
+    type EndCause
 } from '@tabletop/gulf-mobile-ohio'
 import { tableWhere } from './scriptedPlay.js'
 import {
@@ -50,6 +56,26 @@ function inState(table: PlayedTable, machineState: MachineState): boolean {
     return table.state.machineState === machineState
 }
 
+function lastAction(table: PlayedTable): GameAction | undefined {
+    return table.actions.at(-1)
+}
+
+function endedBy(table: PlayedTable, cause: EndCause): boolean {
+    const end = table.actions.findLast(isEndGame)
+    return inState(table, MachineState.Ended) && end?.metadata?.cause === cause
+}
+
+function building(table: PlayedTable, kind: BuildKind): boolean {
+    return inState(table, MachineState.Building) && table.state.building?.kind === kind
+}
+
+function choosingWithColours(table: PlayedTable): boolean {
+    return inState(table, MachineState.ChoosingAction) && coloursOnTheMap(table.state).length >= 2
+}
+
+// Each scenario the harness lists, by file name, with how the scripted seats reach it. Together they
+// hold every machine state a game rests in (PayingDividends and EndingGame pass within one move) and
+// the mock-up's scenes.
 const SCENARIOS: Record<string, () => PlayedTable> = {
     // Turn 1: the forced first charter.
     'first-action': () => startTable(),
@@ -96,21 +122,41 @@ const SCENARIOS: Record<string, () => PlayedTable> = {
     'charter-build': () =>
         tableWhere(
             (table) =>
-                inState(table, MachineState.Building) &&
-                table.state.building?.kind === 'charter' &&
-                table.state.building.cubesPlaced >= 2 &&
+                building(table, 'charter') &&
+                (table.state.building?.cubesPlaced ?? 0) >= 2 &&
                 offered(table).includes(ActionType.PlaceCube)
         ),
-    // A build with nothing left to place or pay for: Finish build alone.
-    'build-finish': () =>
+    // A Common share's build with a cube placed and nothing left to place or pay for: Finish
+    // build alone.
+    'common-build-finish': () =>
         tableWhere(
             (table) =>
-                inState(table, MachineState.Building) &&
+                building(table, 'common') &&
                 (table.state.building?.cubesPlaced ?? 0) > 0 &&
                 offered(table).join() === ActionType.FinishBuild
         ),
-    // The end of a game.
-    'game-over': () => tableWhere((table) => inState(table, MachineState.Ended))
+    // A presidential build under way, with rings to choose from.
+    'presidential-build': () =>
+        tableWhere(
+            (table) =>
+                building(table, 'presidential') && offered(table).includes(ActionType.PlaceCube)
+        ),
+    // Dividends just paid, the next turn's player choosing an action.
+    'dividends-paid': () => tableWhere((table) => isPayDividends(lastAction(table))),
+    // A turn under way, for the waiting view: the harness's Non-active view shows it to a seat not
+    // on the clock.
+    'waiting-view': () => tableWhere(choosingWithColours),
+    // A charter cancelled, its President unable to build it.
+    'cancelled-charter': () => tableWhere((table) => isCancelCharter(lastAction(table))),
+    // A game ended by a completed charter leaving all six colours on the map.
+    'six-colours-end': () =>
+        tableWhere((table) => endedBy(table, 'six-colours'), { seeds: 400, maxMoves: 1500 }),
+    // A game ended by every player passing in a row.
+    'all-passed-end': () => tableWhere((table) => endedBy(table, 'all-passed')),
+    // Five seats choosing an action.
+    'five-seats': () => tableWhere(choosingWithColours, { count: 5 }),
+    // Three seats choosing an action.
+    'three-seats': () => tableWhere(choosingWithColours, { count: 3 })
 }
 
 describe('the harness’s scenarios', () => {

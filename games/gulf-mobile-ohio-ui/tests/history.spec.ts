@@ -15,7 +15,7 @@ failOnPageErrors()
 test('ranks every player on the end panel, and History tells the turns newest first', async ({
     page
 }) => {
-    await openScenario(page, 'Game over')
+    await openScenario(page, 'Six colours end')
     const end = await session(page, (shown) => ({
         players: shown.gameState.players.length,
         winners: shown.gameState.winningPlayerIds.length,
