@@ -25,11 +25,13 @@ export class BuyingStateHandler implements MachineStateHandler<
         return HydratedBuyShares.canBuy(context.gameState, playerId) ? [ActionType.BuyShares] : []
     }
 
+    // Sell and Buy Stock: the seat that sold now buys.
     enter(context: MachineContext<HydratedSncfGameState>) {
         const state = context.gameState
         state.activePlayerIds = [turnPlayerId(state)]
     }
 
+    // Sell and Buy Stock: the buy completes the turn.
     onAction(
         _action: HydratedBuyShares,
         context: MachineContext<HydratedSncfGameState>

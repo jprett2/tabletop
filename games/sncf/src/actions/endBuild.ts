@@ -42,6 +42,7 @@ export class HydratedEndBuild extends HydratableAction<typeof EndBuild> implemen
         super(data, EndBuildValidator)
     }
 
+    // Build Railroad Track: the seat ends the build after one track or more; the turn is then over.
     apply(state: HydratedSncfGameState, _context?: MachineContext) {
         assert(
             HydratedEndBuild.canEnd(state, this.playerId),

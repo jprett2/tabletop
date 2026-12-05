@@ -57,12 +57,15 @@ export class HydratedChooseBuild
         )
     }
 
+    // Build Railroad Track: the picked railroad opens the build, no track placed yet.
     apply(state: HydratedSncfGameState, _context?: MachineContext) {
         assert(this.isLegal(state), `${this.railroadId} cannot be built now`)
         state.building = { railroadId: this.railroadId, placed: 0 }
         this.metadata = { turn: turnNumber(state), railroadId: this.railroadId }
     }
 
+    // Build Railroad Track: at the turn's start, some railroad can place a track
+    // (rules-interpretations: Picking a railroad).
     static canChoose(state: HydratedSncfGameState, playerId: string): boolean {
         return (
             isTurnStepOf(state, playerId, MachineState.ChoosingAction) &&

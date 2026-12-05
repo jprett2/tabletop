@@ -10,6 +10,8 @@ export const CITY_POINTS: Readonly<Record<MapId, Readonly<Partial<Record<CityCol
     'map.de': { yellow: 1, purple: 2, red: 3, blue: 4, white: 8 }
 }
 
+// Build Railroad Track: the points a city of the colour gives on the map (rules-interpretations:
+// City points).
 export function pointsOfColour(mapId: MapId, colour: CityColour): number {
     const points = CITY_POINTS[mapId][colour]
     assertExists(points, `${mapId} has no ${colour} city`)

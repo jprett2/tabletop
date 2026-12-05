@@ -46,7 +46,7 @@ function changed(change: (state: SncfGameState) => void): SncfGameState {
     return state
 }
 
-describe('SncfGameState', () => {
+describe('SncfGameState (Components, rules-interpretations: Public counts are stored)', () => {
     it('round-trips a fresh and a mid-build state unchanged', () => {
         for (const state of [freshState(), buildState(MID_BUILD)]) {
             expect(isValid(state.dehydrate())).toBe(true)
@@ -119,6 +119,10 @@ describe('SncfGameState', () => {
             isValid(changed((state) => Reflect.deleteProperty(state.points, 'railroad.black')))
         ).toBe(false)
         expect(isValid(changed((state) => (state.points['railroad.black'] = -1)))).toBe(false)
+    })
+
+    it('keeps a railroad’s points past the end of the printed points track (rules-interpretations: City points)', () => {
+        expect(isValid(changed((state) => (state.points['railroad.black'] = 45)))).toBe(true)
     })
 
     it('stores only the shares a seat holds, by railroad', () => {

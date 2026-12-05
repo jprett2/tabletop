@@ -75,6 +75,8 @@ export class HydratedFinishBuild
         super(data, FinishBuildValidator)
     }
 
+    // Build Railroad Track: the build ends by itself, recording why (rules-interpretations: One
+    // track an action).
     apply(state: HydratedSncfGameState, _context?: MachineContext) {
         assert(isBuildingTurnOf(state, this.playerId), 'It is not this seat’s building turn')
         assertExists(state.building, 'No building turn is open')

@@ -66,6 +66,8 @@ export class HydratedBuyShares extends HydratableAction<typeof BuyShares> implem
         )
     }
 
+    // Sell and Buy Stock: the shares leave the box for the seat, which may go past the stock
+    // limit (rules-interpretations: Buying past the limit).
     apply(state: HydratedSncfGameState, _context?: MachineContext) {
         assert(this.isLegal(state), `${this.count} of ${this.railroadId} cannot be bought now`)
         assertExists(state.trade, 'A buy follows a sale')
@@ -83,6 +85,7 @@ export class HydratedBuyShares extends HydratableAction<typeof BuyShares> implem
         }
     }
 
+    // Sell and Buy Stock: after the sale, some railroad other than the one sold has a share to buy.
     static canBuy(state: HydratedSncfGameState, playerId: string): boolean {
         return (
             isTurnStepOf(state, playerId, MachineState.Buying) && buyableRailroads(state).length > 0

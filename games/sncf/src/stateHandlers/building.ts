@@ -48,6 +48,8 @@ export class BuildingStateHandler implements MachineStateHandler<
         scheduleFinishBuild(context, playerId)
     }
 
+    // Build Railroad Track: each track keeps the build open; ending or finishing it completes the
+    // turn.
     onAction(action: BuildingAction, context: MachineContext<HydratedSncfGameState>): MachineState {
         if (action instanceof HydratedBuildTrack) {
             return MachineState.Building

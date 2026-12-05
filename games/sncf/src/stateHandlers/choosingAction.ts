@@ -34,6 +34,7 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         return available.filter(([, allowed]) => allowed).map(([type]) => type)
     }
 
+    // The Turn: the seat whose turn it is chooses its action.
     enter(context: MachineContext<HydratedSncfGameState>) {
         const state = context.gameState
         state.activePlayerIds = [turnPlayerId(state)]

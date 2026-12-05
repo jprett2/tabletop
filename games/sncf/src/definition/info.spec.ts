@@ -5,7 +5,7 @@ import { mapFromConfig } from './config.js'
 import { SncfInfo } from './info.js'
 import { GAME_VERSION } from './version.js'
 
-describe('SncfInfo', () => {
+describe('SncfInfo (Setup)', () => {
     it('seats three to six players and defaults to four (rules-interpretations: Players)', () => {
         expect(SncfInfo.metadata).toMatchObject({
             minPlayers: 3,

@@ -29,7 +29,7 @@ function replacingHex(hexId: HexId, replacement: Hex): readonly Hex[] {
     return FIXTURE_MAP.hexes.map((hex) => (hex.id === hexId ? replacement : hex))
 }
 
-describe('BoardMap on the fixture map', () => {
+describe('BoardMap on the fixture map (Components, Build Railroad Track)', () => {
     it('lists the hexes in reading order: north to south, each line west to east', () => {
         expect(board.hexes.slice(0, 6).map((hex) => hex.id)).toEqual([
             'hex.fr.0-0',
@@ -120,7 +120,7 @@ describe('BoardMap on the fixture map', () => {
     })
 })
 
-describe('the map’s consistency check', () => {
+describe('the map’s consistency check (Components)', () => {
     it('accepts a map with no Paris and no suburbs, as Germany is', () => {
         const hexes = FIXTURE_MAP.hexes.filter(
             (hex) => hex.kind !== 'paris' && hex.kind !== 'suburb'
@@ -197,7 +197,7 @@ describe('the map’s consistency check', () => {
     })
 })
 
-describe('the map registry', () => {
+describe('the map registry (Components)', () => {
     it('registers France and Germany, keyed fr and de', () => {
         expect(Object.keys(BOARD_MAPS)).toEqual(['map.fr', 'map.de'])
         expect(boardMap('map.fr').key).toBe('fr')

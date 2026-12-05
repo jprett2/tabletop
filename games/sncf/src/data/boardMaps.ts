@@ -9,6 +9,7 @@ export const BOARD_MAPS: Readonly<Record<MapId, BoardMap>> = {
     'map.de': new BoardMap(GERMANY_MAP)
 }
 
+// Components: the side of the board the game is played on.
 export function boardMap(mapId: MapId): BoardMap {
     return BOARD_MAPS[mapId]
 }

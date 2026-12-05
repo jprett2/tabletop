@@ -88,6 +88,7 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         this.metadata = { turn: turnNumber(state), railroadId, pointsGained }
     }
 
+    // Build Railroad Track: the building railroad has placed fewer than five and has a hex to enter.
     static canBuild(state: HydratedSncfGameState, playerId: string): boolean {
         return (
             isBuildingTurnOf(state, playerId) &&

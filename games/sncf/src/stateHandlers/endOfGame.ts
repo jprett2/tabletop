@@ -24,6 +24,7 @@ export class EndOfGameStateHandler implements MachineStateHandler<
         return []
     }
 
+    // End of the Game: nobody acts; the system scores every seat, once.
     enter(context: MachineContext<HydratedSncfGameState>) {
         const state = context.gameState
         state.activePlayerIds = []
@@ -32,6 +33,7 @@ export class EndOfGameStateHandler implements MachineStateHandler<
         }
     }
 
+    // End of the Game: once scored, the game stays over.
     onAction(
         _action: HydratedEndGame,
         _context: MachineContext<HydratedSncfGameState>

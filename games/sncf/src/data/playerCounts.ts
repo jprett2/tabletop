@@ -18,10 +18,13 @@ function assertPlayerCount(count: number): PlayerCount {
     return count
 }
 
+// Setup: the cubes each player draws for the player count (rules-interpretations: The opening
+// draw).
 export function openingDraw(playerCount: number): number {
     return OPENING_DRAW[assertPlayerCount(playerCount)]
 }
 
+// Stock Limit: the most shares a player should hold for the player count.
 export function stockLimit(playerCount: number): number {
     return STOCK_LIMIT[assertPlayerCount(playerCount)]
 }
