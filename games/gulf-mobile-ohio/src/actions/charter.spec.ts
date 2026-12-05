@@ -141,6 +141,20 @@ describe('a cancelled charter (rules-interpretations: Cancelling a charter)', ()
         expect(state.machineState).toBe(MachineState.ChoosingAction)
     })
 
+    it('follows a colour already in the home city on another railroad', () => {
+        const runs = winCharter('south-gmo', 12, {
+            railroads: { 'south-noj': chartered('green') },
+            track: {
+                [city('south-new-orleans')]: ['south-noj'],
+                [city('south-mobile')]: ['south-noj']
+            }
+        })
+        expect(typesOf(lastRun(runs)).at(-1)).toBe(ActionType.CancelCharter)
+        const state = afterAll(runs)
+        expect(state.railroads['south-gmo']).toEqual({ status: 'available' })
+        expect(state.getPlayerState('dana').cash).toBe(30)
+    })
+
     it('counts as a Pass, one more in a row (rules-interpretations: A cancelled charter is a Pass)', () => {
         const state = afterAll(winCharter('south-mc', 8, { consecutivePasses: 2 }))
         expect(state.consecutivePasses).toBe(3)
