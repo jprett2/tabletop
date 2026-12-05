@@ -17,6 +17,7 @@ import { RULE_TABLES } from '../data/ruleTables.js'
 import { MachineState } from '../definition/states.js'
 import { incomeAfterRaise, type IncomeRaise } from '../rules/income.js'
 import { paymentLoans } from '../rules/money.js'
+import { scoreGame, type GameScore } from '../rules/scoring.js'
 import { supplyOf } from '../rules/supply.js'
 import { BalkanRailwaysPlayerState, HydratedBalkanRailwaysPlayerState } from './playerState.js'
 
@@ -160,6 +161,25 @@ export class HydratedBalkanRailwaysGameState
     // The player's cubes not on the board or a track.
     supplyOf(playerId: string): number {
         return supplyOf(this.track, this.getPlayerState(playerId))
+    }
+
+    // The players not removed, in turn order.
+    remainingPlayerIds(): string[] {
+        return this.turnManager.turnOrder.filter((playerId) => !this.out.includes(playerId))
+    }
+
+    // The check at the end of every turn: the game ends once any player, removed or not, has no
+    // supply cube, or fewer than two players are left (rules-interpretations.md, End of the game).
+    gameEnds(): boolean {
+        return (
+            this.players.some((player) => this.supplyOf(player.playerId) === 0) ||
+            this.remainingPlayerIds().length < 2
+        )
+    }
+
+    // The awards, victory points and ranking as the game stands.
+    score(): GameScore {
+        return scoreGame(BALKAN_MAP, this)
     }
 
     // Pays from cash, taking the fewest loans that cover the payment first; returns the loans

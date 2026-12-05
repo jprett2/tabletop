@@ -9,5 +9,6 @@ export enum ActionType {
     PayInterest = 'PayInterest',
     PayOffLoan = 'PayOffLoan',
     KeepLoans = 'KeepLoans',
-    EndTurn = 'EndTurn'
+    EndTurn = 'EndTurn',
+    EndGame = 'EndGame'
 }

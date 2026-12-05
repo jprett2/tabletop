@@ -22,7 +22,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Choosing an action.** A player chooses Start, Expand, Merge or Purchase, but not the box their locomotive sits in, and the locomotive moves there. Every locomotive starts in Expand, so nobody's first action is Expand. A player with no railway may still choose Expand or Merge and build nothing, and an insolvent player may choose any of them but can then only do nothing. (`src/actions/chooseAction.spec.ts`)
 
 - **End of a turn.** After the action the player receives their income, then pays the interest on their loans, then may pay off a loan; that choice is offered only when it is possible. (`src/actions/endOfTurn.spec.ts`)
-- **End of the game.** The game ends at the end of a turn after which any player has no supply cube. (`src/actions/endOfTurn.spec.ts`)
+- **End of the game.** The game ends at the end of a turn after which any player has no supply cube; every player counts, a removed one included, so an Orient Express payout that takes a removed player's last cube ends it too. It also ends at the end of a turn after which fewer than two players are left in the game: the rulebook names no end for that, and a lone player at 16 loans could otherwise take empty turns forever. The awards are then scored and nobody acts again. (`src/actions/endOfTurn.spec.ts`, `src/actions/endGame.spec.ts`, `src/actions/chooseOrientExpressRoute.spec.ts`)
 
 ## Cubes
 
@@ -68,4 +68,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## Scoring
 
+- **Awards.** Most income scores 1 VP; most cash, less $20 for each unpaid loan, scores 2; the longest run, the most Towns, the most Minor Cities and the most Major Cities on one railway score 1 each; the most Business Interests, every card bought counting whether paid, unpaid or void, scores 1. Every player or railway tied for the best figure scores, and a player scores a railway award once for each of their railways tied for it. Nobody scores an award whose best figure is not above zero: no cash total above zero, no card bought, no railway with a Major City. (`src/rules/scoring.spec.ts`, `src/actions/endGame.spec.ts`)
+- **Winning.** The most victory points wins; tied players share the win and the rank. (`src/rules/scoring.spec.ts`, `src/actions/endGame.spec.ts`)
+- **Removed players at scoring.** A removed player scores no VP, and their income, cash, cards and railways count for no award, so the best figure among the players still in the game wins each one. They rank below every remaining player, a later removal above an earlier one. If nobody is left, the last player removed ranks first and wins. (`src/rules/scoring.spec.ts`, `src/actions/endGame.spec.ts`)
 - **Longest run.** A railway's run is the most cubes on one path through its adjacent hexes, each cube once: a branch is left out and a loop is gone round once. Each railway is measured on its own, so two of one player's railways may tie. (`src/rules/railwayCounts.spec.ts`)

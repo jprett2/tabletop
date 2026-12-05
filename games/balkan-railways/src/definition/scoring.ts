@@ -1,9 +1,12 @@
 import type { GameScoring } from '@tabletop/common'
+import { BALKAN_MAP } from '../data/balkanMap.js'
 import type { BalkanRailwaysGameState } from '../model/gameState.js'
+import { scoreGame } from '../rules/scoring.js'
 
-// Placeholder until the awards are scored: every player at zero.
+// Each player's victory points from the seven awards; a removed player scores none
+// (rules-interpretations.md, Awards, Removed players at scoring).
 export class BalkanRailwaysScoring implements GameScoring<BalkanRailwaysGameState> {
     finalScores(state: BalkanRailwaysGameState): Record<string, number> {
-        return Object.fromEntries(state.players.map((player) => [player.playerId, 0]))
+        return scoreGame(BALKAN_MAP, state).victoryPoints
     }
 }

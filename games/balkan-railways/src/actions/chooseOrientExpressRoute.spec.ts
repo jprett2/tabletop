@@ -19,6 +19,7 @@ import {
     type ChooseOrientExpressRouteMetadata
 } from './chooseOrientExpressRoute.js'
 import { isCollectIncome } from './collectIncome.js'
+import { isEndGame } from './endGame.js'
 import { isEndTurn } from './endTurn.js'
 
 const PATH = triesteToApproach()
@@ -168,6 +169,28 @@ describe('the Orient Express Bonus (rules-interpretations.md, Orient Express)', 
         expect(after.getPlayerState('rhys')).toMatchObject({ income: 23, incomeMarkers: 2 })
         expect(after.supplyOf('rhys')).toBe(0)
         expect(processed.find(isEndTurn)?.metadata?.gameEnds).toBe(true)
+        expect(processed.find(isEndGame)?.metadata?.winningPlayerIds).toEqual(
+            after.winningPlayerIds
+        )
+        expect(after.machineState).toBe(MachineState.Ended)
+        expect(after.result).toBeDefined()
+    })
+
+    it('ends the game when a payout takes the last supply cube of a player who is out', () => {
+        const filler = cubesInFirstHexes('rhys', 6, 200)
+        const joined = sharedJoin(
+            { track: [...RHYS_THEN_DANA, ...filler], out: ['rhys'] },
+            { rhys: { income: 18 } }
+        ).after
+        const { after, processed } = pick(joined, [
+            { playerId: 'rhys', hexId: BK.trieste },
+            { playerId: 'dana', hexId: MEETING }
+        ])
+        expect(after.supplyOf('rhys')).toBe(0)
+        expect(processed.find(isEndTurn)?.metadata).toMatchObject({
+            removed: false,
+            gameEnds: true
+        })
         expect(after.machineState).toBe(MachineState.Ended)
     })
 })

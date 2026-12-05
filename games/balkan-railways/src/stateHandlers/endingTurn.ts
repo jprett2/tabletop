@@ -33,10 +33,6 @@ export class EndingTurnStateHandler implements MachineStateHandler<
     ): MachineState {
         const state = context.gameState
         state.turnManager.endTurn(state.actionCount)
-        if (action.metadata?.gameEnds) {
-            state.activePlayerIds = []
-            return MachineState.Ended
-        }
-        return MachineState.ChoosingAction
+        return action.metadata?.gameEnds ? MachineState.EndingGame : MachineState.ChoosingAction
     }
 }

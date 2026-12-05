@@ -9,6 +9,7 @@ import { BalkanRailwaysColors } from './colors.js'
 import { BalkanRailwaysGameExploration } from './exploration.js'
 import { BalkanRailwaysHydrator } from './hydrator.js'
 import { BalkanRailwaysGameInitializer } from './initializer.js'
+import { BalkanRailwaysProgression } from './progression.js'
 import { BalkanRailwaysScoring } from './scoring.js'
 import { BalkanRailwaysStateHandlers } from './stateHandlers.js'
 
@@ -25,5 +26,6 @@ export const BalkanRailwaysRuntime = {
     apiActions: BalkanRailwaysApiActions,
     playerColors: BalkanRailwaysColors,
     scoring: new BalkanRailwaysScoring(),
+    progression: new BalkanRailwaysProgression(),
     stateLogger: new DefaultStateLogger()
 } satisfies GameRuntime<BalkanRailwaysGameState, HydratedBalkanRailwaysGameState>

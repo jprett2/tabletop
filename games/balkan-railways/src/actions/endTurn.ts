@@ -61,7 +61,7 @@ export class HydratedEndTurn extends HydratableAction<typeof EndTurn> implements
             buildLimit: state.buildLimit,
             buildLimitRaised,
             removed,
-            gameEnds: state.players.some((other) => state.supplyOf(other.playerId) === 0)
+            gameEnds: state.gameEnds()
         }
     }
 }

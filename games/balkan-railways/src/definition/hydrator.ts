@@ -8,6 +8,7 @@ import {
     isChooseOrientExpressRoute
 } from '../actions/chooseOrientExpressRoute.js'
 import { HydratedCollectIncome, isCollectIncome } from '../actions/collectIncome.js'
+import { HydratedEndGame, isEndGame } from '../actions/endGame.js'
 import { HydratedEndTurn, isEndTurn } from '../actions/endTurn.js'
 import { HydratedKeepLoans, isKeepLoans } from '../actions/keepLoans.js'
 import { HydratedPayInterest, isPayInterest } from '../actions/payInterest.js'
@@ -46,6 +47,8 @@ export class BalkanRailwaysHydrator implements GameHydrator<
                 return new HydratedKeepLoans(data)
             case isEndTurn(data):
                 return new HydratedEndTurn(data)
+            case isEndGame(data):
+                return new HydratedEndGame(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }
