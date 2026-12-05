@@ -1,0 +1,248 @@
+{
+    "game": {
+        "id": "-xKCH7l2o4YvbhHLUHjGi",
+        "isPublic": false,
+        "status": "started",
+        "typeId": "gulf-mobile-ohio",
+        "deleted": false,
+        "name": "First action",
+        "ownerId": "owner",
+        "players": [
+            {
+                "id": "dana",
+                "name": "Dana",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "rhys",
+                "name": "Rhys",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "ann",
+                "name": "Ann",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "tovah",
+                "name": "Tovah",
+                "isHuman": true,
+                "status": "joined"
+            }
+        ],
+        "config": {
+            "map": "south"
+        },
+        "hotseat": true,
+        "winningPlayerIds": [],
+        "seed": 11,
+        "activePlayerIds": ["dana"],
+        "createdAt": "2026-12-05T09:31:20.107Z",
+        "storage": "remote",
+        "parentId": "gulf-mobile-ohio-session",
+        "category": "standard",
+        "updatedAt": "2026-12-05T09:31:20.107Z",
+        "startedAt": "2026-12-05T09:31:20.107Z",
+        "progress": {
+            "fraction": 0,
+            "label": "Turn 1 · colours on the map 0 of 6"
+        }
+    },
+    "state": {
+        "systemVersion": 3,
+        "id": "D3BcBoaz2iROOPGNnC8HH",
+        "gameId": "-xKCH7l2o4YvbhHLUHjGi",
+        "seed": 3367980177,
+        "prng": {
+            "seed": 3367980177,
+            "invocations": 7
+        },
+        "protectedPrng": {
+            "algorithm": "chacha20-v1",
+            "seed": "033aacbe6212a2c9bee0cb5c71682e564dd13d1188be676e6f5a533a83f821c3",
+            "invocations": 0
+        },
+        "masterSeed": "0123456789abcdef0123456789abcdef",
+        "activePlayerIds": ["dana"],
+        "winningPlayerIds": [],
+        "actionCount": 0,
+        "actionChecksum": 0,
+        "players": [
+            {
+                "playerId": "dana",
+                "color": "gray",
+                "cash": 30,
+                "vp": 0
+            },
+            {
+                "playerId": "rhys",
+                "color": "white",
+                "cash": 30,
+                "vp": 0
+            },
+            {
+                "playerId": "ann",
+                "color": "orange",
+                "cash": 30,
+                "vp": 0
+            },
+            {
+                "playerId": "tovah",
+                "color": "pink",
+                "cash": 30,
+                "vp": 0
+            }
+        ],
+        "machineState": "ChoosingAction",
+        "turnManager": {
+            "series": [
+                {
+                    "type": "turn",
+                    "playerId": "dana",
+                    "start": 0
+                }
+            ],
+            "turnOrder": ["dana", "rhys", "ann", "tovah"],
+            "turnCounts": {
+                "dana": 0,
+                "rhys": 0,
+                "ann": 0,
+                "tovah": 0
+            }
+        },
+        "gulfMobileOhioRevision": 1,
+        "mapId": "south",
+        "track": {},
+        "railroads": {
+            "south-sc": {
+                "status": "available"
+            },
+            "south-vc": {
+                "status": "available"
+            },
+            "south-np": {
+                "status": "available"
+            },
+            "south-gmo": {
+                "status": "available"
+            },
+            "south-mc": {
+                "status": "available"
+            },
+            "south-cen": {
+                "status": "available"
+            },
+            "south-ww": {
+                "status": "available"
+            },
+            "south-noj": {
+                "status": "available"
+            },
+            "south-vt": {
+                "status": "unavailable"
+            },
+            "south-mw": {
+                "status": "unavailable"
+            },
+            "south-wp": {
+                "status": "unavailable"
+            },
+            "france-lille": {
+                "status": "unavailable"
+            },
+            "france-paris": {
+                "status": "unavailable"
+            },
+            "france-strasbourg": {
+                "status": "unavailable"
+            },
+            "france-tours": {
+                "status": "unavailable"
+            },
+            "france-lyon": {
+                "status": "unavailable"
+            },
+            "france-bordeaux": {
+                "status": "unavailable"
+            },
+            "france-nimes": {
+                "status": "unavailable"
+            },
+            "germany-hamburg": {
+                "status": "unavailable"
+            },
+            "germany-berlin": {
+                "status": "unavailable"
+            }
+        },
+        "shares": {
+            "south-sc": {
+                "charterFlipped": false
+            },
+            "south-vc": {
+                "charterFlipped": false
+            },
+            "south-np": {
+                "charterFlipped": false
+            },
+            "south-gmo": {
+                "charterFlipped": false
+            },
+            "south-mc": {
+                "charterFlipped": false
+            },
+            "south-cen": {
+                "charterFlipped": false
+            },
+            "south-ww": {
+                "charterFlipped": false
+            },
+            "south-noj": {
+                "charterFlipped": false
+            },
+            "south-vt": {
+                "charterFlipped": false
+            },
+            "south-mw": {
+                "charterFlipped": false
+            },
+            "south-wp": {
+                "charterFlipped": false
+            },
+            "france-lille": {
+                "charterFlipped": false
+            },
+            "france-paris": {
+                "charterFlipped": false
+            },
+            "france-strasbourg": {
+                "charterFlipped": false
+            },
+            "france-tours": {
+                "charterFlipped": false
+            },
+            "france-lyon": {
+                "charterFlipped": false
+            },
+            "france-bordeaux": {
+                "charterFlipped": false
+            },
+            "france-nimes": {
+                "charterFlipped": false
+            },
+            "germany-hamburg": {
+                "charterFlipped": false
+            },
+            "germany-berlin": {
+                "charterFlipped": false
+            }
+        },
+        "saleMarker": 0,
+        "consecutivePasses": 0,
+        "firstCharterForced": true
+    },
+    "actions": []
+}

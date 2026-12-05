@@ -1,0 +1,448 @@
+{
+    "game": {
+        "id": "JabwKrKhDReU8Pp7NbDq4",
+        "isPublic": false,
+        "status": "started",
+        "typeId": "gulf-mobile-ohio",
+        "deleted": false,
+        "name": "Charter auction",
+        "ownerId": "owner",
+        "players": [
+            {
+                "id": "dana",
+                "name": "Dana",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "rhys",
+                "name": "Rhys",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "ann",
+                "name": "Ann",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "tovah",
+                "name": "Tovah",
+                "isHuman": true,
+                "status": "joined"
+            }
+        ],
+        "config": {
+            "map": "south"
+        },
+        "hotseat": true,
+        "winningPlayerIds": [],
+        "seed": 11,
+        "activePlayerIds": ["tovah"],
+        "createdAt": "2026-12-05T09:31:20.130Z",
+        "storage": "remote",
+        "parentId": "gulf-mobile-ohio-session",
+        "category": "standard",
+        "updatedAt": "2026-12-05T09:31:20.130Z",
+        "startedAt": "2026-12-05T09:31:20.130Z",
+        "progress": {
+            "fraction": 0,
+            "label": "Turn 1 · colours on the map 0 of 6"
+        },
+        "lastActionAt": "2026-12-05T09:31:20.129Z",
+        "lastActionPlayerId": "ann"
+    },
+    "state": {
+        "systemVersion": 3,
+        "id": "gwiaubQa7rA8IH7y8vRl1",
+        "gameId": "JabwKrKhDReU8Pp7NbDq4",
+        "seed": 3367980177,
+        "prng": {
+            "seed": 3367980177,
+            "invocations": 7
+        },
+        "protectedPrng": {
+            "algorithm": "chacha20-v1",
+            "seed": "033aacbe6212a2c9bee0cb5c71682e564dd13d1188be676e6f5a533a83f821c3",
+            "invocations": 0
+        },
+        "masterSeed": "0123456789abcdef0123456789abcdef",
+        "activePlayerIds": ["tovah"],
+        "winningPlayerIds": [],
+        "actionCount": 4,
+        "actionChecksum": 381340940,
+        "players": [
+            {
+                "playerId": "dana",
+                "color": "gray",
+                "cash": 30,
+                "vp": 0
+            },
+            {
+                "playerId": "rhys",
+                "color": "white",
+                "cash": 30,
+                "vp": 0
+            },
+            {
+                "playerId": "ann",
+                "color": "orange",
+                "cash": 30,
+                "vp": 0
+            },
+            {
+                "playerId": "tovah",
+                "color": "pink",
+                "cash": 30,
+                "vp": 0
+            }
+        ],
+        "machineState": "Bidding",
+        "turnManager": {
+            "series": [
+                {
+                    "type": "turn",
+                    "playerId": "dana",
+                    "start": 0
+                }
+            ],
+            "turnOrder": ["dana", "rhys", "ann", "tovah"],
+            "turnCounts": {
+                "dana": 0,
+                "rhys": 0,
+                "ann": 0,
+                "tovah": 0
+            }
+        },
+        "gulfMobileOhioRevision": 1,
+        "mapId": "south",
+        "track": {},
+        "railroads": {
+            "south-sc": {
+                "status": "available"
+            },
+            "south-vc": {
+                "status": "available"
+            },
+            "south-np": {
+                "status": "available"
+            },
+            "south-gmo": {
+                "status": "available"
+            },
+            "south-mc": {
+                "status": "available"
+            },
+            "south-cen": {
+                "status": "available"
+            },
+            "south-ww": {
+                "status": "available"
+            },
+            "south-noj": {
+                "status": "available"
+            },
+            "south-vt": {
+                "status": "unavailable"
+            },
+            "south-mw": {
+                "status": "unavailable"
+            },
+            "south-wp": {
+                "status": "unavailable"
+            },
+            "france-lille": {
+                "status": "unavailable"
+            },
+            "france-paris": {
+                "status": "unavailable"
+            },
+            "france-strasbourg": {
+                "status": "unavailable"
+            },
+            "france-tours": {
+                "status": "unavailable"
+            },
+            "france-lyon": {
+                "status": "unavailable"
+            },
+            "france-bordeaux": {
+                "status": "unavailable"
+            },
+            "france-nimes": {
+                "status": "unavailable"
+            },
+            "germany-hamburg": {
+                "status": "unavailable"
+            },
+            "germany-berlin": {
+                "status": "unavailable"
+            }
+        },
+        "shares": {
+            "south-sc": {
+                "charterFlipped": false
+            },
+            "south-vc": {
+                "charterFlipped": false
+            },
+            "south-np": {
+                "charterFlipped": false
+            },
+            "south-gmo": {
+                "charterFlipped": false
+            },
+            "south-mc": {
+                "charterFlipped": false
+            },
+            "south-cen": {
+                "charterFlipped": false
+            },
+            "south-ww": {
+                "charterFlipped": false
+            },
+            "south-noj": {
+                "charterFlipped": false
+            },
+            "south-vt": {
+                "charterFlipped": false
+            },
+            "south-mw": {
+                "charterFlipped": false
+            },
+            "south-wp": {
+                "charterFlipped": false
+            },
+            "france-lille": {
+                "charterFlipped": false
+            },
+            "france-paris": {
+                "charterFlipped": false
+            },
+            "france-strasbourg": {
+                "charterFlipped": false
+            },
+            "france-tours": {
+                "charterFlipped": false
+            },
+            "france-lyon": {
+                "charterFlipped": false
+            },
+            "france-bordeaux": {
+                "charterFlipped": false
+            },
+            "france-nimes": {
+                "charterFlipped": false
+            },
+            "germany-hamburg": {
+                "charterFlipped": false
+            },
+            "germany-berlin": {
+                "charterFlipped": false
+            }
+        },
+        "saleMarker": 0,
+        "consecutivePasses": 0,
+        "firstCharterForced": true,
+        "auction": {
+            "railroadId": "south-sc",
+            "share": "charter",
+            "bidding": {
+                "id": "south-sc-0",
+                "type": "simple",
+                "auctioneerId": "dana",
+                "participants": [
+                    {
+                        "playerId": "dana",
+                        "passed": false,
+                        "bid": 9
+                    },
+                    {
+                        "playerId": "rhys",
+                        "passed": false,
+                        "bid": 10
+                    },
+                    {
+                        "playerId": "ann",
+                        "passed": true
+                    },
+                    {
+                        "playerId": "tovah",
+                        "passed": false
+                    }
+                ],
+                "highBid": 10
+            }
+        }
+    },
+    "actions": [
+        {
+            "id": "a-0",
+            "gameId": "JabwKrKhDReU8Pp7NbDq4",
+            "source": "user",
+            "playerId": "dana",
+            "type": "CharterRailroad",
+            "railroadId": "south-sc",
+            "createdAt": "2026-12-05T09:31:20.129Z",
+            "metadata": {
+                "turn": 1
+            },
+            "index": 0,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/machineState",
+                    "value": "ChoosingAction"
+                },
+                {
+                    "op": "remove",
+                    "path": "/auction"
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "JabwKrKhDReU8Pp7NbDq4"
+                }
+            ]
+        },
+        {
+            "id": "a-1",
+            "gameId": "JabwKrKhDReU8Pp7NbDq4",
+            "source": "user",
+            "playerId": "dana",
+            "type": "PlaceBid",
+            "amount": 9,
+            "createdAt": "2026-12-05T09:31:20.129Z",
+            "metadata": {
+                "turn": 1,
+                "withdrawnPlayerIds": []
+            },
+            "index": 1,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/activePlayerIds/0",
+                    "value": "dana"
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 1
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": -1307156706
+                },
+                {
+                    "op": "remove",
+                    "path": "/auction/bidding/participants/0/bid"
+                },
+                {
+                    "op": "remove",
+                    "path": "/auction/bidding/highBid"
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "JabwKrKhDReU8Pp7NbDq4"
+                }
+            ]
+        },
+        {
+            "id": "a-2",
+            "gameId": "JabwKrKhDReU8Pp7NbDq4",
+            "source": "user",
+            "playerId": "rhys",
+            "type": "PlaceBid",
+            "amount": 10,
+            "createdAt": "2026-12-05T09:31:20.129Z",
+            "metadata": {
+                "turn": 1,
+                "withdrawnPlayerIds": []
+            },
+            "index": 2,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/activePlayerIds/0",
+                    "value": "rhys"
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 2
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": 477337568
+                },
+                {
+                    "op": "remove",
+                    "path": "/auction/bidding/participants/1/bid"
+                },
+                {
+                    "op": "replace",
+                    "path": "/auction/bidding/highBid",
+                    "value": 9
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "JabwKrKhDReU8Pp7NbDq4"
+                }
+            ]
+        },
+        {
+            "id": "a-3",
+            "gameId": "JabwKrKhDReU8Pp7NbDq4",
+            "source": "user",
+            "playerId": "ann",
+            "type": "DropOut",
+            "createdAt": "2026-12-05T09:31:20.129Z",
+            "metadata": {
+                "turn": 1
+            },
+            "index": 3,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/activePlayerIds/0",
+                    "value": "ann"
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 3
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": -1252917013
+                },
+                {
+                    "op": "replace",
+                    "path": "/auction/bidding/participants/2/passed",
+                    "value": false
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "JabwKrKhDReU8Pp7NbDq4"
+                }
+            ]
+        }
+    ]
+}
