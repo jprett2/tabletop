@@ -99,7 +99,6 @@ export function bullCardKey(playerId: string): string {
 
 export const BOARD_KEY = 'board'
 export const BOARD_FRAME_KEY = 'board-frame'
-export const ACTION_ROW_KEY = 'action-row'
 export const CERTIFICATE_KEY = 'certificate'
 
 type Piece = { element: MotionTarget; box: () => Box }

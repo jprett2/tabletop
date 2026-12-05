@@ -4,7 +4,7 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
 
-    // `flying`: the copy the motion layer slides to a won share's buyer, at every width.
+    // `flying`: the copy the motion layer slides to a won share's buyer, on a desktop only.
     let {
         railroadId,
         president,
@@ -114,7 +114,7 @@
     }
 
     @media (width < 40rem) {
-        .certificate:not(.flying) {
+        .certificate {
             display: none;
         }
     }

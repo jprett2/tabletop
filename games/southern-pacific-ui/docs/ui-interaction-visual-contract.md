@@ -97,7 +97,7 @@ Every motion explains a committed action, and plays only through the platform's 
 - **A build.** The cube drops into its link box from above and settles (0.3 s); then each city disc whose value the link changes turns edge-on to face, showing its new figure (0.24 s).
 - **A sale.** The seller's cube lifts off the link toward the seller's card, fading (0.35 s); then the buyer's cube drops in.
 - **Income.** Each figure a build or sale changes counts to its new value on its railroad's card once the cube has landed (0.4 s, a dollar a step, at most twelve steps).
-- **A share won.** The certificate slides from the auction row (from the row itself on a phone, where none is drawn) to the buyer's Players card, or their chip in the status block when the Players tab is not on show, shrinking (0.5 s); a new President's chip then swaps into the railroad card's band, the old mark shrinking away and the new chip popping in.
+- **A share won.** Where the certificate is drawn (not on a phone), it slides from the auction row to the buyer's Players card, or their chip in the status block when the Players tab is not on show, shrinking (0.5 s); a new President's chip then swaps into the railroad card's band, the old mark shrinking away and the new chip popping in. On a phone the award shows with the new state and only the chip swap plays.
 - **A bid** pops on its token, which already shows the bid (0.24 s). **A pass**: the seat's colour fades off the token, which already shows grey and "Pass" (0.3 s).
 - **Dividends.** An amount ("+$4") rises from the railroad's card and flies to each holder's cash, one after another, and the cash counts up as it lands.
 - **The Bull Market card** slides from its former holder's mark to the new holder's chip (0.55 s); a first award pops in by the holder's chip.
@@ -114,7 +114,7 @@ Precedence and limits:
 
 - **Ahead of the state.** While a change plays, the session's views read three parts of the step's own state from the motion (`animators/motion.svelte.ts`): the map's cubes and values (from the step that changes them), the auction's tokens (from a bid or pass within the same auction) and the end's band and ranking. Counted figures (income, cash, final cash) show the motion's value while it counts. All of it goes when the new state is shown, which draws the same figures.
 - **The motion layer** (`MotionLayer.svelte`): a fixed layer over the table that takes no press and is hidden from assistive technology. It draws only flyers, each centred on its spot: a figure pill (ink on the panel), a railroad's cube, a share certificate, a seat's chip, or the Bull Market card.
-- **Registered pieces.** Each piece a motion moves or measures registers under a key through an attachment while it is drawn (a link's box, a city's disc, a railroad's card, its income and President's mark, each seat's chip, cash, Players card and Bull Market mark, each token, the certificate, the action box, the map and its frame); the map's are measured as drawn inside its CSS zoom. A copy drawn again over the dim is not registered.
+- **Registered pieces.** Each piece a motion moves or measures registers under a key through an attachment while it is drawn (a link's box, a city's disc, a railroad's card, its income and President's mark, each seat's chip, cash, Players card and Bull Market mark, each token, the certificate, the map and its frame); the map's are measured as drawn inside its CSS zoom. A copy drawn again over the dim is not registered.
 
 ## Render ownership
 

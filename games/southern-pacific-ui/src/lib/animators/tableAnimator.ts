@@ -4,7 +4,6 @@ import { isEndGame } from '@tabletop/southern-pacific'
 import { BOARD, CUBE_SIZE, linkMidpoint } from '$lib/utils/boardLayout.js'
 import { rankingOf } from '$lib/utils/ranking.js'
 import {
-    ACTION_ROW_KEY,
     BOARD_FRAME_KEY,
     BOARD_KEY,
     CERTIFICATE_KEY,
@@ -333,17 +332,19 @@ function planSales(motion: TableMotion, { from, to }: Step, flyers: Flyer[], mov
     }
 }
 
-// A share won: its certificate slides from the auction (the certificate, or the action row) to
-// the buyer's card in the Players tab or their chip in the status block; a new President's chip
-// then swaps into the railroad card's band.
+// A share won: its certificate slides from the auction row to the buyer's card in the Players tab
+// or their chip in the status block, only where the certificate is drawn (not on a phone); a new
+// President's chip then swaps into the railroad card's band.
 function planShare(motion: TableMotion, { from, to, action }: Step, flyers: Flyer[], moves: Moves) {
     if (!from) return
     const won = shareWonOf(action)
+    let slid = false
     if (won) {
-        const start = motion.centre(CERTIFICATE_KEY) ?? motion.centre(ACTION_ROW_KEY)
+        const start = motion.centre(CERTIFICATE_KEY)
         const end =
             motion.centre(playerCardKey(won.playerId)) ?? motion.centre(statusSeatKey(won.playerId))
         if (start && end) {
+            slid = true
             const key = `share:${won.railroadId}`
             flyers.push({
                 key,
@@ -359,7 +360,7 @@ function planShare(motion: TableMotion, { from, to, action }: Step, flyers: Flye
             })
         }
     }
-    const swapAt = won ? SHARE.slide : 0
+    const swapAt = slid ? SHARE.slide : 0
     for (const change of presidentChanges(from, to)) {
         const slot = motion.box(presidentKey(change.railroadId))
         if (!slot) continue

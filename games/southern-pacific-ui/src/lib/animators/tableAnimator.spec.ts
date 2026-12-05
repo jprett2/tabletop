@@ -22,7 +22,6 @@ import { lastStepOf, stepOf, type TransitionStep } from '$lib/testing/transition
 import { BOARD, CUBE_SIZE, linkMidpoint } from '$lib/utils/boardLayout.js'
 import { rankingOf } from '$lib/utils/ranking.js'
 import {
-    ACTION_ROW_KEY,
     BOARD_FRAME_KEY,
     BOARD_KEY,
     CERTIFICATE_KEY,
@@ -107,7 +106,6 @@ function drawn(state: State, live: () => number = () => 0): Drawn {
     motion.setLayer(new FakeElement({ left: 0, top: 0, width: 4000, height: 4000 }))
     put(BOARD_KEY, { left: 0, top: MAP_TOP, width: BOARD.width, height: BOARD.height })
     put(BOARD_FRAME_KEY, { left: 0, top: MAP_TOP, width: BOARD.width, height: BOARD.height })
-    put(ACTION_ROW_KEY, { left: 0, top: 10, width: 900, height: 120 })
     put(CERTIFICATE_KEY, { left: 10, top: 30, width: 118, height: 70 })
     for (const link of SP_MAP.links) {
         const middle = linkMidpoint(link.id)
@@ -414,18 +412,37 @@ describe('the table animator: shares and auctions', () => {
         expect(get(table, 'new-president:SP').props.get('transform')).toContain('scale(1)')
     })
 
-    it('slides a won share from the action row to the buyer’s status chip where the certificate and Players card are not seen', async () => {
+    it('slides a won share from the certificate to the buyer’s status chip where the Players card is not seen', async () => {
         const step = awardStep()
         const table = drawn(step.from)
-        get(table, CERTIFICATE_KEY).rect = { left: 0, top: 0, width: 0, height: 0 }
         get(table, playerCardKey('tovah')).rect = { left: 5000, top: 0, width: 280, height: 80 }
         drawFlyers(table, ['share:SP', 'new-president:SP'])
         const animationContext = await play(tableAnimator(table.motion), step, 'other-action')
-        expect(table.motion.flyers[0]?.at).toEqual(centre(table, ACTION_ROW_KEY))
+        expect(table.motion.flyers[0]?.at).toEqual(centre(table, CERTIFICATE_KEY))
         at(animationContext, SHARE.slide)
         expect(flyerTranslate(get(table, 'share:SP'))).toEqual(
             centre(table, statusSeatKey('tovah'))
         )
+    })
+
+    it('makes no share flyer where the certificate is not seen (a phone), and still swaps the new President’s chip in at once', async () => {
+        const step = awardStep()
+        const table = drawn(step.from)
+        get(table, CERTIFICATE_KEY).rect = { left: 0, top: 0, width: 0, height: 0 }
+        drawFlyers(table, ['new-president:SP'])
+        const animationContext = await play(tableAnimator(table.motion), step, 'other-action')
+        expect(table.motion.flyers.map((flyer) => flyer.kind)).toEqual(['chip'])
+        expect(table.motion.flyers[0]).toMatchObject({
+            key: 'new-president:SP',
+            playerId: 'tovah',
+            at: centre(table, presidentKey(RailroadId.SP))
+        })
+        // With no slide to wait for, the old mark goes first and the new chip pops in after it.
+        expect(animationContext.actionTimeline.duration()).toBeCloseTo(SHARE.out + SHARE.pop)
+        at(animationContext, SHARE.out)
+        expect(get(table, presidentKey(RailroadId.SP)).props.get('transform')).toBe('scale(0)')
+        playThrough(animationContext)
+        expect(get(table, 'new-president:SP').props.get('transform')).toContain('scale(1)')
     })
 
     it('pops a bid on its token, which shows the bid ahead of the state', async () => {

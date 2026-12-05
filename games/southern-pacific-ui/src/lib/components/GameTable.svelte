@@ -13,7 +13,7 @@
     } from '@tabletop/frontend-components'
     import { assert } from '@tabletop/common'
     import type { HydratedSpGameState, SpGameState } from '@tabletop/southern-pacific'
-    import { ACTION_ROW_KEY, BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
+    import { BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
     import { FontFaces } from '$lib/fonts/fonts.js'
     import { SpGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
@@ -171,7 +171,7 @@
 
 {#snippet turnControls()}
     <Header />
-    <div class="action-box" {@attach session.motion.target(ACTION_ROW_KEY)}>
+    <div class="action-box">
         <ActionArea />
     </div>
 {/snippet}
