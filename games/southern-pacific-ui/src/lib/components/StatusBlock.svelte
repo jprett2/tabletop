@@ -18,9 +18,10 @@
 <section class="status" class:compact aria-label="Status">
     <div class="lines">
         <div class="round">{progress.label}</div>
+        <!-- Each figure whole: a narrow line breaks only between the two. -->
         <div class="ends">
-            Cubes {progress.cubesPlaced} of {progress.cubesTotal} · Shares {progress.sharesHeld} of
-            {progress.sharesTotal}
+            <span class="figure">Cubes {progress.cubesPlaced} of {progress.cubesTotal} ·</span>
+            <span class="figure">Shares {progress.sharesHeld} of {progress.sharesTotal}</span>
         </div>
     </div>
     {#if !compact}
@@ -141,6 +142,10 @@
         align-items: center;
         justify-content: space-between;
         padding: 6px 10px;
+    }
+
+    .figure {
+        white-space: nowrap;
     }
 
     .compact .round {

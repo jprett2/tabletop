@@ -110,7 +110,9 @@
         font-weight: 800;
     }
 
+    /* The field takes the cell's whole height, so it is as easy to reach as the buttons. */
     input {
+        align-self: stretch;
         padding: 0;
         border: 0;
         background: transparent;
@@ -122,6 +124,18 @@
     input:focus {
         outline: none;
         box-shadow: none;
+    }
+
+    /* On a phone the label is left out (the field keeps it as its name), so a long row takes
+       fewer lines. */
+    @media (width < 40rem) {
+        .label {
+            display: none;
+        }
+
+        .value {
+            min-width: 42px;
+        }
     }
 
     input::-webkit-inner-spin-button,

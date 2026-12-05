@@ -53,6 +53,14 @@
         box-shadow: 0 0 0 1px var(--sp-ink);
     }
 
+    /* On a phone a little tighter, so a sale's or the dividends' line holds its buttons. */
+    @media (width < 40rem) {
+        .action {
+            padding: 5px 9px;
+            font-size: 14px;
+        }
+    }
+
     .action:disabled {
         border-color: var(--sp-button-off-edge);
         background: var(--sp-button-off);

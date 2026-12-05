@@ -51,12 +51,11 @@
         text-transform: uppercase;
     }
 
+    /* A long name is cut short with an ellipsis, on one line; the text keeps the whole name. */
     .turn {
-        display: inline-flex;
-        gap: 0.3em;
-        align-items: baseline;
         min-width: 0;
         overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 

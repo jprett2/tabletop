@@ -404,8 +404,13 @@
     }
 
     @media (width < 40rem) {
+        /* On a phone the column is the platform's table height: the header, the action box and
+           the status line keep their own heights and the map takes the rest, so the status line
+           stays on screen under any bars the page has. The column scrolls only on a screen too
+           short for the map's floor. */
         .table-column {
             padding: 0 0 8px;
+            overflow-y: auto;
         }
 
         .action-box {
@@ -414,15 +419,15 @@
         }
 
         .play {
-            flex: none;
+            flex: 1 0 auto;
             flex-direction: column;
             gap: 0;
             margin-top: 6px;
         }
 
         .board-frame {
-            flex: none;
-            height: 540px;
+            flex: 1 0 0;
+            min-height: 300px;
             margin: 0 6px;
         }
     }

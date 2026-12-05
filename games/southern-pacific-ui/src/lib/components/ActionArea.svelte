@@ -92,7 +92,7 @@
         .row {
             gap: 6px;
             min-height: 50px;
-            padding: 7px 10px;
+            padding: 7px 8px;
         }
     }
 </style>

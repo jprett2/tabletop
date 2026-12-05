@@ -78,4 +78,18 @@
         font-weight: 600;
         white-space: nowrap;
     }
+
+    /* On a phone the row takes two lines at most: the stepper, Pay and Skip, then the payouts and
+       what is kept on a line of their own, which holds five holders. */
+    @media (width < 40rem) {
+        .payouts {
+            flex-basis: 100%;
+            order: 1;
+            gap: 4px;
+        }
+
+        .payout {
+            font-size: 12.5px;
+        }
+    }
 </style>
