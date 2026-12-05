@@ -46,6 +46,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 - **Income.** A player's income rises the moment their cube first enters an urban hex: by the hex's first figure if no cube was there yet, by its second figure otherwise. A player holds one cube in a hex, so each hex pays them once. (`src/rules/income.spec.ts`)
 - **Business Interests.** A card's value is both its price and the income it pays. A face-up card pays its holder its value when they first enter its hex, and then turns face down. If its hex fills without its holder, the card turns face down and never pays. (`src/rules/income.spec.ts`, `src/actions/buildTrack.spec.ts`)
+- **Buying a Business Interest.** One card a Purchase, for its value, with any loans needed. A card may be bought only if nobody holds it and its hex holds the buyer's cube or still has room for one. If the buyer already has a cube there, it pays at once and turns face down. An insolvent player buys nothing. (`src/rules/businessInterests.spec.ts`, `src/actions/purchaseInterest.spec.ts`)
 
 ## Orient Express
 

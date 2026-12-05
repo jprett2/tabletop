@@ -3,6 +3,7 @@ import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
 import { BuildingStateHandler } from '../stateHandlers/building.js'
 import { ChoosingActionStateHandler } from '../stateHandlers/choosingAction.js'
 import { PlaceholderStateHandler } from '../stateHandlers/placeholder.js'
+import { PurchasingStateHandler } from '../stateHandlers/purchasing.js'
 import { MachineState } from './states.js'
 
 export const BalkanRailwaysStateHandlers: Record<
@@ -11,7 +12,7 @@ export const BalkanRailwaysStateHandlers: Record<
 > = {
     [MachineState.ChoosingAction]: new ChoosingActionStateHandler(),
     [MachineState.Building]: new BuildingStateHandler(),
-    [MachineState.Purchasing]: new PlaceholderStateHandler(MachineState.Purchasing),
+    [MachineState.Purchasing]: new PurchasingStateHandler(),
     [MachineState.ChoosingOrientExpressRoute]: new PlaceholderStateHandler(
         MachineState.ChoosingOrientExpressRoute
     ),

@@ -1,7 +1,9 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
 import { HydratedBuildNothing, isBuildNothing } from '../actions/buildNothing.js'
 import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
+import { HydratedBuyNothing, isBuyNothing } from '../actions/buyNothing.js'
 import { HydratedChooseAction, isChooseAction } from '../actions/chooseAction.js'
+import { HydratedPurchaseInterest, isPurchaseInterest } from '../actions/purchaseInterest.js'
 import {
     HydratedBalkanRailwaysGameState,
     type BalkanRailwaysGameState
@@ -19,6 +21,10 @@ export class BalkanRailwaysHydrator implements GameHydrator<
                 return new HydratedBuildTrack(data)
             case isBuildNothing(data):
                 return new HydratedBuildNothing(data)
+            case isPurchaseInterest(data):
+                return new HydratedPurchaseInterest(data)
+            case isBuyNothing(data):
+                return new HydratedBuyNothing(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }
