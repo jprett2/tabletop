@@ -1,4 +1,5 @@
 import * as Type from 'typebox'
+import type { RailroadId } from './ids.js'
 
 // The base game's map and the two maps of the Franco-German Rails expansion. A map's id is also the
 // key its city and railroad ids carry (`south-atlanta`, `south-sc`), so one state schema serves
@@ -20,4 +21,19 @@ export const MAP_DETAILS: Readonly<Record<MapId, MapDetails>> = {
     south: { name: 'Southern US', description: 'The base game’s map.' },
     france: { name: 'France', description: 'From the Franco-German Rails expansion.' },
     germany: { name: 'Germany', description: 'From the Franco-German Rails expansion.' }
+}
+
+export type MapRules = {
+    // The railroad the start player must charter on the game's first turn.
+    readonly forcedFirstCharter?: RailroadId
+    // One more railroad, drawn at setup from the others, joins the starting set.
+    readonly extraRandomStarter: boolean
+}
+
+// What differs between the maps beyond their cities and railroads (rules-interpretations: Maps and
+// their starting railroads).
+export const MAP_RULES: Readonly<Record<MapId, MapRules>> = {
+    south: { forcedFirstCharter: 'south-sc', extraRandomStarter: false },
+    france: { extraRandomStarter: false },
+    germany: { extraRandomStarter: true }
 }
