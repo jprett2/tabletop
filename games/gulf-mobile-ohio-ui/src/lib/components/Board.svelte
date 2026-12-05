@@ -26,7 +26,8 @@
     <HexLayer />
     <TrackLayer bind:shown={tagged} />
     <PickLayer />
-    <RailroadTag hexId={tagged} />
+    <!-- The tag hides while the map shows picks. -->
+    <RailroadTag hexId={gameSession.picks.length > 0 ? undefined : tagged} />
 </svg>
 
 <style>

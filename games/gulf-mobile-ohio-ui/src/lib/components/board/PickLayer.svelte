@@ -43,7 +43,14 @@
 </script>
 
 {#if dim}
-    <path class="dim" d={dim} fill="var(--gmo-dim)" fill-opacity="0.32" aria-hidden="true"></path>
+    <path
+        class="dim"
+        d={dim}
+        fill="var(--gmo-dim)"
+        fill-opacity="0.32"
+        pointer-events="none"
+        aria-hidden="true"
+    ></path>
 {/if}
 <!-- The picks: each whole hex takes the press, inside its ring; nothing else on the map does. -->
 <g class="picks">

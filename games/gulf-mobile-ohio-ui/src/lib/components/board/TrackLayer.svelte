@@ -44,10 +44,11 @@
         pressTimer = undefined
     }
 
+    // A press of any kind hides the tag: a mouse drag starting, or a touch before its long press.
     function onPointerDown(event: PointerEvent, hexId: HexId) {
         endPress()
-        if (event.pointerType === 'mouse') return
         shown = undefined
+        if (event.pointerType === 'mouse') return
         pressTimer = setTimeout(() => {
             shown = hexId
             pressTimer = undefined
