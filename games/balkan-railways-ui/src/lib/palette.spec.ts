@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Color } from '@tabletop/common'
 import { BalkanRailwaysRuntime } from '@tabletop/balkan-railways'
+import { BalkanRailwaysGameColorizer } from '$lib/definitions/colorizer.js'
 import { BalkanRailwaysSeatPalette } from '$lib/definitions/seatPalette.js'
 import {
     closePairs,
@@ -94,6 +95,16 @@ describe('the palette', () => {
         expect(seat(Color.Gray).fill).toBe(token('br-seat-gray'))
     })
 
+    it('names each seat’s own token in the colorizer’s background, border and text classes', () => {
+        const colorizer = new BalkanRailwaysGameColorizer()
+        for (const color of BalkanRailwaysRuntime.playerColors) {
+            const fill = seat(color).fill
+            expect(colorizer.getBgColor(color), color).toBe(`bg-[${fill}]`)
+            expect(colorizer.getBorderColor(color), color).toBe(`border-[${fill}]`)
+            expect(colorizer.getTextColor(color, true), color).toBe(`text-[${fill}]`)
+        }
+    })
+
     it('keeps every seat at least ΔE 30 from every colour drawn for no player, in both looks', () => {
         expect(closePairs(30, seats(), NON_PLAYER)).toEqual([])
     })
@@ -121,6 +132,7 @@ describe('the palette', () => {
             ['muted on panel', token('br-muted'), token('br-panel')],
             ['ink on hover', token('br-ink'), token('br-hover-tint')],
             ['ink on gold fill', token('br-ink'), token('br-gold-fill')],
+            ['muted on a greyed card', token('br-muted'), token('br-disabled-fill')],
             ['ring tag', token('br-on-ink'), token('br-ink')],
             ['control', token('br-on-control'), token('br-control')],
             ['name on Town', token('br-ink'), token('br-town')],

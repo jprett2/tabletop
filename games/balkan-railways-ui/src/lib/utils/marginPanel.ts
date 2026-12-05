@@ -17,6 +17,8 @@ export const PANEL = {
     limitBox: 22,
     limitGap: 4,
     claimHeight: 18,
+    awardRow: 17,
+    awards: 7,
     locomotive: { width: 18, height: 11, gap: 3, perRow: 3 }
 } as const
 
@@ -51,5 +53,22 @@ export function actionBoxRect(panel: BoardRect, index: number): BoardRect {
         y: panel.y + PANEL.padding + PANEL.titleHeight + PANEL.boxGap,
         width,
         height: PANEL.boxHeight
+    }
+}
+
+// At the end the same corner holds the seven awards under "Awards", one row each, its foot where
+// the panel's foot was.
+export function awardsPanelRect(): BoardRect {
+    const height =
+        PANEL.padding +
+        PANEL.titleHeight +
+        PANEL.boxGap +
+        PANEL.awards * PANEL.awardRow +
+        PANEL.padding
+    return {
+        x: PANEL.x,
+        y: BOARD.height - PANEL.bottomGap - height,
+        width: PANEL.width,
+        height
     }
 }

@@ -1,4 +1,9 @@
-import { ActionSpace, type BuildAction, type BuildRefusal } from '@tabletop/balkan-railways'
+import {
+    ActionSpace,
+    type AwardResult,
+    type BuildAction,
+    type BuildRefusal
+} from '@tabletop/balkan-railways'
 
 export const ACTION_LABEL: Readonly<Record<ActionSpace, string>> = {
     [ActionSpace.Start]: 'Start',
@@ -149,4 +154,27 @@ export function winnerLine(names: readonly string[]): string {
     }
     const listed = `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
     return `${listed} share the win`
+}
+
+export const AWARD_LABEL: Readonly<Record<AwardResult['award'], string>> = {
+    'most-income': 'Most income',
+    'most-cash': 'Most cash',
+    'longest-run': 'Longest run',
+    'most-towns': 'Most Towns',
+    'most-minor-cities': 'Most Minor Cities',
+    'most-major-cities': 'Most Major Cities',
+    'most-business-interests': 'Most Business Interests'
+}
+
+// A player card's middle line, and the phone's status block: figures only.
+export function incomeFigure(income: number): string {
+    return `Income ${money(income)}`
+}
+
+export function loansFigure(loans: number, interest: number): string {
+    return `Loans ${loans} · ${money(interest)}`
+}
+
+export function cubesFigure(cubes: number): string {
+    return `Cubes ${cubes}`
 }

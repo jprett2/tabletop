@@ -7,8 +7,9 @@
     import PickLayer from './board/PickLayer.svelte'
     import TrackLayer from './board/TrackLayer.svelte'
 
-    // The part of the surface the frame can show at its smallest zoom.
-    let { reach }: { reach: BoardRect | undefined } = $props()
+    // The part of the surface the frame can show at its smallest zoom, and whether the margin
+    // panel holds the awards once the game is over (a desktop; a phone lists them in the box).
+    let { reach, awards = false }: { reach: BoardRect | undefined; awards?: boolean } = $props()
 </script>
 
 <!-- One surface: every layer is a group of this one SVG, drawn at the size it is shown. The
@@ -24,7 +25,7 @@
     <GroundLayer {reach} />
     <HexLayer />
     <TrackLayer />
-    <MarginPanel />
+    <MarginPanel {awards} />
     <PickLayer />
     <CityMark />
 </svg>

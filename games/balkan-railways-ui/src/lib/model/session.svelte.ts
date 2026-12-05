@@ -29,6 +29,7 @@ import {
     incomeGained,
     isBuildAction,
     isCollectIncome,
+    isEndGame,
     isPayInterest,
     judgeBuild,
     legalNextHexes,
@@ -50,6 +51,8 @@ import {
 } from '@tabletop/balkan-railways'
 import { assertExists } from '@tabletop/common'
 import { cardViews, type CardView } from '$lib/utils/businessInterests.js'
+import { awardLines, endRanking, type AwardLine, type EndPlace } from '$lib/utils/gameEnd.js'
+import { playerCards, type PlayerCard } from '$lib/utils/players.js'
 import { ACTION_LABEL, MERGE_NEEDS_TWO, buildReason } from '$lib/utils/wording.js'
 import {
     MAX_STAGED_CUBES,
@@ -527,4 +530,14 @@ export class BalkanRailwaysGameSession extends GameSession<
             playerIds: playing.filter((id) => state.getPlayerState(id).lastAction === space)
         }))
     })
+
+    // The players panel: each player's card in turn order.
+    players: PlayerCard[] = $derived(playerCards(this.gameState))
+
+    // The end panel, from the end of the game's own record: the engine's ranking and the awards.
+    private endRecord = $derived(this.actions.findLast(isEndGame)?.metadata)
+
+    endPlaces: EndPlace[] = $derived(this.endRecord ? endRanking(this.endRecord) : [])
+
+    awards: AwardLine[] = $derived(this.endRecord ? awardLines(this.endRecord) : [])
 }

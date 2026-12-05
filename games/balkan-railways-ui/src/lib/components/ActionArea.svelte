@@ -1,17 +1,15 @@
 <script lang="ts">
+    import { MediaQuery } from 'svelte/reactivity'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
-    import { winnerLine } from '$lib/utils/wording.js'
     import ActionPanel from './ActionPanel.svelte'
     import Band from './Band.svelte'
+    import EndPanel from './EndPanel.svelte'
     import WaitingView from './WaitingView.svelte'
 
     const gameSession = getGameSession()
 
-    const winners = $derived(
-        gameSession.gameState.winningPlayerIds.map((playerId) =>
-            gameSession.getPlayerName(playerId)
-        )
-    )
+    // A phone lists the awards under the ranking; a desktop shows them on the map's margin panel.
+    const phone = new MediaQuery('(width < 40rem)')
 </script>
 
 <!-- Exactly one view: the history band, the end panel, the acting player's panel, or the
@@ -19,7 +17,7 @@
 {#if gameSession.isViewingHistory}
     <Band prompt="History" />
 {:else if gameSession.gameState.result}
-    <Band prompt={winners.length > 0 ? winnerLine(winners) : 'Game over'} figures="Game over" />
+    <EndPanel awards={phone.current} />
 {:else if gameSession.myStep}
     <ActionPanel />
 {:else}

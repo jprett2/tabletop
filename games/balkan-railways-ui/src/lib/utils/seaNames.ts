@@ -2,7 +2,7 @@ import type { Point } from '@tabletop/common'
 import { BALKAN_MAP } from '@tabletop/balkan-railways'
 import { LAND_OUTLINES } from '$lib/data/coast.js'
 import { BOARD, fromGrid, hexBox, overlaps, type BoardRect } from './boardGeometry.js'
-import { panelRect } from './marginPanel.js'
+import { awardsPanelRect, panelRect } from './marginPanel.js'
 
 // The atlas look's sea names: horizontal, each placed by a search outward from its sea's middle
 // for the first spot clear of every hex, the land and the margin panel, inside the board's width
@@ -94,7 +94,7 @@ export function seaNameClear(box: BoardRect): boolean {
     ) {
         return false
     }
-    const blocked = [...HEX_BOXES, panelRect(true), CONTROL_BAR]
+    const blocked = [...HEX_BOXES, panelRect(true), awardsPanelRect(), CONTROL_BAR]
     if (blocked.some((rect) => overlaps(rect, box)) || shoreCrosses(box)) {
         return false
     }

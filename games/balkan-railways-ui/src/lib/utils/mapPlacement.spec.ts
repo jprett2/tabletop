@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BALKAN_MAP } from '@tabletop/balkan-railways'
 import { LAND_OUTLINES } from '$lib/data/coast.js'
 import { BOARD, HEX_WIDTH, fromGrid, hexBox, overlaps } from './boardGeometry.js'
-import { panelRect } from './marginPanel.js'
+import { awardsPanelRect, panelRect } from './marginPanel.js'
 import { CONTROL_BAR, SEA_NAMES, onLand } from './seaNames.js'
 import {
     FloorFollow,
@@ -26,6 +26,15 @@ describe('the margin panel', () => {
             expect(panel.x).toBeGreaterThanOrEqual(0)
         }
     })
+
+    it('holds the seven awards at the end in the same corner, covering no hex', () => {
+        const panel = awardsPanelRect()
+        expect(
+            HEX_BOXES.filter(({ box }) => overlaps(box, panel)).map(({ hexId }) => hexId)
+        ).toEqual([])
+        expect(panel.y + panel.height).toBeLessThanOrEqual(BOARD.height)
+        expect(panel.x).toBeGreaterThanOrEqual(0)
+    })
 })
 
 describe('the atlas look’s sea names', () => {
@@ -44,6 +53,7 @@ describe('the atlas look’s sea names', () => {
                 text
             ).toEqual([])
             expect(overlaps(panelRect(true), box), text).toBe(false)
+            expect(overlaps(awardsPanelRect(), box), text).toBe(false)
             expect(overlaps(CONTROL_BAR, box), text).toBe(false)
             const corners = [
                 { x: box.x, y: box.y },

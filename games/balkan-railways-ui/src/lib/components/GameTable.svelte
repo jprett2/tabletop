@@ -33,6 +33,7 @@
     import BusinessInterests from './BusinessInterests.svelte'
     import Header from './Header.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
+    import StatusBlock from './StatusBlock.svelte'
 
     let {
         gameSession
@@ -224,7 +225,7 @@
                         expandable
                         onManualViewChange={() => follow.moveByHand()}
                     >
-                        <Board {reach} />
+                        <Board {reach} awards={!phone.current} />
                         {#snippet overlay()}
                             <div
                                 class="frame-measure"
@@ -248,7 +249,9 @@
                         {/snippet}
                     </ScalingWrapper>
                 </div>
-                {#if !pane}
+                {#if phone.current}
+                    <StatusBlock />
+                {:else if !pane}
                     <div class="under">
                         <BusinessInterests />
                     </div>

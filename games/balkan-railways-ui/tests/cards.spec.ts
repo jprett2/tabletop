@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { createGame, failOnPageErrors, map, press, session, settle, table } from './table.js'
+import { createGame, failOnPageErrors, map, press, session, table } from './table.js'
 
 failOnPageErrors()
 
@@ -40,8 +40,7 @@ test.describe('at 1280 × 900', () => {
         await page.mouse.move(0, 0)
         await expect(map(page).locator('[data-city-mark]')).toHaveCount(0)
 
-        await session(page, (current) => current.chooseAction('purchase'))
-        await settle(page)
+        await press(page, table(page).getByRole('button', { name: 'Purchase', exact: true }))
         await expect(cards(page).locator('[data-buyable="true"]')).toHaveCount(19)
         await press(page, ljubljana)
         await expect(ljubljana).toHaveAttribute('data-buyable', 'false')

@@ -15,6 +15,7 @@ import {
     act,
     disposeSessions,
     edited,
+    hydrated,
     pathToNearestCity,
     openSessionAsViewer,
     openSessionHoldingSaves,
@@ -360,6 +361,78 @@ describe('the cards panel', () => {
         session.highlightCity(undefined)
         expect(session.highlightedHex).toBeUndefined()
         expect(apply).not.toHaveBeenCalled()
+    })
+})
+
+describe('the players panel', () => {
+    it('shows each player’s card in turn order, the seat to act marked', async () => {
+        const session = await openSessionOn(startTable())
+        expect(session.players.map((player) => [player.playerId, player.toAct])).toEqual([
+            ['dana', true],
+            ['rhys', false],
+            ['ann', false],
+            ['tovah', false]
+        ])
+        await session.chooseAction(ActionSpace.Purchase)
+        await settled(session)
+        await session.purchase('card.rijeka')
+        await settled(session)
+        expect(session.players[0]).toMatchObject({
+            playerId: 'dana',
+            lastAction: ActionSpace.Purchase,
+            loans: 1,
+            cards: [{ cardId: 'card.rijeka', status: 'held' }],
+            toAct: false
+        })
+        expect(session.players[1].toAct).toBe(true)
+    })
+})
+
+describe('the end panel', () => {
+    // Dana's supply is down to nothing, so the turn she does nothing in ends the game.
+    async function ended() {
+        const supplyLeft = (table: PlayedTable) => hydrated(table).supplyOf('dana')
+        const start = startTable()
+        const hexes = BALKAN_MAP.hexes
+            .map((hex) => hex.id)
+            .filter((hexId) => BALKAN_MAP.kind(hexId) !== 'istanbul')
+            .slice(0, supplyLeft(start))
+        const table = withTrack(start, { dana: hexes })
+        expect(supplyLeft(table)).toBe(0)
+        const purchasing = act(table, {
+            type: ActionType.ChooseAction,
+            space: ActionSpace.Purchase
+        })
+        return openSessionOn(act(purchasing, { type: ActionType.BuyNothing }))
+    }
+
+    it('reads the ranking and the seven awards from the end of the game’s record', async () => {
+        const session = await ended()
+        expect(session.gameState.result).toBeDefined()
+        expect(session.myStep).toBe(false)
+        expect(session.undoShown).toBe(false)
+        const end = session.actions.findLast((action) => action.type === ActionType.EndGame)
+        expect(end).toBeDefined()
+        expect(session.endPlaces.map((place) => place.playerId)).toHaveLength(4)
+        expect(
+            session.endPlaces.filter((place) => place.winner).map((place) => place.playerId)
+        ).toEqual(session.gameState.winningPlayerIds)
+        expect(session.awards.map((award) => award.label)).toEqual([
+            'Most income',
+            'Most cash',
+            'Longest run',
+            'Most Towns',
+            'Most Minor Cities',
+            'Most Major Cities',
+            'Most Business Interests'
+        ])
+        expect(session.players.some((player) => player.toAct)).toBe(false)
+    })
+
+    it('shows no ranking and no awards before the end', async () => {
+        const session = await openSessionOn(startTable())
+        expect(session.endPlaces).toEqual([])
+        expect(session.awards).toEqual([])
     })
 })
 
