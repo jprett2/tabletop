@@ -11,6 +11,10 @@ import { HydratedPass, isPass } from '../actions/pass.js'
 import { HydratedPayDividends, isPayDividends } from '../actions/payDividends.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
 import { HydratedPlaceCube, isPlaceCube } from '../actions/placeCube.js'
+import {
+    HydratedPresidentialExpansion,
+    isPresidentialExpansion
+} from '../actions/presidentialExpansion.js'
 import type { BoardMap } from '../data/boardMap.js'
 import { boardMap } from '../data/boardMaps.js'
 import type { MapId } from '../data/maps.js'
@@ -32,6 +36,8 @@ export class GulfMobileOhioHydrator implements GameHydrator<
                 return new HydratedCharterRailroad(data)
             case isAuctionCommon(data):
                 return new HydratedAuctionCommon(data)
+            case isPresidentialExpansion(data):
+                return new HydratedPresidentialExpansion(data)
             case isPass(data):
                 return new HydratedPass(data)
             case isPlaceBid(data):

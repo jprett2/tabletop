@@ -8,6 +8,7 @@ import { FinishBuild } from '../actions/finishBuild.js'
 import { Pass } from '../actions/pass.js'
 import { PlaceBid } from '../actions/placeBid.js'
 import { PlaceCube } from '../actions/placeCube.js'
+import { PresidentialExpansion } from '../actions/presidentialExpansion.js'
 import { ActionType } from './actions.js'
 
 // The serialized schema of every action a player submits, from which the backend builds one
@@ -15,6 +16,7 @@ import { ActionType } from './actions.js'
 export const GulfMobileOhioApiActions: Record<string, Type.TSchema> = {
     [ActionType.CharterRailroad]: CharterRailroad,
     [ActionType.AuctionCommon]: AuctionCommon,
+    [ActionType.PresidentialExpansion]: PresidentialExpansion,
     [ActionType.Pass]: Pass,
     [ActionType.PlaceBid]: PlaceBid,
     [ActionType.DropOut]: DropOut,
