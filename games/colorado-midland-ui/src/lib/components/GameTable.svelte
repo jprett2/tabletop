@@ -372,17 +372,28 @@
         min-height: 0;
     }
 
-    /* A narrow game column (the sidebar beside it at 640 to about 1000 px) puts the status block
-       and the Mine Track under the map, side by side. */
+    /* A narrow game column (the sidebar beside it at 640 to about 1000 px) stacks and scrolls as
+       a phone's does: the map's frame at a fixed height, the railroad cards, then the status
+       block and the Mine Track at the column's full width, so every name keeps its room. */
     @container (width < 45rem) {
         .main {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: minmax(0, 1fr) auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .map-column {
+            flex: none;
+        }
+
+        .board-frame {
+            flex: none;
+            height: 430px;
         }
 
         .side {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            flex: none;
         }
     }
 
@@ -400,6 +411,7 @@
             flex-direction: column;
             gap: 6px;
             margin-top: 6px;
+            overflow: visible;
         }
 
         .map-column {
