@@ -1,7 +1,12 @@
+import { AcceptOffer } from '../actions/acceptOffer.js'
 import { AwardShare } from '../actions/awardShare.js'
 import { BuildTrack } from '../actions/buildTrack.js'
+import { CounterOffer } from '../actions/counterOffer.js'
+import { DeclineOffer } from '../actions/declineOffer.js'
 import { FinishTrack } from '../actions/finishTrack.js'
+import { OfferPurchase } from '../actions/offerPurchase.js'
 import { OfferStock } from '../actions/offerStock.js'
+import { WithdrawOffer } from '../actions/withdrawOffer.js'
 import { PassBid } from '../actions/passBid.js'
 import { PlaceBid } from '../actions/placeBid.js'
 import { SkipStep } from '../actions/skipStep.js'
@@ -14,5 +19,10 @@ export const SpApiActions = {
     [ActionType.BuildTrack]: BuildTrack,
     [ActionType.OfferStock]: OfferStock,
     [ActionType.SkipStep]: SkipStep,
-    [ActionType.FinishTrack]: FinishTrack
+    [ActionType.FinishTrack]: FinishTrack,
+    [ActionType.OfferPurchase]: OfferPurchase,
+    [ActionType.AcceptOffer]: AcceptOffer,
+    [ActionType.DeclineOffer]: DeclineOffer,
+    [ActionType.CounterOffer]: CounterOffer,
+    [ActionType.WithdrawOffer]: WithdrawOffer
 }

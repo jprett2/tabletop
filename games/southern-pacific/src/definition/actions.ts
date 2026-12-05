@@ -5,5 +5,10 @@ export enum ActionType {
     BuildTrack = 'BuildTrack',
     OfferStock = 'OfferStock',
     SkipStep = 'SkipStep',
-    FinishTrack = 'FinishTrack'
+    FinishTrack = 'FinishTrack',
+    OfferPurchase = 'OfferPurchase',
+    AcceptOffer = 'AcceptOffer',
+    DeclineOffer = 'DeclineOffer',
+    CounterOffer = 'CounterOffer',
+    WithdrawOffer = 'WithdrawOffer'
 }

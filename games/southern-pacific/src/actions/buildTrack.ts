@@ -55,7 +55,7 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         state.links.push({ linkId: this.linkId, railroadId: this.railroadId })
         state.railroad(this.railroadId).treasury -= cost
         if (!free) {
-            state.countBuild()
+            state.currentOperation().built += 1
         }
         this.metadata = {
             cost,

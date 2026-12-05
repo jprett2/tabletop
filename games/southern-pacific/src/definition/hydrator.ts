@@ -1,8 +1,13 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
+import { HydratedAcceptOffer, isAcceptOffer } from '../actions/acceptOffer.js'
 import { HydratedAwardShare, isAwardShare } from '../actions/awardShare.js'
 import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
+import { HydratedCounterOffer, isCounterOffer } from '../actions/counterOffer.js'
+import { HydratedDeclineOffer, isDeclineOffer } from '../actions/declineOffer.js'
 import { HydratedFinishTrack, isFinishTrack } from '../actions/finishTrack.js'
+import { HydratedOfferPurchase, isOfferPurchase } from '../actions/offerPurchase.js'
 import { HydratedOfferStock, isOfferStock } from '../actions/offerStock.js'
+import { HydratedWithdrawOffer, isWithdrawOffer } from '../actions/withdrawOffer.js'
 import { HydratedSkipStep, isSkipStep } from '../actions/skipStep.js'
 import { HydratedPassBid, isPassBid } from '../actions/passBid.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
@@ -25,6 +30,16 @@ export class SpHydrator implements GameHydrator<SpGameState, HydratedSpGameState
                 return new HydratedSkipStep(data)
             case isFinishTrack(data):
                 return new HydratedFinishTrack(data)
+            case isOfferPurchase(data):
+                return new HydratedOfferPurchase(data)
+            case isAcceptOffer(data):
+                return new HydratedAcceptOffer(data)
+            case isDeclineOffer(data):
+                return new HydratedDeclineOffer(data)
+            case isCounterOffer(data):
+                return new HydratedCounterOffer(data)
+            case isWithdrawOffer(data):
+                return new HydratedWithdrawOffer(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

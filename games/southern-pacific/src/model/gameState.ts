@@ -127,8 +127,10 @@ export class HydratedSpGameState
         return this.currentOperation().railroadId
     }
 
-    countBuild() {
-        this.currentOperation().built += 1
+    currentSale(): TrackSale {
+        const sale = this.sale
+        assertExists(sale, 'No track sale is pending')
+        return sale
     }
 
     // The operating railroad's current President runs its operation, so a President who takes
