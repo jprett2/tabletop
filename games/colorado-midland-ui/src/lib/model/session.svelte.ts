@@ -1,24 +1,35 @@
 import { GameSession, undoableStagedSelection } from '@tabletop/frontend-components'
 import {
     ActionType,
+    Build,
     BuildTrack,
     CLAIMS_SET_ASIDE,
     ChooseFirstRailroad,
     ColoradoMidlandRuntime,
     DISTRICT_IDS,
     DISTRICT_VP,
+    DeclineTakeover,
+    FinishBuild,
     MachineState,
     PlaceClaim,
+    ShutDownMine,
+    StartRailroad,
+    TakeOverGroup,
+    citiesWithRoom,
     claimCount,
     coloradoBoard,
     districtsHeld,
+    isBuildTrack,
     emptyPositions,
     legalPlacements,
     mineClaimName,
     mineScore,
     nextRefill,
     railroadsIn,
+    takeoverOffer,
     totalClaims,
+    unusedColourGroups,
+    type CityId,
     type ColoradoMidlandGameState,
     type DistrictId,
     type HexId,
@@ -28,7 +39,16 @@ import {
 } from '@tabletop/colorado-midland'
 import { PickStep } from '$lib/utils/pickFocus.js'
 import { RAILROAD_ORDER } from '$lib/utils/style.js'
-import { TurnStageOrder, stageHex, type TurnSelection } from './selection.js'
+import { districtName } from '$lib/utils/style.js'
+import {
+    TurnStageOrder,
+    stageAction,
+    stageGroup,
+    stageHex,
+    stageMine,
+    type StagedAction,
+    type TurnSelection
+} from './selection.js'
 
 type SessionOptions = ConstructorParameters<
     typeof GameSession<ColoradoMidlandGameState, HydratedColoradoMidlandGameState>
@@ -53,6 +73,17 @@ export type MineRow = {
 
 // A hex the player may choose on the map, with the points a cube there costs when it costs any.
 export type BoardPick = { hexId: HexId; cost: number | undefined }
+
+// A railroad whose last cube is on the board, and the colour groups it may take over.
+export type TakeoverOffer = { railroadId: RailroadId; groupIds: RailroadId[] }
+
+// One of the player's own mines on the Mine Track, which they may shut down.
+export type OwnMine = {
+    mineId: string
+    position: number
+    districtId: DistrictId
+    claimName: string
+}
 
 // The actions a turn may choose, each with whether it may be chosen now.
 export type ActionChoices = { build: boolean; start: boolean; shutDown: boolean }
@@ -197,7 +228,177 @@ export class ColoradoMidlandGameSession extends GameSession<
         }
     })
 
+    // The action staged by its first press: starting a railroad or shutting a mine down.
+    stagedAction: StagedAction | undefined = $derived(
+        this.choosingAction ? this.turnSelection.action?.value : undefined
+    )
+
+    async chooseBuild() {
+        if (this.canAct && this.actionChoices?.build) {
+            await this.applyAction(this.createPlayerAction(Build, {}))
+        }
+    }
+
+    chooseStart() {
+        if (this.canAct && this.actionChoices?.start) {
+            this.turnSelection = stageAction(this.turnSelection, 'start')
+        }
+    }
+
+    chooseShutDown() {
+        if (this.canAct && this.actionChoices?.shutDown) {
+            this.turnSelection = stageAction(this.turnSelection, 'shutDown')
+        }
+    }
+
+    // Starting a railroad: the unused colour groups, then the cities with room for the one chosen.
+    startGroups: RailroadId[] = $derived(
+        this.stagedAction === 'start' ? unusedColourGroups(this.gameState.railroads) : []
+    )
+
+    stagedGroup: RailroadId | undefined = $derived(
+        this.stagedAction === 'start' ? this.turnSelection.group?.value : undefined
+    )
+
+    chooseStartGroup(groupId: RailroadId) {
+        if (this.canAct && this.startGroups.includes(groupId)) {
+            this.turnSelection = stageGroup(this.turnSelection, groupId)
+        }
+    }
+
+    // The cities a started railroad may stand in, by their hexes; none while a save is in flight.
+    private startCities: CityId[] = $derived(
+        this.canAct && this.stagedGroup !== undefined
+            ? citiesWithRoom(board, this.gameState.track)
+            : []
+    )
+
+    private async startAt(cityId: CityId) {
+        const groupId = this.stagedGroup
+        if (this.canAct && groupId !== undefined && this.startCities.includes(cityId)) {
+            await this.applyAction(this.createPlayerAction(StartRailroad, { groupId, cityId }))
+        }
+    }
+
+    // Shutting a mine down: the player's own mines, then their Holdings for the replacement.
+    ownMines: OwnMine[] = $derived.by(() => {
+        const playerId = this.myPlayerId
+        if (this.stagedAction !== 'shutDown' || playerId === undefined) {
+            return []
+        }
+        return this.gameState.mineTrack.flatMap((mine, position): OwnMine[] =>
+            mine?.playerId === playerId
+                ? [
+                      {
+                          mineId: mine.mineId,
+                          position,
+                          districtId: mine.districtId,
+                          claimName: mineClaimName(mine)
+                      }
+                  ]
+                : []
+        )
+    })
+
+    stagedMine: OwnMine | undefined = $derived(
+        this.ownMines.find((mine) => mine.mineId === this.turnSelection.mine?.value)
+    )
+
+    // The districts the replacement may come from.
+    replacementChoices: ClaimChoice[] = $derived(
+        this.stagedMine && this.myPlayerId ? this.holdingsOf(this.myPlayerId) : []
+    )
+
+    // A mine is chosen: its replacement comes next, or, with empty Holdings, it goes at once.
+    async chooseMineToShut(mineId: string) {
+        const playerId = this.myPlayerId
+        if (!this.canAct || playerId === undefined) {
+            return
+        }
+        if (!this.ownMines.some((mine) => mine.mineId === mineId)) {
+            return
+        }
+        if (this.totalHoldings(playerId) === 0) {
+            await this.applyAction(this.createPlayerAction(ShutDownMine, { mineId }))
+            return
+        }
+        this.turnSelection = stageMine(this.turnSelection, mineId)
+    }
+
+    async chooseReplacement(districtId: DistrictId) {
+        const mine = this.stagedMine
+        if (
+            this.canAct &&
+            mine &&
+            this.replacementChoices.some((choice) => choice.districtId === districtId)
+        ) {
+            await this.applyAction(
+                this.createPlayerAction(ShutDownMine, {
+                    mineId: mine.mineId,
+                    replacementDistrictId: districtId
+                })
+            )
+        }
+    }
+
     pointsLeft: number | undefined = $derived(this.gameState.building?.pointsLeft)
+
+    // A railroad's last cube is on the board and its placer answers at once: take over an unused
+    // colour group, or none.
+    takeover: TakeoverOffer | undefined = $derived.by(() => {
+        if (!this.building) {
+            return undefined
+        }
+        const railroadId = takeoverOffer(this.gameState)
+        return railroadId === undefined
+            ? undefined
+            : { railroadId, groupIds: unusedColourGroups(this.gameState.railroads) }
+    })
+
+    async takeOver(groupId: RailroadId) {
+        if (this.canAct && this.takeover?.groupIds.includes(groupId)) {
+            await this.applyAction(this.createPlayerAction(TakeOverGroup, { groupId }))
+        }
+    }
+
+    async declineTakeover() {
+        if (this.canAct && this.takeover) {
+            await this.applyAction(this.createPlayerAction(DeclineTakeover, {}))
+        }
+    }
+
+    // Points are left and nothing fits: the builder finishes the Build, or undoes first.
+    nothingFits: boolean = $derived(
+        this.building && this.validActionTypes.includes(ActionType.FinishBuild)
+    )
+
+    async finishBuild() {
+        if (this.canAct && this.nothingFits) {
+            await this.applyAction(this.createPlayerAction(FinishBuild, {}))
+        }
+    }
+
+    // The latest Big Bonus of the turn's Build: the district and who it paid, "Georgetown: Tovah".
+    bigBonus: { districtName: string; playerIds: string[] } | undefined = $derived.by(() => {
+        if (this.gameState.machineState !== MachineState.Building) {
+            return undefined
+        }
+        for (const action of this.actions.toReversed()) {
+            if (action.type === ActionType.Build) {
+                return undefined
+            }
+            if (isBuildTrack(action) && action.metadata && action.metadata.bigBonusPayees.length) {
+                const districtId = board.districtIn(action.hexId)
+                return districtId === undefined
+                    ? undefined
+                    : {
+                          districtName: districtName(districtId),
+                          playerIds: action.metadata.bigBonusPayees
+                      }
+            }
+        }
+        return undefined
+    })
 
     // Where a cube may go now, with its cost and the railroads that may place it there; none
     // while a save is in flight or a takeover waits for an answer.
@@ -236,17 +437,25 @@ export class ColoradoMidlandGameSession extends GameSession<
 
     // The map step the acting player is in, kept through a save in flight; and the hexes they may
     // pick in it now, none while a save is in flight.
-    pickStep: PickStep | undefined = $derived(this.building ? PickStep.Build : undefined)
+    pickStep: PickStep | undefined = $derived(
+        this.building ? PickStep.Build : this.stagedGroup !== undefined ? PickStep.Start : undefined
+    )
 
     // The hexes the player may choose on the map now, each with its cost tag.
-    boardPicks: BoardPick[] = $derived(
-        this.buildRings.map((ring) => ({ hexId: ring.hexId, cost: ring.cost }))
-    )
+    boardPicks: BoardPick[] = $derived([
+        ...this.buildRings.map((ring) => ({ hexId: ring.hexId, cost: ring.cost })),
+        ...this.startCities.map((cityId) => ({ hexId: board.cityHexId(cityId), cost: undefined }))
+    ])
 
     picks: HexId[] = $derived(this.boardPicks.map((pick) => pick.hexId))
 
-    // A pick on the map is pressed.
+    // A pick on the map is pressed: a city to start the railroad in, or a hex to build to.
     async chooseHex(hexId: HexId) {
+        const cityId = board.cityIn(hexId)
+        if (this.stagedGroup !== undefined && cityId !== undefined) {
+            await this.startAt(cityId)
+            return
+        }
         await this.buildTrack(hexId)
     }
 

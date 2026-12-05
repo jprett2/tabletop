@@ -1,6 +1,8 @@
 <script lang="ts">
+    import type { DistrictId, RailroadId } from '@tabletop/colorado-midland'
+    import type { ClaimChoice } from '$lib/model/session.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
-    import { RAILROAD_STYLE, districtName } from '$lib/utils/style.js'
+    import { RAILROAD_STYLE, districtName, railroadName } from '$lib/utils/style.js'
     import ValueBadge from './ValueBadge.svelte'
 
     const gameSession = getGameSession()
@@ -8,44 +10,180 @@
     const position = $derived(
         gameSession.fillingPosition === undefined ? undefined : gameSession.fillingPosition + 1
     )
+
+    function points(count: number): string {
+        return `${count} ${count === 1 ? 'point' : 'points'} left`
+    }
+
+    const bonus = $derived.by(() => {
+        const bigBonus = gameSession.bigBonus
+        if (!bigBonus) return undefined
+        const names = bigBonus.playerIds.map((playerId) => gameSession.getPlayerName(playerId))
+        return `Big Bonus, ${bigBonus.districtName}: ${names.join(', ')} +1`
+    })
+
+    const takeoverStyle = $derived(
+        gameSession.takeover ? RAILROAD_STYLE[gameSession.takeover.railroadId] : undefined
+    )
 </script>
+
+{#snippet claimButtons(choices: ClaimChoice[], onPick: (districtId: DistrictId) => void)}
+    {#each choices as choice (choice.districtId)}
+        <button
+            type="button"
+            class="btn pick"
+            aria-label="{districtName(choice.districtId)}, {choice.count}"
+            disabled={!gameSession.canAct}
+            onclick={() => onPick(choice.districtId)}
+        >
+            <ValueBadge value={choice.value} small />
+            <span>{districtName(choice.districtId)}</span>
+            <span class="count">{choice.count}</span>
+        </button>
+    {/each}
+{/snippet}
+
+{#snippet railroadButtons(
+    railroadIds: readonly RailroadId[],
+    onPick: (railroadId: RailroadId) => void,
+    prefix: string
+)}
+    {#each railroadIds as railroadId (railroadId)}
+        {@const style = RAILROAD_STYLE[railroadId]}
+        <button
+            type="button"
+            class="btn fill pick"
+            style:--fill={style.fill}
+            style:--on-fill={style.text}
+            disabled={!gameSession.canAct}
+            onclick={() => onPick(railroadId)}>{prefix}{style.name}</button
+        >
+    {/each}
+{/snippet}
 
 <!-- One band with the prompt, then one row of choices. -->
 <div class="panel">
     {#if gameSession.choosingFirstRailroad}
         <div class="band">Choose the first railroad</div>
         <div class="row">
-            {#each gameSession.firstRailroadChoices as railroadId (railroadId)}
-                {@const style = RAILROAD_STYLE[railroadId]}
-                <button
-                    type="button"
-                    class="btn fill pick"
-                    style:--fill={style.fill}
-                    style:--on-fill={style.text}
-                    disabled={!gameSession.canAct}
-                    onclick={() => gameSession.chooseFirstRailroad(railroadId)}>{style.name}</button
-                >
-            {/each}
+            {@render railroadButtons(
+                gameSession.firstRailroadChoices,
+                (railroadId) => gameSession.chooseFirstRailroad(railroadId),
+                ''
+            )}
         </div>
     {:else if gameSession.placingClaim}
         <div class="band">Place a claim{position ? ` · position ${position}` : ''}</div>
         <div class="row">
-            {#each gameSession.claimChoices as choice (choice.districtId)}
-                <button
-                    type="button"
-                    class="btn pick"
-                    aria-label="{districtName(choice.districtId)}, {choice.count}"
-                    disabled={!gameSession.canAct}
-                    onclick={() => gameSession.placeClaim(choice.districtId)}
-                >
-                    <ValueBadge value={choice.value} small />
-                    <span>{districtName(choice.districtId)}</span>
-                    <span class="count">{choice.count}</span>
-                </button>
-            {/each}
+            {@render claimButtons(gameSession.claimChoices, (districtId) =>
+                gameSession.placeClaim(districtId)
+            )}
         </div>
-    {:else if gameSession.choosingAction}
+    {:else if gameSession.stagedAction === 'start'}
+        {#if gameSession.stagedGroup}
+            <div class="band">Start {railroadName(gameSession.stagedGroup)}</div>
+            <div class="row"><span class="hint">Choose a ringed city</span></div>
+        {:else}
+            <div class="band">Start a railroad</div>
+            <div class="row">
+                {@render railroadButtons(
+                    gameSession.startGroups,
+                    (groupId) => gameSession.chooseStartGroup(groupId),
+                    ''
+                )}
+            </div>
+        {/if}
+    {:else if gameSession.stagedAction === 'shutDown'}
+        {#if gameSession.stagedMine}
+            <div class="band">
+                Shut down {districtName(gameSession.stagedMine.districtId)} at {gameSession
+                    .stagedMine.position + 1}
+            </div>
+            <div class="row">
+                {@render claimButtons(gameSession.replacementChoices, (districtId) =>
+                    gameSession.chooseReplacement(districtId)
+                )}
+            </div>
+        {:else}
+            <div class="band">Shut down a mine</div>
+            <div class="row">
+                {#each gameSession.ownMines as mine (mine.mineId)}
+                    <button
+                        type="button"
+                        class="btn pick"
+                        disabled={!gameSession.canAct}
+                        onclick={() => gameSession.chooseMineToShut(mine.mineId)}
+                    >
+                        <span class="position">{mine.position + 1}</span>
+                        <span>{districtName(mine.districtId)}</span>
+                        <span class="claim">{mine.claimName}</span>
+                    </button>
+                {/each}
+            </div>
+        {/if}
+    {:else if gameSession.choosingAction && gameSession.actionChoices}
+        {@const choices = gameSession.actionChoices}
         <div class="band">Choose an action</div>
+        <div class="row">
+            <button
+                type="button"
+                class="btn"
+                disabled={!gameSession.canAct || !choices.build}
+                onclick={() => gameSession.chooseBuild()}>Build track</button
+            >
+            <button
+                type="button"
+                class="btn"
+                disabled={!gameSession.canAct || !choices.start}
+                onclick={() => gameSession.chooseStart()}>Start a railroad</button
+            >
+            <button
+                type="button"
+                class="btn"
+                disabled={!gameSession.canAct || !choices.shutDown}
+                onclick={() => gameSession.chooseShutDown()}>Shut down a mine</button
+            >
+        </div>
+    {:else if gameSession.building && gameSession.takeover && takeoverStyle}
+        <div class="band" style:--band={takeoverStyle.fill} style:--on-band={takeoverStyle.text}>
+            <span
+                >{takeoverStyle.name} placed its last cube{gameSession.pointsLeft === undefined
+                    ? ''
+                    : ` · ${points(gameSession.pointsLeft)}`}</span
+            >
+        </div>
+        <div class="row">
+            {@render railroadButtons(
+                gameSession.takeover.groupIds,
+                (groupId) => gameSession.takeOver(groupId),
+                'Take over '
+            )}
+            <button
+                type="button"
+                class="btn"
+                disabled={!gameSession.canAct}
+                onclick={() => gameSession.declineTakeover()}>No takeover</button
+            >
+        </div>
+    {:else if gameSession.building && gameSession.nothingFits}
+        <div class="band">
+            <span>Nothing fits: {points(gameSession.pointsLeft ?? 0)}</span>
+            {#if bonus}<span class="aside">{bonus}</span>{/if}
+        </div>
+        <div class="row">
+            <button
+                type="button"
+                class="btn"
+                disabled={!gameSession.canAct}
+                onclick={() => gameSession.finishBuild()}>Finish build</button
+            >
+        </div>
+    {:else if gameSession.building}
+        <div class="band">
+            <span>Build track: {points(gameSession.pointsLeft ?? 0)}</span>
+            {#if bonus}<span class="aside">{bonus}</span>{/if}
+        </div>
+        <div class="row"><span class="hint">Choose a ringed hex</span></div>
     {/if}
 </div>
 
@@ -62,10 +200,33 @@
         align-items: baseline;
         min-height: 36px;
         padding: 7px 12px;
-        background: var(--cm-band);
-        color: var(--cm-on-band);
+        background: var(--band, var(--cm-band));
+        color: var(--on-band, var(--cm-on-band));
         font-size: 16px;
         font-weight: 700;
+    }
+
+    /* A note on the band's right: the Big Bonus the Build just paid. */
+    .aside {
+        margin-left: auto;
+        font-size: 13px;
+        font-style: italic;
+        font-weight: 500;
+    }
+
+    .hint {
+        color: var(--cm-muted);
+        font-style: italic;
+    }
+
+    .position {
+        color: var(--cm-muted);
+        font-weight: 700;
+    }
+
+    .claim {
+        color: var(--cm-muted);
+        font-weight: 500;
     }
 
     .row {
@@ -110,6 +271,13 @@
         cursor: default;
     }
 
+    /* An action the turn may not take now: greyed, with no reason given. */
+    .btn:disabled:not(.pick) {
+        border-color: var(--cm-disabled-line);
+        background: var(--cm-disabled-fill);
+        color: var(--cm-disabled);
+    }
+
     .count {
         font-weight: 800;
     }
@@ -127,6 +295,11 @@
         .btn {
             padding: 3px 7px;
             font-size: 12.5px;
+        }
+
+        .aside {
+            width: 100%;
+            margin-left: 0;
         }
     }
 </style>

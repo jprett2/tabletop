@@ -13,6 +13,7 @@ import {
     type DistrictId,
     type HexId
 } from '@tabletop/colorado-midland'
+import { grownTrack } from '@tabletop/colorado-midland/testing'
 import {
     act,
     disposeSessions,
@@ -170,6 +171,191 @@ describe('building', () => {
         expect(session.canAct).toBe(false)
         expect(session.buildRings).toEqual([])
         release()
+    })
+})
+
+describe('the three actions', () => {
+    it('opens a Build with Build track, its five points to spend', async () => {
+        const session = await openSessionOn(setUpTable())
+        await session.chooseBuild()
+        await settled(session)
+        expect(session.building).toBe(true)
+        expect(session.pointsLeft).toBe(5)
+        expect(session.buildRings.length).toBeGreaterThan(0)
+        expect(session.undoShown).toBe(true)
+    })
+
+    it('starts a railroad from an unused colour group, then a ringed city with room, Undo stepping back a press at a time', async () => {
+        const session = await openSessionOn(setUpTable())
+        expect(session.undoShown).toBe(false)
+        session.chooseStart()
+        flushSync()
+        expect(session.stagedAction).toBe('start')
+        expect(session.startGroups).toEqual([
+            'railroad.purple',
+            'railroad.yellow',
+            'railroad.green',
+            'railroad.red',
+            'railroad.brown'
+        ])
+        expect(session.boardPicks).toEqual([])
+        session.chooseStartGroup('railroad.red')
+        flushSync()
+        const cities = ['denver', 'colorado-springs', 'pueblo', 'trinidad'] as const
+        expect(session.boardPicks).toEqual(
+            cities.map((cityId) => ({ hexId: board.cityHexId(cityId), cost: undefined }))
+        )
+        await session.undo()
+        flushSync()
+        expect(session.stagedGroup).toBeUndefined()
+        expect(session.stagedAction).toBe('start')
+        session.chooseStartGroup('railroad.red')
+        flushSync()
+        await session.chooseHex(board.cityHexId('pueblo'))
+        await settled(session)
+        expect(session.gameState.track[board.cityHexId('pueblo')]).toEqual(['railroad.red'])
+        expect(session.gameState.railroads.map((railroad) => railroad.id)).toContain('railroad.red')
+        expect(session.myPlayerId).toBe(seatId('Rhys'))
+    })
+
+    it('shuts down one of the player’s own mines, then places the replacement chosen from their Holdings', async () => {
+        const table = setUpTable()
+        const session = await openSessionOn(table)
+        session.chooseShutDown()
+        flushSync()
+        const own = hydrated(table)
+            .mineTrack.map((mine, position) => ({ mine, position }))
+            .filter(({ mine }) => mine?.playerId === seatId('Dana'))
+        expect(session.ownMines.map((mine) => mine.position)).toEqual(
+            own.map(({ position }) => position)
+        )
+        const [first] = session.ownMines
+        expect(first.claimName).toBe(
+            own[0].mine ? claimName(own[0].mine.districtId, own[0].mine.claimNumber) : ''
+        )
+        await session.chooseMineToShut(first.mineId)
+        flushSync()
+        expect(session.stagedMine).toEqual(first)
+        expect(session.replacementChoices).toEqual(session.holdingsOf(seatId('Dana')))
+        const [replacement] = session.replacementChoices
+        await session.chooseReplacement(replacement.districtId)
+        await settled(session)
+        expect(session.gameState.mineTrack.some((mine) => mine?.mineId === first.mineId)).toBe(
+            false
+        )
+        expect(session.gameState.discards).toEqual({ [first.districtId]: 1 })
+    })
+
+    it('shuts a mine down at once when the player’s Holdings are empty', async () => {
+        const table = edited(setUpTable(), (state) => {
+            state.getPlayerState(seatId('Dana')).holdings = {}
+        })
+        const session = await openSessionOn(table)
+        session.chooseShutDown()
+        flushSync()
+        const [first] = session.ownMines
+        await session.chooseMineToShut(first.mineId)
+        await settled(session)
+        expect(session.gameState.mineTrack.some((mine) => mine?.mineId === first.mineId)).toBe(
+            false
+        )
+        expect(session.myPlayerId).toBe(seatId('Rhys'))
+    })
+})
+
+describe('a railroad’s last cube', () => {
+    // Blue has one cube left, and Dana is building.
+    function lastCubeTable(): PlayedTable {
+        const table = setUpTable()
+        const grown = grownTrack(board, hydrated(table), 'railroad.blue', 30)
+        return act(
+            edited(table, (state) => {
+                state.track = grown
+            }),
+            { type: ActionType.Build }
+        )
+    }
+
+    it('offers the unused colour groups to take over, or none, as soon as the last cube is placed', async () => {
+        const session = await openSessionOn(lastCubeTable())
+        const [ring] = session.buildRings
+        await session.buildTrack(ring.hexId)
+        await settled(session)
+        expect(session.takeover).toEqual({
+            railroadId: 'railroad.blue',
+            groupIds: [
+                'railroad.purple',
+                'railroad.yellow',
+                'railroad.green',
+                'railroad.red',
+                'railroad.brown'
+            ]
+        })
+        expect(session.buildRings).toEqual([])
+        await session.takeOver('railroad.green')
+        await settled(session)
+        expect(session.takeover).toBeUndefined()
+        expect(session.gameState.railroads[0].groups).toEqual(['railroad.blue', 'railroad.green'])
+    })
+
+    it('asks the builder to finish when nothing fits the points left, after a decline', async () => {
+        const session = await openSessionOn(lastCubeTable())
+        const [ring] = session.buildRings
+        await session.buildTrack(ring.hexId)
+        await settled(session)
+        await session.declineTakeover()
+        await settled(session)
+        expect(session.nothingFits).toBe(true)
+        expect(session.buildRings).toEqual([])
+        expect(session.undoShown).toBe(true)
+        await session.finishBuild()
+        await settled(session)
+        expect(session.myPlayerId).toBe(seatId('Rhys'))
+        expect(session.choosingAction).toBe(true)
+    })
+
+    it('never asks to finish while a placement fits: the Build ends by itself at 0 points', async () => {
+        const session = await openSessionOn(buildingTable())
+        expect(session.nothingFits).toBe(false)
+        while (session.building) {
+            const cheapest = Math.min(...session.buildRings.map((ring) => ring.cost))
+            const ring = session.buildRings.find((candidate) => candidate.cost === cheapest)
+            if (!ring) break
+            expect(session.nothingFits).toBe(false)
+            await session.buildTrack(ring.hexId)
+            await settled(session)
+        }
+        expect(session.myPlayerId).toBe(seatId('Rhys'))
+    })
+})
+
+describe('the Big Bonus note', () => {
+    it('names the district a cube just entered and the players it paid', async () => {
+        const table = setUpTable()
+        const [top] = hydrated(table).mineTrack
+        if (!top) throw new Error('The Mine Track is full')
+        const districtHex = board.districtHexId(top.districtId)
+        const [beside] = board.adjacentHexIds(districtHex)
+        const session = await openSessionOn(
+            act(
+                edited(table, (state) => {
+                    state.track = { ...state.track, [beside]: ['railroad.blue'] }
+                }),
+                { type: ActionType.Build }
+            )
+        )
+        expect(session.bigBonus).toBeUndefined()
+        await session.buildTrack(districtHex)
+        await settled(session)
+        const payees = hydrated(table)
+            .mineTrack.flatMap((mine) =>
+                mine?.districtId === top.districtId ? [mine.playerId] : []
+            )
+            .filter((playerId, index, all) => all.indexOf(playerId) === index)
+        expect(session.bigBonus).toEqual({
+            districtName: expect.any(String),
+            playerIds: payees
+        })
     })
 })
 

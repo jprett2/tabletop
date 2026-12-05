@@ -78,6 +78,21 @@
         }
     }
 
+    // Full screen is the wrapper's dialog becoming modal; the turn controls then come inside it,
+    // so every action stays in reach.
+    let expanded = $state(false)
+    const watchExpansion: Attachment<HTMLElement> = (node) => {
+        const dialog = node.closest('dialog')
+        if (!dialog) return
+        const read = () => {
+            expanded = dialog.matches(':modal')
+        }
+        const observer = new MutationObserver(read)
+        observer.observe(dialog, { attributes: true, attributeFilter: ['role'] })
+        read()
+        return () => observer.disconnect()
+    }
+
     const pickZoom = new PickZoom()
     let restoreView: (() => void) | undefined
 
@@ -207,6 +222,16 @@
                             <Board />
                             {#snippet toolbar()}
                                 <BoardPopup />
+                                <div {@attach watchExpansion}>
+                                    {#if expanded}
+                                        <div class="full-screen-controls">
+                                            <Header />
+                                            <div class="action-area">
+                                                <ActionArea />
+                                            </div>
+                                        </div>
+                                    {/if}
+                                </div>
                             {/snippet}
                         </ScalingWrapper>
                     </div>
@@ -242,6 +267,12 @@
         border: 1.5px solid var(--cm-ink);
         border-radius: 10px;
         background: var(--cm-panel);
+    }
+
+    /* In full screen the turn controls sit above the map. */
+    .full-screen-controls {
+        padding: 0 8px;
+        background: var(--cm-table);
     }
 
     /* The map takes the height left; the status block and the Mine Track sit beside it. */
