@@ -13,6 +13,10 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
 - **Action area.** One band with the prompt, then at most one row of choices. Exactly one of: the history band, the action panel for the player acting, or the waiting view. Choice buttons are solid; a choice the player may pick has a gold edge.
     - Choosing the first railroad: "Choose the first railroad", then six buttons filled in the colour groups' colours, each with its name.
     - Placing a claim, in setup or a refill: "Place a claim · position n", then one gold-edged button per district the player holds, highest value first, each with the district's value badge, its name and the count ("Silverton 2").
+- **Map.** The printed board drawn from the map data: flat hexes, axial q to the south-east and r to the south, every hex a flat fill by kind with a pale edge: normal tan, difficult sage, a pass off-white with a small grey peak, a city lavender, a district its own printed colour (Georgetown red, Cripple Creek dark green, Aspen burnt orange, Leadville dark plum, Lake City brown, Silverton yellow-green, Creede orange-red, Crested Butte gold, Ouray light blue, Telluride navy). City and district names always show at the hex's foot in the condensed face, in one or two lines shrunk to fit, in ink or white, whichever reads on the fill; a district's value is a white disc with an ink ring and figure at its top left. Red sides are heavy red lines along the side two hexes share. There are no capacity marks. The ground (`--cm-ground`) is the frame's own fill, so it runs past the board to the frame's edges. Zoom and full screen sit at the frame's top left (its foot on a phone), over the ground.
+- **Cubes.** A railroad cube is a square in its colour with an ink edge inside a pale halo, so one of the two stands out on every fill. Up to three sit in a row above a city's or district's name, one or two in a plain hex, one above a pass's peak; one or two are drawn a little bigger than three. Each lies inside its hex clear of the name, the badge and a ring's cost tag (`hexLayout.spec.ts`).
+- **Picks.** A hex the player may choose wears a gold ring with an ink hairline outside it and a pale gold cost tag with an ink figure at its top right, "1", "2" or "4", nothing else; every other hex lies under one flat translucent ink layer, a single path of their outlines. The whole hex takes the press; nothing else on the map does. The map zooms to the step's first picks (at most 64 px a hex, at least 37 px on a phone), keeps later picks in view, stops following after a pan or zoom by hand, and returns to where it was when the step ends.
+- **Railroad popup.** Choosing a ringed hex that only one railroad may enter places its cube at once. Where several may enter, a popup opens beside the hex, on the side with more of the board: one cube button per railroad, no words, each named for assistive technology by its railroad. Choosing one places that cube; Undo closes the popup without undoing an action.
 - **Waiting view.** For everyone but the player acting: one band saying who the table waits for and on what ("Rhys is choosing an action", "Ann is placing a claim · position 7", "Rhys is building track: 3 points left").
 - **Status block.** The progress line ("Setup", then "Round n · <nearest end condition>", then "Round n · last round"), the turn order as seat chips (a circle in the seat's colour with the initial, the player's name as its accessible name) led by the Locomotive, the seat to act ringed in ink, and "5 claims set aside · n discarded". On a phone it is one line: the progress line, then the chips, each with the seat's VP under it.
 
@@ -20,6 +24,8 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
 
 - **Choose the first railroad.** Trigger: the First Player in setup. The six colour buttons are pressable; nothing else on the table is.
 - **Place a claim.** Trigger: the seat placing in setup or a refill. The district buttons are pressable; the position being filled is named in the band.
+- **Choose a ringed hex.** Trigger: the builder's Build with points to spend. The rings are the only presses on the map; every other hex is dimmed.
+- **Choose a railroad.** Trigger: a ringed hex several railroads may enter is chosen. The popup's cube buttons are pressable; the rings stay, and choosing another ring moves the popup there.
 - **Wait.** Trigger: any seat not acting. No control is offered.
 - **Saving.** Trigger: a move in flight. Every control is disabled and Undo greyed; the panel does not flip to the waiting view.
 
@@ -28,18 +34,28 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
 - History View wins over every other intent: the action area shows the history band and no control is offered.
 - Saving coexists with the acting intent it came from: the same panel stays, every control disabled.
 - At most one acting intent is reachable at a time: the machine state and the open turn select it.
+- Choose a railroad coexists with Choose a ringed hex: the dim and the rings stay under the popup.
+- Saving removes the rings and the dim; the popup's buttons stay, disabled.
 
 ## Shared visual state
 
 - **`canAct`** (session): the viewer's step, outside History View, with no result or call, and no save in flight. Producer: the session. Consumers: every control and every board pick. Cleared while a save is in flight and in History View.
 - **`actingPlayerId`** (session): the seat whose turn is open, or who is on the clock. Consumers: the turn header, the status block's ring, the waiting view. Follows the displayed state in Live and History View.
 
+- **`popupRing`** (session): the ringed hex whose railroad is being chosen, a staged manual selection. Producer: choosing a ring several railroads may enter. Consumers: the popup and its anchor on the map. Cleared by Undo, by a new state (any action, Undo, history navigation) and outside a Build.
+- **`pickStep` and `picks`** (session): the map step and its hexes. Consumers: the pick layer, the dim, and the zoom that follows the picks. Empty while a save is in flight, so the zoom moves nothing then.
+
 ## Render ownership
 
 - The action box and its band are owned by the action area; the panels inside never draw their own frame.
+- The board is one SVG drawn at the size it is shown (`renderAtViewScale`). The dim is one path under the rings; the rings and their hit hexes are the top layer.
+- The railroad popup is HTML in the map wrapper's toolbar, outside the board's CSS zoom and inside full screen's dialog, anchored to a transparent box over the chosen hex that takes no press.
 
 ## Verification scenarios
 
 - A hotseat game started in the harness: Dana chooses Blue, each seat places a claim in turn until the Mine Track is full, and Dana is to choose an action (automated: `session.spec.ts`, "takes a hotseat game through setup to the first action, …").
 - A save held open: the controls stay, disabled, and a second press sends nothing (automated: `session.spec.ts`, "sends nothing more until the save lands").
-- Screenshots at 1280 and 390 px of setup (manual).
+- A ring only one railroad may enter places its cube at once; one two may enter opens the popup, sends nothing, Undo closes it with no action undone, and a choice places that railroad's cube (automated: `session.spec.ts`, "choosing a ringed hex").
+- The rings match the engine's legal placements and their costs (automated: `session.spec.ts`, "rings each hex a cube may go to …").
+- The zoom fits a step's first picks, keeps later ones in view, stops after a manual move and returns at the step's end (automated: `pickFocus.spec.ts`).
+- Screenshots at 1280 and 390 px of setup and of a Build with rings and cubes (manual).

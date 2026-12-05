@@ -173,6 +173,70 @@ describe('building', () => {
     })
 })
 
+describe('choosing a ringed hex', () => {
+    // Red also stands in Denver beside Blue, so the hexes round Denver may take either.
+    function twoRailroadsTable(): PlayedTable {
+        const denver = board.cityHexId('denver')
+        return act(
+            edited(setUpTable(), (state) => {
+                state.railroads = [
+                    ...state.railroads,
+                    { id: 'railroad.red', groups: ['railroad.red'] }
+                ]
+                state.track = { ...state.track, [denver]: ['railroad.blue', 'railroad.red'] }
+            }),
+            { type: ActionType.Build }
+        )
+    }
+
+    it('places the cube at once where only one railroad may go', async () => {
+        const session = await openSessionOn(buildingTable())
+        const [ring] = session.buildRings
+        expect(ring.railroadIds).toEqual(['railroad.blue'])
+        await session.buildTrack(ring.hexId)
+        await settled(session)
+        expect(session.gameState.track[ring.hexId]).toEqual(['railroad.blue'])
+        expect(session.pointsLeft).toBe(5 - ring.cost)
+        expect(session.popupRing).toBeUndefined()
+    })
+
+    it('opens the railroad popup on a hex several railroads may enter, sending nothing yet', async () => {
+        const session = await openSessionOn(twoRailroadsTable())
+        const ring = session.buildRings.find((candidate) => candidate.railroadIds.length > 1)
+        expect(ring?.railroadIds).toEqual(['railroad.blue', 'railroad.red'])
+        if (!ring) return
+        const apply = spyOnApply()
+        await session.buildTrack(ring.hexId)
+        expect(apply).not.toHaveBeenCalled()
+        expect(session.popupRing).toEqual(ring)
+        expect(session.undoShown).toBe(true)
+    })
+
+    it('closes the popup on Undo, undoing no action', async () => {
+        const session = await openSessionOn(twoRailroadsTable())
+        const ring = session.buildRings.find((candidate) => candidate.railroadIds.length > 1)
+        if (!ring) throw new Error('No hex for two railroads')
+        await session.buildTrack(ring.hexId)
+        const before = session.gameState.actionCount
+        await session.undo()
+        await settled(session)
+        expect(session.popupRing).toBeUndefined()
+        expect(session.gameState.actionCount).toBe(before)
+        expect(session.gameState.machineState).toBe(MachineState.Building)
+    })
+
+    it('places the cube of the railroad chosen in the popup', async () => {
+        const session = await openSessionOn(twoRailroadsTable())
+        const ring = session.buildRings.find((candidate) => candidate.railroadIds.length > 1)
+        if (!ring) throw new Error('No hex for two railroads')
+        await session.buildTrack(ring.hexId)
+        await session.chooseRailroad('railroad.red')
+        await settled(session)
+        expect(session.gameState.track[ring.hexId]).toEqual(['railroad.red'])
+        expect(session.popupRing).toBeUndefined()
+    })
+})
+
 describe('the Mine Track', () => {
     it('shows each mine’s card name, the railroads at its district and what it would score now', async () => {
         const table = edited(setUpTable(), (state) => {

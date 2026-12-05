@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest'
+import { CITIES, DISTRICTS } from '@tabletop/colorado-midland'
+import { HEX_WIDTH } from './boardGeometry.js'
+import {
+    MOST_CUBES,
+    badgeBox,
+    costTagBox,
+    cubeBoxes,
+    cubeFootprint,
+    insideHex,
+    nameBox,
+    nameLines,
+    rectCorners,
+    rectsOverlap,
+    type HexFace
+} from './hexLayout.js'
+
+const NAMES = [...CITIES, ...DISTRICTS].map((place) => place.name)
+const FACES: HexFace[] = ['named', 'plain', 'pass']
+
+describe('cubes in a hex', () => {
+    it.each(FACES)(
+        'fit every count a %s hex holds inside the hex, a unit clear of its edge',
+        (face) => {
+            for (let count = 1; count <= MOST_CUBES[face]; count++) {
+                for (const box of cubeBoxes(face, count)) {
+                    for (const corner of rectCorners(cubeFootprint(box))) {
+                        expect(insideHex(corner, 1), `${face} ${count}`).toBe(true)
+                    }
+                }
+            }
+        }
+    )
+
+    it.each(FACES)('never overlap one another in a %s hex', (face) => {
+        for (let count = 2; count <= MOST_CUBES[face]; count++) {
+            const boxes = cubeBoxes(face, count).map(cubeFootprint)
+            for (const [index, a] of boxes.entries()) {
+                for (const b of boxes.slice(index + 1)) {
+                    expect(rectsOverlap(a, b), `${face} ${count}`).toBe(false)
+                }
+            }
+        }
+    })
+
+    it('fit three in a city or district hex clear of its name, its value badge and a ring’s cost tag', () => {
+        for (const name of NAMES) {
+            const cubes = cubeBoxes('named', 3).map(cubeFootprint)
+            const marks = [...nameLines(name).map(nameBox), badgeBox(), costTagBox()]
+            for (const cube of cubes) {
+                for (const mark of marks) {
+                    expect(rectsOverlap(cube, mark), name).toBe(false)
+                }
+            }
+        }
+    })
+
+    it('draw three cubes in a city or district hex at least a fifth of the hex wide each, legible at desktop scale', () => {
+        for (const box of cubeBoxes('named', 3)) {
+            expect(box.size).toBeGreaterThanOrEqual(HEX_WIDTH / 5)
+        }
+    })
+
+    it('draw fewer cubes no smaller than more', () => {
+        for (const face of FACES) {
+            for (let count = 2; count <= MOST_CUBES[face]; count++) {
+                expect(cubeBoxes(face, count)[0].size).toBeLessThanOrEqual(
+                    cubeBoxes(face, count - 1)[0].size
+                )
+            }
+        }
+    })
+})
+
+describe('names in a hex', () => {
+    it('fit every city and district name inside its hex, in one or two lines', () => {
+        for (const name of NAMES) {
+            const lines = nameLines(name)
+            expect(lines.length).toBeLessThanOrEqual(2)
+            expect(lines.map((line) => line.text).join(' ')).toBe(name)
+            for (const line of lines) {
+                for (const corner of rectCorners(nameBox(line))) {
+                    expect(insideHex(corner, 1), name).toBe(true)
+                }
+            }
+        }
+    })
+
+    it('keep the name, the badge and the cost tag apart', () => {
+        for (const name of NAMES) {
+            for (const line of nameLines(name)) {
+                expect(rectsOverlap(nameBox(line), badgeBox()), name).toBe(false)
+                expect(rectsOverlap(nameBox(line), costTagBox()), name).toBe(false)
+            }
+        }
+        expect(rectsOverlap(badgeBox(), costTagBox())).toBe(false)
+        for (const corner of [...rectCorners(badgeBox()), ...rectCorners(costTagBox())]) {
+            expect(insideHex(corner, 1)).toBe(true)
+        }
+    })
+})
