@@ -28,6 +28,7 @@ import {
     type PlayedTable
 } from '$lib/testing/sessionHarness.js'
 import { LAYS_TRACK, isOver, tableWhere } from '$lib/testing/scriptedSeats.js'
+import { labelsAround } from '$lib/utils/mapLabels.js'
 import { LinkTargetKind, OperatingStep, PickStep } from './session.svelte.js'
 
 afterEach(() => {
@@ -224,6 +225,26 @@ describe('building and buying track', () => {
         session.setViewingAsNonActivePlayer(true)
         expect(session.linkTargets).toEqual([])
         expect(session.band.title).toBe('MKT · Build or buy track')
+    })
+
+    it('tags each ring and places the city names clear of the rings, and back when they go', async () => {
+        const session = await openSessionOn(mktBuilding())
+        const tags = new Map([
+            [LinkTargetKind.Build, '$5'],
+            [LinkTargetKind.Buy, 'Buy']
+        ])
+        expect(session.rings.length).toBeGreaterThan(0)
+        expect(session.rings).toEqual(
+            session.linkTargets.map((target) => ({
+                linkId: target.linkId,
+                tag: tags.get(target.kind)
+            }))
+        )
+        expect(session.cityLabels).toEqual(labelsAround(session.rings))
+        expect(session.cityLabels).not.toEqual(labelsAround([]))
+        session.setViewingAsNonActivePlayer(true)
+        expect(session.rings).toEqual([])
+        expect(session.cityLabels).toEqual(labelsAround([]))
     })
 })
 

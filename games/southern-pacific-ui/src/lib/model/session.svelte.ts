@@ -39,6 +39,8 @@ import {
     type SpGameState
 } from '@tabletop/southern-pacific'
 import { withinRange, type AmountRange } from '$lib/utils/amounts.js'
+import type { Ring } from '$lib/utils/boardLayout.js'
+import { labelsAround, type MapLabel } from '$lib/utils/mapLabels.js'
 import { linkName, railroadShortName } from '$lib/utils/mapNames.js'
 import {
     holdingsInSeatOrder,
@@ -69,6 +71,18 @@ export enum PickStep {
 }
 
 export type LinkTarget = { linkId: string; kind: LinkTargetKind }
+
+// The tag over a ring: what pressing it does.
+export function ringTag(kind: LinkTargetKind): string {
+    switch (kind) {
+        case LinkTargetKind.Free:
+            return 'Free'
+        case LinkTargetKind.Build:
+            return `$${LINK_COST}`
+        case LinkTargetKind.Buy:
+            return 'Buy'
+    }
+}
 
 // The railroad operating now, for every seat: its step and the figures its band shows.
 export type OperationView = {
@@ -309,6 +323,14 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
             ...buys.map((linkId) => ({ linkId, kind: LinkTargetKind.Buy }))
         ]
     })
+
+    // The rings as the map draws them, each with its tag.
+    rings: Ring[] = $derived(
+        this.linkTargets.map((target) => ({ linkId: target.linkId, tag: ringTag(target.kind) }))
+    )
+
+    // The city names, moved clear of the rings (or lifted over them) in a pick step.
+    cityLabels: MapLabel[] = $derived(labelsAround(this.rings))
 
     // A staged Buy ring stays only while it is still a Buy ring.
     private stagedPurchaseLinkId: string | undefined = $derived.by(() => {

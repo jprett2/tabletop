@@ -35,7 +35,7 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
     - the board's own ground fills the frame: the land is painted as far as the frame can show (`groundReach`, at the smallest zoom the map can take, past the map's edges), and the Gulf over it is a flat water colour with a roughened shore line and two fine water lines a little out to sea. So at the fit, zoomed in and in full screen the frame shows only ground, never what lies behind it. There are no state lines, rivers or terrain;
     - a free link is a thin grey line with a white box at its middle; an owned link a thick line in its railroad's colour with its cube in the box;
     - a city nobody reaches is a small white circle; a city a railroad reaches is a dark disc with its value now ("$3", "$2" or "$1"), so the value changes as railroads arrive; a home city has a ring in its railroad's colour;
-    - every city's name always shows, in the condensed face, haloed in the land's colour, at the spot round the city that clears every other name and city and touches the fewest link boxes (`mapLabels.ts`);
+    - every city's name always shows, in the condensed face, haloed in the land's colour, at the spot round the city that clears every other name and city and touches the fewest link boxes (`mapLabels.ts`); while rings show, a name a ring or its tag would cover moves to a spot clear of them, and a name with no such spot is drawn over the rings, so no ring ever covers a name;
     - zoom and full screen sit over the map, at its top left on a desktop and its lower left on a phone;
     - full screen is a modal layer over the whole page, so the turn header (with Undo) and the action box come into it, over the map, at every width; the ground fills the whole full-screen view, edge to edge, with nothing of the page showing through; the zoom and full screen controls then sit at the map's lower left. Every step's controls work there as in the column.
 
@@ -86,7 +86,7 @@ Only one intent is live at a time, because each belongs to one machine state, wi
 
 ## Render ownership
 
-The map is one SVG. Bottom to top: the water, its water lines (one clip of the water) and the shore, all clipped to the frame's reach; every link's line; every box and cube; every city's ring, disc and name; then, while rings show, the dim layer; the halo of a link under sale; the ringed links and the sale's link, their boxes and the cities they join drawn again; the sale link's ink outline; the rings and their tags; and last the rings' hit areas, the only part of the map that takes a pointer.
+The map is one SVG. Bottom to top: the water, its water lines (one clip of the water) and the shore, all clipped to the frame's reach; every link's line; every box and cube; every city's ring, disc and name; then, while rings show, the dim layer; the halo of a link under sale; the ringed links and the sale's link, their boxes and the cities they join drawn again; the sale link's ink outline; the rings and their tags; the rings' hit areas, the only part of the map that takes a pointer; and last any name no spot keeps clear of the rings.
 
 ## Verification scenarios
 

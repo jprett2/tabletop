@@ -44,6 +44,28 @@ export function tagWidth(tag: string): number {
     return tag.length * 7 + 8
 }
 
+// A ring a seat may press: the link it rings and the tag above it ("Free", "$5", "Buy").
+export type Ring = { linkId: string; tag: string }
+
+// The ring's gold edge as drawn, stroke and all.
+export const PICK_RING_STROKE = 3.6
+
+// What a ring covers of the map: the gold square round the link's box, and the tag above it.
+export function ringBoxes(ring: Ring): [square: Rect, tag: Rect] {
+    const middle = linkMidpoint(ring.linkId)
+    const outer = PICK_RING + PICK_RING_STROKE
+    const width = tagWidth(ring.tag)
+    return [
+        { x: middle.x - outer / 2, y: middle.y - outer / 2, width: outer, height: outer },
+        {
+            x: middle.x - width / 2,
+            y: middle.y - PICK_RING / 2 - TAG_GAP - TAG_HEIGHT,
+            width,
+            height: TAG_HEIGHT
+        }
+    ]
+}
+
 // What a pick draws: its ring, and above it the widest tag ("Free").
 export function linkPickBox(linkId: string): Rect {
     const middle = linkMidpoint(linkId)

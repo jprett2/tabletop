@@ -1,68 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { actionBox, band, startHotseat } from './harness.js'
-
-// The free first link each railroad takes where it may, so the first railroad to operate has
-// links to buy from railroads with other Presidents.
-const FREE_LINKS = [
-    'beaumont~houston',
-    'marshall~tyler',
-    'paris~texarkana',
-    'mcalester~oklahoma-city',
-    'fort-smith~tulsa',
-    'galveston~houston'
-]
-
-// What changes with every action of the initial auctions: the seat to act (the harness names it)
-// and the step's band.
-async function progress(page: Page): Promise<string> {
-    const seat = await page.getByText(/It's your turn$/).textContent()
-    return `${seat} | ${await actionBox(page).locator('.band').textContent()}`
-}
-
-// Initial auctions: each opener bids $8 for the President's share and everyone else passes,
-// except that in the last auction the next seat outbids the opener once, so the GH&H's President
-// is never the SP's, even with five seats; each railroad then builds its free first link.
-async function playInitialAuctions(page: Page) {
-    let outbid = false
-    for (let guard = 0; guard < 80; guard++) {
-        const before = await progress(page)
-        const title = (await band(page).textContent()) ?? ''
-        const box = actionBox(page)
-        if (title.includes('President’s share')) {
-            const pass = box.getByRole('button', { name: 'Pass', exact: true })
-            const mayPass = await pass.isVisible()
-            const outbidding: boolean = mayPass && !outbid && title.startsWith('GH&H')
-            if (mayPass && !outbidding) {
-                await pass.click()
-            } else {
-                const field = box.getByRole('spinbutton')
-                const lowest = Number(await field.getAttribute('min'))
-                const highest = Number(await field.getAttribute('max'))
-                const amount = Math.min(Math.max(8, lowest), highest)
-                outbid ||= outbidding
-                // The stepper resets to the lowest bid when the step's range is derived again.
-                await expect(async () => {
-                    await field.fill(String(amount))
-                    await box
-                        .getByRole('button', { name: `Bid $${amount}`, exact: true })
-                        .click({ timeout: 1_000 })
-                }).toPass()
-            }
-        } else if (title.includes('Build the free first link')) {
-            const rings = page.locator('[data-link]')
-            await expect(rings.first()).toBeVisible()
-            const ids = await rings.evaluateAll((els) =>
-                els.map((el) => el.getAttribute('data-link'))
-            )
-            const wanted = FREE_LINKS.find((id) => ids.includes(id)) ?? ids[0]
-            await page.locator(`[data-link="${wanted}"]`).click()
-        } else if (title.includes('Offer stock')) {
-            return
-        }
-        await expect.poll(() => progress(page)).not.toBe(before)
-    }
-    throw new Error('the initial auctions never ended')
-}
+import { actionBox, band, playInitialAuctions, progress, startHotseat } from './harness.js'
 
 // Presses "Buy" rings until one belongs to a railroad with another President, so the row offers
 // a price rather than buying at once; each other one is taken back with Undo.
@@ -103,6 +40,62 @@ async function expectGroundCovers(scope: Page | Locator) {
         expect(ground.y + ground.height).toBeGreaterThanOrEqual(view.y + view.height)
     }).toPass({ timeout: 5_000 })
 }
+
+// The cities whose names a ring or its tag covers on the map as drawn: every name under the
+// rings, less those lifted over them. Lifted names must come after every ring.
+async function coveredNames(page: Page): Promise<string[]> {
+    await expect(page.locator('[data-link]').first()).toBeVisible()
+    return page.locator('svg.board').evaluate((svg) => {
+        const drawn = [...svg.querySelectorAll('g.ring, [data-lifted]')]
+        const firstLifted = drawn.findIndex((node) => node.hasAttribute('data-lifted'))
+        const lastRing = drawn.findLastIndex((node) => node.matches('g.ring'))
+        if (firstLifted !== -1 && firstLifted < lastRing) return ['a lifted name under a ring']
+        const rings = [...svg.querySelectorAll('g.ring rect')].map((rect) =>
+            rect.getBoundingClientRect()
+        )
+        const lifted = new Set(
+            [...svg.querySelectorAll('[data-lifted]')].map((name) =>
+                name.getAttribute('data-lifted')
+            )
+        )
+        return [...svg.querySelectorAll('text.name[data-city]')]
+            .filter((name) => !lifted.has(name.getAttribute('data-city')))
+            .filter((name) => {
+                const box = name.getBoundingClientRect()
+                return rings.some(
+                    (ring) =>
+                        box.left < ring.right &&
+                        ring.left < box.right &&
+                        box.top < ring.bottom &&
+                        ring.top < box.bottom
+                )
+            })
+            .map((name) => name.getAttribute('data-city') ?? '')
+    })
+}
+
+test.describe('city names in a pick step', () => {
+    test.use({ viewport: { width: 1280, height: 900 } })
+
+    test('no ring or tag covers a city name, at the free first link or building track', async ({
+        page
+    }) => {
+        await startHotseat(page, 4)
+        const box = actionBox(page)
+        await box.getByRole('button', { name: 'Bid $0', exact: true }).click()
+        while (!((await band(page).textContent()) ?? '').includes('Build the free first link')) {
+            const before = await progress(page)
+            await box.getByRole('button', { name: 'Pass', exact: true }).click()
+            await expect.poll(() => progress(page)).not.toBe(before)
+        }
+        expect(await coveredNames(page)).toEqual([])
+
+        await playInitialAuctions(page)
+        await box.getByRole('button', { name: 'Skip', exact: true }).click()
+        await expect(band(page)).toContainText('Build or buy track')
+        expect(await coveredNames(page)).toEqual([])
+    })
+})
 
 test.describe('full screen', () => {
     test.use({ viewport: { width: 1280, height: 900 } })

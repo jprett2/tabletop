@@ -1,7 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { SP_MAP } from '@tabletop/southern-pacific'
-import { cityLabels, labelBox, LABEL_SPOTS, type CityLabel } from './mapLabels.js'
-import { CITY_MARK_RADIUS, LINK_BOX_HALF, linkMidpoint, type Rect } from './boardLayout.js'
+import {
+    BUILDS_PER_OPERATION,
+    BUYS_PER_OPERATION,
+    LINK_COST,
+    MachineState,
+    RAILROAD_ORDER,
+    SP_MAP,
+    type HydratedSpGameState
+} from '@tabletop/southern-pacific'
+import { EVEN, LAYS_TRACK, SELLS_SHARES, isOver, tableWhere } from '$lib/testing/scriptedSeats.js'
+import { cityLabels, labelBox, labelsAround, LABEL_SPOTS, type CityLabel } from './mapLabels.js'
+import {
+    CITY_MARK_RADIUS,
+    LINK_BOX_HALF,
+    linkMidpoint,
+    ringBoxes,
+    type Rect,
+    type Ring
+} from './boardLayout.js'
 
 function overlaps(a: Rect, b: Rect): boolean {
     return (
@@ -75,5 +91,104 @@ describe('city names', () => {
 
     it('places the names the same way every time', () => {
         expect(cityLabels()).toEqual(labels)
+    })
+})
+
+// The rings a seat sees at a position: the free first links, or the links to build and to buy.
+function ringsAt(state: HydratedSpGameState): Ring[] {
+    if (state.machineState === MachineState.FreeBuild) {
+        const railroadId = state.latestInitialAuctionRailroadId()
+        return railroadId
+            ? state.homeLinks(railroadId).map((linkId) => ({ linkId, tag: 'Free' }))
+            : []
+    }
+    const operation = state.operation
+    if (state.machineState !== MachineState.BuildingTrack || !operation) return []
+    const { railroadId, built, bought } = operation
+    const builds = built < BUILDS_PER_OPERATION ? state.buildableLinks(railroadId) : []
+    const buys = bought < BUYS_PER_OPERATION ? state.buyableLinks(railroadId) : []
+    return [
+        ...builds.map((linkId) => ({ linkId, tag: `$${LINK_COST}` })),
+        ...buys.map((linkId) => ({ linkId, tag: 'Buy' }))
+    ]
+}
+
+// Every set of rings the seats saw in seeded games played to their end, and every link out of
+// each home city ringed "Free".
+function ringSets(): Ring[][] {
+    const sets = new Map<string, Ring[]>()
+    const keep = (rings: Ring[]) => {
+        if (rings.length > 0) sets.set(rings.map((ring) => ring.linkId).join(' '), rings)
+    }
+    for (const railroadId of RAILROAD_ORDER) {
+        const home = SP_MAP.home(railroadId)
+        keep(
+            SP_MAP.links
+                .filter((link) => link.ends.includes(home))
+                .map((link) => ({ linkId: link.id, tag: 'Free' }))
+        )
+    }
+    for (const lean of [EVEN, LAYS_TRACK, SELLS_SHARES]) {
+        tableWhere((table, state) => {
+            keep(ringsAt(state))
+            return isOver(table)
+        }, lean)
+    }
+    return [...sets.values()]
+}
+
+describe('city names in a pick step', () => {
+    const sets = ringSets()
+
+    it('leaves every name where it is when nothing is ringed', () => {
+        const around = labelsAround([])
+        expect(around.map(({ lifted: _lifted, ...label }) => label)).toEqual(labels)
+        expect(around.filter((label) => label.lifted)).toEqual([])
+    })
+
+    it('moves only a name that a ring or its tag covers', () => {
+        const needless = sets.flatMap((rings) => {
+            const boxes = rings.flatMap(ringBoxes)
+            return labelsAround(rings)
+                .filter((label, i) => label.spot !== labels[i]?.spot || label.lifted)
+                .filter((label) => {
+                    const before = labels.find((other) => other.cityId === label.cityId)
+                    return !before || !boxes.some((box) => overlaps(labelBox(before), box))
+                })
+                .map((label) => label.cityId)
+        })
+        expect(needless).toEqual([])
+    })
+
+    it('covers no name with a ring or a tag, in any pick step of seeded games', () => {
+        expect(sets.length).toBeGreaterThan(50)
+        const covered = sets.flatMap((rings) => {
+            const boxes = rings.flatMap(ringBoxes)
+            return labelsAround(rings)
+                .filter(
+                    (label) => !label.lifted && boxes.some((box) => overlaps(labelBox(label), box))
+                )
+                .map((label) => label.cityId)
+        })
+        expect(covered).toEqual([])
+    })
+
+    it('keeps every name clear of every other name and every city’s mark', () => {
+        const clashes = sets.flatMap((rings) => {
+            const around = labelsAround(rings)
+            return around.flatMap((label, i) => {
+                const box = labelBox(label)
+                return [
+                    ...around
+                        .slice(i + 1)
+                        .filter((other) => overlaps(box, labelBox(other)))
+                        .map((other) => `${label.cityId} on ${other.cityId}'s name`),
+                    ...SP_MAP.cities
+                        .filter((city) => overlaps(box, cityMark(city.id)))
+                        .map((city) => `${label.cityId} on ${city.id}`)
+                ]
+            })
+        })
+        expect(clashes).toEqual([])
     })
 })

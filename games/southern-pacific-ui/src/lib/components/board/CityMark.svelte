@@ -49,7 +49,9 @@
         stroke-width="1.6"
     ></circle>
 {/if}
-<text class="name" x={name.x} y={name.y} text-anchor={name.anchor}>{name.name}</text>
+<text class="name" data-city={label.cityId} x={name.x} y={name.y} text-anchor={name.anchor}
+    >{name.name}</text
+>
 
 <style>
     .value {

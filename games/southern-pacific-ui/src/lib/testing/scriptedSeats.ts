@@ -173,10 +173,13 @@ export function scriptedMove(state: HydratedSpGameState, roll: Roll, lean: Leani
         case MachineState.PayingDividends: {
             const railroadId = state.operatingRailroadId()
             const most = state.maximumDividendPerShare(railroadId)
+            // A treasury too small for $1 a share pays nothing; the roll is taken either way, so
+            // a seed plays the same game as before up to there.
+            const pays = roll() < lean.dividend && most > 0
             return {
                 type: ActionType.PayDividends,
                 railroadId,
-                perShare: roll() < lean.dividend ? Math.max(1, upTo(roll, most)) : 0
+                perShare: pays ? Math.max(1, upTo(roll, most)) : 0
             }
         }
         case MachineState.BullMarketOffer: {

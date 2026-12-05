@@ -1,19 +1,19 @@
 <script lang="ts">
-    import { LINK_COST, SP_MAP } from '@tabletop/southern-pacific'
-    import { LinkTargetKind, type LinkTarget } from '$lib/model/session.svelte.js'
+    import { SP_MAP } from '@tabletop/southern-pacific'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { WATER_PATH } from '$lib/data/coast.js'
     import {
         HOME_RAILROADS,
         PICK_HIT,
         PICK_RING,
+        PICK_RING_STROKE,
         TAG_GAP,
         TAG_HEIGHT,
         linkMidpoint,
         tagWidth,
         type Rect
     } from '$lib/utils/boardLayout.js'
-    import { CITY_LABELS } from '$lib/utils/mapLabels.js'
+    import { placeLabel } from '$lib/utils/mapLabels.js'
     import { linkName } from '$lib/utils/mapNames.js'
     import CityMark from './CityMark.svelte'
     import LinkBox from './LinkBox.svelte'
@@ -26,15 +26,16 @@
     const RING_EDGE_INSET = 2.6
     const SALE_HALO_WIDTH = 10
 
-    const LABELS = new Map(CITY_LABELS.map((label) => [label.cityId, label]))
-
-    const targets = $derived(gameSession.linkTargets)
+    const rings = $derived(gameSession.rings)
+    const labels = $derived(new Map(gameSession.cityLabels.map((label) => [label.cityId, label])))
+    // The names no spot keeps clear of the rings, drawn again over them.
+    const lifted = $derived(gameSession.cityLabels.filter((label) => label.lifted).map(placeLabel))
 
     // The ringed links and the link a sale is about, drawn again with the cities they join over
     // the dim layer and the sale's halo.
     const emphasised = $derived([
         ...new Set([
-            ...targets.map((target) => target.linkId),
+            ...rings.map((ring) => ring.linkId),
             ...(gameSession.saleLinkId ? [gameSession.saleLinkId] : [])
         ])
     ])
@@ -53,17 +54,6 @@
             : []
     )
 
-    function tag(target: LinkTarget): string {
-        switch (target.kind) {
-            case LinkTargetKind.Free:
-                return 'Free'
-            case LinkTargetKind.Build:
-                return `$${LINK_COST}`
-            case LinkTargetKind.Buy:
-                return 'Buy'
-        }
-    }
-
     function onKey(event: KeyboardEvent, linkId: string) {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault()
@@ -73,7 +63,7 @@
 </script>
 
 <g class="targets">
-    {#if targets.length > 0}
+    {#if rings.length > 0}
         <path
             d={dimPath}
             fill="var(--sp-dim)"
@@ -101,7 +91,7 @@
             <LinkBox {linkId} owner={gameSession.linkOwners.get(linkId)} />
         {/each}
         {#each emphasisedEnds as cityId (cityId)}
-            {@const label = LABELS.get(cityId)}
+            {@const label = labels.get(cityId)}
             {#if label}
                 <CityMark
                     {label}
@@ -125,9 +115,9 @@
             ></rect>
         {/if}
     </g>
-    {#each targets as target (target.linkId)}
-        {@const middle = linkMidpoint(target.linkId)}
-        {@const text = tag(target)}
+    {#each rings as ring (ring.linkId)}
+        {@const middle = linkMidpoint(ring.linkId)}
+        {@const text = ring.tag}
         {@const width = tagWidth(text)}
         <!-- A ring: gold with an ink hairline inside, its tag above, and a hit area a finger can
              take, the only thing on the map that takes a press. -->
@@ -140,7 +130,7 @@
                 rx="4"
                 fill="none"
                 stroke="var(--sp-gold)"
-                stroke-width="3.6"
+                stroke-width={PICK_RING_STROKE}
             ></rect>
             <rect
                 x={middle.x - PICK_RING / 2 + RING_EDGE_INSET}
@@ -171,8 +161,8 @@
             class="hit"
             role="button"
             tabindex="0"
-            aria-label="{linkName(target.linkId)} {text}"
-            data-link={target.linkId}
+            aria-label="{linkName(ring.linkId)} {text}"
+            data-link={ring.linkId}
             x={middle.x - PICK_HIT / 2}
             y={middle.y - PICK_HIT / 2}
             width={PICK_HIT}
@@ -180,9 +170,20 @@
             rx="5"
             fill="none"
             pointer-events="all"
-            onclick={() => gameSession.clickLink(target.linkId)}
-            onkeydown={(event) => onKey(event, target.linkId)}
+            onclick={() => gameSession.clickLink(ring.linkId)}
+            onkeydown={(event) => onKey(event, ring.linkId)}
         ></rect>
+    {/each}
+    <!-- A name no spot keeps clear of the rings, over them, so a ring never covers a name. -->
+    {#each lifted as name (name.cityId)}
+        <text
+            class="name"
+            data-lifted={name.cityId}
+            x={name.x}
+            y={name.y}
+            text-anchor={name.anchor}
+            pointer-events="none">{name.name}</text
+        >
     {/each}
 </g>
 
@@ -192,6 +193,17 @@
         font-family: var(--sp-font-condensed);
         font-size: 12px;
         font-weight: 800;
+    }
+
+    .name {
+        fill: var(--sp-on-map);
+        font-family: var(--sp-font-condensed);
+        font-size: 13px;
+        font-weight: 700;
+        paint-order: stroke;
+        stroke: var(--sp-land);
+        stroke-linejoin: round;
+        stroke-width: 3.2px;
     }
 
     .hit {

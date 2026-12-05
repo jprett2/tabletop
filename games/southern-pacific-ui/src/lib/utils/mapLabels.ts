@@ -1,5 +1,12 @@
 import { SP_MAP } from '@tabletop/southern-pacific'
-import { CITY_MARK_RADIUS, LINK_BOX_HALF, linkMidpoint, type Rect } from './boardLayout.js'
+import {
+    CITY_MARK_RADIUS,
+    LINK_BOX_HALF,
+    linkMidpoint,
+    ringBoxes,
+    type Rect,
+    type Ring
+} from './boardLayout.js'
 
 // Where a city's name sits round it: right, left, above, below, and the four corners. The order
 // is the preference among spots that clear the same number of link boxes.
@@ -142,3 +149,57 @@ export function cityLabels(): CityLabel[] {
 
 // Every name, placed once: the map does not change during a game.
 export const CITY_LABELS: readonly CityLabel[] = cityLabels()
+
+// A name as a pick step draws it: `lifted` when no spot round its city is clear of the rings, so
+// it is drawn over them.
+export type MapLabel = CityLabel & { lifted: boolean }
+
+type Spot = { label: MapLabel; covers: number; touched: number }
+
+// The names with the step's rings on the map. A name a ring or its tag would cover moves, in the
+// order the names were placed, to the spot clear of every city mark and other name that the
+// fewest rings and tags cover (a tag counting double, since a name over it hides what the ring
+// does), then touching the fewest link boxes. A name no spot keeps clear of the rings is lifted:
+// drawn over them. Every other name keeps its place.
+export function labelsAround(rings: readonly Ring[]): MapLabel[] {
+    const ringed = rings.map(ringBoxes)
+    const labels: MapLabel[] = CITY_LABELS.map((label) => ({ ...label, lifted: false }))
+    const covers = (box: Rect) =>
+        ringed.reduce(
+            (sum, [square, tag]) =>
+                sum + (overlaps(box, square) ? 1 : 0) + (overlaps(box, tag) ? 2 : 0),
+            0
+        )
+    for (const [index, label] of labels.entries()) {
+        if (covers(labelBox(label)) === 0) {
+            continue
+        }
+        const others = labels.filter((_other, i) => i !== index).map(labelBox)
+        // The name's own spot is always free of other names and marks, so there is a best.
+        const best = LABEL_SPOTS.map((spot) => ({ ...label, spot }))
+            .map((candidate) => ({ candidate, box: labelBox(candidate) }))
+            .filter(
+                ({ box }) =>
+                    !others.some((other) => overlaps(box, other)) &&
+                    !CITY_MARKS.some((mark) => overlaps(box, mark))
+            )
+            .map(({ candidate, box }): Spot => ({
+                label: candidate,
+                covers: covers(box),
+                touched: LINK_BOXES.filter((linkBox) => overlaps(box, linkBox)).length
+            }))
+            .reduce<Spot | undefined>(
+                (chosen, next) =>
+                    chosen === undefined ||
+                    next.covers < chosen.covers ||
+                    (next.covers === chosen.covers && next.touched < chosen.touched)
+                        ? next
+                        : chosen,
+                undefined
+            )
+        if (best) {
+            labels[index] = { ...best.label, lifted: best.covers > 0 }
+        }
+    }
+    return labels
+}
