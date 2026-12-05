@@ -2,30 +2,111 @@ import {
     GameResult,
     GameState,
     HydratableGameState,
+    HydratedRoundManager,
     HydratedTurnManager,
-    PrngState
+    PrngState,
+    RoundManager
 } from '@tabletop/common'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
+import { BALKAN_MAP } from '../data/balkanMap.js'
+import { BUSINESS_INTERESTS, CardId } from '../data/cards.js'
+import { HexId } from '../data/hexes.js'
+import { RULE_TABLES } from '../data/ruleTables.js'
 import { MachineState } from '../definition/states.js'
+import { supplyOf } from '../rules/supply.js'
 import { BalkanRailwaysPlayerState, HydratedBalkanRailwaysPlayerState } from './playerState.js'
 
 export const CURRENT_BALKAN_RAILWAYS_REVISION = 1
 
+// One player's cube in a hex. `order` counts placements over the whole game, so within a hex
+// the lower order arrived first.
+export type TrackCube = Type.Static<typeof TrackCube>
+export const TrackCube = Type.Object({
+    hexId: HexId,
+    playerId: Type.String(),
+    order: Type.Integer({ minimum: 1 })
+})
+
+// A bought Business Interest: its holder, and face down once it has paid or can no longer pay.
+// A card nobody has bought is absent.
+export type CardHolding = Type.Static<typeof CardHolding>
+export const CardHolding = Type.Object({
+    playerId: Type.String(),
+    faceUp: Type.Boolean()
+})
+
+// One railway of a picked Orient Express route, as its cubes stood when it was picked: a later
+// merge or extension does not change the claim.
+export type RouteRailway = Type.Static<typeof RouteRailway>
+export const RouteRailway = Type.Object({
+    playerId: Type.String(),
+    hexIds: Type.Array(HexId, { minItems: 1, uniqueItems: true })
+})
+
+// Paid once a game: who picked the route, and its railways from Trieste to Istanbul.
+export type OrientExpressClaim = Type.Static<typeof OrientExpressClaim>
+export const OrientExpressClaim = Type.Object({
+    playerId: Type.String(),
+    route: Type.Array(RouteRailway, { minItems: 1 })
+})
+
+function cubesOnBoardHexes(track: readonly TrackCube[]): boolean {
+    return track.every((cube) => BALKAN_MAP.hasHex(cube.hexId))
+}
+
+// A player holds at most one cube in a hex, and no two placements share an order.
+function cubesDistinct(track: readonly TrackCube[]): boolean {
+    const hexCubes = new Set(track.map((cube) => `${cube.playerId}|${cube.hexId}`))
+    const orders = new Set(track.map((cube) => cube.order))
+    return hexCubes.size === track.length && orders.size === track.length
+}
+
+function cardsKnown(cards: Readonly<Record<string, unknown>>): boolean {
+    return Object.keys(cards).every((cardId) =>
+        BUSINESS_INTERESTS.some((card) => card.id === cardId)
+    )
+}
+
 export type BalkanRailwaysGameState = Type.Static<typeof BalkanRailwaysGameState>
-export const BalkanRailwaysGameState = Type.Evaluate(
-    Type.Intersect([
-        Type.Omit(GameState, ['players', 'machineState']),
-        Type.Object({
-            players: Type.Array(BalkanRailwaysPlayerState),
-            machineState: Type.Enum(MachineState),
-            // A state from a later revision than this code knows is refused.
-            balkanRailwaysRevision: Type.Integer({
-                minimum: 1,
-                maximum: CURRENT_BALKAN_RAILWAYS_REVISION
-            })
-        })
-    ])
+export const BalkanRailwaysGameState = Type.Refine(
+    Type.Refine(
+        Type.Refine(
+            Type.Evaluate(
+                Type.Intersect([
+                    Type.Omit(GameState, ['players', 'machineState']),
+                    Type.Object({
+                        players: Type.Array(BalkanRailwaysPlayerState),
+                        machineState: Type.Enum(MachineState),
+                        // A state from a later revision than this code knows is refused.
+                        balkanRailwaysRevision: Type.Integer({
+                            minimum: 1,
+                            maximum: CURRENT_BALKAN_RAILWAYS_REVISION
+                        }),
+                        roundManager: RoundManager,
+                        track: Type.Array(TrackCube),
+                        buildLimit: Type.Integer({
+                            minimum: RULE_TABLES.buildLimit.start,
+                            maximum: RULE_TABLES.buildLimit.maximum
+                        }),
+                        // Whether the current turn has placed a cube; the build limit rises after
+                        // such a turn.
+                        builtThisTurn: Type.Boolean(),
+                        cards: Type.Record(CardId, CardHolding),
+                        // Removed players, in the order they went out.
+                        out: Type.Array(Type.String(), { uniqueItems: true }),
+                        orientExpress: Type.Optional(OrientExpressClaim)
+                    })
+                ])
+            ),
+            (state) => cubesOnBoardHexes(state.track),
+            'track lies only in hexes of the board'
+        ),
+        (state) => cubesDistinct(state.track),
+        'a player holds one cube in a hex, and placements have distinct orders'
+    ),
+    (state) => cardsKnown(state.cards),
+    'cards are Business Interests of the game'
 )
 
 export const BalkanRailwaysGameStateValidator = Compile(BalkanRailwaysGameState)
@@ -46,9 +127,22 @@ export class HydratedBalkanRailwaysGameState
     declare result?: GameResult
     declare winningPlayerIds: string[]
     declare balkanRailwaysRevision: number
+    declare roundManager: HydratedRoundManager
+    declare track: TrackCube[]
+    declare buildLimit: number
+    declare builtThisTurn: boolean
+    declare cards: Record<CardId, CardHolding>
+    declare out: string[]
+    declare orientExpress?: OrientExpressClaim
 
     constructor(data: BalkanRailwaysGameState) {
         super(data, BalkanRailwaysGameStateValidator)
         this.players = data.players.map((player) => new HydratedBalkanRailwaysPlayerState(player))
+        this.roundManager = new HydratedRoundManager(data.roundManager)
+    }
+
+    // The player's cubes not on the board or a track.
+    supplyOf(playerId: string): number {
+        return supplyOf(this.track, this.getPlayerState(playerId))
     }
 }

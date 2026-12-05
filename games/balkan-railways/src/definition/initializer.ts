@@ -1,5 +1,6 @@
 import {
     BaseGameInitializer,
+    HydratedRoundManager,
     HydratedTurnManager,
     Prng,
     assert,
@@ -20,6 +21,7 @@ import {
     HydratedBalkanRailwaysPlayerState,
     type BalkanRailwaysPlayerState
 } from '../model/playerState.js'
+import { RULE_TABLES } from '../data/ruleTables.js'
 import { BalkanRailwaysColors } from './colors.js'
 import { BalkanRailwaysInfo } from './info.js'
 import { MachineState } from './states.js'
@@ -53,14 +55,30 @@ export class BalkanRailwaysGameInitializer
             return player
         })
 
+        const roundManager = HydratedRoundManager.generate()
+        roundManager.startRound(state.actionCount)
+
+        // An empty board, the build limit at its start and every card open.
         const balkanRailwaysGameState: BalkanRailwaysGameState = Object.assign(state, {
             players: orderedPlayers,
             machineState: MachineState.ChoosingAction,
             turnManager,
-            balkanRailwaysRevision: CURRENT_BALKAN_RAILWAYS_REVISION
+            balkanRailwaysRevision: CURRENT_BALKAN_RAILWAYS_REVISION,
+            roundManager,
+            track: [],
+            buildLimit: RULE_TABLES.buildLimit.start,
+            builtThisTurn: false,
+            cards: {},
+            out: []
         })
 
-        return new HydratedBalkanRailwaysGameState(balkanRailwaysGameState)
+        const hydrated = new HydratedBalkanRailwaysGameState(balkanRailwaysGameState)
+        // The first seat of the drawn order starts (rules-interpretations.md, Start player).
+        const [firstPlayerId] = turnManager.turnOrder
+        assertExists(firstPlayerId, 'A game needs players')
+        hydrated.turnManager.startTurn(firstPlayerId, state.actionCount)
+        hydrated.activePlayerIds = [firstPlayerId]
+        return hydrated
     }
 
     private initializePlayers(game: Game, prng: Prng): BalkanRailwaysPlayerState[] {
@@ -71,7 +89,14 @@ export class BalkanRailwaysGameInitializer
             (player: Player, index: number) =>
                 new HydratedBalkanRailwaysPlayerState({
                     playerId: player.id,
-                    color: colors[index]
+                    color: colors[index],
+                    // Nobody has money; each locomotive starts in the same box.
+                    cash: 0,
+                    loans: 0,
+                    income: 0,
+                    incomeMarkers: RULE_TABLES.startingIncomeMarkers,
+                    lastAction: RULE_TABLES.startingActionSpace,
+                    paidOffThisTurn: false
                 })
         )
     }

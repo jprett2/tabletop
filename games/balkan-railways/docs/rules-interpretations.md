@@ -12,6 +12,15 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Istanbul Approaches.** Each holds two cubes, and a player may hold a cube in only one of the three. Every railway reaching one gains $7, the second in the hex included. (`src/data/hexKinds.spec.ts`)
 - **City awards.** Only Towns, Minor Cities and Major Cities count for their awards; Major Capitals, Trieste and the Approaches count for none. (`src/data/hexKinds.spec.ts`)
 
+## Setup
+
+- **Start player.** The platform draws the seat order at random, and the first seat starts. Seat colours are drawn too; nothing else is random. (`src/definition/initializer.spec.ts`)
+- **Players.** 3 to 5. (`src/definition/initializer.spec.ts`)
+
 ## Cubes
 
-- **Cubes.** Each player has 31: one marks loans and one income from setup, so 29 are free for track. Each time income first passes $20, $40 or $60 another free cube becomes an income marker. (`src/data/ruleTables.spec.ts`)
+- **Cubes.** Each player has 31: one marks loans and one income from setup, so 29 are free for track. Each time income first passes $20, $40 or $60 another free cube becomes an income marker. A player's supply is what is left: 29, less their track and each income marker past the first. (`src/data/ruleTables.spec.ts`, `src/model/gameState.spec.ts`)
+
+## Track
+
+- **One cube per player per hex.** A player never holds two cubes in one hex, so they gain a hex's income at most once. (`src/model/gameState.spec.ts`)

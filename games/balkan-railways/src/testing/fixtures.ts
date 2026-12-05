@@ -1,0 +1,76 @@
+import {
+    GameEngine,
+    PlayerStatus,
+    type Game,
+    type StartingPositionAssignment
+} from '@tabletop/common'
+import { Definition } from '../definition/definition.js'
+import { BalkanRailwaysRuntime } from '../definition/runtime.js'
+import {
+    HydratedBalkanRailwaysGameState,
+    type BalkanRailwaysGameState
+} from '../model/gameState.js'
+
+export const engine = new GameEngine(BalkanRailwaysRuntime)
+export const masterSeed = '0123456789abcdef0123456789abcdef'
+
+// Invented seats for specs and scenarios, in the order the game lists them before the draw.
+export const SEATS = [
+    { id: 'dana', name: 'Dana' },
+    { id: 'rhys', name: 'Rhys' },
+    { id: 'ann', name: 'Ann' },
+    { id: 'tovah', name: 'Tovah' },
+    { id: 'imre', name: 'Imre' }
+] as const
+
+export function seatIds(playerCount: number): string[] {
+    return SEATS.slice(0, playerCount).map((seat) => seat.id)
+}
+
+export function createGame(playerCount: number): Game {
+    return createGameFor(seatIds(playerCount))
+}
+
+// A game for any list of player ids, named after the invented seats where they match.
+export function createGameFor(playerIds: readonly string[]): Game {
+    return BalkanRailwaysRuntime.initializer.initializeGame(
+        {
+            id: 'balkan-railways-test',
+            typeId: Definition.info.id,
+            ownerId: 'owner',
+            seed: 11,
+            config: {},
+            players: playerIds.map((playerId) => ({
+                id: playerId,
+                name: SEATS.find((seat) => seat.id === playerId)?.name ?? playerId,
+                isHuman: true,
+                status: PlayerStatus.Joined
+            }))
+        },
+        Definition
+    )
+}
+
+// A started game's state. Without an assignment the seat order is the seed's draw.
+export function freshState(
+    playerCount = 4,
+    options: { seed?: string; startingPositions?: StartingPositionAssignment } = {}
+): HydratedBalkanRailwaysGameState {
+    const { initialState } = engine.startGame(createGame(playerCount), {
+        masterSeed: options.seed ?? masterSeed,
+        startingPositions: options.startingPositions
+    })
+    return new HydratedBalkanRailwaysGameState(initialState)
+}
+
+// A fresh four-seat game in the listed seat order, with some fields replaced, hydrated (and so
+// validated) again.
+export function stateWith(
+    changes: Partial<BalkanRailwaysGameState>,
+    playerCount = 4
+): HydratedBalkanRailwaysGameState {
+    const fresh = freshState(playerCount, {
+        startingPositions: { playerIds: seatIds(playerCount) }
+    })
+    return new HydratedBalkanRailwaysGameState({ ...fresh.dehydrate(), ...changes })
+}
