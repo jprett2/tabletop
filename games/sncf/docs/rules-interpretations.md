@@ -7,6 +7,17 @@ The implementation follows the Rio Grande Games edition of the rulebook (2024), 
 Where the rulebook is silent or could be read two ways, the code takes these readings.
 
 - **Players.** 3 to 6, 4 by default; there is no 2-player mode. The opening draw and stock limit tables cover 3 to 6 players only. Held by `definition/info.spec.ts`.
+- **Capacity.** A rural hex holds two railroads and a city one. A Paris Suburb holds two, as a rural hex: the rulebook defines a rural hex as one with no name, and a suburb has none; a railroad's starting cube in its suburb counts as one of the two, and a suburb scores nothing. Held by `data/boardMap.spec.ts` ("holds two railroads in a rural hex, one in a city, none in Paris, two in a suburb").
+- **Paris is closed.** No track ever enters Paris, and it is not a city: it scores nothing. Held by `data/boardMap.spec.ts` (the capacity spec above).
+- **Heavy black lines.** The map stores each line as a pair of hexes; the two are not adjacent for building or for any path the rules check. Held by `data/boardMap.spec.ts` ("makes hexes a heavy black line parts not adjacent, both ways").
+
+## Ids and coordinates
+
+Ids are permanent: game state stores ids only, and an id once published is never reused or renamed. They read `<kind>.<group>.<name>` in kebab case: `railroad.red`, `map.fr`, `city.fr.marseille`, `hex.fr.<col>-<drow>`.
+
+A flat-topped map's hexes are `hex.<map>.<col>-<drow>`, columns counted from the west and `drow` the doubled row, with the same parity as the column; the neighbours of (c, d) are (c, d±2) and (c±1, d±1). A pointy-topped map's are `hex.<map>.<row>-<dcol>` the other way round. On either orientation a map's hexes are in reading order, north to south and then west to east. Paris and the six suburbs are hex kinds; the suburbs are `suburb-1` to `suburb-6`.
+
+The hex tables of France and Germany are transcribed from the printed board into `src/data/franceMap.ts` and `src/data/germanyMap.ts`; until then each holds no hex, and the specs run on an invented fixture map (`src/testing/fixtureMap.ts`), which is never registered as a game map.
 
 ## Known deviations
 
