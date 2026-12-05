@@ -28,8 +28,11 @@ export * from './rules/placement.js'
 
 export * from './rules/buildingTurn.js'
 export * from './rules/turn.js'
+export * from './rules/stock.js'
 
 export * from './actions/chooseBuild.js'
 export * from './actions/buildTrack.js'
 export * from './actions/endBuild.js'
 export * from './actions/finishBuild.js'
+export * from './actions/sellShare.js'
+export * from './actions/buyShares.js'

@@ -1,0 +1,69 @@
+import { GameAction, HydratableAction, MachineContext, assert } from '@tabletop/common'
+import * as Type from 'typebox'
+import { Compile } from 'typebox/compile'
+import { RailroadId } from '../data/railroads.js'
+import { ActionType } from '../definition/actions.js'
+import { MachineState } from '../definition/states.js'
+import type { HydratedSncfGameState } from '../model/gameState.js'
+import { knownShares } from '../model/playerState.js'
+import { sellableRailroads } from '../rules/stock.js'
+import { isTurnStepOf } from '../rules/turn.js'
+
+export type SellShare = Type.Static<typeof SellShare>
+export const SellShare = Type.Evaluate(
+    Type.Intersect([
+        Type.Omit(GameAction, ['playerId']),
+        Type.Object({
+            type: Type.Literal(ActionType.SellShare),
+            playerId: Type.String(),
+            railroadId: RailroadId
+        })
+    ])
+)
+
+export const SellShareValidator = Compile(SellShare)
+
+export function isSellShare(action?: GameAction): action is SellShare {
+    return action?.type === ActionType.SellShare
+}
+
+export class HydratedSellShare extends HydratableAction<typeof SellShare> implements SellShare {
+    declare type: ActionType.SellShare
+    declare playerId: string
+    declare railroadId: RailroadId
+
+    constructor(data: SellShare) {
+        super(data, SellShareValidator)
+    }
+
+    // Sell and Buy Stock: the seat returns one share it holds to the railroad's box, and only one
+    // whose sale leaves a legal buy.
+    isLegal(state: HydratedSncfGameState): boolean {
+        return (
+            isTurnStepOf(state, this.playerId, MachineState.ChoosingAction) &&
+            sellableRailroads(state, this.playerId).includes(this.railroadId)
+        )
+    }
+
+    apply(state: HydratedSncfGameState, _context?: MachineContext) {
+        assert(this.isLegal(state), `No share of ${this.railroadId} can be sold now`)
+        const player = state.getPlayerState(this.playerId)
+        const shares = knownShares(player)
+        const left = player.sharesOf(this.railroadId) - 1
+        if (left > 0) {
+            shares[this.railroadId] = left
+        } else {
+            delete shares[this.railroadId]
+        }
+        player.shareCount -= 1
+        state.boxes[this.railroadId] += 1
+        state.trade = { soldRailroadId: this.railroadId }
+    }
+
+    static canSell(state: HydratedSncfGameState, playerId: string): boolean {
+        return (
+            isTurnStepOf(state, playerId, MachineState.ChoosingAction) &&
+            sellableRailroads(state, playerId).length > 0
+        )
+    }
+}
