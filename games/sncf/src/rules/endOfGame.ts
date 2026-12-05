@@ -4,14 +4,19 @@ import { boardMap } from '../data/boardMaps.js'
 import { MARSEILLE } from '../data/franceMap.js'
 import { EMPTY_BOXES_TO_END } from '../data/limits.js'
 import type { MapId } from '../data/maps.js'
-import type { SncfProjectedState } from '../model/gameState.js'
+import type { HydratedSncfGameState, SncfProjectedState } from '../model/gameState.js'
 import { emptyBoxCount } from './supply.js'
 import { railroadsIn } from './track.js'
+import { hasAnAction } from './turn.js'
 
 // End of the Game: what ended the game. France: a railroad has built into Marseille, or five
-// boxes are empty.
+// boxes are empty. On any map, as a safeguard, the next seat has no action at all.
 export type EndTrigger = Type.Static<typeof EndTrigger>
-export const EndTrigger = Type.Union([Type.Literal('marseille'), Type.Literal('empty-boxes')])
+export const EndTrigger = Type.Union([
+    Type.Literal('marseille'),
+    Type.Literal('empty-boxes'),
+    Type.Literal('no-action')
+])
 
 type MapEndCheck = (board: BoardMap, state: SncfProjectedState) => EndTrigger[]
 
@@ -36,8 +41,15 @@ const MAP_END_CHECKS: Readonly<Record<MapId, MapEndCheck>> = {
     'map.de': () => []
 }
 
-// End of the Game: checked after every turn, and only then; the game ends when any trigger holds.
-// Reads public state only: the board and the box counts.
-export function endTriggers(state: SncfProjectedState): EndTrigger[] {
-    return MAP_END_CHECKS[state.mapId](boardMap(state.mapId), state)
+// End of the Game: checked once a turn is over, and only then; the game ends when any trigger
+// holds. The map's own check reads public state only. Failing it, the game also ends if the seat
+// next in turn order would have no action at all, which France never reaches (rules-interpretations:
+// No action at all).
+export function endTriggers(state: HydratedSncfGameState): EndTrigger[] {
+    const triggers = MAP_END_CHECKS[state.mapId](boardMap(state.mapId), state)
+    if (triggers.length > 0) {
+        return triggers
+    }
+    const nextPlayerId = state.turnManager.nextPlayer(state.turnManager.lastPlayer())
+    return hasAnAction(state, nextPlayerId) ? [] : ['no-action']
 }

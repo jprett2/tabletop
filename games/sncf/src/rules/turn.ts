@@ -1,6 +1,11 @@
 import { assertExists } from '@tabletop/common'
+import { boardMap } from '../data/boardMaps.js'
+import { RAILROAD_IDS } from '../data/railroads.js'
 import type { MachineState } from '../definition/states.js'
-import type { HydratedSncfGameState } from '../model/gameState.js'
+import type { HydratedSncfGameState, SncfProjectedState } from '../model/gameState.js'
+import { buildableRailroads } from './placement.js'
+import { sellableRailroads } from './stock.js'
+import { hasSupply } from './supply.js'
 
 // The seat whose turn it is, as the turn manager holds it.
 export function turnPlayerId(state: HydratedSncfGameState): string {
@@ -16,4 +21,25 @@ export function isTurnStepOf(
     step: MachineState
 ): boolean {
     return state.machineState === step && state.turnManager.currentTurn()?.playerId === playerId
+}
+
+// Sell and Buy Stock: a seat holding a share has one it may sell whenever two boxes hold a share:
+// whatever colour it sells, the other box has one to buy. Settled from public counts alone
+// (rules-interpretations: A sale is always possible in France).
+export function surelyHasASale(state: SncfProjectedState, playerId: string): boolean {
+    const player = state.players.find((candidate) => candidate.playerId === playerId)
+    assertExists(player, `No player ${playerId}`)
+    const stockedBoxes = RAILROAD_IDS.filter((railroadId) => hasSupply(state, railroadId)).length
+    return player.shareCount > 0 && stockedBoxes >= 2
+}
+
+// The Turn: the seat has an action to take on its turn: a share to sell that leaves a buy, or a
+// railroad to build. The public counts settle it on France; only when they cannot does this read
+// the seat's own holdings (rules-interpretations: No action at all).
+export function hasAnAction(state: HydratedSncfGameState, playerId: string): boolean {
+    return (
+        surelyHasASale(state, playerId) ||
+        buildableRailroads(boardMap(state.mapId), state).length > 0 ||
+        sellableRailroads(state, playerId).length > 0
+    )
 }
