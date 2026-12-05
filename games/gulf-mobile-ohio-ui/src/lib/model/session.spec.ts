@@ -1,5 +1,5 @@
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GulfMobileOhioGameSession } from './session.svelte.js'
 import {
     ActionType,
@@ -12,6 +12,7 @@ import {
     homeOptions,
     isPlaceCube,
     leadingColours,
+    presidentialRailroadIds,
     treasuryOf,
     legalPlacements,
     railroadsIn,
@@ -22,6 +23,7 @@ import {
     actAll,
     disposeSessions,
     hydrated,
+    onTheClock,
     openSessionHoldingSaves,
     openSessionOn,
     othersDropOut,
@@ -173,20 +175,45 @@ describe('the action choice', () => {
     })
 
     it('refuses an action not on offer, and a railroad its action does not offer', async () => {
-        const table = laterActionChoice()
+        // A later turn whose player may charter but presides over no railroad, so Presidential
+        // Expansion is not on offer; the railroad chartered first is no longer charterable.
+        const table = tableWhere((candidate) => {
+            if (
+                candidate.state.machineState !== MachineState.ChoosingAction ||
+                candidate.state.firstCharterForced
+            ) {
+                return false
+            }
+            const state = hydrated(candidate)
+            return (
+                charterableRailroadIds(state).length > 0 &&
+                presidentialRailroadIds(state, onTheClock(candidate)).length === 0
+            )
+        })
         const session = await openSessionOn(table)
+        expect(session.actionChoices).toMatchObject({ charter: true, presidential: false })
+
+        session.chooseAction('presidential')
+        flushSync()
+        expect(session.stagedAction).toBeUndefined()
+        expect(session.pickableRailroadIds).toEqual([])
+
         const charterable = charterableRailroadIds(hydrated(table))
         const notCharterable = hydrated(table).board.railroads.find(
             (railroad) => !charterable.includes(railroad.id)
         )
+        if (!notCharterable) throw new Error('Every railroad is still charterable')
         session.chooseAction('charter')
         flushSync()
-        if (notCharterable) {
-            await session.chooseRailroad(notCharterable.id)
-            await settled(session)
-            expect(session.gameState.machineState).toBe(MachineState.ChoosingAction)
-        }
-        expect(session.stagedAction).toBe(charterable.length > 0 ? 'charter' : undefined)
+        expect(session.stagedAction).toBe('charter')
+        // The session swallows an action the engine refuses, so watch what it is asked to send.
+        const sent = vi.spyOn(session, 'applyAction')
+        await session.chooseRailroad(notCharterable.id)
+        await settled(session)
+        expect(sent).not.toHaveBeenCalled()
+        expect(session.gameState.machineState).toBe(MachineState.ChoosingAction)
+        expect(session.gameState.actionCount).toBe(table.state.actionCount)
+        expect(session.stagedAction).toBe('charter')
     })
 
     it('passes at once, and the next seat is on the clock', async () => {

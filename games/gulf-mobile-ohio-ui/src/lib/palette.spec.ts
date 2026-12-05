@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { Color } from '@tabletop/common'
 import { RAILROAD_COLOURS } from '@tabletop/gulf-mobile-ohio'
 import { GulfMobileOhioSeatPalette } from '$lib/definitions/seatPalette.js'
@@ -9,6 +9,16 @@ import {
     type NamedColour
 } from '$lib/testing/colourMetrics.js'
 import { declaredTokens, token } from '$lib/testing/paletteSource.js'
+import {
+    disposeSessions,
+    openSessionOn,
+    startTable,
+    useLargeBoard
+} from '$lib/testing/sessionHarness.js'
+
+useLargeBoard()
+
+afterEach(() => disposeSessions())
 
 const SEATS = [
     { color: Color.Orange, token: 'gmo-seat-orange' },
@@ -48,6 +58,13 @@ const NON_PLAYER: NamedColour[] = named(
     'gmo-table',
     'gmo-band'
 )
+
+// Every two of the colours, each pair once.
+function closeWithin(minimum: number, colours: readonly NamedColour[]): string[] {
+    return colours.flatMap((colour, index) =>
+        closePairs(minimum, [colour], colours.slice(index + 1))
+    )
+}
 
 describe('the palette', () => {
     it('declares the railroad colours, the seats, the board and the interface as plain hex tokens', () => {
@@ -111,5 +128,41 @@ describe('the palette', () => {
         expect(contrast(token('gmo-disabled-fill'), token('gmo-disabled'))).toBeGreaterThanOrEqual(
             3
         )
+    })
+
+    it('keeps the seats apart with a viewer’s preferred colour switched on', async () => {
+        // The harness signs in one user; the first seat is theirs.
+        const table = startTable(5)
+        const players = table.game.players.map((player, index) =>
+            index === 0 ? { ...player, userId: 'harness-user' } : player
+        )
+        const session = await openSessionOn({ ...table, game: { ...table.game, players } })
+        const seats = session.gameState.players.map((player) => player.playerId)
+        const assigned = seats.map((playerId) => session.colors.getPlayerColor(playerId))
+        session.colors.setPreferencePreview({
+            preferredColorsEnabled: true,
+            colorBlindPalette: false
+        })
+        const preferred = seats.map((playerId) => session.colors.getPlayerColor(playerId))
+        expect(preferred).not.toEqual(assigned)
+        const drawnSeats = seats.map((playerId) => ({
+            name: playerId,
+            value: session.colors.getPlayerUiColor(playerId)
+        }))
+        expect(closePairs(30, drawnSeats, NON_PLAYER)).toEqual([])
+        expect(closeWithin(30, drawnSeats)).toEqual([])
+    })
+
+    it('draws the seats the same with the colour-blind palette asked for', async () => {
+        const session = await openSessionOn(startTable(5))
+        const seats = session.gameState.players.map((player) => player.playerId)
+        const drawn = () => seats.map((playerId) => session.colors.getPlayerUiColor(playerId))
+        const before = drawn()
+        session.colors.setPreferencePreview({
+            preferredColorsEnabled: false,
+            colorBlindPalette: true
+        })
+        expect(session.colors.colorBlind).toBe(true)
+        expect(drawn()).toEqual(before)
     })
 })
