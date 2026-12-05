@@ -1,4 +1,5 @@
 import * as Type from 'typebox'
+import { assertExists } from '@tabletop/common'
 import { RailroadId } from '../maps/types.js'
 import { cityValue } from './economy.js'
 import { RAILROAD_ORDER } from './railroads.js'
@@ -9,6 +10,25 @@ export const RailroadIncome = Type.Object({
     railroadId: Type.Enum(RailroadId),
     income: Type.Number()
 })
+
+// A railroad's income before and after a build or a sale.
+export type IncomeChange = Type.Static<typeof IncomeChange>
+export const IncomeChange = Type.Object({
+    railroadId: Type.Enum(RailroadId),
+    before: Type.Number(),
+    after: Type.Number()
+})
+
+export function incomeChanges(
+    before: readonly RailroadIncome[],
+    after: readonly RailroadIncome[]
+): IncomeChange[] {
+    return before.map(({ railroadId, income }) => {
+        const later = after.find((candidate) => candidate.railroadId === railroadId)
+        assertExists(later, `No income after the change for ${railroadId}`)
+        return { railroadId, before: income, after: later.income }
+    })
+}
 
 export function cityRailroadCount(state: TrackState, cityId: string): number {
     return RAILROAD_ORDER.filter((railroadId) => railroadReach(state, railroadId).has(cityId))

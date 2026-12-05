@@ -9,6 +9,7 @@ import {
     enterAuction,
     isAuctionAction
 } from './auctionTurn.js'
+import { afterInitialAuction } from './flow.js'
 
 export class InitialAuctionStateHandler implements MachineStateHandler<
     AuctionAction,
@@ -32,7 +33,9 @@ export class InitialAuctionStateHandler implements MachineStateHandler<
         enterAuction(context)
     }
 
-    onAction(action: AuctionAction, _context: MachineContext<HydratedSpGameState>): MachineState {
-        return isAwardShare(action) ? MachineState.FreeBuild : MachineState.InitialAuction
+    onAction(action: AuctionAction, context: MachineContext<HydratedSpGameState>): MachineState {
+        return isAwardShare(action)
+            ? afterInitialAuction(context.gameState)
+            : MachineState.InitialAuction
     }
 }

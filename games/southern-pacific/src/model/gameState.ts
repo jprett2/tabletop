@@ -110,6 +110,24 @@ export class HydratedSpGameState
         return railroad
     }
 
+    // Every railroad has a President from the end of its initial auction.
+    presidentId(railroadId: RailroadId): string {
+        const presidentId = this.railroad(railroadId).presidentId
+        assertExists(presidentId, `The ${railroadId} has no President yet`)
+        return presidentId
+    }
+
+    // The initial auctions go in Railroad Order, and each one's winner becomes President.
+    latestInitialAuctionRailroadId(): RailroadId {
+        const railroad = this.railroads.findLast((candidate) => candidate.presidentId !== undefined)
+        assertExists(railroad, 'No initial auction has been won')
+        return railroad.id
+    }
+
+    nextInitialAuctionRailroadId(): RailroadId | undefined {
+        return this.railroads.find((candidate) => candidate.presidentId === undefined)?.id
+    }
+
     linkOwner(linkId: string): RailroadId | undefined {
         return linkOwner(this, linkId)
     }

@@ -4,6 +4,7 @@ import {
     type MachineStateHandler
 } from '@tabletop/common'
 import type { HydratedSpGameState } from '../model/gameState.js'
+import { FreeBuildStateHandler } from '../stateHandlers/freeBuild.js'
 import { InitialAuctionStateHandler } from '../stateHandlers/initialAuction.js'
 import { MachineState } from './states.js'
 
@@ -12,7 +13,7 @@ export const SpStateHandlers: Record<
     MachineStateHandler<HydratedAction, HydratedSpGameState>
 > = {
     [MachineState.InitialAuction]: new InitialAuctionStateHandler(),
-    [MachineState.FreeBuild]: new TerminalStateHandler(),
+    [MachineState.FreeBuild]: new FreeBuildStateHandler(),
     [MachineState.OfferingStock]: new TerminalStateHandler(),
     [MachineState.BuildingTrack]: new TerminalStateHandler(),
     [MachineState.SaleNegotiation]: new TerminalStateHandler(),
