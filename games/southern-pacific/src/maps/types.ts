@@ -15,3 +15,21 @@ export type RailroadDefinition = {
     name: string
     color: Color
 }
+
+export type CityDefinition = {
+    id: string
+    name: string
+    x: number
+    y: number
+}
+
+export type LinkDefinition = {
+    id: string
+    ends: readonly [string, string]
+}
+
+export type MapDefinition = {
+    cities: readonly CityDefinition[]
+    links: readonly LinkDefinition[]
+    homes: Readonly<Record<RailroadId, string>>
+}
