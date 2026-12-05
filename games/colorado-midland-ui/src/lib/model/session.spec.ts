@@ -9,11 +9,13 @@ import {
     claimCount,
     claimName,
     coloradoBoard,
+    isCloseMines,
+    isScoreMines,
     legalPlacements,
     type DistrictId,
     type HexId
 } from '@tabletop/colorado-midland'
-import { grownTrack } from '@tabletop/colorado-midland/testing'
+import { createGame, engine, grownTrack } from '@tabletop/colorado-midland/testing'
 import {
     act,
     disposeSessions,
@@ -457,6 +459,113 @@ describe('the Mine Track', () => {
         const session = await openSessionOn(table)
         expect(session.mineRows).toHaveLength(9)
         expect(session.mineRows.every((row) => row.mine === undefined)).toBe(true)
+    })
+})
+
+describe('the round’s end', () => {
+    function validActionTypesOf(table: PlayedTable, playerId: string): string[] {
+        return engine.getValidActionTypesForPlayer(
+            createGame(table.state.players.length),
+            table.state,
+            playerId
+        )
+    }
+
+    // Each seat builds its five points at the cheapest hexes, declining any takeover and
+    // finishing when nothing fits, until the round's mines are scored and closed.
+    function roundEndTable(): PlayedTable {
+        let table = setUpTable()
+        while (table.state.machineState !== MachineState.ReplacingMines) {
+            const state = hydrated(table)
+            const valid = validActionTypesOf(table, onTheClock(table))
+            if (valid.includes(ActionType.Build)) {
+                table = act(table, { type: ActionType.Build })
+            } else if (valid.includes(ActionType.DeclineTakeover)) {
+                table = act(table, { type: ActionType.DeclineTakeover })
+            } else if (valid.includes(ActionType.FinishBuild)) {
+                table = act(table, { type: ActionType.FinishBuild })
+            } else {
+                const placements = legalPlacements(board, state, state.building?.pointsLeft ?? 0)
+                const cheapest = Math.min(...placements.map((placement) => placement.cost))
+                const placement = placements.find((candidate) => candidate.cost === cheapest)
+                if (!placement) throw new Error('A Build with nothing to place')
+                table = act(table, {
+                    type: ActionType.BuildTrack,
+                    railroadId: placement.railroadId,
+                    hexId: placement.hexId
+                })
+            }
+        }
+        return table
+    }
+
+    it('shows the Replacement Order with the box being filled ringed, and the closed mines with what they scored', async () => {
+        const table = roundEndTable()
+        const session = await openSessionOn(table)
+        const closing = table.actions.findLast((action) => action.type === ActionType.CloseMines)
+        const scoring = table.actions.findLast((action) => action.type === ActionType.ScoreMines)
+        if (!isCloseMines(closing) || !closing.metadata) throw new Error('No mines closed')
+        if (!isScoreMines(scoring) || !scoring.metadata) throw new Error('No mines scored')
+        const scores = scoring.metadata.scores
+        expect(session.replacementBoxes).toEqual(
+            closing.metadata.replacementOrder.map((box, index) => ({
+                playerId: box.playerId,
+                position: box.position,
+                done: false,
+                current: index === 0
+            }))
+        )
+        expect(session.closedThisRound).toEqual(
+            closing.metadata.closed.map((mine) => ({
+                position: mine.position,
+                playerId: mine.playerId,
+                districtId: mine.districtId,
+                claimName: claimName(mine.districtId, mine.claimNumber),
+                scored: scores.find((score) => score.position === mine.position)?.vp ?? 0
+            }))
+        )
+        const stayed = session.mineRows.filter((row) => row.mine !== undefined)
+        expect(stayed.length).toBe(12 - 4)
+        for (const row of stayed) {
+            expect(row.scoredThisRound).toBe(
+                scores.find(
+                    (score) =>
+                        score.districtId === row.mine?.districtId &&
+                        score.claimNumber === row.mine?.claimNumber
+                )?.vp
+            )
+        }
+        expect(session.fillingPosition).toBe(closing.metadata.replacementOrder[0].position)
+    })
+
+    it('offers only the refilling player’s own districts, as counted in their Holdings', async () => {
+        const table = roundEndTable()
+        const session = await openSessionOn(table)
+        const refiller = onTheClock(table)
+        expect(session.myPlayerId).toBe(refiller)
+        expect(session.placingClaim).toBe(true)
+        expect(session.claimChoices).toEqual(session.holdingsOf(refiller))
+        const holdings = hydrated(table).getPlayerState(refiller).holdings
+        for (const choice of session.claimChoices) {
+            expect(choice.count).toBe(claimCount(holdings, choice.districtId))
+        }
+    })
+
+    it('ticks a box once its refill is placed and rings the next', async () => {
+        const session = await openSessionOn(roundEndTable())
+        const [choice] = session.claimChoices
+        await session.placeClaim(choice.districtId)
+        await settled(session)
+        expect(session.gameState.machineState).toBe(MachineState.ReplacingMines)
+        expect(session.replacementBoxes[0]).toMatchObject({ done: true, current: false })
+        expect(session.replacementBoxes[1]).toMatchObject({ done: false, current: true })
+    })
+
+    it('shows no round-end view during a round', async () => {
+        const session = await openSessionOn(setUpTable())
+        expect(session.replacementBoxes).toEqual([])
+        expect(session.closedThisRound).toEqual([])
+        expect(session.mineRows.every((row) => row.scoredThisRound === undefined)).toBe(true)
     })
 })
 

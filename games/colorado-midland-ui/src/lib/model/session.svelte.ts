@@ -20,6 +20,8 @@ import {
     coloradoBoard,
     districtsHeld,
     isBuildTrack,
+    isCloseMines,
+    isScoreMines,
     emptyPositions,
     legalPlacements,
     mineClaimName,
@@ -69,6 +71,26 @@ export type MineRow = {
     railroadIds: readonly RailroadId[]
     value: number | undefined
     scoresNow: number | undefined
+    // At a round's end, what the mine scored this round, once it has stayed on the track.
+    scoredThisRound: number | undefined
+}
+
+// A Replacement Order box: who refills which position, whether it is filled and whether it is
+// the one being filled now.
+export type ReplacementBoxView = {
+    playerId: string
+    position: number
+    done: boolean
+    current: boolean
+}
+
+// A mine closed at the round's end, with what it scored.
+export type ClosedRow = {
+    position: number
+    playerId: string
+    districtId: DistrictId
+    claimName: string
+    scored: number
 }
 
 // A hex the player may choose on the map, with the points a cube there costs when it costs any.
@@ -486,6 +508,54 @@ export class ColoradoMidlandGameSession extends GameSession<
         await this.applyAction(this.createPlayerAction(BuildTrack, { railroadId, hexId }))
     }
 
+    // The round's end, while the closed mines' owners refill: this round's scoring and closing,
+    // read from their records.
+    private roundEndActions = $derived.by(() => {
+        if (this.gameState.machineState !== MachineState.ReplacingMines) {
+            return undefined
+        }
+        const scoring = this.actions.findLast(isScoreMines)
+        const closing = this.actions.findLast(isCloseMines)
+        return scoring?.metadata && closing?.metadata
+            ? { scores: scoring.metadata.scores, closed: closing.metadata.closed }
+            : undefined
+    })
+
+    // Each mine's score this round, by its card: a district's card is on the track once at most.
+    private scoredThisRound: ReadonlyMap<string, number> = $derived(
+        new Map(
+            (this.roundEndActions?.scores ?? []).map((score) => [
+                `${score.districtId}:${score.claimNumber}`,
+                score.vp
+            ])
+        )
+    )
+
+    // The mines closed this round, in closing order, with what each scored.
+    closedThisRound: ClosedRow[] = $derived(
+        (this.roundEndActions?.closed ?? []).map((mine) => ({
+            position: mine.position,
+            playerId: mine.playerId,
+            districtId: mine.districtId,
+            claimName: mineClaimName(mine),
+            scored: this.scoredThisRound.get(`${mine.districtId}:${mine.claimNumber}`) ?? 0
+        }))
+    )
+
+    // The Replacement Order at the round's end, the box being filled ringed.
+    replacementBoxes: ReplacementBoxView[] = $derived.by(() => {
+        if (this.gameState.machineState !== MachineState.ReplacingMines) {
+            return []
+        }
+        const current = nextRefill(this.gameState)
+        return this.gameState.replacementOrder.map((box) => ({
+            playerId: box.playerId,
+            position: box.position,
+            done: this.gameState.mineTrack[box.position] !== null,
+            current: current?.position === box.position
+        }))
+    })
+
     // Every Mine Track position, top first.
     mineRows: MineRow[] = $derived.by(() => {
         const track = this.gameState.track
@@ -497,7 +567,8 @@ export class ColoradoMidlandGameSession extends GameSession<
                     claimName: undefined,
                     railroadIds: [],
                     value: undefined,
-                    scoresNow: undefined
+                    scoresNow: undefined,
+                    scoredThisRound: undefined
                 }
             }
             return {
@@ -506,7 +577,10 @@ export class ColoradoMidlandGameSession extends GameSession<
                 claimName: mineClaimName(position),
                 railroadIds: railroadsIn(track, board.districtHexId(position.districtId)),
                 value: DISTRICT_VP[position.districtId],
-                scoresNow: mineScore(board, track, position.districtId)
+                scoresNow: mineScore(board, track, position.districtId),
+                scoredThisRound: this.scoredThisRound.get(
+                    `${position.districtId}:${position.claimNumber}`
+                )
             }
         })
     })

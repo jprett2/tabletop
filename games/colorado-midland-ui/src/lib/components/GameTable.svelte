@@ -23,6 +23,7 @@
     import BoardPopup from './BoardPopup.svelte'
     import Header from './Header.svelte'
     import History from './History.svelte'
+    import MineTrack from './MineTrack.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import StatusBlock from './StatusBlock.svelte'
     import { BOARD_WIDTH } from '$lib/utils/boardGeometry.js'
@@ -237,6 +238,7 @@
                     </div>
                     <div class="side">
                         <StatusBlock />
+                        <MineTrack />
                     </div>
                 </div>
             </div>
