@@ -8,7 +8,7 @@ import {
     type GameAction,
     type RandomFunction
 } from '@tabletop/common'
-import type { BoardMap } from '../data/boardMap.js'
+import type { BoardMap, CityId } from '../data/boardMap.js'
 import { boardMap } from '../data/boardMaps.js'
 import type { HexId } from '../data/hexes.js'
 import type { MapId } from '../data/maps.js'
@@ -21,6 +21,7 @@ import {
     type SncfProjectedState
 } from '../model/gameState.js'
 import { buildableRailroads, legalPlacements } from '../rules/placement.js'
+import { startableRailroads, startCities } from '../rules/startRailroad.js'
 import { buyableRailroads, sellableRailroads } from '../rules/stock.js'
 import { createGame, engine, fixturePlayerIds, masterSeed } from './fixtures.js'
 
@@ -30,9 +31,10 @@ import { createGame, engine, fixturePlayerIds, masterSeed } from './fixtures.js'
 // seat's own guarded view.
 //
 // - 'cities': builds or trades about as often, entering cities more often than not, so games
-//   reach Marseille.
+//   reach Marseille; on Germany it starts a railroad now and then, in a purple city more often
+//   than not, and only this habit plays Germany through to its end.
 // - 'boxes': trades every turn, selling the colour with the fullest box and buying from the
-//   emptiest, so boxes run dry.
+//   emptiest, so boxes run dry; on Germany it starts a railroad only when it must.
 export type DriverHabit = 'cities' | 'boxes'
 
 export type DriverInput = { type: ActionType; playerId: string } & Record<string, unknown>
@@ -62,6 +64,9 @@ const MAX_STEPS = 3_000
 // How often a 'cities' build stops before it must, once a track is down.
 const EARLY_END_CHANCE = 0.25
 const CITY_PREFERENCE = 0.6
+// How often a 'cities' turn on Germany starts a railroad when it may, and picks a purple city.
+const START_CHANCE = 0.3
+const PURPLE_PREFERENCE = 0.5
 
 // A table's master seed for the given seed, so each seed plays its own game.
 export function seededMasterSeed(seed: number): string {
@@ -140,6 +145,16 @@ export class TestDriver {
         const board = boardMap(view.mapId)
         const mayTrade = offered.includes(ActionType.SellShare)
         const mayBuild = offered.includes(ActionType.ChooseBuild)
+        const mayStart = offered.includes(ActionType.StartRailroad)
+        const mustStart = mayStart && !mayTrade && !mayBuild
+        if (mustStart || (mayStart && this.habit === 'cities' && this.random() < START_CHANCE)) {
+            return {
+                type: ActionType.StartRailroad,
+                playerId,
+                railroadId: this.pick(startableRailroads(view)),
+                cityId: this.startCityChoice(board, startCities(board, view.track))
+            }
+        }
         if (mayTrade || mayBuild) {
             const trades = mayTrade && (this.habit === 'boxes' || !mayBuild || this.random() < 0.5)
             if (trades) {
@@ -194,6 +209,12 @@ export class TestDriver {
             return this.most(buyable, (railroadId) => -view.boxes[railroadId])
         }
         return this.pick(buyable)
+    }
+
+    // A purple city more often than not, when one may take the start.
+    private startCityChoice(board: BoardMap, cityIds: readonly CityId[]): CityId {
+        const purple = cityIds.filter((cityId) => board.city(cityId).colour === 'purple')
+        return this.pick(purple.length > 0 && this.random() < PURPLE_PREFERENCE ? purple : cityIds)
     }
 
     // A city more often than not, when the build can enter one.

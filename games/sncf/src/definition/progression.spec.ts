@@ -1,5 +1,6 @@
 import { reportGameProgress } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
+import { MAIN_HEX } from '../testing/fixtureMap.js'
 import { buildState, spectatorView } from '../testing/fixtures.js'
 import { SncfRuntime } from './runtime.js'
 import { MachineState } from './states.js'
@@ -49,10 +50,17 @@ describe('the game’s progress, from public counts (End of the Game, France)', 
         })
     })
 
-    it('reports the leading railroad’s points on Germany, whose end the boxes do not decide', () => {
-        expect(progressOf({ mapId: 'map.de', points: { 'railroad.red': 8 } })).toEqual({
-            fraction: 0,
-            label: 'Top railroad 8 points'
+    it('measures progress on Germany by the purple cities holding a cube, not by the boxes (End of the Game, Germany)', () => {
+        expect(
+            progressOf({
+                mapId: 'map.de',
+                track: { [MAIN_HEX]: ['railroad.red'] },
+                boxes: { 'railroad.blue': 0, 'railroad.green': 0 },
+                points: { 'railroad.red': 8 }
+            })
+        ).toEqual({
+            fraction: expect.closeTo(1 / 3, 3),
+            label: '1 of 3 purple cities filled, top railroad 8 points'
         })
     })
 })
