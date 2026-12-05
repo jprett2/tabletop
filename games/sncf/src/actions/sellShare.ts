@@ -8,12 +8,13 @@ import type { HydratedSncfGameState } from '../model/gameState.js'
 import { knownShares } from '../model/playerState.js'
 import { startIsForced } from '../rules/startRailroad.js'
 import { sellableRailroads } from '../rules/stock.js'
-import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
+import { isTurnStepOf, RoundNumber, TurnNumber, turnStamp } from '../rules/turn.js'
 
-// What history shows of a sale: the turn and the colour sold, which everyone sees.
+// What history shows of a sale: the turn and round, and the colour sold, which everyone sees.
 export type SellShareMetadata = Type.Static<typeof SellShareMetadata>
 export const SellShareMetadata = Type.Object({
     turn: TurnNumber,
+    round: RoundNumber,
     railroadId: RailroadId
 })
 
@@ -71,7 +72,7 @@ export class HydratedSellShare extends HydratableAction<typeof SellShare> implem
         player.shareCount -= 1
         state.boxes[this.railroadId] += 1
         state.trade = { soldRailroadId: this.railroadId }
-        this.metadata = { turn: turnNumber(state), railroadId: this.railroadId }
+        this.metadata = { ...turnStamp(state), railroadId: this.railroadId }
     }
 
     // Sell and Buy Stock: at the turn's start, the seat holds a share whose sale leaves a buy

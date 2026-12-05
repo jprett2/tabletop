@@ -27,6 +27,77 @@
     --color-secondary-900: #0c4a6e;
 }
 
+/* SNCF's palette. Components name these tokens, never a raw colour. The scope plugin in
+   postcss.config.js rewrites `:root` to the title root, `[data-game-ui="sncf"]`. Gold marks what
+   the player may choose and nothing else. A city takes a pale tint of its points colour with a
+   badge in the full colour; a railroad cube wears an ink edge inside a pale halo, so one of the two
+   stands out on every fill. Seat colours keep ΔE 30 from every colour the table draws for no
+   player (palette.spec.ts). */
+:root {
+    --sn-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --sn-font-map: 'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+
+    /* Interface */
+    --sn-ink: #1f2a36;
+    --sn-muted: #5d6873;
+    --sn-line: #c9d0d6;
+    --sn-table: #e7ebee;
+    --sn-panel: #ffffff;
+    --sn-band: #2c3a48;
+    --sn-on-band: #f4f6f8;
+    --sn-gold: #a87d00;
+    --sn-gold-fill: #fff4cf;
+    --sn-over: #b3261e;
+    --sn-disabled: #6b747c;
+    --sn-disabled-fill: #eef0f2;
+    --sn-disabled-line: #c3c9ce;
+    --sn-hover-tint: #f1f4f6;
+
+    /* Board */
+    --sn-ground: #e4dfd3;
+    --sn-rural: #f7f3e7;
+    --sn-suburb: #e9e1c9;
+    --sn-paris: #66717b;
+    --sn-on-paris: #ffffff;
+    --sn-hex-edge: #b5ab95;
+    --sn-heavy: #1b1b1b;
+    --sn-dim: #2a2722;
+    --sn-halo: #fbfaf6;
+    --sn-city-name: #2b2418;
+    --sn-city-yellow: #f5e7a0;
+    --sn-city-purple: #ddd0ea;
+    --sn-city-red: #f2c9c4;
+    --sn-city-blue: #c9daf0;
+    --sn-city-white: #ffffff;
+    --sn-badge-white: #ffffff;
+
+    /* Points track */
+    --sn-cell: #f7f3e7;
+    --sn-cell-five: #ece6d6;
+    --sn-cell-edge: #cfc6ae;
+    --sn-cell-figure: #6f6450;
+
+    /* Railroads */
+    --sn-railroad-red: #c8372d;
+    --sn-railroad-blue: #2f6db5;
+    --sn-railroad-green: #2e7d32;
+    --sn-railroad-yellow: #f2d634;
+    --sn-railroad-purple: #7e4fa3;
+    --sn-railroad-black: #24262b;
+    --sn-on-railroad-dark: #ffffff;
+
+    /* Seats, by engine colour: grey is drawn teal, white lime and green mint */
+    --sn-seat-orange: #f47c20;
+    --sn-seat-gray: #139e9a;
+    --sn-seat-pink: #e0479a;
+    --sn-seat-brown: #7a4a1e;
+    --sn-seat-white: #a6d13a;
+    --sn-seat-green: #84e8c0;
+    --sn-seat-ink: #1b1b1b;
+
+    --sn-radius: 8px;
+}
+
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";

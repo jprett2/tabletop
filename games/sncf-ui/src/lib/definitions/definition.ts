@@ -3,10 +3,10 @@ import {
     type GameUiDefinition
 } from '@tabletop/frontend-components/definition/gameUiDefinition'
 import { SncfInfo } from '@tabletop/sncf'
-import type { SncfGameState, HydratedSncfGameState } from '@tabletop/sncf'
+import type { SncfProjectedState, HydratedSncfGameState } from '@tabletop/sncf'
 import coverImg from '$lib/images/cover.svg'
 
-export const UiDefinition: GameUiDefinition<SncfGameState, HydratedSncfGameState> = {
+export const UiDefinition: GameUiDefinition<SncfProjectedState, HydratedSncfGameState> = {
     info: {
         ...SncfInfo,
         thumbnailUrl: coverImg,

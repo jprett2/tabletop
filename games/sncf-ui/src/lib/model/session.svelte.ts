@@ -1,4 +1,255 @@
 import { GameSession } from '@tabletop/frontend-components'
-import type { HydratedSncfGameState, SncfGameState } from '@tabletop/sncf'
+import {
+    ActionType,
+    BUILD_LIMIT,
+    BuildTrack,
+    BuyShares,
+    ChooseBuild,
+    EMPTY_BOXES_TO_END,
+    EndBuild,
+    MachineState,
+    SellShare,
+    boardMap,
+    buildableRailroads,
+    emptyBoxCount,
+    everyRailroad,
+    isEndGame,
+    legalPlacements,
+    mayBuy,
+    purpleCities,
+    railroadsIn,
+    roundNumber,
+    scoreOf,
+    sellableRailroads,
+    stockLimit,
+    type BoardMap,
+    type HexId,
+    type HydratedSncfGameState,
+    type PurchaseCount,
+    type RailroadId,
+    type SncfProjectedState
+} from '@tabletop/sncf'
+import { layoutOf, type BoardLayout } from '$lib/utils/boardLayout.js'
+import { RAILROAD_ORDER } from '$lib/utils/style.js'
 
-export class SncfGameSession extends GameSession<SncfGameState, HydratedSncfGameState> {}
+type SessionOptions = ConstructorParameters<
+    typeof GameSession<SncfProjectedState, HydratedSncfGameState>
+>[0]
+
+// A colour the player holds, with how many and whether a sale of it is offered now.
+export type SellChoice = { railroadId: RailroadId; count: number; sellable: boolean }
+
+// A railroad in the buy row: whether one or two of its shares may be bought now, and whether it is
+// the colour just sold.
+export type BuyChoice = { railroadId: RailroadId; one: boolean; two: boolean; sold: boolean }
+
+export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSncfGameState> {
+    constructor(options: SessionOptions) {
+        super(options)
+    }
+
+    myPlayerId: string | undefined = $derived(this.myPlayer?.id)
+
+    // Whose step it is decides which panel shows, and it stays up while a save is in flight. A
+    // finished or called game has no step left, even in a hotseat game where every turn is yours.
+    private myStep = $derived(
+        this.isMyTurn &&
+            !this.isViewingHistory &&
+            !this.gameState.result &&
+            this.gameCall === undefined
+    )
+
+    // The platform drops an action applied while a save is in flight, so no control is offered
+    // until it lands.
+    canAct = $derived(this.myStep && !this.busy)
+
+    private actingIn(state: MachineState): boolean {
+        return this.myStep && this.gameState.machineState === state
+    }
+
+    choosingAction = $derived(this.actingIn(MachineState.ChoosingAction))
+    building = $derived(this.actingIn(MachineState.Building))
+    buying = $derived(this.actingIn(MachineState.Buying))
+
+    // Undo shows only when there is something to undo in the player's own turn: the railroad
+    // picked and the track placed in a build, or a sale awaiting its buy. It is hidden when
+    // choosing an action, on others' turns and at the end.
+    undoShown = $derived(
+        (this.building || this.buying) && this.undoableAction?.playerId === this.myPlayerId
+    )
+
+    // The map the state names, and how it is drawn.
+    board: BoardMap = $derived(boardMap(this.gameState.mapId))
+    layout: BoardLayout = $derived(layoutOf(this.board))
+
+    playerInitial(playerId: string): string {
+        return this.getPlayerName(playerId).charAt(0).toUpperCase()
+    }
+
+    // The seat whose turn is open, or who is on the clock where no turn is.
+    actingPlayerId: string | undefined = $derived(
+        this.gameState.turnManager.currentTurn()?.playerId ?? this.gameState.activePlayerIds[0]
+    )
+
+    // Seat order from the Locomotive's seat.
+    turnOrder: readonly string[] = $derived(this.gameState.turnManager.turnOrder)
+
+    // A seat's share count: public, from the stored count, never from its holdings.
+    shareCountOf(playerId: string): number {
+        return this.gameState.getPlayerState(playerId).shareCount
+    }
+
+    // The player's own holdings by railroad, read from their own shares, which their view shows.
+    myShares: Readonly<Record<RailroadId, number>> | undefined = $derived.by(() => {
+        const shares = this.myPlayerState?.shares
+        if (shares === undefined) {
+            return undefined
+        }
+        const held = everyRailroad(0)
+        for (const railroadId of RAILROAD_ORDER) {
+            held[railroadId] = shares[railroadId] ?? 0
+        }
+        return held
+    })
+
+    stockLimit: number = $derived(stockLimit(this.gameState.players.length))
+
+    // What the player's holdings score now, from their own shares only.
+    myScore: number | undefined = $derived(
+        this.myPlayerId !== undefined && this.myShares !== undefined
+            ? scoreOf(this.gameState, this.myPlayerId)
+            : undefined
+    )
+
+    // The railroads the player may pick to build now, in railroad order.
+    buildChoices: readonly RailroadId[] = $derived(
+        this.choosingAction && this.validActionTypes.includes(ActionType.ChooseBuild)
+            ? buildableRailroads(this.board, this.gameState)
+            : []
+    )
+
+    // The colours the player holds, each with its count and whether its sale is offered now.
+    sellChoices: SellChoice[] = $derived.by(() => {
+        const playerId = this.myPlayerId
+        const shares = this.myShares
+        if (!this.choosingAction || playerId === undefined || shares === undefined) {
+            return []
+        }
+        const offered = this.validActionTypes.includes(ActionType.SellShare)
+            ? sellableRailroads(this.gameState, playerId)
+            : []
+        return RAILROAD_ORDER.filter((railroadId) => shares[railroadId] > 0).map((railroadId) => ({
+            railroadId,
+            count: shares[railroadId],
+            sellable: offered.includes(railroadId)
+        }))
+    })
+
+    async chooseBuild(railroadId: RailroadId) {
+        if (this.canAct && this.buildChoices.includes(railroadId)) {
+            await this.applyAction(this.createPlayerAction(ChooseBuild, { railroadId }))
+        }
+    }
+
+    async sellShare(railroadId: RailroadId) {
+        if (
+            this.canAct &&
+            this.sellChoices.some((choice) => choice.railroadId === railroadId && choice.sellable)
+        ) {
+            await this.applyAction(this.createPlayerAction(SellShare, { railroadId }))
+        }
+    }
+
+    // The railroad being built this turn, which everyone sees.
+    buildingRailroadId: RailroadId | undefined = $derived(this.gameState.building?.railroadId)
+
+    // How many more track the build may place before it finishes by itself.
+    trackLeft: number | undefined = $derived(
+        this.gameState.building ? BUILD_LIMIT - this.gameState.building.placed : undefined
+    )
+
+    // The hexes the building railroad may enter now; none while a save is in flight.
+    legalHexes: HexId[] = $derived.by(() => {
+        const railroadId = this.buildingRailroadId
+        if (
+            !this.canAct ||
+            !this.building ||
+            railroadId === undefined ||
+            !this.validActionTypes.includes(ActionType.BuildTrack)
+        ) {
+            return []
+        }
+        return legalPlacements(this.board, this.gameState, railroadId)
+    })
+
+    // "End build" is offered from the first track on.
+    canEndBuild: boolean = $derived(
+        this.building && this.validActionTypes.includes(ActionType.EndBuild)
+    )
+
+    async buildTrack(hexId: HexId) {
+        if (this.canAct && this.legalHexes.includes(hexId)) {
+            await this.applyAction(this.createPlayerAction(BuildTrack, { hexId }))
+        }
+    }
+
+    async endBuild() {
+        if (this.canAct && this.canEndBuild) {
+            await this.applyAction(this.createPlayerAction(EndBuild, {}))
+        }
+    }
+
+    // The colour sold this turn, while its buy waits.
+    soldRailroadId: RailroadId | undefined = $derived(
+        this.gameState.machineState === MachineState.Buying
+            ? this.gameState.trade?.soldRailroadId
+            : undefined
+    )
+
+    // Every railroad in the buy row; the colour just sold and an empty box cannot be bought.
+    buyChoices: BuyChoice[] = $derived.by(() => {
+        if (!this.buying || !this.validActionTypes.includes(ActionType.BuyShares)) {
+            return []
+        }
+        return RAILROAD_ORDER.map((railroadId) => ({
+            railroadId,
+            one: mayBuy(this.gameState, railroadId, 1),
+            two: mayBuy(this.gameState, railroadId, 2),
+            sold: railroadId === this.soldRailroadId
+        }))
+    })
+
+    async buyShares(railroadId: RailroadId, count: PurchaseCount) {
+        const choice = this.buyChoices.find((candidate) => candidate.railroadId === railroadId)
+        const offered = count === 1 ? choice?.one : choice?.two
+        if (this.canAct && offered) {
+            await this.applyAction(this.createPlayerAction(BuyShares, { railroadId, count }))
+        }
+    }
+
+    // The status line: the round and how near the end is, and once the game is over its last
+    // round, "final".
+    statusLine: string = $derived.by(() => {
+        const finalRound = this.actions.findLast(isEndGame)?.metadata?.round
+        if (this.gameState.result !== undefined && finalRound !== undefined) {
+            return `Round ${finalRound} · final`
+        }
+        const round = `Round ${roundNumber(this.gameState)}`
+        if (this.gameState.mapId === 'map.de') {
+            const cities = purpleCities(this.board)
+            const filled = cities.filter(
+                (city) => railroadsIn(this.gameState.track, city.hexId).length > 0
+            )
+            return `${round} · Purple cities ${filled.length} of ${cities.length}`
+        }
+        return `${round} · Empty boxes ${emptyBoxCount(this.gameState)} of ${EMPTY_BOXES_TO_END}`
+    })
+
+    // Who the table waits for, for everyone but the player acting.
+    waitingFor: string | undefined = $derived.by(() => {
+        const playerId = this.actingPlayerId
+        return playerId === undefined || this.gameState.result !== undefined
+            ? undefined
+            : this.getPlayerName(playerId)
+    })
+}

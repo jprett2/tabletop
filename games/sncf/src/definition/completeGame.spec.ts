@@ -1,5 +1,6 @@
 import {
     assert,
+    assertExists,
     GameAction,
     GameResult,
     reportGameProgress,
@@ -104,6 +105,13 @@ function turnsStarted(state: SncfGameState): number {
     return ended + (state.turnManager.series.some((turn) => turn.end === undefined) ? 1 : 0)
 }
 
+// The round of the turn under way: the turns its seat has ended, plus this one.
+function roundOfOpenTurn(state: SncfGameState): number {
+    const open = state.turnManager.series.find((turn) => turn.end === undefined)
+    assertExists(open, 'Every user action is taken in an open turn')
+    return (state.turnManager.turnCounts[open.playerId] ?? 0) + 1
+}
+
 // The specs every driven game passes, on either map.
 function wholeGameSpecs(script: Script) {
     it(
@@ -171,13 +179,14 @@ function wholeGameSpecs(script: Script) {
     )
 
     it(
-        'records each action’s turn from the turn manager',
+        'records each action’s turn and round from the turn manager',
         () => {
             const { steps } = played(script)
             for (const step of steps) {
                 const turn = turnsStarted(step.before)
+                const round = roundOfOpenTurn(step.before)
                 expect(cascadeOf(step.processed).map((action) => action.metadata)).toEqual(
-                    step.processed.map(() => expect.objectContaining({ turn }))
+                    step.processed.map(() => expect.objectContaining({ turn, round }))
                 )
             }
             expect(turnsStarted(steps.at(-1)?.after ?? played(script).initial)).toBe(

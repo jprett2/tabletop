@@ -10,13 +10,14 @@ import type { HydratedSncfGameState } from '../model/gameState.js'
 import { pointsForEntering } from '../rules/points.js'
 import { canStartARailroad, mayStart } from '../rules/startRailroad.js'
 import { trackWith } from '../rules/track.js'
-import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
+import { isTurnStepOf, RoundNumber, TurnNumber, turnStamp } from '../rules/turn.js'
 
-// What history shows of a start: the turn and the points the city gave (the railroad and the city
-// are the action's own).
+// What history shows of a start: the turn and round, and the points the city gave (the railroad and
+// the city are the action's own).
 export type StartRailroadMetadata = Type.Static<typeof StartRailroadMetadata>
 export const StartRailroadMetadata = Type.Object({
     turn: TurnNumber,
+    round: RoundNumber,
     pointsGained: Type.Integer({ minimum: 0 })
 })
 
@@ -74,7 +75,7 @@ export class HydratedStartRailroad
         state.track = trackWith(state.track, { hexId, railroadId: this.railroadId })
         state.boxes[this.railroadId] -= 1
         state.points[this.railroadId] += pointsGained
-        this.metadata = { turn: turnNumber(state), pointsGained }
+        this.metadata = { ...turnStamp(state), pointsGained }
     }
 
     // Germany, Start a Railroad: at the turn's start, some railroad may start somewhere

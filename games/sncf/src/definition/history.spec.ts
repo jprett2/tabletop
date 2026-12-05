@@ -31,7 +31,7 @@ function fortyTurnsIn(recipe: StateRecipe): HydratedSncfGameState {
 }
 
 describe('what each action records for the history (The Turn)', () => {
-    it('records a build’s turn, railroad, points and track placed (rules-interpretations: History)', () => {
+    it('records a build’s turn, round, railroad, points and track placed (rules-interpretations: History)', () => {
         const state = startedTable(4).state
         const north = railroadIn(state, 'hex.fr.2-2')
         const runs = runActions(state, [
@@ -40,16 +40,19 @@ describe('what each action records for the history (The Turn)', () => {
             { type: ActionType.EndBuild, playerId: 'dana' }
         ])
         expect(runs.flatMap((run) => run.processed)).toMatchObject([
-            { type: ActionType.ChooseBuild, metadata: { turn: 1, railroadId: north } },
+            { type: ActionType.ChooseBuild, metadata: { turn: 1, round: 1, railroadId: north } },
             {
                 type: ActionType.BuildTrack,
-                metadata: { turn: 1, railroadId: north, pointsGained: 1 }
+                metadata: { turn: 1, round: 1, railroadId: north, pointsGained: 1 }
             },
-            { type: ActionType.EndBuild, metadata: { turn: 1, railroadId: north, placed: 1 } }
+            {
+                type: ActionType.EndBuild,
+                metadata: { turn: 1, round: 1, railroadId: north, placed: 1 }
+            }
         ])
     })
 
-    it('records the colours and count of a sale and a buy, with the turn', () => {
+    it('records the colours and count of a sale and a buy, with the turn and round', () => {
         const state = startedTable(4).state
         const north = railroadIn(state, 'hex.fr.2-2')
         const rhysShares = state.getPlayerState('rhys').shares ?? {}
@@ -65,15 +68,21 @@ describe('what each action records for the history (The Turn)', () => {
             { type: ActionType.BuyShares, playerId: 'rhys', railroadId: bought, count: 2 }
         ])
         expect(runs.slice(3).flatMap((run) => run.processed)).toMatchObject([
-            { type: ActionType.SellShare, metadata: { turn: 2, railroadId: sold } },
+            { type: ActionType.SellShare, metadata: { turn: 2, round: 1, railroadId: sold } },
             {
                 type: ActionType.BuyShares,
-                metadata: { turn: 2, soldRailroadId: sold, railroadId: bought, count: 2 }
+                metadata: {
+                    turn: 2,
+                    round: 1,
+                    soldRailroadId: sold,
+                    railroadId: bought,
+                    count: 2
+                }
             }
         ])
     })
 
-    it('records a start’s turn and the points its city gave, beside its railroad and city (Germany)', () => {
+    it('records a start’s turn, round and the points its city gave, beside its railroad and city (Germany)', () => {
         const runs = runActions(startedTable(4, 'map.de').state, [
             {
                 type: ActionType.StartRailroad,
@@ -93,18 +102,18 @@ describe('what each action records for the history (The Turn)', () => {
                 type: ActionType.StartRailroad,
                 railroadId: 'railroad.black',
                 cityId: BERLIN,
-                metadata: { turn: 1, pointsGained: 8 }
+                metadata: { turn: 1, round: 1, pointsGained: 8 }
             },
             {
                 type: ActionType.StartRailroad,
                 railroadId: 'railroad.red',
                 cityId: HARZ,
-                metadata: { turn: 2, pointsGained: 2 }
+                metadata: { turn: 2, round: 1, pointsGained: 2 }
             }
         ])
     })
 
-    it('takes the turn from the turn manager, not from counting the actions it was given', () => {
+    it('takes the turn and the round from the turn manager, not from counting the actions it was given', () => {
         const [sold, bought] = runActions(
             fortyTurnsIn({ shares: { dana: { 'railroad.red': 2 } } }),
             [
@@ -117,8 +126,8 @@ describe('what each action records for the history (The Turn)', () => {
                 }
             ]
         )
-        expect(sold.processed).toMatchObject([{ metadata: { turn: 41 } }])
-        expect(bought.processed).toMatchObject([{ metadata: { turn: 41 } }])
+        expect(sold.processed).toMatchObject([{ metadata: { turn: 41, round: 11 } }])
+        expect(bought.processed).toMatchObject([{ metadata: { turn: 41, round: 11 } }])
         expect(bought.after.activePlayerIds).toEqual(['rhys'])
     })
 
@@ -136,12 +145,18 @@ describe('what each action records for the history (The Turn)', () => {
         expect(runs[1]?.processed).toMatchObject([
             {
                 type: ActionType.BuildTrack,
-                metadata: { turn: 41, railroadId: 'railroad.yellow', pointsGained: 4 }
+                metadata: {
+                    turn: 41,
+                    round: 11,
+                    railroadId: 'railroad.yellow',
+                    pointsGained: 4
+                }
             },
             {
                 type: ActionType.FinishBuild,
                 metadata: {
                     turn: 41,
+                    round: 11,
                     railroadId: 'railroad.yellow',
                     reason: 'empty-box',
                     placed: 1
@@ -151,6 +166,7 @@ describe('what each action records for the history (The Turn)', () => {
                 type: ActionType.EndGame,
                 metadata: {
                     turn: 41,
+                    round: 11,
                     triggers: ['marseille'],
                     scores: [
                         { playerId: 'dana', score: 12, overLimit: 0 },
@@ -162,5 +178,31 @@ describe('what each action records for the history (The Turn)', () => {
                 }
             }
         ])
+    })
+
+    it('starts a new round once every seat has had its turn: once round the table from the Locomotive', () => {
+        const lastOfRoundOne = buildState({
+            track: SUBURB_STARTS,
+            currentPlayerId: 'tovah',
+            shares: { tovah: { 'railroad.red': 1 } }
+        })
+        for (const playerId of ['dana', 'rhys', 'ann']) {
+            lastOfRoundOne.turnManager.turnCounts[playerId] = 1
+        }
+        const firstOfRoundTwo = buildState({
+            track: SUBURB_STARTS,
+            shares: { dana: { 'railroad.red': 1 } }
+        })
+        for (const playerId of firstOfRoundTwo.turnManager.turnOrder) {
+            firstOfRoundTwo.turnManager.turnCounts[playerId] = 1
+        }
+        const [tovahSold] = runActions(lastOfRoundOne, [
+            { type: ActionType.SellShare, playerId: 'tovah', railroadId: 'railroad.red' }
+        ])
+        const [danaSold] = runActions(firstOfRoundTwo, [
+            { type: ActionType.SellShare, playerId: 'dana', railroadId: 'railroad.red' }
+        ])
+        expect(tovahSold?.processed).toMatchObject([{ metadata: { turn: 4, round: 1 } }])
+        expect(danaSold?.processed).toMatchObject([{ metadata: { turn: 5, round: 2 } }])
     })
 })

@@ -13,15 +13,16 @@ import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { knownShares } from '../model/playerState.js'
 import { buyableRailroads, mayBuy, type PurchaseCount } from '../rules/stock.js'
-import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
+import { isTurnStepOf, RoundNumber, TurnNumber, turnStamp } from '../rules/turn.js'
 
 const PurchaseCountSchema = Type.Union([Type.Literal(1), Type.Literal(2)])
 
-// What history shows of a purchase, all of which everyone sees: the turn, the colour sold before
-// it, and the colour and count bought.
+// What history shows of a purchase, all of which everyone sees: the turn and round, the colour
+// sold before it, and the colour and count bought.
 export type BuySharesMetadata = Type.Static<typeof BuySharesMetadata>
 export const BuySharesMetadata = Type.Object({
     turn: TurnNumber,
+    round: RoundNumber,
     soldRailroadId: RailroadId,
     railroadId: RailroadId,
     count: PurchaseCountSchema
@@ -78,7 +79,7 @@ export class HydratedBuyShares extends HydratableAction<typeof BuyShares> implem
         state.boxes[this.railroadId] -= this.count
         state.trade = undefined
         this.metadata = {
-            turn: turnNumber(state),
+            ...turnStamp(state),
             soldRailroadId,
             railroadId: this.railroadId,
             count: this.count

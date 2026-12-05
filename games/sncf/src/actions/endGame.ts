@@ -13,7 +13,7 @@ import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { EndTrigger, endTriggers } from '../rules/endOfGame.js'
 import { overLimitCount, rankBySeatFromLocomotive, scoreOf } from '../rules/scoring.js'
-import { TurnNumber, turnNumber } from '../rules/turn.js'
+import { RoundNumber, TurnNumber, turnStamp } from '../rules/turn.js'
 
 // End of the Game: a seat's final score and the shares it held over the stock limit.
 export type EndGameScore = Type.Static<typeof EndGameScore>
@@ -25,8 +25,9 @@ export const EndGameScore = Type.Object({
 
 export type EndGameMetadata = Type.Static<typeof EndGameMetadata>
 export const EndGameMetadata = Type.Object({
-    // The last turn's number: the end belongs to the turn that brought it.
+    // The last turn's number and round: the end belongs to the turn that brought it.
     turn: TurnNumber,
+    round: RoundNumber,
     triggers: Type.Array(EndTrigger, { minItems: 1 }),
     scores: Type.Array(EndGameScore),
     winningPlayerIds: Type.Array(Type.String())
@@ -79,7 +80,7 @@ export class HydratedEndGame extends HydratableAction<typeof EndGame> implements
         state.winningPlayerIds = [winner]
         state.result = GameResult.Win
         this.metadata = {
-            turn: turnNumber(state),
+            ...turnStamp(state),
             triggers: endTriggers(state),
             scores,
             winningPlayerIds: [winner]

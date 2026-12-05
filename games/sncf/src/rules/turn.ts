@@ -28,6 +28,22 @@ export function turnNumber(state: SncfProjectedState): number {
     return ended + (series.some((turn) => turn.end === undefined) ? 1 : 0)
 }
 
+// The Turn: a round is once round the table, the Locomotive's seat first; round 1 holds the first
+// turn of every seat.
+export const RoundNumber = Type.Integer({ minimum: 1 })
+
+// The Turn: the round of the turn under way, or of the last turn once none is open, from the turn
+// manager's turn number and the seats in its turn order. History groups each action by it, never by
+// counting the actions a client has loaded (rules-interpretations: History).
+export function roundNumber(state: SncfProjectedState): number {
+    return Math.max(1, Math.ceil(turnNumber(state) / state.turnManager.turnOrder.length))
+}
+
+// What every action records of when it was taken: its turn and its round.
+export function turnStamp(state: SncfProjectedState): { turn: number; round: number } {
+    return { turn: turnNumber(state), round: roundNumber(state) }
+}
+
 // The Turn: the seat whose turn it is, at the given step of it.
 export function isTurnStepOf(
     state: HydratedSncfGameState,

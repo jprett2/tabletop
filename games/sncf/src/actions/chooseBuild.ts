@@ -7,12 +7,13 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { buildableRailroads } from '../rules/placement.js'
-import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
+import { isTurnStepOf, RoundNumber, TurnNumber, turnStamp } from '../rules/turn.js'
 
-// What history shows of the pick: the turn and the railroad picked.
+// What history shows of the pick: the turn and round, and the railroad picked.
 export type ChooseBuildMetadata = Type.Static<typeof ChooseBuildMetadata>
 export const ChooseBuildMetadata = Type.Object({
     turn: TurnNumber,
+    round: RoundNumber,
     railroadId: RailroadId
 })
 
@@ -61,7 +62,7 @@ export class HydratedChooseBuild
     apply(state: HydratedSncfGameState, _context?: MachineContext) {
         assert(this.isLegal(state), `${this.railroadId} cannot be built now`)
         state.building = { railroadId: this.railroadId, placed: 0 }
-        this.metadata = { turn: turnNumber(state), railroadId: this.railroadId }
+        this.metadata = { ...turnStamp(state), railroadId: this.railroadId }
     }
 
     // Build Railroad Track: at the turn's start, some railroad can place a track

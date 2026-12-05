@@ -5,12 +5,14 @@ import { RailroadId } from '../data/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { closeBuildingTurn, isBuildingTurnOf } from '../rules/buildingTurn.js'
-import { TurnNumber, turnNumber } from '../rules/turn.js'
+import { RoundNumber, TurnNumber, turnStamp } from '../rules/turn.js'
 
-// What history shows of a build the seat ended: the turn, the railroad and the track it placed.
+// What history shows of a build the seat ended: the turn and round, the railroad and the track it
+// placed.
 export type EndBuildMetadata = Type.Static<typeof EndBuildMetadata>
 export const EndBuildMetadata = Type.Object({
     turn: TurnNumber,
+    round: RoundNumber,
     railroadId: RailroadId,
     placed: Type.Integer({ minimum: 1 })
 })
@@ -48,7 +50,7 @@ export class HydratedEndBuild extends HydratableAction<typeof EndBuild> implemen
             HydratedEndBuild.canEnd(state, this.playerId),
             'A build ends only after its first track'
         )
-        this.metadata = { turn: turnNumber(state), ...closeBuildingTurn(state) }
+        this.metadata = { ...turnStamp(state), ...closeBuildingTurn(state) }
     }
 
     // Build Railroad Track: the railroad builds one to five track, so its build may end after the
