@@ -12,6 +12,10 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Istanbul Approaches.** Each holds two cubes, and a player may hold a cube in only one of the three. Every railway reaching one gains $7, the second in the hex included. (`src/data/hexKinds.spec.ts`, `src/rules/approach.spec.ts`)
 - **City awards.** Only Towns, Minor Cities and Major Cities count for their awards; Major Capitals, Trieste and the Approaches count for none. Each railway counts its own hexes of each kind. (`src/data/hexKinds.spec.ts`, `src/rules/railwayCounts.spec.ts`)
 
+## Information
+
+- **Nothing is hidden.** Cash, loans, income, cards and the board are public, so the game hides nothing from any player and an exploration starts from a copy of the state. (`src/definition/definition.spec.ts`, `src/definition/exploration.spec.ts`)
+
 ## Setup
 
 - **Start player.** The platform draws the seat order at random, and the first seat starts. Seat colours are drawn too; nothing else is random. (`src/definition/initializer.spec.ts`)

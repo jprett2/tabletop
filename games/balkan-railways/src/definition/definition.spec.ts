@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { BalkanRailwaysGameStateValidator } from '../model/gameState.js'
+import { ActionType } from './actions.js'
 import { BalkanRailwaysColors } from './colors.js'
 import { Definition } from './definition.js'
 import { BalkanRailwaysGameExploration } from './exploration.js'
 import { BalkanRailwaysHydrator } from './hydrator.js'
 import { BalkanRailwaysInfo } from './info.js'
 import { BalkanRailwaysGameInitializer } from './initializer.js'
+import { BalkanRailwaysProgression } from './progression.js'
 import { BalkanRailwaysRuntime } from './runtime.js'
 import { BalkanRailwaysScoring } from './scoring.js'
 import { BalkanRailwaysStateHandlers } from './stateHandlers.js'
@@ -39,13 +41,29 @@ describe('the game definition', () => {
         expect(BalkanRailwaysInfo.configurator).toBeUndefined()
     })
 
-    it('registers the initializer, hydrator, colours, canonical validator and scoring', () => {
+    it('registers the initializer, hydrator, colours, canonical validator, scoring and progress', () => {
         expect(BalkanRailwaysRuntime.initializer).toBeInstanceOf(BalkanRailwaysGameInitializer)
         expect(BalkanRailwaysRuntime.hydrator).toBeInstanceOf(BalkanRailwaysHydrator)
         expect(BalkanRailwaysRuntime.playerColors).toBe(BalkanRailwaysColors)
         expect(BalkanRailwaysRuntime.canonicalStateValidator).toBe(BalkanRailwaysGameStateValidator)
         expect(BalkanRailwaysRuntime.scoring).toBeInstanceOf(BalkanRailwaysScoring)
         expect(BalkanRailwaysRuntime.exploration).toBeInstanceOf(BalkanRailwaysGameExploration)
+        expect(BalkanRailwaysRuntime.progression).toBeInstanceOf(BalkanRailwaysProgression)
+    })
+
+    it('offers the player actions over the API, and no system action', () => {
+        expect(Object.keys(BalkanRailwaysRuntime.apiActions).toSorted()).toEqual(
+            [
+                ActionType.ChooseAction,
+                ActionType.BuildTrack,
+                ActionType.BuildNothing,
+                ActionType.PurchaseInterest,
+                ActionType.BuyNothing,
+                ActionType.ChooseOrientExpressRoute,
+                ActionType.PayOffLoan,
+                ActionType.KeepLoans
+            ].toSorted()
+        )
     })
 
     it('registers a handler of its own for every machine state', () => {
