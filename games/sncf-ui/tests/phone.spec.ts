@@ -137,7 +137,7 @@ test.describe('six seats and a long name', () => {
                 wrap: getComputedStyle(element).whiteSpace
             }))
             expect(box).toEqual({ lines: 1, overflow: 'ellipsis', wrap: 'nowrap' })
-            await expect(card).toContainText('Holdings hidden')
+            await expect(card.getByText('Holdings hidden', { exact: true })).toBeVisible()
             await expect(card).toContainText('Shares')
         })
     }

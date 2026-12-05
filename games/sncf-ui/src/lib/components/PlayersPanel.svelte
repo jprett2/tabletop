@@ -40,7 +40,7 @@
             {#if holdings}
                 <Holdings {holdings} label="Holdings" />
             {:else}
-                <div class="hidden">Holdings hidden</div>
+                <div class="concealed">Holdings hidden</div>
             {/if}
             <div class="foot">
                 <span class:over={count > gameSession.stockLimit}
@@ -131,7 +131,7 @@
         font-weight: 600;
     }
 
-    .hidden {
+    .concealed {
         color: var(--sn-muted);
         font-size: 13px;
         font-style: italic;

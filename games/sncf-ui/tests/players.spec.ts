@@ -81,7 +81,9 @@ test.describe('my shares and the players panel', () => {
         await expect(card(page, me)).toContainText('Score now')
         await expect(card(page, me)).toContainText('to act')
         for (const { name, count } of others) {
-            await expect(card(page, name)).toContainText('Holdings hidden')
+            await expect(
+                card(page, name).getByText('Holdings hidden', { exact: true })
+            ).toBeVisible()
             await expect(card(page, name).getByRole('list')).toHaveCount(0)
             await expect(card(page, name)).toContainText(`Shares ${count} / 15`)
         }
@@ -104,7 +106,9 @@ test.describe('my shares and the players panel', () => {
         expect(me).toBe('Rhys')
         await expect(holdingsOf(page, 'Rhys')).toHaveCount(6)
         for (const { name } of others) {
-            await expect(card(page, name)).toContainText('Holdings hidden')
+            await expect(
+                card(page, name).getByText('Holdings hidden', { exact: true })
+            ).toBeVisible()
             await expect(card(page, name).locator('.cube')).toHaveCount(0)
         }
         const held = await session(page, (s) => s.myShares)
