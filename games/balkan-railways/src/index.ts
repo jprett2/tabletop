@@ -17,6 +17,7 @@ export * from './data/hexes.js'
 export * from './data/ruleTables.js'
 
 export * from './rules/build.js'
+export * from './rules/businessInterests.js'
 export * from './rules/income.js'
 export * from './rules/money.js'
 export * from './rules/orientExpress.js'

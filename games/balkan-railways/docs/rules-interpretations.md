@@ -33,18 +33,19 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## Building
 
+- **Building a set.** A build is committed as one set of hexes and judged as a whole for the action chosen. The player pays its price, taking any loans needed first, the cubes go down in the order given, and income rises at once by every urban hex reached, the merge bonus and any of their own cards paid. A player may instead build nothing. (`src/actions/buildTrack.spec.ts`)
 - **Start.** The new cubes form one connected group that reaches at least two urban hexes, and none of them sits next to one of the player's cubes. (`src/rules/build.spec.ts`)
 - **Starting in an Istanbul Approach.** A cube enters an Approach only by a Start that places that single cube. It costs nothing, needs no second urban hex, and may sit next to the player's own railway, which it then joins; if it touches two or more of their railways, they all become one, and as it is a Start it earns no merge bonus. No other build places a cube in an Approach, and a Start that begins elsewhere may not end in one. It still takes a supply cube and counts as one cube built, so the build limit rises after that turn. (`src/rules/build.spec.ts`, `src/rules/price.spec.ts`, `src/rules/approach.spec.ts`)
 - **Expand.** The new cubes join one of the player's railways, reach at least one urban hex, and touch none of their other railways; touching another would be a Merge. (`src/rules/build.spec.ts`)
 - **Merge.** The new cubes join two or more of the player's railways into one. No urban hex is needed. A Merge adds $1 to income once, however many railways it joins, on top of any urban hexes it reaches. (`src/rules/build.spec.ts`, `src/rules/income.spec.ts`)
 - **Cubes join up.** Every cube placed in one build is connected, through the player's cubes, to the railway it starts, extends or merges. (`src/rules/build.spec.ts`)
 - **Build limit.** A build places at most as many cubes as the build limit shows, and no more than the player's supply holds. (`src/rules/build.spec.ts`)
-- **Insolvency.** A player at 16 loans builds no track. (`src/rules/build.spec.ts`)
+- **Insolvency.** A player at 16 loans builds no track. (`src/rules/build.spec.ts`, `src/actions/buildTrack.spec.ts`)
 
 ## Income
 
 - **Income.** A player's income rises the moment their cube first enters an urban hex: by the hex's first figure if no cube was there yet, by its second figure otherwise. A player holds one cube in a hex, so each hex pays them once. (`src/rules/income.spec.ts`)
-- **Business Interests.** A card's value is both its price and the income it pays. A face-up card pays its holder its value when they first enter its hex, and then turns face down. (`src/rules/income.spec.ts`)
+- **Business Interests.** A card's value is both its price and the income it pays. A face-up card pays its holder its value when they first enter its hex, and then turns face down. If its hex fills without its holder, the card turns face down and never pays. (`src/rules/income.spec.ts`, `src/actions/buildTrack.spec.ts`)
 
 ## Orient Express
 

@@ -16,6 +16,7 @@ import { HexId } from '../data/hexes.js'
 import { RULE_TABLES } from '../data/ruleTables.js'
 import { MachineState } from '../definition/states.js'
 import { incomeAfterRaise, type IncomeRaise } from '../rules/income.js'
+import { paymentLoans } from '../rules/money.js'
 import { supplyOf } from '../rules/supply.js'
 import { BalkanRailwaysPlayerState, HydratedBalkanRailwaysPlayerState } from './playerState.js'
 
@@ -159,6 +160,33 @@ export class HydratedBalkanRailwaysGameState
     // The player's cubes not on the board or a track.
     supplyOf(playerId: string): number {
         return supplyOf(this.track, this.getPlayerState(playerId))
+    }
+
+    // Pays from cash, taking the fewest loans that cover the payment first; returns the loans
+    // taken.
+    pay(playerId: string, amount: number): number {
+        const player = this.getPlayerState(playerId)
+        const loans = paymentLoans(player.cash, player.loans, amount)
+        assertExists(loans, `${playerId} cannot pay $${amount} without a 17th loan`)
+        player.loans += loans
+        player.cash += loans * RULE_TABLES.loanAmount - amount
+        return loans
+    }
+
+    // Each cube placed after every cube already on the board.
+    placeCubes(playerId: string, hexIds: readonly HexId[]) {
+        const lastOrder = Math.max(0, ...this.track.map((cube) => cube.order))
+        this.track.push(
+            ...hexIds.map((hexId, index) => ({ hexId, playerId, order: lastOrder + index + 1 }))
+        )
+    }
+
+    turnCardsFaceDown(cardIds: readonly CardId[]) {
+        for (const cardId of cardIds) {
+            const holding = this.cards[cardId]
+            assertExists(holding, `Nobody holds ${cardId}`)
+            holding.faceUp = false
+        }
     }
 
     // The only way income changes, so the markers it takes from the supply always match it.

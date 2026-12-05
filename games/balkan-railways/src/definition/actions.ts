@@ -1,3 +1,5 @@
 export enum ActionType {
-    ChooseAction = 'ChooseAction'
+    ChooseAction = 'ChooseAction',
+    BuildTrack = 'BuildTrack',
+    BuildNothing = 'BuildNothing'
 }

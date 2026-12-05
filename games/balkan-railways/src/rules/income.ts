@@ -1,20 +1,26 @@
+import * as Type from 'typebox'
 import { ActionSpace, type BuildAction } from '../data/actionSpaces.js'
 import type { BoardMap } from '../data/boardMap.js'
-import { BUSINESS_INTERESTS, type BusinessInterest, type CardId } from '../data/cards.js'
-import type { HexId } from '../data/hexes.js'
+import { BUSINESS_INTERESTS, CardId, type BusinessInterest } from '../data/cards.js'
+import { HexId } from '../data/hexes.js'
 import { RULE_TABLES } from '../data/ruleTables.js'
-import type { CardHolding, TrackCube } from '../model/gameState.js'
+import type { TrackCube } from '../model/gameState.js'
+import { cardsRedeemed, type CardHoldings } from './businessInterests.js'
 import { cubesIn } from './railways.js'
 
-export type HexIncome = { hexId: HexId; amount: number }
-export type CardIncome = { cardId: CardId; amount: number }
+export type HexIncome = Type.Static<typeof HexIncome>
+export const HexIncome = Type.Object({ hexId: HexId, amount: Type.Integer({ minimum: 0 }) })
+
+export type CardIncome = Type.Static<typeof CardIncome>
+export const CardIncome = Type.Object({ cardId: CardId, amount: Type.Integer({ minimum: 0 }) })
 
 // What one build adds to its builder's income, by source.
-export type BuildIncome = {
-    hexes: HexIncome[]
-    mergeBonus: number
-    cards: CardIncome[]
-}
+export type BuildIncome = Type.Static<typeof BuildIncome>
+export const BuildIncome = Type.Object({
+    hexes: Type.Array(HexIncome),
+    mergeBonus: Type.Integer({ minimum: 0 }),
+    cards: Type.Array(CardIncome)
+})
 
 export type IncomeTrack = { income: number; incomeMarkers: number }
 export type IncomeRaise = IncomeTrack & { gained: number; markersTaken: number }
@@ -24,7 +30,7 @@ export type IncomeRaise = IncomeTrack & { gained: number; markersTaken: number }
 export function buildIncome(
     map: BoardMap,
     track: readonly TrackCube[],
-    cards: Readonly<Record<CardId, CardHolding>>,
+    cards: CardHoldings,
     playerId: string,
     action: BuildAction,
     hexIds: readonly HexId[],
@@ -45,19 +51,6 @@ export function incomeGained(income: BuildIncome): number {
         (total, { amount }) => total + amount,
         income.mergeBonus
     )
-}
-
-// The face-up cards the player holds for hexes they are entering: each pays its value once.
-export function cardsRedeemed(
-    cards: Readonly<Record<CardId, CardHolding>>,
-    playerId: string,
-    hexIds: readonly HexId[],
-    interests: readonly BusinessInterest[] = BUSINESS_INTERESTS
-): BusinessInterest[] {
-    return interests.filter((card) => {
-        const holding = cards[card.id]
-        return holding?.playerId === playerId && holding.faceUp && hexIds.includes(card.hexId)
-    })
 }
 
 // Income rises by the amount, taking a supply cube as a marker each time it first passes a

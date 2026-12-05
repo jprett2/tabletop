@@ -25,3 +25,7 @@ export const BUILD_ACTIONS: readonly BuildAction[] = [
     ActionSpace.Expand,
     ActionSpace.Merge
 ]
+
+export function isBuildAction(space: ActionSpace): space is BuildAction {
+    return BUILD_ACTIONS.some((action) => action === space)
+}
