@@ -15,6 +15,7 @@ import {
     firstRound,
     hydrated,
     mktBuilding,
+    offeringBullShares,
     onTheClock,
     openSessionHoldingSaves,
     openSessionOn,
@@ -108,6 +109,8 @@ describe('the step on the table', () => {
                 linkId: 'beaumont~houston'
             }
         ])
+        session.setViewingAsNonActivePlayer(true)
+        expect(session.linkTargets).toEqual([])
     })
 
     it('shows Offer Stock with the treasury and unsold shares, and sends Offer a share and Skip', async () => {
@@ -191,7 +194,6 @@ describe('building and buying track', () => {
         const session = await openSessionOn(mktBuilding())
         const apply = spyOnApply()
         await session.clickLink('acme~plainview')
-        await session.clickLink('amarillo~plainview')
         await session.finishTrack()
         expect(sent(apply)).toMatchObject([
             {
@@ -383,6 +385,24 @@ describe('a track sale', () => {
     })
 })
 
+describe('the Bull Market offers', () => {
+    it('names the card’s holder in the band and sends an offer of a railroad’s share, or Pass', async () => {
+        const session = await openSessionOn(offeringBullShares('Ann', 'Tovah'))
+        expect(session.myPlayerId).toBe('tovah')
+        expect(session.band).toEqual({
+            title: 'Bull Market · offer a share',
+            aside: 'Ann holds the card'
+        })
+        const apply = spyOnApply()
+        await session.offerBullShare(RailroadId.SLSF)
+        await session.passOffer()
+        expect(sent(apply)).toMatchObject([
+            { type: ActionType.OfferBullShare, playerId: 'tovah', railroadId: RailroadId.SLSF },
+            { type: ActionType.PassOffer, playerId: 'tovah' }
+        ])
+    })
+})
+
 describe('the map', () => {
     it('shows each city’s value now: $3 reached by one railroad, $2 by two, nothing by none', async () => {
         const session = await openSessionOn(mktBuilding())
@@ -535,8 +555,17 @@ describe('the railroads and the progress', () => {
         ])
     })
 
-    it('marks the railroads a Bull Market offerer may put up as the cards to pick', async () => {
-        const session = await openSessionOn(mktBuilding())
+    it('marks the railroads a Bull Market offerer may put up as the cards to pick, and no card otherwise', async () => {
+        let session = await openSessionOn(offeringBullShares('Ann', 'Tovah'))
+        expect(session.selectableRailroadIds).toEqual([
+            RailroadId.SP,
+            RailroadId.TP,
+            RailroadId.MP,
+            RailroadId.MKT,
+            RailroadId.SLSF,
+            RailroadId.GHH
+        ])
+        session = await openSessionOn(mktBuilding())
         expect(session.selectableRailroadIds).toEqual([])
     })
 })
@@ -566,7 +595,10 @@ describe('a save in flight', () => {
     it('never acts for a seat that is not on the clock', async () => {
         const session = await openSessionOn(mktBuilding())
         session.setViewingAsNonActivePlayer(true)
+        expect(session.myPlayerId).not.toBe(seatId('Ann'))
         expect(session.canAct).toBe(false)
-        expect(seatId('Ann')).toBe('ann')
+        const apply = spyOnApply()
+        await session.finishTrack()
+        expect(apply).not.toHaveBeenCalled()
     })
 })

@@ -24,7 +24,7 @@
         restingShown,
         type ViewSize
     } from '$lib/utils/pickFocus.js'
-    import { wideTable } from '$lib/utils/tableLayout.svelte.js'
+    import { cardsBeside, wideTable } from '$lib/utils/tableLayout.svelte.js'
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
     import Header from './Header.svelte'
@@ -202,7 +202,7 @@
                 <div class="action-box">
                     <ActionArea />
                 </div>
-                <div class="play">
+                <div class="play" class:stacked={wideTable.current && !cardsBeside.current}>
                     <div class="board-frame" {@attach followPicks}>
                         <ScalingWrapper
                             bind:this={wrapper}
@@ -227,10 +227,15 @@
                             {/snippet}
                         </ScalingWrapper>
                     </div>
-                    {#if wideTable.current}
+                    {#if wideTable.current && cardsBeside.current}
                         <aside class="railroad-column" aria-label="Railroads">
                             <StatusBlock />
                             <RailroadsPanel />
+                        </aside>
+                    {:else if wideTable.current}
+                        <aside class="railroads-under" aria-label="Railroads">
+                            <StatusBlock compact />
+                            <RailroadsPanel grid />
                         </aside>
                     {/if}
                 </div>
@@ -268,8 +273,10 @@
 
     /* The full-width action box: one band and one row, the same height at every step. */
     .action-box {
+        display: flex;
         flex: none;
-        height: 112px;
+        flex-direction: column;
+        min-height: 112px;
     }
 
     .play {
@@ -289,6 +296,25 @@
         overflow: hidden;
         border-radius: 8px;
         background: var(--sp-land);
+    }
+
+    /* Below the column's width the cards go under the map, and the map keeps a usable height; the
+       column scrolls when the window is short. */
+    .play.stacked {
+        flex-direction: column;
+        gap: 8px;
+        overflow-y: auto;
+    }
+
+    .play.stacked .board-frame {
+        flex: 1 0 360px;
+    }
+
+    .railroads-under {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: 7px;
     }
 
     .railroad-column {
@@ -331,7 +357,7 @@
         }
 
         .action-box {
-            height: auto;
+            min-height: 0;
             margin: 0 6px;
         }
 

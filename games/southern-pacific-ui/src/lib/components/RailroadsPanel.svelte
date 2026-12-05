@@ -2,14 +2,14 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import RailroadCard from './RailroadCard.svelte'
 
-    let { pane = false }: { pane?: boolean } = $props()
+    let { pane = false, grid = false }: { pane?: boolean; grid?: boolean } = $props()
 
     const gameSession = getGameSession()
 </script>
 
 <!-- The six railroads in Railroad Order: the one operating or on the block has a dark edge, one
      the player may pick a gold edge. -->
-<div class="railroads" class:pane>
+<div class="railroads" class:pane class:grid>
     {#each gameSession.railroadCards as card (card.railroadId)}
         <RailroadCard
             {card}
@@ -25,6 +25,11 @@
         display: flex;
         flex-direction: column;
         gap: 7px;
+    }
+
+    .railroads.grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     }
 
     .railroads.pane {

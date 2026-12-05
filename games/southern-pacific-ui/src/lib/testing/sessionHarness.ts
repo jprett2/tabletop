@@ -211,6 +211,17 @@ export function operateAt(
     giveTurn(state, state.presidentId(railroadId))
 }
 
+// The Bull Market's offers under way: the card's holder given, and the offerer in their turn.
+export function offeringBullShares(holder: Seat, offerer: Seat): PlayedTable {
+    return edited(firstRound(), (state) => {
+        state.auction = undefined
+        state.operation = undefined
+        state.machineState = MachineState.BullMarketOffer
+        state.bullMarketHolderId = seatId(holder)
+        giveTurn(state, seatId(offerer))
+    })
+}
+
 // The rulebook's Build/Buy position on the provisional map: the MKT (President Ann, $20 in its
 // treasury) runs McAlester–Oklahoma City–Acme, and the MP (President Rhys) runs
 // Texarkana–Paris–McAlester.

@@ -48,23 +48,23 @@
 <style>
     .action-area {
         display: flex;
+        flex: 1;
         flex-direction: column;
-        height: 100%;
         overflow: hidden;
         border: 1.5px solid var(--sp-ink);
         border-radius: 10px;
         background: var(--sp-panel);
     }
 
+    /* One row at every desktop width the sheet was drawn for; a narrow column wraps it rather
+       than cut a control off. */
     .row {
         display: flex;
         flex: 1;
-        flex-wrap: nowrap;
-        gap: 8px;
+        flex-wrap: wrap;
+        gap: 6px 8px;
         align-items: center;
-        min-height: 0;
         padding: 6px 12px;
-        overflow: hidden;
     }
 
     .row :global(.hint) {
@@ -74,16 +74,10 @@
     }
 
     @media (max-width: 639px) {
-        .action-area {
-            height: auto;
-        }
-
         .row {
-            flex-wrap: wrap;
             gap: 6px;
             min-height: 50px;
             padding: 7px 10px;
-            overflow: visible;
         }
     }
 </style>
