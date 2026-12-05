@@ -34,10 +34,10 @@
         font-weight: 500;
     }
 
-    /* Beside the sidebar but under 64rem the column can be 320 px wide, where six railroads and
-       Pass would take four lines: each button stacks its count under the railroad's initials, so
-       they keep within the action box's one height. */
-    @media (40rem <= width < 64rem) {
+    /* Under 64rem the column can be 320 px wide (beside the sidebar) or a phone's, where six
+       railroads and Pass would take four lines: each button stacks its count under the railroad's
+       initials, so they take two and the box keeps its one height. */
+    @media (width < 64rem) {
         .offers :global(.action) {
             flex-direction: column;
             gap: 0;
