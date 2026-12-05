@@ -1,4 +1,4 @@
-import { reportGameProgress } from '@tabletop/common'
+import { GameResult, reportGameProgress } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
 import { BK, cubesInFirstHexes } from '../testing/balkanHexes.js'
 import { freshState, stateWithPlayers } from '../testing/fixtures.js'
@@ -49,6 +49,23 @@ describe('game progress', () => {
         expect(progress.progress(state.dehydrate())).toEqual({
             fraction: 1,
             label: '29 of 29 cubes placed',
+            final: true
+        })
+    })
+
+    it('is complete and final once the game has ended with fewer than two players left', () => {
+        const state = stateWithPlayers(
+            {},
+            {
+                track: cubesInFirstHexes('dana', 5),
+                out: ['rhys', 'ann', 'tovah'],
+                result: GameResult.Win,
+                winningPlayerIds: ['dana']
+            }
+        )
+        expect(progress.progress(state.dehydrate())).toEqual({
+            fraction: 1,
+            label: '5 of 29 cubes placed',
             final: true
         })
     })
