@@ -11,15 +11,43 @@ import { SncfRuntime } from '../definition/runtime.js'
 import type { MachineState } from '../definition/states.js'
 import {
     HydratedSncfGameState,
+    SncfGameStateValidator,
     type BuildingTurn,
     type SncfGameState,
+    type SncfProjectedState,
     type Track,
     type Trade
 } from '../model/gameState.js'
 import type { Shares } from '../model/playerState.js'
+import { trackCount } from '../rules/track.js'
 
 export const engine = new GameEngine(SncfRuntime)
 export const masterSeed = '0123456789abcdef0123456789abcdef'
+
+// A fixture's state as the canonical data the host keeps, every seat's holdings in it.
+export function canonicalOf(state: HydratedSncfGameState): SncfGameState {
+    const data = state.dehydrate()
+    assert(SncfGameStateValidator.Check(data), 'A fixture state holds every seat’s shares')
+    return data
+}
+
+// What a seat sees of the canonical state: its own holdings, and every public count.
+export function seatView(state: HydratedSncfGameState, playerId: string): SncfProjectedState {
+    return SncfRuntime.visibility.state.project(
+        canonicalOf(state),
+        { kind: 'player', playerId },
+        { config: {} }
+    )
+}
+
+// What a spectator sees: no seat's holdings until the end.
+export function spectatorView(state: HydratedSncfGameState): SncfProjectedState {
+    return SncfRuntime.visibility.state.project(
+        canonicalOf(state),
+        { kind: 'spectator' },
+        { config: {} }
+    )
+}
 
 // Seats in specs use invented names; ids are the names in lower case.
 export const FIXTURE_PLAYER_IDS = ['dana', 'rhys', 'ann', 'tovah', 'imre', 'bea'] as const
@@ -51,14 +79,21 @@ export function createGameFor(playerIds: readonly string[], seed = 11, mapId?: M
     )
 }
 
-// The seats in the fixture order, Dana first and holding the Locomotive.
-export function freshState(playerCount = 4, mapId?: MapId): HydratedSncfGameState {
-    const game = createGame(playerCount, 11, mapId)
-    const { initialState } = engine.startGame(game, {
+// A started table, the seats in the fixture order, Dana first and holding the Locomotive. The game
+// carries what the engine needs to project and guard each seat's view.
+export function startedTable(
+    playerCount = 4,
+    mapId?: MapId
+): { game: Game; state: HydratedSncfGameState } {
+    const { startedGame, initialState } = engine.startGame(createGame(playerCount, 11, mapId), {
         masterSeed,
         startingPositions: { playerIds: fixturePlayerIds(playerCount) }
     })
-    return new HydratedSncfGameState(initialState)
+    return { game: startedGame, state: new HydratedSncfGameState(initialState) }
+}
+
+export function freshState(playerCount = 4, mapId?: MapId): HydratedSncfGameState {
+    return startedTable(playerCount, mapId).state
 }
 
 export type StateRecipe = {
@@ -77,8 +112,9 @@ export type StateRecipe = {
     trade?: Trade
 }
 
-// A state with the recipe's position. Each seat's share count is the sum of its shares, and each
-// box not set by the recipe holds the cubes the marker, the track and the shares leave.
+// A state with the recipe's position. Each seat holds the recipe's shares, or none, and its share
+// count is their sum; each box not set by the recipe holds the cubes the marker, the track and the
+// shares leave.
 export function buildState(recipe: StateRecipe = {}): HydratedSncfGameState {
     const { playerCount = 4 } = recipe
     const state = freshState(playerCount, recipe.mapId)
@@ -93,8 +129,11 @@ export function buildState(recipe: StateRecipe = {}): HydratedSncfGameState {
     state.turnManager.startTurn(currentPlayerId, state.actionCount)
     state.activePlayerIds = [currentPlayerId]
 
-    for (const [playerId, shares] of Object.entries(recipe.shares ?? {})) {
-        const player = state.getPlayerState(playerId)
+    for (const playerId of Object.keys(recipe.shares ?? {})) {
+        assertExists(state.findPlayerState(playerId), `No player ${playerId}`)
+    }
+    for (const player of state.players) {
+        const shares = recipe.shares?.[player.playerId] ?? {}
         player.shares = { ...shares }
         player.shareCount = Object.values(shares).reduce((sum, count) => sum + (count ?? 0), 0)
     }
@@ -113,10 +152,8 @@ export function buildState(recipe: StateRecipe = {}): HydratedSncfGameState {
     return new HydratedSncfGameState(state.dehydrate())
 }
 
-function cubesLeftForBox(state: SncfGameState, railroadId: RailroadId): number {
-    const track = Object.values(state.track).filter((railroadIds) =>
-        railroadIds.includes(railroadId)
-    ).length
-    const shares = state.players.reduce((sum, player) => sum + (player.shares[railroadId] ?? 0), 0)
+function cubesLeftForBox(state: HydratedSncfGameState, railroadId: RailroadId): number {
+    const track = trackCount(state.track, railroadId)
+    const shares = state.players.reduce((sum, player) => sum + player.sharesOf(railroadId), 0)
     return CUBES_PER_RAILROAD - MARKERS_PER_RAILROAD - track - shares
 }

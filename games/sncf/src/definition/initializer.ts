@@ -14,9 +14,10 @@ import {
 import {
     CURRENT_SNCF_REVISION,
     HydratedSncfGameState,
-    type SncfGameState
+    type SncfGameState,
+    type SncfProjectedState
 } from '../model/gameState.js'
-import { HydratedSncfPlayerState, type SncfPlayerState } from '../model/playerState.js'
+import type { SncfPlayerState } from '../model/playerState.js'
 import { CUBES_PER_RAILROAD, everyRailroad, MARKERS_PER_RAILROAD } from '../data/railroads.js'
 import { RAILROAD_FREE_SEAT_COLORS, SIXTH_SEAT_COLOR } from './colors.js'
 import { mapFromConfig } from './config.js'
@@ -24,8 +25,8 @@ import { SncfInfo } from './info.js'
 import { MachineState } from './states.js'
 
 export class SncfGameInitializer
-    extends BaseGameInitializer<SncfGameState, HydratedSncfGameState>
-    implements GameInitializer<SncfGameState, HydratedSncfGameState>
+    extends BaseGameInitializer<SncfProjectedState, HydratedSncfGameState>
+    implements GameInitializer<SncfProjectedState, HydratedSncfGameState>
 {
     readonly supportsStartingPositions = true
 
@@ -78,14 +79,11 @@ export class SncfGameInitializer
         shuffle(colors, prng.random)
         colors.push(SIXTH_SEAT_COLOR)
 
-        return game.players.map(
-            (player: Player, index: number) =>
-                new HydratedSncfPlayerState({
-                    playerId: player.id,
-                    color: colors[index],
-                    shares: {},
-                    shareCount: 0
-                })
-        )
+        return game.players.map((player: Player, index: number) => ({
+            playerId: player.id,
+            color: colors[index],
+            shares: {},
+            shareCount: 0
+        }))
     }
 }

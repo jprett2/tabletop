@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { MachineState } from '../definition/states.js'
-import { buildState, freshState, type StateRecipe } from '../testing/fixtures.js'
+import { buildState, canonicalOf, freshState, type StateRecipe } from '../testing/fixtures.js'
 import { cubeAccountingErrors } from '../testing/invariants.js'
 import {
     CURRENT_SNCF_REVISION,
     HydratedSncfGameState,
     SncfGameStateValidator,
-    type SncfGameState
+    type SncfGameState,
+    type SncfProjectedState
 } from './gameState.js'
 
 const MID_BUILD: StateRecipe = {
@@ -29,16 +30,16 @@ const MID_BUILD: StateRecipe = {
     building: { railroadId: 'railroad.green', placed: 1 }
 }
 
-function roundTrip(state: HydratedSncfGameState): SncfGameState {
+function roundTrip(state: HydratedSncfGameState): SncfProjectedState {
     return new HydratedSncfGameState(structuredClone(state.dehydrate())).dehydrate()
 }
 
-function isValid(state: SncfGameState): boolean {
+function isValid(state: SncfProjectedState): boolean {
     return SncfGameStateValidator.Check(state)
 }
 
 function changed(change: (state: SncfGameState) => void): SncfGameState {
-    const state = structuredClone(buildState(MID_BUILD).dehydrate())
+    const state = structuredClone(canonicalOf(buildState(MID_BUILD)))
     change(state)
     return state
 }

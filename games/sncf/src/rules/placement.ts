@@ -1,7 +1,7 @@
 import type { BoardMap } from '../data/boardMap.js'
 import type { HexId } from '../data/hexes.js'
 import { RAILROAD_IDS, type RailroadId } from '../data/railroads.js'
-import type { SncfGameState, Track } from '../model/gameState.js'
+import type { SncfProjectedState, Track } from '../model/gameState.js'
 import { canReachOpenCity } from './reach.js'
 import { hasSupply } from './supply.js'
 import { hasRoomIn, hasTrackIn, trackWith } from './track.js'
@@ -35,7 +35,7 @@ export function isAdjacentToOwnTrack(
 // black line; and the suburb rule.
 export function placementTest(
     board: BoardMap,
-    state: SncfGameState,
+    state: SncfProjectedState,
     railroadId: RailroadId,
     hexId: HexId
 ): PlacementVerdict {
@@ -49,7 +49,7 @@ export function placementTest(
 // Every hex the placement test passes for the railroad, in the map's reading order.
 export function legalPlacements(
     board: BoardMap,
-    state: SncfGameState,
+    state: SncfProjectedState,
     railroadId: RailroadId
 ): HexId[] {
     return [...placementsPassing(board, state, railroadId)]
@@ -58,7 +58,7 @@ export function legalPlacements(
 // Whether the placement test passes anywhere for the railroad, without listing every hex.
 export function hasLegalPlacement(
     board: BoardMap,
-    state: SncfGameState,
+    state: SncfProjectedState,
     railroadId: RailroadId
 ): boolean {
     return placementsPassing(board, state, railroadId).next().done !== true
@@ -66,13 +66,13 @@ export function hasLegalPlacement(
 
 // Build Railroad Track: a railroad may be picked only if it can place a track, a cube in its box
 // and a hex it may enter (rules-interpretations: Picking a railroad). In railroad order.
-export function buildableRailroads(board: BoardMap, state: SncfGameState): RailroadId[] {
+export function buildableRailroads(board: BoardMap, state: SncfProjectedState): RailroadId[] {
     return RAILROAD_IDS.filter((railroadId) => hasLegalPlacement(board, state, railroadId))
 }
 
 function* placementsPassing(
     board: BoardMap,
-    state: SncfGameState,
+    state: SncfProjectedState,
     railroadId: RailroadId
 ): Generator<HexId> {
     if (railroadRefusal(state, railroadId) !== undefined) {
@@ -90,7 +90,7 @@ function* placementsPassing(
 
 // Build Railroad Track: each track is a cube from the railroad's box.
 function railroadRefusal(
-    state: SncfGameState,
+    state: SncfProjectedState,
     railroadId: RailroadId
 ): PlacementRefusal | undefined {
     return hasSupply(state, railroadId) ? undefined : 'empty-box'
@@ -100,7 +100,7 @@ function railroadRefusal(
 // no railroad at all.
 function hexRefusal(
     board: BoardMap,
-    state: SncfGameState,
+    state: SncfProjectedState,
     railroadId: RailroadId,
     hexId: HexId
 ): PlacementRefusal | undefined {
@@ -148,7 +148,7 @@ export function railroadsCutOffBy(
 // the builder may close its own way out. Germany has no Paris Suburbs, so the rule falls away there.
 function suburbRuleRefusal(
     board: BoardMap,
-    state: SncfGameState,
+    state: SncfProjectedState,
     railroadId: RailroadId,
     hexId: HexId
 ): PlacementRefusal | undefined {

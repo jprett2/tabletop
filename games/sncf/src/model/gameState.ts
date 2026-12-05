@@ -3,7 +3,8 @@ import {
     GameState,
     HydratableGameState,
     HydratedTurnManager,
-    PrngState
+    PrngState,
+    Visibility
 } from '@tabletop/common'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
@@ -67,33 +68,43 @@ function tracksOnlyMapHexes(mapId: MapId, track: Readonly<Record<string, unknown
     return Object.keys(track).every((hexId) => hexId.startsWith(prefix))
 }
 
+// The state's fields, before the refinement both representations share.
+const SncfGameStateFields = Type.Object({
+    ...GameState.properties,
+    players: Type.Array(SncfPlayerState),
+    machineState: Type.Enum(MachineState),
+    sncfRevision: Type.Integer({ minimum: 1, maximum: CURRENT_SNCF_REVISION }),
+    mapId: MapId,
+    track: Track,
+    boxes: Boxes,
+    points: Points,
+    building: Type.Optional(BuildingTurn),
+    trade: Type.Optional(Trade)
+})
+
 export type SncfGameState = Type.Static<typeof SncfGameState>
 export const SncfGameState = Type.Refine(
-    Type.Evaluate(
-        Type.Intersect([
-            Type.Omit(GameState, ['players', 'machineState']),
-            Type.Object({
-                players: Type.Array(SncfPlayerState),
-                machineState: Type.Enum(MachineState),
-                sncfRevision: Type.Integer({ minimum: 1, maximum: CURRENT_SNCF_REVISION }),
-                mapId: MapId,
-                track: Track,
-                boxes: Boxes,
-                points: Points,
-                building: Type.Optional(BuildingTurn),
-                trade: Type.Optional(Trade)
-            })
-        ])
-    ),
+    SncfGameStateFields,
     (state) => tracksOnlyMapHexes(state.mapId, state.track),
     'track lies only in hexes of the map'
 )
 
 export const SncfGameStateValidator = Compile(SncfGameState)
 
+// The state as a seat or a spectator sees it: the canonical state less the holdings it may not see.
+// Hydration takes either. The projection is taken of the fields, as the projected type does not
+// pass through a refinement, and refined again.
+export const SncfProjectedState = Type.Refine(
+    Visibility.createProjectionSchema(SncfGameStateFields),
+    (state) => tracksOnlyMapHexes(state.mapId, state.track),
+    'track lies only in hexes of the map'
+)
+export type SncfProjectedState = Type.Static<typeof SncfProjectedState>
+const SncfProjectedStateValidator = Compile(SncfProjectedState)
+
 export class HydratedSncfGameState
-    extends HydratableGameState<typeof SncfGameState, HydratedSncfPlayerState>
-    implements SncfGameState
+    extends HydratableGameState<typeof SncfProjectedState, HydratedSncfPlayerState>
+    implements SncfProjectedState
 {
     declare id: string
     declare gameId: string
@@ -114,8 +125,8 @@ export class HydratedSncfGameState
     declare building?: BuildingTurn
     declare trade?: Trade
 
-    constructor(data: SncfGameState) {
-        super(data, SncfGameStateValidator)
+    constructor(data: SncfProjectedState) {
+        super(data, SncfProjectedStateValidator)
         this.players = data.players.map((player) => new HydratedSncfPlayerState(player))
     }
 }
