@@ -5,7 +5,7 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
 ## Table layout
 
 - **No rules in the UI.** The game is hosted under a permission that bars providing its rules. No rules dialog, ? button, rule tooltip, "how to play" line, formula or explanation of a figure appears anywhere, not even as a `title` or `aria-label`. Only prompts and short labels appear ("Build or buy track", "Choose a ringed link", "Bid $7", "Pass", "Skip", "Done"). Every figure is shown as a figure ("Income $23", "$3", "kept $12"), never with how it was reached.
-- **No art.** Every visual is drawn in code: flat shapes, SVG and CSS, in the platform's type and a system condensed stack. There is no board picture, scan, icon artwork, company mark or cover art beyond a cover drawn as plain SVG shapes.
+- **No art.** Every visual is drawn in code: flat shapes, SVG and CSS, in the platform's type, with the map's names and figures in the title's own face (see Type). There is no board picture, scan, icon artwork, company mark or cover art beyond a cover drawn as plain SVG shapes.
 - **Look.** Flat and quiet on a cool grey table: white panels with an ink edge and rounded corners; a slate prompt band, or the railroad's colour while a railroad is in play; buttons solid white with an ink edge (filled in the railroad's colour when the choice is a railroad); no CSS filter, mask or gradient, and no opacity on a group or anything board-sized.
 - **Regions.** The table uses `DefaultTableLayout`: a sidebar with the history controls and the Players / History / Chat tabs, and a game column. Wherever the sidebar sits beside the game column (40rem and wider) the column holds, top to bottom:
     1. the turn header: "Your turn", "[Name]'s turn", "History" or "Game over" in spaced capitals at its left; Undo, underlined, at its right;
@@ -39,6 +39,11 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
     - zoom and full screen sit over the map, at its top left on a desktop and its lower left on a phone;
     - full screen is a modal layer over the whole page, so the turn header (with Undo) and the action box come into it, over the map, at every width; the ground fills the whole full-screen view, edge to edge, with nothing of the page showing through; the zoom and full screen controls then sit at the map's lower left. Every step's controls work there as in the column.
 
+## Type
+
+- **The map's face.** Roboto Condensed bold (OFL, Latin, 25,956 bytes as WOFF2, with its OFL text beside it in `src/lib/fonts/`), self-hosted through the platform's `CustomFont` under the family "SP Roboto Condensed", sets the map's city names, value figures and ring tags only (`--sp-font-map`, falling back to Arial Narrow). Every other word, on the bands, buttons, cards and panels, keeps the platform's face (`--sp-font-ui`). The certificate's lettering is a system serif.
+- **Names measured in the face.** A name's box, by which the labels are laid out, is its width in the face's own advances at 13 units (`fonts/mapMetrics.ts`), plus its halo; on screen no name is wider than its box (`tests/fonts.spec.ts`).
+
 ## Palette
 
 Every colour the table draws for no player is a `--sp-*` token declared once in `src/app.css`, scoped to the title's root; components name tokens, never a raw colour, and `src/lib/palette.spec.ts` holds this.
@@ -48,6 +53,7 @@ Every colour the table draws for no player is a `--sp-*` token declared once in 
 - **Railroads.** SP purple `#5b3f8f`, T&P black `#262626`, MP navy `#1f2d5a`, MKT green `#1d7f6e`, SLSF red `#c8232b`, GH&H orange `#e8681c`. Band text is white on five and dark (`#1b1b1b`) on the GH&H. The SP and the MP are the closest pair (about 27 apart); the T&P band always names "T&P".
 - **Seats.** Pink `#cc3385`, grey drawn sky `#3fa7e0`, yellow drawn lemon `#f2d634`, brown `#8a5a2b`, white drawn lime `#a6d13a`; initials white on pink and brown, dark on the others. With a viewer's preferred colour switched on, a seat still takes one of these five; the site's colour-blind palette is not used.
 - **Map.** Land `#ece6d6`, water `#c9dde8`, water lines `#a9c2cc`, shore `#7d8f8c`; free links `#9aa3ab`; boxes `#ffffff` edged `#7b858e`; cubes edged `#00000080`; cities `#ffffff` edged `#1f2a36`; value discs `#2b2f36` with white figures; names `#1f2a36`; the dim layer `#2a27224d`; ring tags `#1f2a36` with white figures, a ring's inner hairline `#1f2a36b3`; the link under sale outlined `#1f2a36` over a halo `#1f2a3659`.
+- **Chat.** The chat gets the ink for messages and its composer, the muted grey for times and the hairline grey as its hover tint, each at least 4.5:1 on the panel and the tint.
 - **Non-player marks.** Every declared colour but the text inks (`--sp-ink`, `--sp-muted`, `--sp-on-*`) is at least ΔE 30 (CIE76) from every seat colour, and the seats at least that far from each other, under any viewer's preferred colour. Every band, disc, tag, seat initial and label has at least 4.5:1 contrast on its fill.
 
 ## Visual intents

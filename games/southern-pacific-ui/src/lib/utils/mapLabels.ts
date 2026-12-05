@@ -1,3 +1,4 @@
+import { mapTextWidth } from '$lib/fonts/mapMetrics.js'
 import { SP_MAP } from '@tabletop/southern-pacific'
 import {
     CITY_MARK_RADIUS,
@@ -52,9 +53,9 @@ const SPOT_OFFSETS: Readonly<Record<LabelSpot, SpotOffset>> = {
     [LabelSpot.BelowLeft]: { dx: -10, dy: 21, anchor: 'end' }
 }
 
-// A name in the condensed face at 13 units: a character's width, and the text's reach above and
-// below its baseline, with a little room for its halo.
-const CHARACTER_WIDTH = 6.4
+// A name in the map's face at 13 units: its width from the face's own advances, and the text's
+// reach above and below its baseline, with a little room for its halo.
+export const NAME_SIZE = 13
 const ASCENT = 10.5
 const DESCENT = 3.5
 const HALO = 1.5
@@ -74,7 +75,7 @@ export function placeLabel(label: CityLabel): PlacedLabel {
 
 export function labelBox(label: CityLabel): Rect {
     const placed = placeLabel(label)
-    const width = placed.name.length * CHARACTER_WIDTH + 2 * HALO
+    const width = mapTextWidth(placed.name, NAME_SIZE) + 2 * HALO
     const left =
         placed.anchor === 'start'
             ? placed.x - HALO

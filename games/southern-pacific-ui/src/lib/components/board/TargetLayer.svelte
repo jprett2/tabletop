@@ -197,14 +197,14 @@
 <style>
     .tag {
         fill: var(--sp-on-tag);
-        font-family: var(--sp-font-condensed);
+        font-family: var(--sp-font-map);
         font-size: 12px;
         font-weight: 800;
     }
 
     .name {
         fill: var(--sp-on-map);
-        font-family: var(--sp-font-condensed);
+        font-family: var(--sp-font-map);
         font-size: 13px;
         font-weight: 700;
         paint-order: stroke;

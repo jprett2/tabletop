@@ -5,6 +5,7 @@ import { SpUiRuntime } from '$lib/definitions/runtime.js'
 import { SpSeatPalette } from '$lib/definitions/seatPalette.js'
 import { closePairs, contrastRatio, type NamedColour } from '$lib/testing/colourMetrics.js'
 import { declaredTokens } from '$lib/testing/paletteSource.js'
+import gameTable from '$lib/components/GameTable.svelte?raw'
 import { disposeSessions, openSessionOn, startTable } from '$lib/testing/sessionHarness.js'
 import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
 
@@ -136,7 +137,7 @@ describe('palette', () => {
     it('declares every token as a colour but the two font stacks', () => {
         expect(
             [...tokens].filter(([, value]) => !value.startsWith('#')).map(([name]) => name)
-        ).toEqual(['sp-font-ui', 'sp-font-condensed'])
+        ).toEqual(['sp-font-ui', 'sp-font-map'])
     })
 
     it('draws the six railroads in their colours, in Railroad Order', () => {
@@ -237,6 +238,56 @@ describe('palette', () => {
             colorBlindPalette: true
         })
         expect(drawn()).toEqual(before)
+    })
+
+    it('reads each band’s text at the contrast the approved palette gives, every one AA', () => {
+        const bands = [
+            ...RAILROAD_ORDER.map((railroadId) => ({
+                name: railroadDefinition(railroadId).shortName,
+                ratio: contrastRatio(
+                    tokenValue(RAILROAD_STYLE[railroadId].text),
+                    tokenValue(RAILROAD_STYLE[railroadId].fill)
+                )
+            })),
+            {
+                name: 'prompt band',
+                ratio: contrastRatio(token('sp-on-prompt'), token('sp-prompt'))
+            }
+        ]
+        expect(bands.map(({ name, ratio }) => `${name} ${ratio.toFixed(1)}`)).toEqual([
+            'SP 8.2',
+            'T&P 15.1',
+            'MP 13.3',
+            'MKT 4.9',
+            'SLSF 5.6',
+            'GH&H 5.3',
+            'prompt band 10.7'
+        ])
+        // The MP's band text is white, not gold: gold marks only what may be chosen.
+        expect(RAILROAD_STYLE.MP.text).toBe('var(--sp-on-rr-light)')
+        expect(RAILROAD_STYLE.GHH.text).toBe('var(--sp-on-rr-dark)')
+    })
+
+    it('passes the chat its ink, a muted time and a light hover tint, each readable (AA)', () => {
+        const chat = /<GameChat([^>]*)\/>/.exec(gameTable)?.[1] ?? ''
+        const prop = (name: string) => {
+            const value = new RegExp(`${name}="[^"]*var\\(--(sp-[a-z-]+)\\)`).exec(chat)?.[1]
+            if (!value) throw new Error(`GameChat gets no ${name} token`)
+            return token(value)
+        }
+        const panel = prop('bgColor')
+        const hover = prop('messageHoverColor')
+        const pairs: [string, string, string][] = [
+            ['message on the panel', prop('messageTextColor'), panel],
+            ['message on the hover tint', prop('messageTextColor'), hover],
+            ['composer on its field', prop('composerTextColor'), prop('inputBgColor')],
+            ['time on the panel', prop('timeColor'), panel],
+            ['time on the hover tint', prop('timeColor'), hover]
+        ]
+        const low = pairs
+            .map(([name, text, fill]) => ({ name, ratio: contrastRatio(text, fill) }))
+            .filter((pair) => pair.ratio < MinTextContrast)
+        expect(low).toEqual([])
     })
 
     it('gives every band, disc, tag, seat initial and label text at least AA contrast on its fill', () => {

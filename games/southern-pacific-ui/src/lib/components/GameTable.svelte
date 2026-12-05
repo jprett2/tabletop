@@ -2,6 +2,7 @@
     import { untrack } from 'svelte'
     import type { Attachment } from 'svelte/attachments'
     import {
+        CustomFont,
         DefaultTableLayout,
         DefaultTabs,
         GameChat,
@@ -13,6 +14,7 @@
     import { assert } from '@tabletop/common'
     import type { HydratedSpGameState, SpGameState } from '@tabletop/southern-pacific'
     import { ACTION_ROW_KEY, BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
+    import { FontFaces } from '$lib/fonts/fonts.js'
     import { SpGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BOARD, type Rect } from '$lib/utils/boardLayout.js'
@@ -173,6 +175,17 @@
         <ActionArea />
     </div>
 {/snippet}
+
+<!-- The map's own face, self-hosted (fonts/fonts.ts). -->
+{#each FontFaces as face (face.url)}
+    <CustomFont
+        fontFamily={face.family}
+        url={face.url}
+        format="woff2"
+        fontWeight={face.weight}
+        fontStyle={face.style}
+    />
+{/each}
 
 <div class="sp-table" data-testid="sp-table">
     <MotionLayer />
