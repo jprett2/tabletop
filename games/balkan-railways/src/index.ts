@@ -9,6 +9,7 @@ export * from './model/gameState.js'
 export * from './model/playerState.js'
 
 export * from './data/actionSpaces.js'
+export * from './data/balkanMap.js'
 export * from './data/boardMap.js'
 export * from './data/cards.js'
 export * from './data/hexKinds.js'
