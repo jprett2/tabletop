@@ -11,10 +11,10 @@ import {
     type StartingPositionAssignment,
     type UninitializedGameState
 } from '@tabletop/common'
-import { boardMap } from '../data/boardMaps.js'
 import { MAP_RULES } from '../data/maps.js'
 import { isPlayerCount, STARTING_CASH } from '../data/playerCounts.js'
 import { drawExtraStarter, initialRailroads, initialShares } from '../rules/setup.js'
+import { playedBoard } from '../model/boards.js'
 import {
     CURRENT_GULF_MOBILE_OHIO_REVISION,
     HydratedGulfMobileOhioGameState,
@@ -62,7 +62,7 @@ export class GulfMobileOhioGameInitializer
 
         // The map chosen at creation (rules-interpretations: Maps).
         const mapId = mapFromConfig(game.config)
-        const board = boardMap(mapId)
+        const board = playedBoard(mapId)
         const rules = MAP_RULES[mapId]
         const extraStarterId = drawExtraStarter(board, rules, this.protectedRandom(state))
         const gulfMobileOhioGameState: GulfMobileOhioGameState = Object.assign(state, {

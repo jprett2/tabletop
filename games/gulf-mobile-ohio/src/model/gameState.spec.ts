@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { boardMap } from '../data/boardMaps.js'
+import { initialRailroads, initialShares } from '../rules/setup.js'
 import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
 import { fixtureBoardFor, freshState } from '../testing/fixtures.js'
+import { LARGE_FIXTURE_BOARD, largeFixtureBoardFor } from '../testing/largeFixtureMap.js'
 import { playMapsOn } from './boards.js'
 import {
     GulfMobileOhioGameStateValidator,
@@ -88,6 +90,20 @@ describe('the game state', () => {
             draft.shares['france-paris'] = { charterFlipped: false }
         })
         expect(GulfMobileOhioGameStateValidator.Check(state)).toBe(false)
+    })
+
+    it('checks the railroads and shares against the board its map is played on', () => {
+        const onFixture = freshState(4, 'south').dehydrate()
+        playMapsOn(largeFixtureBoardFor)
+        try {
+            expect(GulfMobileOhioGameStateValidator.Check(onFixture)).toBe(false)
+            const onLargeFixture = structuredClone(onFixture)
+            onLargeFixture.railroads = initialRailroads(LARGE_FIXTURE_BOARD)
+            onLargeFixture.shares = initialShares(LARGE_FIXTURE_BOARD)
+            expect(GulfMobileOhioGameStateValidator.Check(onLargeFixture)).toBe(true)
+        } finally {
+            playMapsOn(fixtureBoardFor)
+        }
     })
 
     it('refuses a railroad twice in one hex', () => {

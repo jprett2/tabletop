@@ -6,7 +6,9 @@ import {
     CURRENT_GULF_MOBILE_OHIO_REVISION,
     GulfMobileOhioGameStateValidator
 } from '../model/gameState.js'
-import { freshState, seatIds } from '../testing/fixtures.js'
+import { playMapsOn } from '../model/boards.js'
+import { fixtureBoardFor, freshState, seatIds } from '../testing/fixtures.js'
+import { LARGE_FIXTURE_BOARD, largeFixtureBoardFor } from '../testing/largeFixtureMap.js'
 import { GulfMobileOhioColors } from './colors.js'
 import { GulfMobileOhioRuntime } from './runtime.js'
 import { MachineState } from './states.js'
@@ -21,6 +23,24 @@ describe('initialization', () => {
         const state = freshState(4, mapId)
         expect(state.mapId).toBe(mapId)
         expect(GulfMobileOhioGameStateValidator.Check(state.dehydrate())).toBe(true)
+    })
+
+    it('sets up the railroads and shares of the board the map is played on', () => {
+        playMapsOn(largeFixtureBoardFor)
+        try {
+            const state = freshState(4, 'south')
+            const railroadIds = LARGE_FIXTURE_BOARD.railroads.map((railroad) => railroad.id)
+            expect(Object.keys(state.railroads)).toEqual(railroadIds)
+            expect(Object.keys(state.shares)).toEqual(railroadIds)
+            expect(railroadIds.filter((id) => state.railroads[id]?.status === 'available')).toEqual(
+                LARGE_FIXTURE_BOARD.railroads
+                    .filter((railroad) => railroad.starting)
+                    .map((railroad) => railroad.id)
+            )
+            expect(GulfMobileOhioGameStateValidator.Check(state.dehydrate())).toBe(true)
+        } finally {
+            playMapsOn(fixtureBoardFor)
+        }
     })
 
     it('plays the Southern US when the game names no map (rules-interpretations: Maps)', () => {

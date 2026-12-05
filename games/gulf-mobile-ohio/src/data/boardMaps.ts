@@ -4,7 +4,7 @@ import { GERMANY_MAP } from './germanyMap.js'
 import type { MapId } from './maps.js'
 import { SOUTH_MAP } from './southMap.js'
 
-// Every map the code knows; each game reads its board through `boardMap(state.mapId)`.
+// Every map the code knows; each game reads its board through `playedBoard(state.mapId)`.
 export const BOARD_MAPS: Readonly<Record<MapId, BoardMap>> = {
     south: new BoardMap(SOUTH_MAP),
     france: new BoardMap(FRANCE_MAP),

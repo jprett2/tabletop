@@ -11,7 +11,6 @@ import {
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import type { BoardMap } from '../data/boardMap.js'
-import { boardMap } from '../data/boardMaps.js'
 import { RailroadColour } from '../data/colours.js'
 import { HexId } from '../data/hexes.js'
 import { CityId, RailroadId } from '../data/ids.js'
@@ -99,7 +98,7 @@ function keyedBy(record: object, ids: readonly string[]): boolean {
 }
 
 function railroadsOfTheMap(mapId: MapId, railroads: RailroadStates, shares: ShareStates): boolean {
-    const mapRailroadIds = boardMap(mapId).railroads.map((railroad) => railroad.id)
+    const mapRailroadIds = playedBoard(mapId).railroads.map((railroad) => railroad.id)
     return keyedBy(railroads, mapRailroadIds) && keyedBy(shares, mapRailroadIds)
 }
 
