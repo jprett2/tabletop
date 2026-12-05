@@ -87,4 +87,18 @@ describe('the players’ cards', () => {
         }
         expect(cards.some((card) => card.commonIds.length > 0)).toBe(true)
     })
+
+    it('marks no player to act once the game is over', () => {
+        const state = hydrated(startTable(5))
+        expect(
+            playerCards(state, 'rhys')
+                .filter((card) => card.acting)
+                .map((card) => card.playerId)
+        ).toEqual(['rhys'])
+        const ended = hydrated(
+            tableWhere((table) => table.state.machineState === MachineState.Ended)
+        )
+        const cards = playerCards(ended, ended.players[0].playerId)
+        expect(cards.map((card) => card.acting)).toEqual(cards.map(() => false))
+    })
 })
