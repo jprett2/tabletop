@@ -63,6 +63,12 @@ describe('the rule tables', () => {
         expect(RULE_TABLES.startingActionSpace).toBe(ActionSpace.Expand)
     })
 
+    it('makes a Start reach two urban hexes, an Expand one, and a Merge join two railways', () => {
+        expect(RULE_TABLES.startUrbanHexes).toBe(2)
+        expect(RULE_TABLES.expandUrbanHexes).toBe(1)
+        expect(RULE_TABLES.mergeRailways).toBe(2)
+    })
+
     it('pays $1 for a merge and $5 a railway for the Orient Express, forgiving one loan', () => {
         expect(RULE_TABLES.mergeBonus).toBe(1)
         expect(RULE_TABLES.orientExpress).toEqual({ incomePerRailway: 5, loansForgiven: 1 })

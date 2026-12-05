@@ -37,6 +37,10 @@ export const RULE_TABLES = {
     startingActionSpace: ActionSpace.Expand,
     // Income passing each threshold takes another supply cube as an income marker.
     incomeMarkerThresholds: [20, 40, 60],
+    // The fewest urban hexes a Start and an Expand reach, and the fewest railways a Merge joins.
+    startUrbanHexes: 2,
+    expandUrbanHexes: 1,
+    mergeRailways: 2,
     mergeBonus: 1,
     orientExpress: { incomePerRailway: 5, loansForgiven: 1 },
     // Unpaid loans each lower the cash total the cash award compares.

@@ -26,3 +26,18 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Railways.** A railway is a player's cubes joined through their own cubes in adjacent hexes, worked out from the cubes on the board and never stored. Another player's cube between two of them neither joins nor parts them; two colours may share a hex. (`src/rules/railways.spec.ts`)
 - **One cube per player per hex.** A player never holds two cubes in one hex, so they gain a hex's income at most once. (`src/model/gameState.spec.ts`, `src/rules/railways.spec.ts`)
 - **First and second.** Within a hex, the railway whose cube arrived first is first; every later one is second. (`src/rules/railways.spec.ts`)
+
+## Building
+
+- **Start.** The new cubes form one connected group that reaches at least two urban hexes, and none of them sits next to one of the player's cubes. (`src/rules/build.spec.ts`)
+- **Starting in an Istanbul Approach.** A cube enters an Approach only by a Start that places that single cube. It costs nothing, needs no second urban hex, and may sit next to the player's own railway, which it then joins. No other build places a cube in an Approach, and a Start that begins elsewhere may not end in one. It still takes a supply cube. (`src/rules/build.spec.ts`, `src/rules/price.spec.ts`)
+- **Expand.** The new cubes join one of the player's railways, reach at least one urban hex, and touch none of their other railways; touching another would be a Merge. (`src/rules/build.spec.ts`)
+- **Merge.** The new cubes join two or more of the player's railways into one. No urban hex is needed. (`src/rules/build.spec.ts`)
+- **Cubes join up.** Every cube placed in one build is connected, through the player's cubes, to the railway it starts, extends or merges. (`src/rules/build.spec.ts`)
+- **Build limit.** A build places at most as many cubes as the build limit shows, and no more than the player's supply holds. (`src/rules/build.spec.ts`)
+- **Insolvency.** A player at 16 loans builds no track. (`src/rules/build.spec.ts`)
+
+## Money
+
+- **Loans are taken as needed.** When a payment is more than the player's cash, they take the fewest $5 loans that cover it, and no more. (`src/rules/price.spec.ts`, `src/rules/build.spec.ts`)
+- **The loan ceiling.** No player takes a 17th loan, so a build that would need one is refused. (`src/rules/build.spec.ts`)

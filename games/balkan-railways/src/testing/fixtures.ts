@@ -37,7 +37,7 @@ export function createGameFor(playerIds: readonly string[]): Game {
         {
             id: 'balkan-railways-test',
             typeId: Definition.info.id,
-            ownerId: 'owner',
+            ownerId: 'dana',
             seed: 11,
             config: {},
             players: playerIds.map((playerId) => ({
