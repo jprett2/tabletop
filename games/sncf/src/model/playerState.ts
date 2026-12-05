@@ -59,3 +59,12 @@ export function knownShares(player: SncfProjectedPlayerState): Shares {
     assertExists(player.shares, `The shares of ${player.playerId} are hidden in this view`)
     return player.shares
 }
+
+// The holding a seat has of the given cubes, one share each.
+export function holdingOf(railroadIds: readonly RailroadId[]): Shares {
+    const shares: Shares = {}
+    for (const railroadId of railroadIds) {
+        shares[railroadId] = (shares[railroadId] ?? 0) + 1
+    }
+    return shares
+}

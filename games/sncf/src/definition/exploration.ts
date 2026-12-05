@@ -1,7 +1,7 @@
 import { assert, shuffle, type ExplorationPopulation, type GameExploration } from '@tabletop/common'
 import { RAILROAD_IDS, type RailroadId } from '../data/railroads.js'
 import { SncfGameStateValidator, type SncfProjectedState } from '../model/gameState.js'
-import type { Shares, SncfProjectedPlayerState } from '../model/playerState.js'
+import { holdingOf, type SncfProjectedPlayerState } from '../model/playerState.js'
 import { sharesHeld } from '../rules/supply.js'
 
 export class SncfGameExploration implements GameExploration<SncfProjectedState> {
@@ -24,7 +24,7 @@ export class SncfGameExploration implements GameExploration<SncfProjectedState> 
         for (const player of hidden) {
             const dealt = unseen.splice(0, player.shareCount)
             assert(dealt.length === player.shareCount, 'Too few unseen shares for the hidden seats')
-            player.shares = this.holdingOf(dealt)
+            player.shares = holdingOf(dealt)
         }
         assert(unseen.length === 0, 'More unseen shares than the hidden seats hold')
         assert(
@@ -48,13 +48,5 @@ export class SncfGameExploration implements GameExploration<SncfProjectedState> 
 
     private visibleSharesOf(player: SncfProjectedPlayerState, railroadId: RailroadId): number {
         return player.shares?.[railroadId] ?? 0
-    }
-
-    private holdingOf(railroadIds: readonly RailroadId[]): Shares {
-        const shares: Shares = {}
-        for (const railroadId of railroadIds) {
-            shares[railroadId] = (shares[railroadId] ?? 0) + 1
-        }
-        return shares
     }
 }

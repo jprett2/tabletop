@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MachineState } from '../definition/states.js'
 import { buildState, canonicalOf, freshState, type StateRecipe } from '../testing/fixtures.js'
 import { cubeAccountingErrors } from '../testing/invariants.js'
@@ -9,6 +9,8 @@ import {
     type SncfGameState,
     type SncfProjectedState
 } from './gameState.js'
+
+vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
 
 const MID_BUILD: StateRecipe = {
     playerCount: 4,
@@ -52,18 +54,13 @@ describe('SncfGameState', () => {
         }
     })
 
-    it('opens with every box holding all but the marker, no track, no points and no shares', () => {
+    it('opens on France with the six suburbs started, the opening draw dealt and no points', () => {
         const state = freshState(4)
         expect(state.mapId).toBe('map.fr')
-        expect(state.track).toEqual({})
-        expect(Object.values(state.boxes)).toEqual([32, 32, 32, 32, 32, 32])
+        expect(Object.keys(state.track)).toHaveLength(6)
+        expect(Object.values(state.boxes).reduce((sum, box) => sum + box, 0)).toBe(6 * 31 - 4 * 8)
         expect(Object.values(state.points)).toEqual([0, 0, 0, 0, 0, 0])
-        expect(state.players.map((player) => [player.shares, player.shareCount])).toEqual([
-            [{}, 0],
-            [{}, 0],
-            [{}, 0],
-            [{}, 0]
-        ])
+        expect(state.players.map((player) => player.shareCount)).toEqual([8, 8, 8, 8])
         expect(state.building).toBeUndefined()
         expect(state.trade).toBeUndefined()
         expect(state.sncfRevision).toBe(CURRENT_SNCF_REVISION)

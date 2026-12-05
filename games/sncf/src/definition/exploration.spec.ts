@@ -1,5 +1,5 @@
 import { getPrng, type Visibility } from '@tabletop/common'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { SncfGameStateValidator, type SncfProjectedState, type Track } from '../model/gameState.js'
 import type { Shares } from '../model/playerState.js'
 import { cubeAccountingErrors } from '../testing/invariants.js'
@@ -12,6 +12,8 @@ import {
 } from '../testing/fixtures.js'
 import { SncfRuntime } from './runtime.js'
 import { MachineState } from './states.js'
+
+vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
 
 const { game } = startedTable(4)
 const TRACK: Track = { 'hex.fr.2-2': ['railroad.red'], 'hex.fr.2-0': ['railroad.red'] }

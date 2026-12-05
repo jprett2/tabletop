@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Track } from '../model/gameState.js'
 import { buildState } from '../testing/fixtures.js'
 import { boxOf, emptyBoxCount, hasSupply } from './supply.js'
@@ -11,6 +11,8 @@ import {
     trackHexesOf,
     trackWith
 } from './track.js'
+
+vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
 
 const TRACK: Track = {
     'hex.fr.2-2': ['railroad.red', 'railroad.blue'],

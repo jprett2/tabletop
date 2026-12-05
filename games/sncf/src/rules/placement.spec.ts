@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { BoardMap } from '../data/boardMap.js'
 import type { HexId } from '../data/hexes.js'
 import type { RailroadId } from '../data/railroads.js'
@@ -24,6 +24,8 @@ import {
     placementTest,
     railroadsCutOffBy
 } from './placement.js'
+
+vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
 
 const board = new BoardMap(FIXTURE_MAP)
 const germany = new BoardMap(GERMANY_FIXTURE_MAP)

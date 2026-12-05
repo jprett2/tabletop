@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { SncfScoring } from '../definition/scoring.js'
 import { buildState } from '../testing/fixtures.js'
 import {
@@ -7,6 +7,8 @@ import {
     scoreOf,
     seatsFromLocomotive
 } from './scoring.js'
+
+vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
 
 // End of the Game: the rulebook's example, six railroads at 25, 19, 17, 10, 10 and 9 points.
 const EXAMPLE_POINTS = {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { HydratedSncfGameState, SncfGameStateValidator } from '../model/gameState.js'
 import type { Shares } from '../model/playerState.js'
 import {
@@ -9,6 +9,8 @@ import {
     type StateRecipe
 } from '../testing/fixtures.js'
 import { MachineState } from './states.js'
+
+vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
 
 const HOLDINGS: Record<string, Shares> = {
     dana: { 'railroad.red': 3, 'railroad.blue': 1 },

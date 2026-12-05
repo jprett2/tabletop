@@ -1,5 +1,5 @@
 import { Visibility } from '@tabletop/common'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { BoardMap } from '../data/boardMap.js'
 import { RAILROAD_IDS } from '../data/railroads.js'
 import { HydratedSncfGameState } from '../model/gameState.js'
@@ -9,6 +9,8 @@ import { emptyBoxCount, sharesHeld } from '../rules/supply.js'
 import { FIXTURE_MAP } from '../testing/fixtureMap.js'
 import { buildState, engine, seatView, startedTable } from '../testing/fixtures.js'
 import { SncfRuntime } from './runtime.js'
+
+vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
 
 const board = new BoardMap(FIXTURE_MAP)
 const { game } = startedTable(4)
