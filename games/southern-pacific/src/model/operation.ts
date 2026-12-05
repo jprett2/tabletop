@@ -8,3 +8,9 @@ export const Operation = Type.Object({
     built: Type.Number(),
     bought: Type.Number()
 })
+
+// The operating steps a President may skip; Build/Buy ends with FinishTrack instead.
+export enum OperationStep {
+    OfferStock = 'OfferStock',
+    PayDividends = 'PayDividends'
+}

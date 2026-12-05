@@ -12,6 +12,12 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **The opener must open.** In an initial auction and in Offer Stock the opener bids first and may not pass; the opening bid may be $0, so the share always sells. `src/model/shares.spec.ts`, `src/definition/openAuctions.spec.ts`.
 - **Presidency.** Whenever a player gains a share, they become President if they now hold strictly more shares of that railroad than its President, swapping one ordinary share for the President's share. The President's share counts as one share, and a tie keeps the President. `src/model/shares.spec.ts`, `src/definition/openAuctions.spec.ts`.
 
+## The operation
+
+- **Steps in order, each at most once.** A railroad's President may Offer Stock, then Build/Buy, then Pay Dividends, each at most once and in that order; any of them may be skipped. `src/definition/offerStock.spec.ts`.
+- **Offer Stock offers one share.** One unsold share of the operating railroad goes to auction, opened by its President; a railroad with no unsold share has nothing to offer. `src/definition/offerStock.spec.ts`.
+- **A new President carries on.** If Offer Stock moves the Presidency, the new President takes the rest of that railroad's operation. `src/definition/offerStock.spec.ts`.
+
 ## Dividends
 
 - **Only players' shares are paid.** Unsold shares earn nothing; their part stays in the treasury. `src/model/shares.spec.ts`.

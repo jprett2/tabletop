@@ -3,25 +3,12 @@ import { ActionSource } from '@tabletop/common'
 import { RailroadId } from '../maps/types.js'
 import { AuctionKind } from '../model/auction.js'
 import { RAILROAD_ORDER } from '../model/railroads.js'
-import { playInitialAuctions, type InitialSale } from '../testing/initialAuctions.js'
+import { OPENING, playInitialAuctions } from '../testing/initialAuctions.js'
 import { Table } from '../testing/table.js'
 import { ActionType } from './actions.js'
 import { MachineState } from './states.js'
 
-const SP_EXAMPLE: InitialSale = {
-    railroadId: RailroadId.SP,
-    winnerId: 'tovah',
-    price: 16,
-    linkId: 'beaumont~houston'
-}
-
-const LATER_SALES: readonly InitialSale[] = [
-    { railroadId: RailroadId.TP, winnerId: 'dana', price: 10, linkId: 'marshall~tyler' },
-    { railroadId: RailroadId.MP, winnerId: 'rhys', price: 8, linkId: 'paris~texarkana' },
-    { railroadId: RailroadId.MKT, winnerId: 'ann', price: 20, linkId: 'mcalester~oklahoma-city' },
-    { railroadId: RailroadId.SLSF, winnerId: 'tovah', price: 3, linkId: 'fort-smith~tulsa' },
-    { railroadId: RailroadId.GHH, winnerId: 'rhys', price: 2, linkId: 'galveston~houston' }
-]
+const [SP_EXAMPLE, ...LATER_SALES] = OPENING
 
 function unchanged(railroadId: RailroadId, income = 3) {
     return { railroadId, before: income, after: income }

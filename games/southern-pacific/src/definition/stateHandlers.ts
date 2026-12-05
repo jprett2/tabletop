@@ -4,8 +4,10 @@ import {
     type MachineStateHandler
 } from '@tabletop/common'
 import type { HydratedSpGameState } from '../model/gameState.js'
+import { BuildingTrackStateHandler } from '../stateHandlers/buildingTrack.js'
 import { FreeBuildStateHandler } from '../stateHandlers/freeBuild.js'
 import { InitialAuctionStateHandler } from '../stateHandlers/initialAuction.js'
+import { OfferingStockStateHandler } from '../stateHandlers/offeringStock.js'
 import { MachineState } from './states.js'
 
 export const SpStateHandlers: Record<
@@ -14,8 +16,8 @@ export const SpStateHandlers: Record<
 > = {
     [MachineState.InitialAuction]: new InitialAuctionStateHandler(),
     [MachineState.FreeBuild]: new FreeBuildStateHandler(),
-    [MachineState.OfferingStock]: new TerminalStateHandler(),
-    [MachineState.BuildingTrack]: new TerminalStateHandler(),
+    [MachineState.OfferingStock]: new OfferingStockStateHandler(),
+    [MachineState.BuildingTrack]: new BuildingTrackStateHandler(),
     [MachineState.SaleNegotiation]: new TerminalStateHandler(),
     [MachineState.PayingDividends]: new TerminalStateHandler(),
     [MachineState.BullMarketCard]: new TerminalStateHandler(),

@@ -1,8 +1,8 @@
 import { assertExists } from '@tabletop/common'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
-import type { RailroadId } from '../maps/types.js'
-import type { Table } from './table.js'
+import { RailroadId } from '../maps/types.js'
+import { Table } from './table.js'
 
 // Who wins each initial auction, at what price, and which home link they build for free (left
 // out when only one is free, as it is then built without asking).
@@ -11,6 +11,24 @@ export type InitialSale = {
     winnerId: string
     price: number
     linkId?: string
+}
+
+// A four-player opening, seats Dana, Rhys, Ann and Tovah: the SP goes as in the initial auction
+// example. Afterwards Dana, Rhys, Ann and Tovah hold $15, $15, $5 and $6.
+export const OPENING: readonly InitialSale[] = [
+    { railroadId: RailroadId.SP, winnerId: 'tovah', price: 16, linkId: 'beaumont~houston' },
+    { railroadId: RailroadId.TP, winnerId: 'dana', price: 10, linkId: 'marshall~tyler' },
+    { railroadId: RailroadId.MP, winnerId: 'rhys', price: 8, linkId: 'paris~texarkana' },
+    { railroadId: RailroadId.MKT, winnerId: 'ann', price: 20, linkId: 'mcalester~oklahoma-city' },
+    { railroadId: RailroadId.SLSF, winnerId: 'tovah', price: 3, linkId: 'fort-smith~tulsa' },
+    { railroadId: RailroadId.GHH, winnerId: 'rhys', price: 2, linkId: 'galveston~houston' }
+]
+
+// A four-player table at the start of the first round, after the opening above.
+export function firstRound(): Table {
+    const table = new Table(4)
+    playInitialAuctions(table, OPENING)
+    return table
 }
 
 // Plays the initial auctions: the winner bids the price (the opener opens at $0 when someone

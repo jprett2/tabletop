@@ -117,6 +117,18 @@ export class HydratedSpGameState
         return presidentId
     }
 
+    operatingRailroadId(): RailroadId {
+        const operation = this.operation
+        assertExists(operation, 'No railroad is operating')
+        return operation.railroadId
+    }
+
+    // The operating railroad's current President runs its operation, so a President who takes
+    // over during Offer Stock carries it on.
+    operatingPresidentId(): string {
+        return this.presidentId(this.operatingRailroadId())
+    }
+
     // The initial auctions go in Railroad Order, and each one's winner becomes President.
     latestInitialAuctionRailroadId(): RailroadId {
         const railroad = this.railroads.findLast((candidate) => candidate.presidentId !== undefined)
