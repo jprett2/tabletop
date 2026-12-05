@@ -115,8 +115,15 @@ describe('Pay Dividends (rules interpretations: only players’ shares are paid,
             state.machineState = MachineState.PayingDividends
             state.activePlayerIds = ['rhys']
         })
-        table.play('rhys', { type: ActionType.SkipStep, railroadId: RailroadId.GHH })
+        const processed = table.play('rhys', {
+            type: ActionType.SkipStep,
+            railroadId: RailroadId.GHH
+        })
+        expect(processed.map((action) => action.type)).toEqual([
+            ActionType.SkipStep,
+            ActionType.AwardBullMarketCard
+        ])
         expect(table.state.operation).toBeUndefined()
-        expect(table.state.machineState).toBe(MachineState.BullMarketCard)
+        expect(table.state.machineState).toBe(MachineState.BullMarketOffer)
     })
 })

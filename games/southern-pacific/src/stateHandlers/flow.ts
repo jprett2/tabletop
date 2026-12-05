@@ -1,6 +1,7 @@
 import { MachineState } from '../definition/states.js'
 import type { RailroadId } from '../maps/types.js'
 import { AuctionKind } from '../model/auction.js'
+import { bullMarketOffererId } from '../model/bullMarketRules.js'
 import type { HydratedSpGameState } from '../model/gameState.js'
 import { RAILROAD_ORDER } from '../model/railroads.js'
 import { openShareAuction } from '../model/shareAuctionRules.js'
@@ -31,6 +32,15 @@ export function openNextInitialAuction(state: HydratedSpGameState): MachineState
 export function startOperation(state: HydratedSpGameState, railroadId: RailroadId): MachineState {
     state.operation = { railroadId, built: 0, bought: 0 }
     return MachineState.OfferingStock
+}
+
+// The next Bull Market offer, or the end of the round once every player has offered or passed.
+export function afterBullMarketTurn(state: HydratedSpGameState): MachineState {
+    if (bullMarketOffererId(state) !== undefined) {
+        return MachineState.BullMarketOffer
+    }
+    state.bullMarket = undefined
+    return MachineState.EndOfRound
 }
 
 // Each railroad operates once a round, in Railroad Order; the Bull Market follows the last.

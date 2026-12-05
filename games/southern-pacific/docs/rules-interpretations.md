@@ -24,6 +24,13 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Only players' shares are paid.** Unsold shares earn nothing; their part stays in the treasury. `src/model/shares.spec.ts`, `src/definition/payDividends.spec.ts`.
 - **The dividend amount.** The President chooses a whole dollar amount per share, from $0 up to the treasury, with this round's income added, divided by the shares players hold, rounded down. `src/model/shares.spec.ts`, `src/definition/payDividends.spec.ts`.
 
+## Bull Market
+
+- **The Bull Market card.** After the GH&H operates, the poorest player takes the card. In the first Bull Market a tie goes to the tied player presiding over the earliest railroad in Railroad Order or, when none of them presides over a railroad, to the tied player nearest clockwise from the start player, the start player first. In a later Bull Market a tie goes to the tied player nearest clockwise from the holder's left; the holder keeps the card only when no other player is as poor. `src/definition/bullMarket.spec.ts`.
+- **Bull Market offers.** Starting with the card holder and going clockwise, each player once offers one unsold share of any railroad, not only one they preside over, or passes. Once no railroad has an unsold share, nothing more is offered. `src/definition/bullMarket.spec.ts`.
+- **Bull Market auctions.** An offered share goes once around, from the offerer's left with the offerer last: each player bids once or passes, each bid above the last, $0 allowed, and the highest bid wins. A player who cannot afford the next bid is passed out. The presidency check follows the sale. `src/definition/bullMarket.spec.ts`.
+- **A Bull Market share nobody bids on.** The offerer may pass too; when nobody bids, the share stays unsold. `src/definition/bullMarket.spec.ts`.
+
 ## The end
 
 - **End conditions are checked only after the Bull Market.** The game ends then if some railroad has placed all fifteen of its track cubes, or if players hold all thirty shares. A railroad that sold a link back before the check, and so has a cube left, no longer meets the first condition. `src/model/shares.spec.ts`.

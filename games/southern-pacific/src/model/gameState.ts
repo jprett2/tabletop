@@ -127,6 +127,12 @@ export class HydratedSpGameState
         return this.currentOperation().railroadId
     }
 
+    currentBullMarket(): BullMarket {
+        const bullMarket = this.bullMarket
+        assertExists(bullMarket, 'No Bull Market is under way')
+        return bullMarket
+    }
+
     currentSale(): TrackSale {
         const sale = this.sale
         assertExists(sale, 'No track sale is pending')

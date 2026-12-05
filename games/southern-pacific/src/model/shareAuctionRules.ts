@@ -1,7 +1,7 @@
 import * as Type from 'typebox'
 import {
+    AuctionType,
     PassableBidding,
-    assert,
     assertExists,
     turnOrderFrom,
     type BiddingWinner
@@ -9,6 +9,7 @@ import {
 import { RailroadId } from '../maps/types.js'
 import { AuctionKind } from './auction.js'
 import type { HydratedSpGameState } from './gameState.js'
+import { OnceAroundBidding } from './onceAroundBidding.js'
 import { addShareholder } from './shares.js'
 
 // A share sold at auction: who bought it, for how much, and whether the sale moved the
@@ -63,8 +64,18 @@ export function mayPass(state: HydratedSpGameState): boolean {
     return auction.kind === AuctionKind.BullMarket || auction.bidding.highBid !== undefined
 }
 
+// Open bidding for an initial auction or Offer Stock; once around for a Bull Market offer.
+function shareBidding(state: HydratedSpGameState): PassableBidding | OnceAroundBidding {
+    const auction = state.auction
+    assertExists(auction, 'No auction in progress')
+    const bidding = auction.bidding
+    return bidding.type === AuctionType.OnceAround
+        ? new OnceAroundBidding(bidding)
+        : new PassableBidding(bidding)
+}
+
 export function currentBidderId(state: HydratedSpGameState): string | undefined {
-    return state.bidding().currentBidderId
+    return shareBidding(state).currentBidderId
 }
 
 export function placeShareBid(
@@ -74,32 +85,37 @@ export function placeShareBid(
 ): string[] {
     const auction = state.auction
     assertExists(auction, 'No auction in progress')
-    auction.bidding = state.bidding().bid(playerId, amount)
+    auction.bidding = shareBidding(state).bid(playerId, amount)
     return withdrawUnableBidders(state)
 }
 
 export function passShareBid(state: HydratedSpGameState, playerId: string) {
     const auction = state.auction
     assertExists(auction, 'No auction in progress')
-    auction.bidding = state.bidding().pass(playerId)
+    auction.bidding = shareBidding(state).pass(playerId)
 }
 
 // Players who cannot afford the next bid drop out, so nobody waits on a forced pass.
 export function withdrawUnableBidders(state: HydratedSpGameState): string[] {
     const auction = state.auction
     assertExists(auction, 'No auction in progress')
-    assert(auction.kind !== AuctionKind.BullMarket, 'A Bull Market auction goes once around')
-    const before = state.bidding().remainingPlayerIds
-    auction.bidding = state
-        .bidding()
-        .withdrawBelow(smallestBid(state), (playerId) => state.getPlayerState(playerId).cash)
-    const after = state.bidding().remainingPlayerIds
+    const before = shareBidding(state).remainingPlayerIds
+    auction.bidding = shareBidding(state).withdrawBelow(
+        smallestBid(state),
+        (playerId) => state.getPlayerState(playerId).cash
+    )
+    const after = shareBidding(state).remainingPlayerIds
     return before.filter((playerId) => !after.includes(playerId))
 }
 
 // The winning bid once bidding is over; undefined while it goes on.
 export function auctionWinner(state: HydratedSpGameState): BiddingWinner | undefined {
-    return state.bidding().winner
+    return shareBidding(state).winner
+}
+
+// Whether bidding ended with nobody bidding, which only a Bull Market offer can.
+export function auctionUnsold(state: HydratedSpGameState): boolean {
+    return shareBidding(state).unsold
 }
 
 // The winner pays the bid into the railroad's treasury and takes the share; the Presidency

@@ -5,6 +5,9 @@ import {
 } from '@tabletop/common'
 import type { HydratedSpGameState } from '../model/gameState.js'
 import { BuildingTrackStateHandler } from '../stateHandlers/buildingTrack.js'
+import { BullMarketAuctionStateHandler } from '../stateHandlers/bullMarketAuction.js'
+import { BullMarketCardStateHandler } from '../stateHandlers/bullMarketCard.js'
+import { BullMarketOfferStateHandler } from '../stateHandlers/bullMarketOffer.js'
 import { FreeBuildStateHandler } from '../stateHandlers/freeBuild.js'
 import { InitialAuctionStateHandler } from '../stateHandlers/initialAuction.js'
 import { OfferingStockStateHandler } from '../stateHandlers/offeringStock.js'
@@ -22,9 +25,9 @@ export const SpStateHandlers: Record<
     [MachineState.BuildingTrack]: new BuildingTrackStateHandler(),
     [MachineState.SaleNegotiation]: new SaleNegotiationStateHandler(),
     [MachineState.PayingDividends]: new PayingDividendsStateHandler(),
-    [MachineState.BullMarketCard]: new TerminalStateHandler(),
-    [MachineState.BullMarketOffer]: new TerminalStateHandler(),
-    [MachineState.BullMarketAuction]: new TerminalStateHandler(),
+    [MachineState.BullMarketCard]: new BullMarketCardStateHandler(),
+    [MachineState.BullMarketOffer]: new BullMarketOfferStateHandler(),
+    [MachineState.BullMarketAuction]: new BullMarketAuctionStateHandler(),
     [MachineState.EndOfRound]: new TerminalStateHandler(),
     [MachineState.EndOfGame]: new TerminalStateHandler()
 }
