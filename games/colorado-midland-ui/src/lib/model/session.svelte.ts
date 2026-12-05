@@ -17,6 +17,7 @@ import {
     TakeOverGroup,
     citiesWithRoom,
     claimCount,
+    claimName,
     coloradoBoard,
     districtsHeld,
     isBuildTrack,
@@ -26,6 +27,7 @@ import {
     legalPlacements,
     mineClaimName,
     mineScore,
+    nextClaimNumber,
     nextRefill,
     railroadsIn,
     takeoverOffer,
@@ -56,8 +58,11 @@ type SessionOptions = ConstructorParameters<
     typeof GameSession<ColoradoMidlandGameState, HydratedColoradoMidlandGameState>
 >[0]
 
-// A district the player may place a claim of, with how many they hold and what each prints.
-export type ClaimChoice = { districtId: DistrictId; count: number; value: number }
+// A district a player holds claims of, with how many and what each prints.
+export type Holding = { districtId: DistrictId; count: number; value: number }
+
+// A district the player may place a claim of, with the name of the card it places.
+export type ClaimChoice = Holding & { claimName: string }
 
 // A hex a cube may go to now: what it costs and which railroads may place it.
 export type BuildRing = { hexId: HexId; cost: number; railroadIds: RailroadId[] }
@@ -113,7 +118,7 @@ export type ActionChoices = { build: boolean; start: boolean; shutDown: boolean 
 const board = coloradoBoard()
 const progression = ColoradoMidlandRuntime.progression
 
-function byValueThenMapOrder(a: ClaimChoice, b: ClaimChoice): number {
+function byValueThenMapOrder(a: Holding, b: Holding): number {
     return (
         b.value - a.value || DISTRICT_IDS.indexOf(a.districtId) - DISTRICT_IDS.indexOf(b.districtId)
     )
@@ -214,11 +219,24 @@ export class ColoradoMidlandGameSession extends GameSession<
         if (!this.placingClaim || playerId === undefined) {
             return []
         }
-        return this.holdingsOf(playerId)
+        return this.claimChoicesOf(playerId)
     })
 
+    // A player's Holdings as claims to place, each named by the card it places: the next of its
+    // district's cards.
+    private claimChoicesOf(playerId: string): ClaimChoice[] {
+        const { mineTrack, discards } = this.gameState
+        return this.holdingsOf(playerId).map((holding) => ({
+            ...holding,
+            claimName: claimName(
+                holding.districtId,
+                nextClaimNumber(mineTrack, discards, holding.districtId)
+            )
+        }))
+    }
+
     // A player's Holdings: each district they hold, with the count, highest value first.
-    holdingsOf(playerId: string): ClaimChoice[] {
+    holdingsOf(playerId: string): Holding[] {
         const holdings = this.gameState.getPlayerState(playerId).holdings
         return districtsHeld(holdings)
             .map((districtId) => ({
@@ -328,7 +346,7 @@ export class ColoradoMidlandGameSession extends GameSession<
 
     // The districts the replacement may come from.
     replacementChoices: ClaimChoice[] = $derived(
-        this.stagedMine && this.myPlayerId ? this.holdingsOf(this.myPlayerId) : []
+        this.stagedMine && this.myPlayerId ? this.claimChoicesOf(this.myPlayerId) : []
     )
 
     // A mine is chosen: its replacement comes next, or, with empty Holdings, it goes at once.

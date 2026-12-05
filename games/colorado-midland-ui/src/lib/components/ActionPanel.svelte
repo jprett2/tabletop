@@ -32,12 +32,13 @@
         <button
             type="button"
             class="btn pick"
-            aria-label="{districtName(choice.districtId)}, {choice.count}"
+            aria-label="{districtName(choice.districtId)}, {choice.claimName}, {choice.count}"
             disabled={!gameSession.canAct}
             onclick={() => onPick(choice.districtId)}
         >
             <ValueBadge value={choice.value} small />
             <span>{districtName(choice.districtId)}</span>
+            <span class="claim">{choice.claimName}</span>
             <span class="count">{choice.count}</span>
         </button>
     {/each}

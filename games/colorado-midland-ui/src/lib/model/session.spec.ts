@@ -113,6 +113,28 @@ describe('setup', () => {
         expect(first.claimName).toBe(claimName(placed[0], 1))
         expect(session.progressLine).toMatch(/^Round 1 · /)
     })
+
+    it('names each claim button by the card it places: the name offered is the name the placed mine takes', async () => {
+        const session = await openSessionOn(
+            act(startTable(), { type: ActionType.ChooseFirstRailroad, railroadId: 'railroad.blue' })
+        )
+        const offered = new Map<DistrictId, string[]>()
+        while (session.placingClaim) {
+            const position = session.fillingPosition ?? -1
+            const [choice] = session.claimChoices
+            offered.set(choice.districtId, [
+                ...(offered.get(choice.districtId) ?? []),
+                choice.claimName
+            ])
+            await session.placeClaim(choice.districtId)
+            await settled(session)
+            expect(session.mineRows[position].claimName).toBe(choice.claimName)
+        }
+        // A district placed twice offers its next card the second time.
+        const repeated = [...offered.values()].find((names) => names.length > 1)
+        expect(repeated).toBeDefined()
+        expect(new Set(repeated).size).toBe(repeated?.length)
+    })
 })
 
 describe('the action choice', () => {
@@ -238,7 +260,7 @@ describe('the three actions', () => {
         await session.chooseMineToShut(first.mineId)
         flushSync()
         expect(session.stagedMine).toEqual(first)
-        expect(session.replacementChoices).toEqual(session.holdingsOf(seatId('Dana')))
+        expect(session.replacementChoices).toMatchObject(session.holdingsOf(seatId('Dana')))
         const [replacement] = session.replacementChoices
         await session.chooseReplacement(replacement.districtId)
         await settled(session)
@@ -246,6 +268,24 @@ describe('the three actions', () => {
             false
         )
         expect(session.gameState.discards).toEqual({ [first.districtId]: 1 })
+    })
+
+    it('names each replacement button by the card it places: the name offered is the name the replacement takes', async () => {
+        const session = await openSessionOn(setUpTable())
+        session.chooseShutDown()
+        flushSync()
+        const [first] = session.ownMines
+        await session.chooseMineToShut(first.mineId)
+        flushSync()
+        // The shut mine's own district, if held, is offered its next card, the mine still placed.
+        const replacement =
+            session.replacementChoices.find((choice) => choice.districtId === first.districtId) ??
+            session.replacementChoices[0]
+        await session.chooseReplacement(replacement.districtId)
+        await settled(session)
+        const placed = session.mineRows.findLast((row) => row.mine !== undefined)
+        expect(placed?.mine?.districtId).toBe(replacement.districtId)
+        expect(placed?.claimName).toBe(replacement.claimName)
     })
 
     it('shuts a mine down at once when the player’s Holdings are empty', async () => {
@@ -544,7 +584,7 @@ describe('the round’s end', () => {
         const refiller = onTheClock(table)
         expect(session.myPlayerId).toBe(refiller)
         expect(session.placingClaim).toBe(true)
-        expect(session.claimChoices).toEqual(session.holdingsOf(refiller))
+        expect(session.claimChoices).toMatchObject(session.holdingsOf(refiller))
         const holdings = hydrated(table).getPlayerState(refiller).holdings
         for (const choice of session.claimChoices) {
             expect(choice.count).toBe(claimCount(holdings, choice.districtId))
@@ -559,6 +599,16 @@ describe('the round’s end', () => {
         expect(session.gameState.machineState).toBe(MachineState.ReplacingMines)
         expect(session.replacementBoxes[0]).toMatchObject({ done: true, current: false })
         expect(session.replacementBoxes[1]).toMatchObject({ done: false, current: true })
+    })
+
+    it('names each refill button by the card it places: the name offered is the name the refill takes', async () => {
+        const session = await openSessionOn(roundEndTable())
+        const position = session.fillingPosition ?? -1
+        const [choice] = session.claimChoices
+        await session.placeClaim(choice.districtId)
+        await settled(session)
+        expect(session.mineRows[position].mine?.districtId).toBe(choice.districtId)
+        expect(session.mineRows[position].claimName).toBe(choice.claimName)
     })
 
     it('shows no round-end view during a round', async () => {
