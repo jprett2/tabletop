@@ -57,6 +57,13 @@ export function aShareOf(railroadId: RailroadId): string {
     return `${AN.has(railroadId) ? 'an' : 'a'} ${railroadShortName(railroadId)} share`
 }
 
+// The one line naming what broke a tie on cash: the card when its holder won the tie, else the
+// card only as the seat the tie was counted from. The end panel and History both use it.
+export function tiebreakLine(winnerName: string, cash: number, winnerHoldsCard: boolean): string {
+    const breaker = winnerHoldsCard ? 'Bull Market card' : 'nearest the Bull Market card'
+    return `${winnerName} wins the tie on $${cash} · ${breaker}`
+}
+
 // The incomes a build or sale changed, in Railroad Order: "T&P $9 → $11, MKT $15 → $14".
 export function incomeChanges(incomes: readonly IncomeChange[]): string {
     return incomes
@@ -214,13 +221,9 @@ export function describeAction(action: GameAction, context: DescribeContext): De
         const over = plain(`Game over after round ${metadata.round}`)
         if (metadata.tiedPlayerIds.length < 2) return over
         const cash = metadata.cash.find((seat) => seat.playerId === metadata.winnerId)?.cash
-        return [
-            ...over,
-            {
-                text: `${name(metadata.winnerId)} wins the tie on $${cash ?? ''} · Bull Market card`,
-                style: LineStyle.Plain
-            }
-        ]
+        if (cash === undefined) return over
+        const holdsCard = metadata.winnerId === metadata.bullMarketHolderId
+        return [...over, ...plain(tiebreakLine(name(metadata.winnerId), cash, holdsCard))]
     }
     if (isCallGameAction(action)) {
         return plain('The game was called')

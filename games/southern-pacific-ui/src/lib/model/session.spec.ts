@@ -758,21 +758,40 @@ describe('the end of the game', () => {
         expect(session.tiebreak).toBeUndefined()
     })
 
-    it('names the tiebreak in one line when seats tie on cash, the winner first', async () => {
-        const table = edited(finished(), (state) => {
+    // Two seats tied on the most cash, the Bull Market card with the seat at `holderIndex`.
+    function tiedFinish(holderIndex: number): PlayedTable {
+        return edited(finished(), (state) => {
             const most = Math.max(...state.players.map((player) => player.cash)) + 1
             state.players[0].cash = most
             state.players[1].cash = most
+            state.bullMarketHolderId = state.turnManager.turnOrder[holderIndex]
             state.winningPlayerIds = [winnerId(state)]
         })
+    }
+
+    it('names the tiebreak in one line when the card’s holder wins a tie on cash, the winner first', async () => {
+        const table = tiedFinish(1)
         const state = hydrated(table)
         const winner = state.winningPlayerIds[0]
+        expect(winner).toBe(state.bullMarketHolderId)
         const session = await openSessionOn(table)
         expect(session.tiebreak).toBe(
             `${session.getPlayerName(winner)} wins the tie on $${state.players[0].cash} · Bull Market card`
         )
         expect(session.ranking[0]).toMatchObject({ playerId: winner, winner: true, place: 1 })
         expect(session.ranking[1]).toMatchObject({ winner: false, place: 2 })
+    })
+
+    it('does not give the card to a tie’s winner who does not hold it', async () => {
+        const table = tiedFinish(2)
+        const state = hydrated(table)
+        const winner = state.winningPlayerIds[0]
+        expect(winner).not.toBe(state.bullMarketHolderId)
+        const session = await openSessionOn(table)
+        expect(session.tiebreak).toBe(
+            `${session.getPlayerName(winner)} wins the tie on $${state.players[0].cash} · nearest the Bull Market card`
+        )
+        expect(session.ranking[0]).toMatchObject({ playerId: winner, winner: true, place: 1 })
     })
 
     it('shows no ranking before the game ends', async () => {

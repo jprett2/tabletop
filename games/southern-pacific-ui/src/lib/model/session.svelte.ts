@@ -40,6 +40,7 @@ import {
 } from '@tabletop/southern-pacific'
 import { withinRange, type AmountRange } from '$lib/utils/amounts.js'
 import type { Ring } from '$lib/utils/boardLayout.js'
+import { tiebreakLine } from '$lib/utils/describeAction.js'
 import { labelsAround, type MapLabel } from '$lib/utils/mapLabels.js'
 import { linkName, railroadShortName } from '$lib/utils/mapNames.js'
 import {
@@ -716,7 +717,8 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
             return undefined
         }
         const cash = this.gameState.getPlayerState(winnerId).cash
-        return `${this.getPlayerName(winnerId)} wins the tie on $${cash} · Bull Market card`
+        const holdsCard = winnerId === this.gameState.bullMarketHolderId
+        return tiebreakLine(this.getPlayerName(winnerId), cash, holdsCard)
     })
 
     seatCash: SeatCash[] = $derived(

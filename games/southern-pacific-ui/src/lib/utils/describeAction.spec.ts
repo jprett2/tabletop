@@ -395,6 +395,27 @@ const CASES: Record<ActionType, Case[]> = {
                 plain('Game over after round 5'),
                 plain('Imre wins the tie on $83 · Bull Market card')
             ]
+        },
+        {
+            title: 'the end of the game on a tie the card’s holder is not in, the card not given to the winner',
+            action: action(ActionType.EndGame, {
+                source: ActionSource.System,
+                metadata: {
+                    round: 5,
+                    cash: [
+                        { playerId: 'dana', cash: 83 },
+                        { playerId: 'ann', cash: 60 },
+                        { playerId: 'imre', cash: 83 }
+                    ],
+                    tiedPlayerIds: ['dana', 'imre'],
+                    bullMarketHolderId: 'ann',
+                    winnerId: 'imre'
+                }
+            }),
+            lines: [
+                plain('Game over after round 5'),
+                plain('Imre wins the tie on $83 · nearest the Bull Market card')
+            ]
         }
     ]
 }
