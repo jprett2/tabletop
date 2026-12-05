@@ -3,6 +3,7 @@
     import ActionPanel from './ActionPanel.svelte'
     import AuctionPanel from './AuctionPanel.svelte'
     import Band from './Band.svelte'
+    import GameEndPanel from './GameEndPanel.svelte'
 
     const gameSession = getGameSession()
 
@@ -14,15 +15,12 @@
     )
 </script>
 
-<!-- Exactly one of: the history band, the end band, the action panel for the player acting, or
+<!-- Exactly one of: the history band, the end panel, the action panel for the player acting, or
      the waiting view. -->
 {#if gameSession.isViewingHistory}
     <Band>History</Band>
 {:else if gameSession.gameState.result !== undefined}
-    <Band
-        aside={gameSession.gameEnd ? `Game over after turn ${gameSession.gameEnd.turn}` : undefined}
-        >{gameSession.winnerLine}</Band
-    >
+    <GameEndPanel />
 {:else if gameSession.bidding}
     <AuctionPanel />
 {:else if acting}

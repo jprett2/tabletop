@@ -39,6 +39,8 @@ import {
 } from '@tabletop/gulf-mobile-ohio'
 import { boardGeometry, type BoardGeometry } from '$lib/utils/boardGeometry.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
+import { endRanking, type RankedPlayer } from '$lib/utils/gameEnd.js'
+import { historyTurns, type HistoryTurn } from '$lib/utils/history.js'
 import { railroadCards, type RailroadCardView } from '$lib/utils/railroadCards.js'
 import {
     playerCards,
@@ -317,14 +319,22 @@ export class GulfMobileOhioGameSession extends GameSession<
         this.actingPlayerId ? `${this.getPlayerName(this.actingPlayerId)} to act` : ''
     )
 
-    // Once the game has ended: its winners and the turn it ended after, from its end's record.
-    gameEnd: { winnerIds: string[]; turn: number } | undefined = $derived.by(() => {
-        const endGame = this.actions.findLast(isEndGame)
-        if (this.gameState.result === undefined || !endGame?.metadata) {
-            return undefined
-        }
-        return { winnerIds: endGame.metadata.winningPlayerIds, turn: endGame.metadata.turn }
-    })
+    // Once the game has ended: its winners, the turn it ended after and every player ranked by
+    // final VP, from its end's record.
+    gameEnd: { winnerIds: string[]; turn: number; ranking: RankedPlayer[] } | undefined =
+        $derived.by(() => {
+            const endGame = this.actions.findLast(isEndGame)
+            if (this.gameState.result === undefined || !endGame?.metadata) {
+                return undefined
+            }
+            const { winningPlayerIds, turn, vp } = endGame.metadata
+            return { winnerIds: winningPlayerIds, turn, ranking: endRanking(vp, winningPlayerIds) }
+        })
+
+    // The History tab's turns, oldest first, told from the actions' inputs and metadata.
+    historyTurns: HistoryTurn[] = $derived(
+        historyTurns(this.actions, this.board, (playerId) => this.getPlayerName(playerId))
+    )
 
     // "Tovah wins", or "Tovah and Imre share the win".
     winnerLine: string = $derived.by(() => {

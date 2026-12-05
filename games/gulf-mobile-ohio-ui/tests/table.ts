@@ -103,7 +103,8 @@ export async function expectNoRulesText(page: Page) {
         const banned = [
             /÷/,
             /=/,
-            /×/,
+            // A product; a count ("SC ×3") is a figure, as History tells a build.
+            /\d\s*×\s*\d/,
             /rounded/i,
             /\brules?\b/i,
             /how to/i,
