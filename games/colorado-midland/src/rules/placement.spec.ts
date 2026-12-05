@@ -43,7 +43,7 @@ const FORK_MAP: MapDefinition = {
     orientation: HexOrientation.Pointy,
     hexes: [
         { id: 'hex.0.0', terrain: 'city', cityId: 'denver' },
-        { id: 'hex.1.0', terrain: 'pass' },
+        { id: 'hex.1.0', terrain: 'pass', name: 'Test Pass' },
         { id: 'hex.0.1', terrain: 'difficult' },
         { id: 'hex.0.2', terrain: 'difficult' },
         { id: 'hex.0.3', terrain: 'normal' }

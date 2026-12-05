@@ -1,10 +1,10 @@
 import { HexOrientation } from '@tabletop/common'
 import * as Type from 'typebox'
 import { BoardMap, type MapDefinition } from './boardMap.js'
+import { COLORADO_HEXES, COLORADO_IMPASSABLE } from './coloradoHexes.js'
 
-// The places the rules name. The hex table (each hex's terrain, the city and district hexes and the
-// impassable sides, and the board's orientation) is transcribed from the printed board and follows;
-// until then no hex is defined here, and the rules are tested on a fixture map.
+// The places the rules name, and the board: its hex table (each hex's terrain, the city, district and
+// pass hexes, and the red sides) is transcribed from the printed board, in `coloradoHexes.ts`.
 
 export const CITY_IDS = ['denver', 'colorado-springs', 'pueblo', 'trinidad'] as const
 
@@ -53,9 +53,9 @@ export const DISTRICTS: readonly Place<DistrictId>[] = [
 ]
 
 export const COLORADO_MAP: MapDefinition = {
-    orientation: HexOrientation.Pointy,
-    hexes: [],
-    impassable: []
+    orientation: HexOrientation.Flat,
+    hexes: COLORADO_HEXES,
+    impassable: COLORADO_IMPASSABLE
 }
 
 const COLORADO_BOARD = new BoardMap(COLORADO_MAP)

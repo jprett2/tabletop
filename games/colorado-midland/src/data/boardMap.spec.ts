@@ -20,7 +20,7 @@ describe('BoardMap on the fixture map', () => {
     it('looks hexes up by id and knows which ids it has', () => {
         expect(board.hasHex('hex.1.1')).toBe(true)
         expect(board.hasHex('hex.-1.1')).toBe(false)
-        expect(board.hex('hex.3.0')).toEqual({ id: 'hex.3.0', terrain: 'pass' })
+        expect(board.hex('hex.3.0')).toEqual({ id: 'hex.3.0', terrain: 'pass', name: 'North Pass' })
         expect(() => board.hex('hex.9.9')).toThrow(/hex\.9\.9/)
     })
 

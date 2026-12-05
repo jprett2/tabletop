@@ -3,13 +3,16 @@ import type { CityId, DistrictId } from './coloradoMap.js'
 import { compareReadingOrder, neighbourCellIds, type HexId } from './hexes.js'
 import { TERRAIN, type Terrain } from './terrain.js'
 
-export type TerrainHex = { id: HexId; terrain: Exclude<Terrain, 'city' | 'district'> }
+export type TerrainHex = { id: HexId; terrain: Exclude<Terrain, 'pass' | 'city' | 'district'> }
+
+// A pass carries its printed place name, for the board's label.
+export type PassHex = { id: HexId; terrain: 'pass'; name: string }
 
 export type CityHex = { id: HexId; terrain: 'city'; cityId: CityId }
 
 export type DistrictHex = { id: HexId; terrain: 'district'; districtId: DistrictId }
 
-export type Hex = TerrainHex | CityHex | DistrictHex
+export type Hex = TerrainHex | PassHex | CityHex | DistrictHex
 
 // Two hexes a printed red side parts: not adjacent for building.
 export type ImpassablePair = readonly [HexId, HexId]

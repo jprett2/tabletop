@@ -1,5 +1,6 @@
 import { GameResult, assertExists, validateGameResult, type GameAction } from '@tabletop/common'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { COLORADO_MAP, coloradoBoard } from '../data/coloradoMap.js'
 import { PLAYER_COUNTS, type PlayerCount } from '../data/playerCounts.js'
 import {
     ColoradoMidlandGameStateValidator,
@@ -11,10 +12,6 @@ import { hydrated, metadataOf } from '../testing/fixtures.js'
 import { ActionType } from './actions.js'
 import { ColoradoMidlandRuntime } from './runtime.js'
 import { MachineState } from './states.js'
-
-vi.mock('../data/coloradoMap.js', async (importOriginal) =>
-    (await import('../testing/fixtureMap.js')).withFixtureBoard(await importOriginal())
-)
 
 // A whole game takes well under a second alone; the margin covers a loaded machine.
 const WHOLE_GAME_TIMEOUT = 30_000
@@ -60,6 +57,18 @@ describe('whole seeded games (a test-only driver plays every seat)', () => {
             })
             expect(game.history.at(-1)?.type).toBe(ActionType.EndGame)
             expect(ColoradoMidlandGameStateValidator.Check(game.final)).toBe(true)
+        },
+        WHOLE_GAME_TIMEOUT
+    )
+
+    it.each(SCRIPTS)(
+        'plays the $playerCount-player game (seed $seed) on the printed board, every cube in one of its hexes',
+        (script) => {
+            const track = played(script).final.track
+            const occupied = Object.keys(track)
+            expect(coloradoBoard().hexes).toHaveLength(COLORADO_MAP.hexes.length)
+            expect(occupied.length).toBeGreaterThan(0)
+            expect(occupied.filter((hexId) => !coloradoBoard().hasHex(hexId))).toEqual([])
         },
         WHOLE_GAME_TIMEOUT
     )
