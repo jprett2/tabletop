@@ -13,11 +13,14 @@ import {
 failOnPageErrors()
 
 // Contract, Animation plan, after Colorado Midland's motion spec: every inline style written on a
-// cube, the certificate or a flyer from now on, as "kind|style", and every flyer drawn.
+// cube, the certificate or a flyer from now on, as "kind|style", and every flyer drawn. A cube's
+// writes also go to a second log, as "hex/railroad|style", so a spec can tell two cubes apart.
 async function recordMotion(page: Page) {
     await page.evaluate(() => {
         const log: string[] = []
+        const cubeLog: string[] = []
         Reflect.set(window, 'gmoMotionLog', log)
+        Reflect.set(window, 'gmoCubeLog', cubeLog)
         const root = document.querySelector('[data-game-ui="gulf-mobile-ohio"]')
         if (!root) throw Error('No table')
         const kindOf = (target: Element) =>
@@ -34,6 +37,13 @@ async function recordMotion(page: Page) {
                 if (!(target instanceof Element)) continue
                 const kind = kindOf(target)
                 if (kind) log.push(`${kind}|${target.getAttribute('style') ?? ''}`)
+                if (kind === 'cube') {
+                    const hexId = target.closest('[data-cubes]')?.getAttribute('data-cubes')
+                    const railroadId = target
+                        .querySelector('[data-railroad]')
+                        ?.getAttribute('data-railroad')
+                    cubeLog.push(`${hexId}/${railroadId}|${target.getAttribute('style') ?? ''}`)
+                }
             }
         }).observe(root, { subtree: true, attributes: true, attributeFilter: ['style'] })
         new MutationObserver((records) => {
@@ -48,11 +58,11 @@ async function recordMotion(page: Page) {
     })
 }
 
-async function motionLog(page: Page): Promise<string[]> {
-    return page.evaluate(() => {
-        const log = Reflect.get(window, 'gmoMotionLog')
+async function motionLog(page: Page, name = 'gmoMotionLog'): Promise<string[]> {
+    return page.evaluate((name) => {
+        const log = Reflect.get(window, name)
         return Array.isArray(log) ? log.map(String) : []
-    })
+    }, name)
 }
 
 // Nothing is left moving or written once the table is at rest.
@@ -84,6 +94,48 @@ test('a placed cube drops into its hex through the state-change animator, and it
             )
         )
         .toBe(true)
+    await expect.poll(() => session(page, (s) => s.motion.flyers.length)).toBe(0)
+    await expectAtRest(page)
+})
+
+test('two cubes replayed from History in one jump each drop into their hex, the second after the first has landed', async ({
+    page
+}) => {
+    await openScenario(page, 'Charter build')
+    const [first, second] = await session(page, (s) =>
+        s.actions.flatMap((action, index) => (action.type === 'PlaceCube' ? [index] : []))
+    )
+    expect(second).toBeGreaterThan(first)
+    await page.evaluate((index) => window.gmoSession.history.goToBeforeAction(index), first)
+    await settle(page)
+    await recordMotion(page)
+    // One jump through both placements: the platform plays them as one step per action.
+    await page.evaluate(
+        (index) =>
+            window.gmoSession.history.goToActionIndex(index, {
+                exact: true,
+                animationIntent: 'full-action'
+            }),
+        second
+    )
+    await settle(page)
+    // A write is "hex/railroad|style", the style as the cube's attribute holds it.
+    const lifted = 'transform: translate(0px, -26px); opacity: 0;'
+    const landed = 'transform: translate(0px, 0px); opacity: 1;'
+    const landedCubes = (log: string[]) =>
+        new Set(log.filter((line) => line.endsWith(`|${landed}`)).map((line) => line.split('|')[0]))
+    await expect.poll(async () => landedCubes(await motionLog(page, 'gmoCubeLog')).size).toBe(2)
+    const log = await motionLog(page, 'gmoCubeLog')
+    const cubes = [...new Set(log.map((line) => line.split('|')[0]))]
+    expect(cubes).toHaveLength(2)
+    const [one, two] = cubes
+    const at = (cube: string, style: string) => log.indexOf(`${cube}|${style}`)
+    for (const cube of cubes) {
+        expect(at(cube, lifted)).toBeGreaterThanOrEqual(0)
+        expect(at(cube, landed)).toBeGreaterThan(at(cube, lifted))
+    }
+    // The second cube is first written once the first has landed.
+    expect(log.findIndex((line) => line.startsWith(`${two}|`))).toBeGreaterThan(at(one, landed))
     await expect.poll(() => session(page, (s) => s.motion.flyers.length)).toBe(0)
     await expectAtRest(page)
 })
