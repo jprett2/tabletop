@@ -238,11 +238,17 @@ export class HydratedSpGameState
         )
     }
 
+    // The railroads with every track cube on the board, in Railroad Order.
+    railroadsOutOfCubes(): RailroadId[] {
+        return RAILROAD_ORDER.filter((railroadId) => this.cubesLeft(railroadId) === 0)
+    }
+
+    allSharesHeld(): boolean {
+        return allSharesHeld(this.railroads)
+    }
+
     // Checked only at the end of a round, after the Bull Market.
     endConditionMet(): boolean {
-        return (
-            RAILROAD_ORDER.some((railroadId) => this.cubesLeft(railroadId) === 0) ||
-            allSharesHeld(this.railroads)
-        )
+        return this.railroadsOutOfCubes().length > 0 || this.allSharesHeld()
     }
 }

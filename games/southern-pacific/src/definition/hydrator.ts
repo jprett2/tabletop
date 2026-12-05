@@ -8,6 +8,8 @@ import { HydratedAwardShare, isAwardShare } from '../actions/awardShare.js'
 import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
 import { HydratedCounterOffer, isCounterOffer } from '../actions/counterOffer.js'
 import { HydratedDeclineOffer, isDeclineOffer } from '../actions/declineOffer.js'
+import { HydratedEndGame, isEndGame } from '../actions/endGame.js'
+import { HydratedEndRound, isEndRound } from '../actions/endRound.js'
 import { HydratedFinishTrack, isFinishTrack } from '../actions/finishTrack.js'
 import { HydratedNoSale, isNoSale } from '../actions/noSale.js'
 import { HydratedOfferBullShare, isOfferBullShare } from '../actions/offerBullShare.js'
@@ -58,6 +60,10 @@ export class SpHydrator implements GameHydrator<SpGameState, HydratedSpGameState
                 return new HydratedPassOffer(data)
             case isNoSale(data):
                 return new HydratedNoSale(data)
+            case isEndRound(data):
+                return new HydratedEndRound(data)
+            case isEndGame(data):
+                return new HydratedEndGame(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

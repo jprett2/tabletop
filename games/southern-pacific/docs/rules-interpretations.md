@@ -33,7 +33,8 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## The end
 
-- **End conditions are checked only after the Bull Market.** The game ends then if some railroad has placed all fifteen of its track cubes, or if players hold all thirty shares. A railroad that sold a link back before the check, and so has a cube left, no longer meets the first condition. `src/model/shares.spec.ts`.
+- **End conditions are checked only after the Bull Market.** The game ends then if some railroad has placed all fifteen of its track cubes, or if players hold all thirty shares. A railroad that sold a link back before the check, and so has a cube left, no longer meets the first condition. Otherwise a new round starts with the SP. `src/model/shares.spec.ts`, `src/definition/endOfRound.spec.ts`.
+- **Most cash wins; final ties.** Each player scores their cash; shares are worth nothing. Among players tied on the most cash, the Bull Market card holder wins if tied; otherwise the tied player nearest clockwise from the holder wins. Nobody shares a win. `src/definition/endOfRound.spec.ts`.
 
 ## Track
 

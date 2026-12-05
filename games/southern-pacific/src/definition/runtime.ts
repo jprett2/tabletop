@@ -8,6 +8,7 @@ import { SpApiActions } from './apiActions.js'
 import { SpColors } from './colors.js'
 import { SpHydrator } from './hydrator.js'
 import { SpGameInitializer } from './initializer.js'
+import { SpProgression } from './progression.js'
 import { SpScoring } from './scoring.js'
 import { SpStateHandlers } from './stateHandlers.js'
 
@@ -20,5 +21,6 @@ export const SpRuntime = {
     apiActions: SpApiActions,
     playerColors: SpColors,
     scoring: new SpScoring(),
+    progression: new SpProgression(),
     stateLogger: new DefaultStateLogger()
 } satisfies GameRuntime<SpGameState, HydratedSpGameState>

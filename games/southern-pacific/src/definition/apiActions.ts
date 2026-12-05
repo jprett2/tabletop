@@ -4,6 +4,8 @@ import { AwardShare } from '../actions/awardShare.js'
 import { BuildTrack } from '../actions/buildTrack.js'
 import { CounterOffer } from '../actions/counterOffer.js'
 import { DeclineOffer } from '../actions/declineOffer.js'
+import { EndGame } from '../actions/endGame.js'
+import { EndRound } from '../actions/endRound.js'
 import { FinishTrack } from '../actions/finishTrack.js'
 import { NoSale } from '../actions/noSale.js'
 import { OfferBullShare } from '../actions/offerBullShare.js'
@@ -34,5 +36,7 @@ export const SpApiActions = {
     [ActionType.AwardBullMarketCard]: AwardBullMarketCard,
     [ActionType.OfferBullShare]: OfferBullShare,
     [ActionType.PassOffer]: PassOffer,
-    [ActionType.NoSale]: NoSale
+    [ActionType.NoSale]: NoSale,
+    [ActionType.EndRound]: EndRound,
+    [ActionType.EndGame]: EndGame
 }

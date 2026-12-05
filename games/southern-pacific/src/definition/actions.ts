@@ -15,5 +15,7 @@ export enum ActionType {
     AwardBullMarketCard = 'AwardBullMarketCard',
     OfferBullShare = 'OfferBullShare',
     PassOffer = 'PassOffer',
-    NoSale = 'NoSale'
+    NoSale = 'NoSale',
+    EndRound = 'EndRound',
+    EndGame = 'EndGame'
 }

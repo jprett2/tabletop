@@ -208,9 +208,13 @@ describe('Bull Market offers (rules interpretations: Bull Market offers)', () =>
         expect(table.state.activePlayerIds).toEqual(['rhys'])
         table.play('rhys', { type: ActionType.PassOffer })
         expect(table.state.activePlayerIds).toEqual(['ann'])
-        table.play('ann', { type: ActionType.PassOffer })
-        expect(table.state.machineState).toBe(MachineState.EndOfRound)
+        const processed = table.play('ann', { type: ActionType.PassOffer })
+        expect(processed.map((action) => action.type)).toEqual([
+            ActionType.PassOffer,
+            ActionType.EndRound
+        ])
         expect(table.state.bullMarket).toBeUndefined()
+        expect(table.state.machineState).toBe(MachineState.OfferingStock)
     })
 
     it('may be of any railroad with an unsold share, and of no other', () => {
@@ -239,9 +243,11 @@ describe('Bull Market offers (rules interpretations: Bull Market offers)', () =>
         const processed = finishOperations(table)
         expect(processed.map((action) => action.type)).toEqual([
             ActionType.SkipStep,
-            ActionType.AwardBullMarketCard
+            ActionType.AwardBullMarketCard,
+            ActionType.EndRound,
+            ActionType.EndGame
         ])
-        expect(table.state.machineState).toBe(MachineState.EndOfRound)
+        expect(table.state.machineState).toBe(MachineState.EndOfGame)
     })
 })
 

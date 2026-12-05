@@ -18,8 +18,7 @@ export function afterInitialAuction(state: HydratedSpGameState): MachineState {
 export function openNextInitialAuction(state: HydratedSpGameState): MachineState {
     const railroadId = state.nextInitialAuctionRailroadId()
     if (railroadId === undefined) {
-        state.roundManager.startRound(state.actionCount)
-        return startOperation(state, RAILROAD_ORDER[0])
+        return startRound(state)
     }
     openShareAuction(state, {
         kind: AuctionKind.InitialAuction,
@@ -27,6 +26,12 @@ export function openNextInitialAuction(state: HydratedSpGameState): MachineState
         openerId: state.presidentId(state.latestInitialAuctionRailroadId())
     })
     return MachineState.InitialAuction
+}
+
+// A round starts with the next action, and the SP operates first.
+export function startRound(state: HydratedSpGameState): MachineState {
+    state.roundManager.startRound(state.actionCount + 1)
+    return startOperation(state, RAILROAD_ORDER[0])
 }
 
 export function startOperation(state: HydratedSpGameState, railroadId: RailroadId): MachineState {
