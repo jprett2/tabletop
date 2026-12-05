@@ -37,8 +37,10 @@
             onclick={() => onPick(choice.districtId)}
         >
             <ValueBadge value={choice.value} small />
-            <span>{districtName(choice.districtId)}</span>
-            <span class="claim">{choice.claimName}</span>
+            <span class="names">
+                <span>{districtName(choice.districtId)}</span>
+                <span class="claim">{choice.claimName}</span>
+            </span>
             <span class="count">{choice.count}</span>
         </button>
     {/each}
@@ -228,6 +230,19 @@
     .claim {
         color: var(--cm-muted);
         font-weight: 500;
+    }
+
+    /* A claim button's district, with the name of the card it places under it, as on the Mine
+       Track, so the row stays as compact as a district alone. */
+    .names {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.1;
+    }
+
+    .names .claim {
+        font-size: 11px;
     }
 
     .row {
