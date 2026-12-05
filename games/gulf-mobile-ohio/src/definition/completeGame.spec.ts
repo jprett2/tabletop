@@ -1,17 +1,22 @@
 import { GameResult, assertExists, validateGameResult, type GameAction } from '@tabletop/common'
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { isAwardShare } from '../actions/awardShare.js'
 import { isCancelCharter } from '../actions/cancelCharter.js'
 import { isEndGame } from '../actions/endGame.js'
+import { isFinishBuild } from '../actions/finishBuild.js'
+import { isPass } from '../actions/pass.js'
 import { isPayDividends } from '../actions/payDividends.js'
 import { isPlaceCube } from '../actions/placeCube.js'
+import type { BoardMap } from '../data/boardMap.js'
 import { RAILROAD_COLOURS } from '../data/colours.js'
+import type { MapId } from '../data/maps.js'
 import { PLAYER_COUNTS, type PlayerCount } from '../data/playerCounts.js'
+import { playMapsOn } from '../model/boards.js'
 import {
     GulfMobileOhioGameStateValidator,
     type GulfMobileOhioGameState
 } from '../model/gameState.js'
-import { winningPlayerIds } from '../rules/endOfGame.js'
+import { allColoursOnTheMap, allPassed, winningPlayerIds } from '../rules/endOfGame.js'
 import { cubesLeft } from '../rules/supply.js'
 import { latestTurnNumber } from '../rules/turns.js'
 import { cubeVpTotal } from '../rules/victoryPoints.js'
@@ -20,46 +25,71 @@ import {
     driveGame,
     startDrivenGame,
     submit,
-    type DrivenGame
+    type DrivenGame,
+    type DrivenStep,
+    type DriverMode
 } from '../testing/driver.js'
 import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
-import { createGame, engine, hydrated } from '../testing/fixtures.js'
+import { createGame, engine, fixtureBoardFor, hydrated } from '../testing/fixtures.js'
+import { LARGE_FIXTURE_BOARD, largeFixtureBoardFor } from '../testing/largeFixtureMap.js'
 import { ActionType } from './actions.js'
 import { GulfMobileOhioRuntime } from './runtime.js'
 import { MachineState } from './states.js'
 
 // A whole game takes well under a second alone; the margin covers a loaded machine.
 const WHOLE_GAME_TIMEOUT = 30_000
-const SEEDS = [1, 2, 3]
-
-type Script = { playerCount: PlayerCount; seed: number }
-const SCRIPTS: Script[] = PLAYER_COUNTS.flatMap((playerCount) =>
-    SEEDS.map((seed) => ({ playerCount, seed }))
-)
-
-const games = new Map<string, DrivenGame>()
-
-function played({ playerCount, seed }: Script): DrivenGame {
-    const key = `${playerCount}:${seed}`
-    const game = games.get(key) ?? driveGame(playerCount, seed)
-    games.set(key, game)
-    return game
-}
 
 // Each seeded game's end, winners and final victory points, in turn order, pinned so a change to a
-// rule or to the driver that plays them shows here. The driver plays no better than chance, so its
-// games are short and score little; they pin the rules, not good play.
+// rule or to the driver that plays them shows here. The driver plays no better than chance; its
+// games pin the rules, not good play.
 type Pinned = { cause: string; winners: string[]; vp: number[] }
-const PINNED: Readonly<Record<string, Pinned>> = {
-    '3:1': { cause: 'all-passed', winners: ['dana'], vp: [8, 3, 6] },
-    '3:2': { cause: 'all-passed', winners: ['dana', 'ann'], vp: [4, 0, 4] },
-    '3:3': { cause: 'all-passed', winners: ['dana'], vp: [7, 4, 4] },
-    '4:1': { cause: 'all-passed', winners: ['ann'], vp: [0, 5, 9, 0] },
-    '4:2': { cause: 'all-passed', winners: ['dana'], vp: [8, 0, 0, 3] },
-    '4:3': { cause: 'all-passed', winners: ['dana', 'rhys', 'tovah'], vp: [4, 4, 3, 4] },
-    '5:1': { cause: 'all-passed', winners: ['imre'], vp: [3, 3, 0, 0, 4] },
-    '5:2': { cause: 'all-passed', winners: ['dana'], vp: [6, 3, 4, 3, 0] },
-    '5:3': { cause: 'all-passed', winners: ['dana'], vp: [5, 0, 3, 1, 4] }
+type Script = { playerCount: PlayerCount; seed: number; pinned: Pinned }
+
+// A set of seeded games: the board the specs play the Southern US on, and how the driver chooses.
+type WholeGames = {
+    board: BoardMap
+    boardFor: (mapId: MapId) => BoardMap
+    mode: DriverMode
+    scripts: Script[]
+}
+
+function scripts(pins: readonly (readonly [PlayerCount, number, Pinned])[]): Script[] {
+    return pins.map(([playerCount, seed, pinned]) => ({ playerCount, seed, pinned }))
+}
+
+// The small test board, the driver choosing uniformly: its games are short, and each pinned one ends
+// with every player passing.
+const SMALL_BOARD_GAMES: WholeGames = {
+    board: FIXTURE_BOARD,
+    boardFor: fixtureBoardFor,
+    mode: 'uniform',
+    scripts: scripts([
+        [3, 1, { cause: 'all-passed', winners: ['dana'], vp: [8, 3, 6] }],
+        [3, 2, { cause: 'all-passed', winners: ['dana', 'ann'], vp: [4, 0, 4] }],
+        [3, 3, { cause: 'all-passed', winners: ['dana'], vp: [7, 4, 4] }],
+        [4, 1, { cause: 'all-passed', winners: ['ann'], vp: [0, 5, 9, 0] }],
+        [4, 2, { cause: 'all-passed', winners: ['dana'], vp: [8, 0, 0, 3] }],
+        [4, 3, { cause: 'all-passed', winners: ['dana', 'rhys', 'tovah'], vp: [4, 4, 3, 4] }],
+        [5, 1, { cause: 'all-passed', winners: ['imre'], vp: [3, 3, 0, 0, 4] }],
+        [5, 2, { cause: 'all-passed', winners: ['dana'], vp: [6, 3, 4, 3, 0] }],
+        [5, 3, { cause: 'all-passed', winners: ['dana'], vp: [5, 0, 3, 1, 4] }]
+    ])
+}
+
+// The large test board, the driver eager to build: for each player count, one seed whose game ends
+// with every player passing and one whose game ends with all six colours on the map.
+const LARGE_BOARD_GAMES: WholeGames = {
+    board: LARGE_FIXTURE_BOARD,
+    boardFor: largeFixtureBoardFor,
+    mode: 'eager',
+    scripts: scripts([
+        [3, 1, { cause: 'all-passed', winners: ['rhys'], vp: [4, 8, 6] }],
+        [3, 3, { cause: 'six-colours', winners: ['dana'], vp: [24, 9, 16] }],
+        [4, 1, { cause: 'all-passed', winners: ['rhys'], vp: [4, 9, 5, 4] }],
+        [4, 3, { cause: 'six-colours', winners: ['tovah'], vp: [13, 11, 13, 16] }],
+        [5, 1, { cause: 'all-passed', winners: ['imre'], vp: [5, 1, 3, 4, 8] }],
+        [5, 5, { cause: 'six-colours', winners: ['dana'], vp: [25, 5, 16, 11, 5] }]
+    ])
 }
 
 // The state's id is instance metadata, generated afresh for each game started: not a rule value.
@@ -104,7 +134,28 @@ function post(ledger: Ledger, action: GameAction) {
     }
 }
 
-describe('whole seeded games on the test board (a test-only driver plays every seat)', () => {
+// The step's cascade completed a Charter a Railroad action, its build finished.
+function completesCharter(step: DrivenStep): boolean {
+    return step.transitions.some(
+        ({ action }) => isFinishBuild(action) && action.metadata?.kind === 'charter'
+    )
+}
+
+// The step's cascade ended a turn with a Pass, or with a cancelled charter, which counts as one.
+function passes(step: DrivenStep): boolean {
+    return step.transitions.some(({ action }) => isPass(action) || isCancelCharter(action))
+}
+
+function wholeGameSpecs({ mode, scripts: SCRIPTS, board }: WholeGames) {
+    const games = new Map<string, DrivenGame>()
+
+    function played({ playerCount, seed }: Script): DrivenGame {
+        const key = `${playerCount}:${seed}`
+        const game = games.get(key) ?? driveGame(playerCount, seed, mode)
+        games.set(key, game)
+        return game
+    }
+
     it.each(SCRIPTS)(
         'ends the $playerCount-player game (seed $seed) at once by a rule, within the bound, the game’s own end last',
         (script) => {
@@ -147,7 +198,7 @@ describe('whole seeded games on the test board (a test-only driver plays every s
         (script) => {
             const game = played(script)
             for (const { after } of game.steps.flatMap((step) => step.transitions)) {
-                const occupied = FIXTURE_BOARD.hexes.filter((hex) => hex.id in after.track)
+                const occupied = board.hexes.filter((hex) => hex.id in after.track)
                 expect(occupied).toHaveLength(Object.keys(after.track).length)
                 for (const hex of occupied) {
                     const railroadIds = after.track[hex.id] ?? []
@@ -206,7 +257,7 @@ describe('whole seeded games on the test board (a test-only driver plays every s
                 cause: endGameOf(game).cause,
                 winners: game.final.winningPlayerIds,
                 vp: game.final.players.map((player) => player.vp)
-            }).toEqual(PINNED[`${script.playerCount}:${script.seed}`])
+            }).toEqual(script.pinned)
         },
         WHOLE_GAME_TIMEOUT
     )
@@ -222,10 +273,32 @@ describe('whole seeded games on the test board (a test-only driver plays every s
                 initial
             )
             expect(ruleValues(replayed)).toEqual(ruleValues(game.final))
-            const again = driveGame(script.playerCount, script.seed)
+            const again = driveGame(script.playerCount, script.seed, mode)
             expect(again.steps.map((step) => step.input)).toEqual(
                 game.steps.map((step) => step.input)
             )
+        },
+        WHOLE_GAME_TIMEOUT
+    )
+
+    it.each(SCRIPTS)(
+        'ends the $playerCount-player game (seed $seed) on the step its recorded cause first holds: a completed charter leaving all six colours on the map, or as many passes in a row as players',
+        (script) => {
+            const game = played(script)
+            const last = game.steps.at(-1)
+            assertExists(last, 'The game has no steps')
+            if (endGameOf(game).cause === 'six-colours') {
+                expect(completesCharter(last)).toBe(true)
+                expect(allColoursOnTheMap(game.final)).toBe(true)
+            } else {
+                expect(passes(last)).toBe(true)
+                expect(game.final.consecutivePasses).toBe(script.playerCount)
+            }
+            for (const step of game.steps.slice(0, -1)) {
+                expect(step.after.result).toBeUndefined()
+                expect(completesCharter(step) && allColoursOnTheMap(step.after)).toBe(false)
+                expect(allPassed(step.after)).toBe(false)
+            }
         },
         WHOLE_GAME_TIMEOUT
     )
@@ -240,6 +313,35 @@ describe('whole seeded games on the test board (a test-only driver plays every s
                 ...SCRIPTS.map((script) => latestTurnNumber(played(script).final))
             )
             expect(longest).toBeGreaterThan(10)
+        },
+        WHOLE_GAME_TIMEOUT
+    )
+
+    return played
+}
+
+// Each set plays the Southern US on its own test board, and puts the specs' board back after.
+function onBoard({ boardFor }: WholeGames) {
+    beforeAll(() => playMapsOn(boardFor))
+    afterAll(() => playMapsOn(fixtureBoardFor))
+}
+
+describe('whole seeded games on the test board, the driver choosing uniformly (a test-only driver plays every seat)', () => {
+    onBoard(SMALL_BOARD_GAMES)
+    wholeGameSpecs(SMALL_BOARD_GAMES)
+})
+
+describe('whole seeded games on the large test board, the driver eager to build (a test-only driver plays every seat)', () => {
+    onBoard(LARGE_BOARD_GAMES)
+    const played = wholeGameSpecs(LARGE_BOARD_GAMES)
+
+    it.each(PLAYER_COUNTS)(
+        'ends %i-player games both ways: all six colours on the map, and every player passing',
+        (playerCount) => {
+            const causes = LARGE_BOARD_GAMES.scripts
+                .filter((script) => script.playerCount === playerCount)
+                .map((script) => endGameOf(played(script)).cause)
+            expect(causes.toSorted()).toEqual(['all-passed', 'six-colours'])
         },
         WHOLE_GAME_TIMEOUT
     )

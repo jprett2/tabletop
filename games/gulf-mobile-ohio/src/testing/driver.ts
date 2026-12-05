@@ -24,10 +24,11 @@ import { homeOptions, leadingColours } from '../rules/charter.js'
 import { legalPlacements } from '../rules/placement.js'
 import { createGame, engine, hydrated, masterSeed, seatIds, type UserInput } from './fixtures.js'
 
-// For specs only: a driver that plays every seat of a test game on the test board by picking among
+// For specs only: a driver that plays every seat of a test game on a test board by picking among
 // the actions the engine offers. It is no player: it is never registered, offered as a seat, or
 // exported from the package, and it plays no better than chance. Each choice, an action and then
-// its railroad, colour, city, hex or bid, is drawn uniformly from a stream seeded by the seed.
+// its railroad, colour, city, hex or bid, is drawn from a stream seeded by the seed: uniformly, or,
+// in its eager mode, keen to build (`DriverMode`).
 
 // One user action as submitted, and its whole cascade, each processed action with the state after.
 export type DrivenStep = {
@@ -48,10 +49,27 @@ export type DrivenGame = {
 // No seeded game comes near it; one that reaches it has not ended.
 export const MAX_STEPS = 4_000
 
+// Uniform: every action offered, and every railroad, colour, city, hex and bid amount, equally
+// likely. Eager: while anything else is offered, such as a legal placement during a build, Pass and
+// Finish build are taken only now and then, and a bid is the least allowed or a floor, whichever is
+// more, capped at the bidder's cash; every other choice stays uniform.
+export type DriverMode = 'uniform' | 'eager'
+
+// The chance an eager driver takes Pass or Finish build while it could do something else.
+export const EAGER_STOP_CHANCE = 0.05
+
+// An eager driver's least bid, when the game allows less.
+export const EAGER_BID_FLOOR = 12
+
+const STOPS: readonly string[] = [ActionType.Pass, ActionType.FinishBuild]
+
 export class TestDriver {
     private readonly random: RandomFunction
 
-    constructor(seed: number) {
+    constructor(
+        seed: number,
+        private readonly mode: DriverMode = 'uniform'
+    ) {
         this.random = getPrng(seed)
     }
 
@@ -63,7 +81,16 @@ export class TestDriver {
             offered.length > 0,
             `Stalled: ${playerId} is offered nothing in ${data.machineState}`
         )
-        return this.input(hydrated(data), playerId, this.pick(offered))
+        return this.input(hydrated(data), playerId, this.action(offered))
+    }
+
+    private action(offered: readonly string[]): string {
+        const stops = offered.filter((type) => STOPS.includes(type))
+        const others = offered.filter((type) => !STOPS.includes(type))
+        if (this.mode === 'uniform' || stops.length === 0 || others.length === 0) {
+            return this.pick(offered)
+        }
+        return this.random() < EAGER_STOP_CHANCE ? this.pick(stops) : this.pick(others)
     }
 
     private input(
@@ -99,11 +126,15 @@ export class TestDriver {
         }
     }
 
-    // Any amount from the least bid allowed to the bidder's cash.
+    // Uniform: any amount from the least bid allowed to the bidder's cash. Eager: the least allowed
+    // or the floor, whichever is more, capped at the bidder's cash.
     private bid(state: HydratedGulfMobileOhioGameState, playerId: string): number {
         const least = minimumBid(state.bidding())
         const cash = state.getPlayerState(playerId).cash
         assert(least <= cash, `${playerId} is offered a bid they cannot pay`)
+        if (this.mode === 'eager') {
+            return Math.min(cash, Math.max(least, EAGER_BID_FLOOR))
+        }
         return least + Math.floor(this.random() * (cash - least + 1))
     }
 
@@ -131,8 +162,8 @@ export class TestDriver {
     }
 }
 
-// A seeded test game on the Southern US, played on the test board, the seats in turn order as
-// listed.
+// A seeded test game on the Southern US, played on the test board the specs play it on, the seats
+// in turn order as listed.
 export function startDrivenGame(playerCount: number, seed: number) {
     const game = createGame(playerCount, 'south', seed)
     const { initialState } = engine.startGame(game, {
@@ -159,9 +190,13 @@ export function submit(game: Game, state: GulfMobileOhioGameState, input: UserIn
 }
 
 // Plays a seeded game until it ends.
-export function driveGame(playerCount: number, seed: number): DrivenGame {
+export function driveGame(
+    playerCount: number,
+    seed: number,
+    mode: DriverMode = 'uniform'
+): DrivenGame {
     const { game, initial } = startDrivenGame(playerCount, seed)
-    const driver = new TestDriver(seed)
+    const driver = new TestDriver(seed, mode)
     const steps: DrivenStep[] = []
     let state = initial
     while (state.result === undefined) {
