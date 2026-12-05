@@ -34,6 +34,7 @@
     import Header from './Header.svelte'
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
+    import RouteChooser from './RouteChooser.svelte'
     import StatusBlock from './StatusBlock.svelte'
 
     let {
@@ -111,7 +112,7 @@
     // player's railways or the picks nearest them, and pans.
     function rest(view: ScalingWrapper, frame: HTMLElement) {
         const focus = restingFocus(viewOf(frame), {
-            picks: session.boardPicks.map((pick) => pick.hexId),
+            picks: session.pickHexes,
             railways: session.myRailwayHexes
         })
         if (focus) {
@@ -146,7 +147,7 @@
     // stops it until the next turn. A desktop frame never moves by itself.
     const followTurn: Attachment<HTMLElement> = (frame) => {
         const turn = session.turnKey
-        const picks = session.boardPicks.map((pick) => pick.hexId)
+        const picks = session.pickHexes
         const view = wrapper
         if (!view) {
             return
@@ -240,6 +241,7 @@
                         {/snippet}
                         {#snippet toolbar()}
                             <BoardLookButton {expanded} atFoot={phone.current} />
+                            <RouteChooser />
                             <div {@attach watchExpansion}>
                                 {#if expanded}
                                     <div class="full-screen-controls">

@@ -21,6 +21,7 @@
         routeWholePrompt
     } from '$lib/utils/wording.js'
     import Band from './Band.svelte'
+    import SeatChip from './SeatChip.svelte'
 
     const gameSession = getGameSession()
 
@@ -159,7 +160,10 @@
             >
             {#each gameSession.routeGains as gain (gain.playerId)}
                 {@const line = routeGain(gameSession.getPlayerName(gain.playerId), gain.amount)}
-                <span class="token" aria-label={line}><span class="token-text">{line}</span></span>
+                <span class="token" role="img" aria-label={line} data-route-gain={gain.playerId}>
+                    <SeatChip playerId={gain.playerId} size={18} named={false} />
+                    <span class="token-text">{line}</span>
+                </span>
             {/each}
         </div>
     {:else}
@@ -167,7 +171,13 @@
         <div class="row">
             {#each picked as railway, index (`${railway.playerId}|${railway.hexIds[0]}`)}
                 {@const line = `${index + 1} ${gameSession.getPlayerName(railway.playerId)}`}
-                <span class="token" aria-label={line}><span class="token-text">{line}</span></span>
+                <span class="token" role="img" aria-label={line} data-route-pick={index + 1}>
+                    <span class="token-number" aria-hidden="true">{index + 1}</span>
+                    <SeatChip playerId={railway.playerId} size={18} named={false} />
+                    <span class="token-text" aria-hidden="true"
+                        >{gameSession.getPlayerName(railway.playerId)}</span
+                    >
+                </span>
             {/each}
             <span class="hint">Choose a gold railway</span>
         </div>
@@ -266,13 +276,27 @@
         min-width: 0;
         max-width: 11rem;
         align-items: center;
+        gap: 5px;
         min-height: 30px;
-        padding: 2px 10px;
+        padding: 2px 10px 2px 5px;
         border: 1.5px solid var(--br-ink);
         border-radius: 999px;
         background: var(--br-panel);
         font-size: 13px;
         font-weight: 700;
+    }
+
+    .token-number {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--br-ink);
+        color: var(--br-on-ink);
+        font-size: 11px;
     }
 
     .token-text {

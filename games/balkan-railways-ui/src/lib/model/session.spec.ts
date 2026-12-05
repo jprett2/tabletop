@@ -489,13 +489,14 @@ describe('the pay-off step', () => {
 describe('the Orient Express route', () => {
     // Rhys's railway runs from an Approach to the city nearest it; Dana's runs from Trieste to the
     // hex before that city, and her Expand into it first joins Trieste to an Approach.
-    async function routeStep() {
+    function routeTable(extra: Record<string, readonly HexId[]> = {}) {
         const rhys = pathToNearestCity(HEX.approach)
         const city = rhys[rhys.length - 1]
         const table = edited(
             withTrack(startTable(), {
                 rhys,
-                dana: pathBetween(HEX.trieste, city).slice(0, -1)
+                dana: pathBetween(HEX.trieste, city).slice(0, -1),
+                ...extra
             }),
             (state) => {
                 state.getPlayerState('dana').lastAction = ActionSpace.Start
@@ -504,8 +505,97 @@ describe('the Orient Express route', () => {
         const building = act(table, { type: ActionType.ChooseAction, space: ActionSpace.Expand })
         const joined = act(building, { type: ActionType.BuildTrack, hexes: [city] })
         expect(joined.state.machineState).toBe(MachineState.ChoosingOrientExpressRoute)
-        return openSessionOn(joined)
+        return joined
     }
+
+    function routeStep(extra: Record<string, readonly HexId[]> = {}) {
+        return openSessionOn(routeTable(extra))
+    }
+
+    it('lets a press pick only a hex of a railway that may come next, in order', async () => {
+        const session = await routeStep()
+        const apply = vi.spyOn(session, 'applyAction')
+        const [dana] = session.routeCandidates
+        const rhysHex = pathToNearestCity(HEX.approach)[0]
+        expect(session.pickHexes).toEqual(dana.hexIds)
+        expect(session.pickHexes).not.toContain(rhysHex)
+        await press(session, rhysHex)
+        expect(session.routePicked).toEqual([])
+        await press(session, dana.hexIds[0])
+        expect(session.routePicked).toEqual([dana])
+        expect(session.pickHexes).toContain(rhysHex)
+        await press(session, rhysHex)
+        expect(session.routeWhole).toBe(true)
+        expect(session.pickHexes).toEqual([])
+        expect(apply).not.toHaveBeenCalled()
+    })
+
+    it('offers a chooser where two railways that may come next share a hex, and picks from it', async () => {
+        const session = await routeStep({ tovah: [HEX.trieste, HEX.ljubljana] })
+        expect(session.routeCandidates.map((railway) => railway.playerId).toSorted()).toEqual([
+            'dana',
+            'tovah'
+        ])
+        await press(session, HEX.trieste)
+        expect(session.routePicked).toEqual([])
+        expect(session.routeChoice?.hexId).toBe(HEX.trieste)
+        expect(session.routeChoice?.railways.map((railway) => railway.playerId).toSorted()).toEqual(
+            ['dana', 'tovah']
+        )
+        const dana = session.routeChoice?.railways.find((railway) => railway.playerId === 'dana')
+        expect(dana).toBeDefined()
+        if (dana) session.chooseRouteRailway(dana)
+        flushSync()
+        expect(session.routeChoice).toBeUndefined()
+        expect(session.routePicked.map((railway) => railway.playerId)).toEqual(['dana'])
+
+        await press(session, HEX.trieste)
+        expect(session.routeChoice).toBeUndefined()
+    })
+
+    it('closes the chooser without picking', async () => {
+        const session = await routeStep({ tovah: [HEX.trieste, HEX.ljubljana] })
+        await press(session, HEX.trieste)
+        expect(session.routeChoice).toBeDefined()
+        session.closeRouteChooser()
+        flushSync()
+        expect(session.routeChoice).toBeUndefined()
+        expect(session.routePicked).toEqual([])
+    })
+
+    it('tags the claimer on their player card once the route is confirmed', async () => {
+        const session = await routeStep()
+        expect(session.players.some((player) => player.claimer)).toBe(false)
+        await press(session, session.routeCandidates[0].hexIds[0])
+        await press(session, session.routeCandidates[0].hexIds[0])
+        await session.confirmRoute()
+        await settled(session)
+        expect(session.players.filter((player) => player.claimer).map((p) => p.playerId)).toEqual([
+            'dana'
+        ])
+        expect(session.choosingRoute).toBe(false)
+    })
+
+    it('offers no pick and no chooser while the confirmed route saves', async () => {
+        const { session, release } = await openSessionHoldingSaves(
+            routeTable({ tovah: [HEX.trieste, HEX.ljubljana] })
+        )
+        await press(session, HEX.trieste)
+        const dana = session.routeChoice?.railways.find((railway) => railway.playerId === 'dana')
+        if (dana) session.chooseRouteRailway(dana)
+        flushSync()
+        await press(session, session.routeCandidates[0].hexIds[0])
+        expect(session.routeWhole).toBe(true)
+        const confirming = session.confirmRoute()
+        await vi.waitFor(() => expect(session.busy).toBe(true))
+        expect(session.pickHexes).toEqual([])
+        expect(session.routeCandidatesByHex.size).toBe(0)
+        const apply = vi.spyOn(session, 'applyAction')
+        await session.confirmRoute()
+        expect(apply).not.toHaveBeenCalled()
+        release()
+        await confirming
+    })
 
     it('offers the railways that may come next, pick by pick, until the route is whole', async () => {
         const session = await routeStep()

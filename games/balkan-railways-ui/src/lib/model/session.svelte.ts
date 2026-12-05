@@ -448,6 +448,41 @@ export class BalkanRailwaysGameSession extends GameSession<
         }
     }
 
+    // The railways that may come next, by the hexes they hold: a hex where railways meet can hold
+    // two or more. None while a save is in flight.
+    routeCandidatesByHex: ReadonlyMap<HexId, Railway[]> = $derived.by(() => {
+        const byHex = new Map<HexId, Railway[]>()
+        if (!this.canAct) {
+            return byHex
+        }
+        for (const railway of this.routeCandidates) {
+            for (const hexId of railway.hexIds) {
+                byHex.set(hexId, [...(byHex.get(hexId) ?? []), railway])
+            }
+        }
+        return byHex
+    })
+
+    // The hex whose railways the chooser offers, set by a press on a hex holding more than one.
+    private chooserHex: HexId | undefined = $state()
+
+    // The chooser beside a hex where railways meet: the hex and the railways it may pick.
+    routeChoice: { hexId: HexId; railways: Railway[] } | undefined = $derived.by(() => {
+        const hexId = this.chooserHex
+        const railways = hexId ? this.routeCandidatesByHex.get(hexId) : undefined
+        return hexId && railways && railways.length > 1 ? { hexId, railways } : undefined
+    })
+
+    // A railway picked from the chooser; the chooser closes.
+    chooseRouteRailway(railway: Railway) {
+        this.chooserHex = undefined
+        this.pickRailway(railway)
+    }
+
+    closeRouteChooser() {
+        this.chooserHex = undefined
+    }
+
     async confirmRoute() {
         if (this.canAct && this.routeWhole) {
             const route = this.routePicked.map((railway) => ({
@@ -470,12 +505,29 @@ export class BalkanRailwaysGameSession extends GameSession<
         return this.buildRings.map((ring) => ({ hexId: ring.hexId, figure: ring.step }))
     })
 
+    // Every hex the player may press now, for the phone's view to keep in sight: the rings, the
+    // buyable cards' cities, or the hexes of the railways that may come next in the route.
+    pickHexes: HexId[] = $derived(
+        this.choosingRoute
+            ? [...this.routeCandidatesByHex.keys()]
+            : this.boardPicks.map((pick) => pick.hexId)
+    )
+
     // The last staged cube, which a press takes back.
     unstageableHex: HexId | undefined = $derived(this.canAct ? this.stagedHexes.at(-1) : undefined)
 
     // A hex is pressed on the map: a ring stages its cube or buys its card; the last staged cube
     // is taken back.
     async pressHex(hexId: HexId) {
+        if (this.choosingRoute) {
+            const railways = this.routeCandidatesByHex.get(hexId) ?? []
+            if (railways.length === 1) {
+                this.chooseRouteRailway(railways[0])
+            } else if (railways.length > 1) {
+                this.chooserHex = hexId
+            }
+            return
+        }
         if (this.purchasing) {
             const card = this.buyableCards.find((candidate) => candidate.hexId === hexId)
             if (card) {

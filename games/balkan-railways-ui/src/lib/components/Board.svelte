@@ -5,6 +5,8 @@
     import HexLayer from './board/HexLayer.svelte'
     import MarginPanel from './board/MarginPanel.svelte'
     import PickLayer from './board/PickLayer.svelte'
+    import RouteLayer from './board/RouteLayer.svelte'
+    import RouteTargets from './board/RouteTargets.svelte'
     import TrackLayer from './board/TrackLayer.svelte'
 
     // The part of the surface the frame can show at its smallest zoom, and whether the margin
@@ -24,9 +26,11 @@
 >
     <GroundLayer {reach} />
     <HexLayer />
+    <RouteLayer />
     <TrackLayer />
     <MarginPanel {awards} />
     <PickLayer />
+    <RouteTargets />
     <CityMark />
 </svg>
 
