@@ -14,7 +14,8 @@ import {
     FIXTURE_PARIS_HEX,
     GERMANY_FIXTURE_BERLIN_HEX,
     GERMANY_FIXTURE_MAP,
-    IMPASSABLE_FROM_DOLE
+    IMPASSABLE_FROM_DOLE,
+    RUHR_HEX
 } from '../testing/fixtureMap.js'
 import { canReachOpenCity, reachableHexIds, reachesAny } from './reach.js'
 
@@ -128,11 +129,15 @@ describe('the reach search (Build Railroad Track)', () => {
 
     it('searches the Germany map too, from a railroad’s track or from one hex', () => {
         const track: Track = { [GERMANY_FIXTURE_BERLIN_HEX]: ['railroad.red'] }
-        expect(reachableHexIds(germany, track, 'railroad.red')).toEqual([ELBE_HEX, 'hex.de.1-1'])
-        expect(reachableHexIds(germany, {}, 'railroad.blue', [ELBE_HEX])).toEqual([
-            GERMANY_FIXTURE_BERLIN_HEX,
-            'hex.de.1-1'
-        ])
+        const allBut = (...hexIds: HexId[]) =>
+            germany.hexes.map((hex) => hex.id).filter((hexId) => !hexIds.includes(hexId))
+        // Heavy black lines part Ruhr from both its neighbours, so nothing reaches it.
+        expect(reachableHexIds(germany, track, 'railroad.red')).toEqual(
+            allBut(GERMANY_FIXTURE_BERLIN_HEX, RUHR_HEX)
+        )
+        expect(reachableHexIds(germany, {}, 'railroad.blue', [ELBE_HEX])).toEqual(
+            allBut(ELBE_HEX, RUHR_HEX)
+        )
         expect(canReachOpenCity(germany, track, 'railroad.red')).toBe(true)
     })
 })

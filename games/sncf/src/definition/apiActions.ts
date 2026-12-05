@@ -4,6 +4,7 @@ import { BuyShares } from '../actions/buyShares.js'
 import { ChooseBuild } from '../actions/chooseBuild.js'
 import { EndBuild } from '../actions/endBuild.js'
 import { SellShare } from '../actions/sellShare.js'
+import { StartRailroad } from '../actions/startRailroad.js'
 import { ActionType } from './actions.js'
 
 // The serialized schema of every user action, from which the backend builds one validated endpoint
@@ -13,5 +14,6 @@ export const SncfApiActions = {
     [ActionType.BuildTrack]: BuildTrack,
     [ActionType.EndBuild]: EndBuild,
     [ActionType.SellShare]: SellShare,
-    [ActionType.BuyShares]: BuyShares
+    [ActionType.BuyShares]: BuyShares,
+    [ActionType.StartRailroad]: StartRailroad
 } satisfies Partial<Record<ActionType, Type.TSchema>>

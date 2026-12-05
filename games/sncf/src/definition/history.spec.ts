@@ -1,9 +1,10 @@
 import { assertExists } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
+import { BERLIN } from '../data/germanyMap.js'
 import type { HexId } from '../data/hexes.js'
 import { RAILROAD_IDS, type RailroadId } from '../data/railroads.js'
 import type { HydratedSncfGameState, Track } from '../model/gameState.js'
-import { FIXTURE_MARSEILLE_HEX, FIXTURE_SUBURB_HEXES } from '../testing/fixtureMap.js'
+import { FIXTURE_MARSEILLE_HEX, FIXTURE_SUBURB_HEXES, HARZ } from '../testing/fixtureMap.js'
 import { buildState, runActions, startedTable, type StateRecipe } from '../testing/fixtures.js'
 import { ActionType } from './actions.js'
 
@@ -68,6 +69,37 @@ describe('what each action records for the history (The Turn)', () => {
             {
                 type: ActionType.BuyShares,
                 metadata: { turn: 2, soldRailroadId: sold, railroadId: bought, count: 2 }
+            }
+        ])
+    })
+
+    it('records a start’s turn and the points its city gave, beside its railroad and city (Germany)', () => {
+        const runs = runActions(startedTable(4, 'map.de').state, [
+            {
+                type: ActionType.StartRailroad,
+                playerId: 'dana',
+                railroadId: 'railroad.black',
+                cityId: BERLIN
+            },
+            {
+                type: ActionType.StartRailroad,
+                playerId: 'rhys',
+                railroadId: 'railroad.red',
+                cityId: HARZ
+            }
+        ])
+        expect(runs.flatMap((run) => run.processed)).toMatchObject([
+            {
+                type: ActionType.StartRailroad,
+                railroadId: 'railroad.black',
+                cityId: BERLIN,
+                metadata: { turn: 1, pointsGained: 8 }
+            },
+            {
+                type: ActionType.StartRailroad,
+                railroadId: 'railroad.red',
+                cityId: HARZ,
+                metadata: { turn: 2, pointsGained: 2 }
             }
         ])
     })

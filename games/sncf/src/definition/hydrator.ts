@@ -6,6 +6,7 @@ import { HydratedEndBuild, isEndBuild } from '../actions/endBuild.js'
 import { HydratedEndGame, isEndGame } from '../actions/endGame.js'
 import { HydratedFinishBuild, isFinishBuild } from '../actions/finishBuild.js'
 import { HydratedSellShare, isSellShare } from '../actions/sellShare.js'
+import { HydratedStartRailroad, isStartRailroad } from '../actions/startRailroad.js'
 import { HydratedSncfGameState, type SncfProjectedState } from '../model/gameState.js'
 
 export class SncfHydrator implements GameHydrator<SncfProjectedState, HydratedSncfGameState> {
@@ -23,6 +24,8 @@ export class SncfHydrator implements GameHydrator<SncfProjectedState, HydratedSn
                 return new HydratedSellShare(data)
             case isBuyShares(data):
                 return new HydratedBuyShares(data)
+            case isStartRailroad(data):
+                return new HydratedStartRailroad(data)
             case isEndGame(data):
                 return new HydratedEndGame(data)
             default:

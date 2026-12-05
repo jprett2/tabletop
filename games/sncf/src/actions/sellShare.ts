@@ -6,6 +6,7 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 import { knownShares } from '../model/playerState.js'
+import { startIsForced } from '../rules/startRailroad.js'
 import { sellableRailroads } from '../rules/stock.js'
 import { isTurnStepOf, TurnNumber, turnNumber } from '../rules/turn.js'
 
@@ -46,10 +47,11 @@ export class HydratedSellShare extends HydratableAction<typeof SellShare> implem
     }
 
     // Sell and Buy Stock: the seat returns one share it holds to the railroad's box, and only one
-    // whose sale leaves a legal buy.
+    // whose sale leaves a legal buy; never on the turn that must start a railroad (Germany).
     isLegal(state: HydratedSncfGameState): boolean {
         return (
             isTurnStepOf(state, this.playerId, MachineState.ChoosingAction) &&
+            !startIsForced(state) &&
             sellableRailroads(state, this.playerId).includes(this.railroadId)
         )
     }
@@ -73,10 +75,12 @@ export class HydratedSellShare extends HydratableAction<typeof SellShare> implem
     }
 
     // Sell and Buy Stock: at the turn's start, the seat holds a share whose sale leaves a buy
-    // (rules-interpretations: A sale is always possible in France).
+    // (rules-interpretations: A sale is always possible in France). Germany: not on the turn that
+    // must start a railroad (rules-interpretations: When a railroad may start).
     static canSell(state: HydratedSncfGameState, playerId: string): boolean {
         return (
             isTurnStepOf(state, playerId, MachineState.ChoosingAction) &&
+            !startIsForced(state) &&
             sellableRailroads(state, playerId).length > 0
         )
     }

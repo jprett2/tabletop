@@ -17,7 +17,8 @@ describe('the runtime (The Turn, End of the Game)', () => {
                 ActionType.BuildTrack,
                 ActionType.EndBuild,
                 ActionType.SellShare,
-                ActionType.BuyShares
+                ActionType.BuyShares,
+                ActionType.StartRailroad
             ].sort()
         )
         expect(SncfRuntime.apiActions).toBe(SncfApiActions)

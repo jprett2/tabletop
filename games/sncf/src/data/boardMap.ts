@@ -3,12 +3,12 @@ import { assert, assertExists, HexOrientation } from '@tabletop/common'
 import { compareReadingOrder, neighbourCellIds, type HexId } from './hexes.js'
 import { MAP_KEYS, type MapId, type MapKey } from './maps.js'
 
-export const CityId = Type.TemplateLiteral([
-    Type.Literal('city.'),
-    Type.Enum(MAP_KEYS),
-    Type.Literal('.'),
-    Type.String()
-])
+// The default lets `Value.Create` build an action schema that holds a city; every action sets its
+// own.
+export const CityId = Type.TemplateLiteral(
+    [Type.Literal('city.'), Type.Enum(MAP_KEYS), Type.Literal('.'), Type.String()],
+    { default: 'city.fr.marseille' }
+)
 export type CityId = Type.Static<typeof CityId>
 
 // A city's printed colour, which gives its points on each map (`data/cityPoints.ts`).

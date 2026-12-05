@@ -19,7 +19,7 @@ import { HydratedSncfGameState, type SncfProjectedState, type Track } from '../m
 import { holdingOf, type Shares } from '../model/playerState.js'
 import { emptyBoxCount } from '../rules/supply.js'
 import { hasAnAction, surelyHasASale } from '../rules/turn.js'
-import { FIXTURE_MARSEILLE_HEX, FIXTURE_SUBURB_HEXES } from '../testing/fixtureMap.js'
+import { FIXTURE_MARSEILLE_HEX, FIXTURE_SUBURB_HEXES, RUHR_HEX } from '../testing/fixtureMap.js'
 import {
     buildState,
     canonicalOf,
@@ -29,7 +29,8 @@ import {
     runAction,
     seatView,
     startedTable,
-    type ActionRun
+    type ActionRun,
+    type StateRecipe
 } from '../testing/fixtures.js'
 import { cubeAccountingErrors } from '../testing/invariants.js'
 
@@ -241,9 +242,11 @@ describe('a seat with no action at all (The Turn)', () => {
     })
 
     it('reads a seat’s own holdings only when the public counts cannot settle it', () => {
-        // Germany: no railroad on the map, so nothing to build; one box with shares.
+        // Germany: red started on the island of Ruhr, so nothing to build; every other box empty,
+        // so nothing to start; one box with shares.
         const state = buildState({
             mapId: 'map.de',
+            track: { [RUHR_HEX]: ['railroad.red'] },
             shares: { dana: { 'railroad.red': 2 }, rhys: { 'railroad.blue': 1 } },
             boxes: Object.fromEntries(
                 RAILROAD_IDS.map((railroadId) => [
@@ -260,11 +263,40 @@ describe('a seat with no action at all (The Turn)', () => {
         )
     })
 
+    it('counts Start a Railroad as an action, from public counts alone (Germany)', () => {
+        // Red is on the island of Ruhr, so nothing builds, and Rhys holds no share; but blue has
+        // cubes and Berlin lies 4 or more hexes from Ruhr.
+        const recipe: StateRecipe = {
+            mapId: 'map.de',
+            track: { [RUHR_HEX]: ['railroad.red'] },
+            shares: { dana: { 'railroad.red': 2 } },
+            boxes: Object.fromEntries(
+                RAILROAD_IDS.map((railroadId) => [
+                    railroadId,
+                    railroadId === 'railroad.blue' ? 3 : 0
+                ])
+            )
+        }
+        expect(hasAnAction(guardedView(buildState(recipe), 'dana'), 'rhys')).toBe(true)
+        expect(offeredTo(buildState({ ...recipe, currentPlayerId: 'rhys' }), 'rhys')).toEqual([
+            ActionType.StartRailroad
+        ])
+    })
+
     it('ends the game when the next seat has no action at all, a safeguard France never reaches', () => {
-        // Germany: no railroad on the map, so nothing to build, and Rhys holds no share to sell.
+        // Germany: red started on the island of Ruhr, so nothing to build; after Dana buys the last
+        // blue, no unstarted railroad has a cube to start with; and Rhys holds no share to sell.
+        // Main and Harz can still be started in, so Germany's own end check stays quiet.
         const state = buildState({
             mapId: 'map.de',
-            shares: { dana: { 'railroad.red': 2 }, ann: { 'railroad.green': 1 } }
+            track: { [RUHR_HEX]: ['railroad.red'] },
+            shares: { dana: { 'railroad.red': 2 }, ann: { 'railroad.green': 1 } },
+            boxes: Object.fromEntries(
+                RAILROAD_IDS.map((railroadId) => [
+                    railroadId,
+                    railroadId === 'railroad.blue' ? 1 : 0
+                ])
+            )
         })
         const sold = runAction(state, {
             type: ActionType.SellShare,

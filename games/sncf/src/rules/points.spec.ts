@@ -10,7 +10,10 @@ import {
     FIXTURE_PARIS_HEX,
     FIXTURE_SUBURB_HEXES,
     GERMANY_FIXTURE_BERLIN_HEX,
-    GERMANY_FIXTURE_MAP
+    GERMANY_FIXTURE_MAP,
+    ISAR_HEX,
+    MAIN_HEX,
+    SAALE_HEX
 } from '../testing/fixtureMap.js'
 import { pointsForEntering } from './points.js'
 
@@ -25,7 +28,10 @@ describe('points gained on entering a hex (Build Railroad Track)', () => {
         expect(pointsForEntering(france, FIXTURE_MARSEILLE_HEX)).toBe(4)
     })
 
-    it('scores Germany’s blue cities 4 and Berlin 8', () => {
+    it('scores a Germany city by its colour: yellow 1, purple 2, red 3, blue 4 and Berlin 8', () => {
+        expect(pointsForEntering(germany, ISAR_HEX)).toBe(1)
+        expect(pointsForEntering(germany, MAIN_HEX)).toBe(2)
+        expect(pointsForEntering(germany, SAALE_HEX)).toBe(3)
         expect(pointsForEntering(germany, ELBE_HEX)).toBe(4)
         expect(pointsForEntering(germany, GERMANY_FIXTURE_BERLIN_HEX)).toBe(8)
     })

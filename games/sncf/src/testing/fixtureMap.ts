@@ -1,5 +1,6 @@
 import { HexOrientation } from '@tabletop/common'
 import type { City, CityId, Hex, MapDefinition } from '../data/boardMap.js'
+import { BERLIN } from '../data/germanyMap.js'
 import type { HexId } from '../data/hexes.js'
 
 // An invented France-like map for specs, never the game's: it is not registered, and only the
@@ -96,29 +97,98 @@ export const FIXTURE_MAP: MapDefinition = {
     impassable: [[DOLE_HEX, IMPASSABLE_FROM_DOLE]]
 }
 
-// An invented Germany-like map, never the game's: no Paris and no suburbs, with Berlin (white)
-// at 0-0, a blue city Elbe at 2-0 and a rural hex between them at 1-1.
+// An invented Germany-like map, never the game's: no Paris and no suburbs, cities of all five
+// colours with Berlin (white) among them, and heavy black lines. Flat hexes, `hex.de.<col>-<drow>`,
+// columns 0 to 8, drow 0 to 10 in the even columns and 1 to 9 in the odd ones.
+//
+//   col:      0         1         2         3         4         5         6         7         8
+//   drow 0   Berlin W            Elbe B              .                   .                   .
+//   drow 1             .                   .                   .                   Oder B
+//   drow 2   .                   .                   .                   .                   Mosel Y
+//   drow 3             .                   .                   Main P              .
+//   drow 4   Isar Y              Weser Y             .                   Lahn Y              .
+//   drow 5             .                   .                   .                   .
+//   drow 6   .                   .                   Saale R             .                   .
+//   drow 7             Harz P              .                   .                   .
+//   drow 8   .                   .                   .                   .                   .
+//   drow 9             .                   Rhein R             .                   .
+//   drow 10  .                   .                   Inn B               .                   Ruhr P
+//
+// Heavy black lines part Saale (4-6) from 5-5, and make Ruhr (8-10), in the corner, an island:
+// lines part it from both its neighbours, 8-8 and 7-9, so only a start puts a railroad in it.
+// Every other city lies at least 4 hexes from Ruhr.
 export const ELBE: CityId = 'city.de.elbe'
+export const ODER: CityId = 'city.de.oder'
+export const MOSEL: CityId = 'city.de.mosel'
+export const MAIN: CityId = 'city.de.main'
+export const ISAR: CityId = 'city.de.isar'
+export const WESER: CityId = 'city.de.weser'
+export const LAHN: CityId = 'city.de.lahn'
+export const SAALE: CityId = 'city.de.saale'
+export const HARZ: CityId = 'city.de.harz'
+export const RHEIN: CityId = 'city.de.rhein'
+export const INN: CityId = 'city.de.inn'
+export const RUHR: CityId = 'city.de.ruhr'
 export const GERMANY_FIXTURE_BERLIN_HEX: HexId = 'hex.de.0-0'
 export const ELBE_HEX: HexId = 'hex.de.2-0'
+export const ODER_HEX: HexId = 'hex.de.7-1'
+export const MOSEL_HEX: HexId = 'hex.de.8-2'
+export const MAIN_HEX: HexId = 'hex.de.5-3'
+export const ISAR_HEX: HexId = 'hex.de.0-4'
+export const WESER_HEX: HexId = 'hex.de.2-4'
+export const LAHN_HEX: HexId = 'hex.de.6-4'
+export const SAALE_HEX: HexId = 'hex.de.4-6'
+export const HARZ_HEX: HexId = 'hex.de.1-7'
+export const RHEIN_HEX: HexId = 'hex.de.3-9'
+export const INN_HEX: HexId = 'hex.de.4-10'
+export const RUHR_HEX: HexId = 'hex.de.8-10'
+export const IMPASSABLE_FROM_SAALE: HexId = 'hex.de.5-5'
+// The purple cities, which end a game on Germany once each holds a railroad.
+export const GERMANY_FIXTURE_PURPLE_HEXES: readonly HexId[] = [MAIN_HEX, HARZ_HEX, RUHR_HEX]
+
+const GERMANY_FIXTURE_CITIES: readonly City[] = [
+    { id: BERLIN, name: 'Berlin', hexId: GERMANY_FIXTURE_BERLIN_HEX, colour: 'white' },
+    { id: ELBE, name: 'Elbe', hexId: ELBE_HEX, colour: 'blue' },
+    { id: ODER, name: 'Oder', hexId: ODER_HEX, colour: 'blue' },
+    { id: MOSEL, name: 'Mosel', hexId: MOSEL_HEX, colour: 'yellow' },
+    { id: MAIN, name: 'Main', hexId: MAIN_HEX, colour: 'purple' },
+    { id: ISAR, name: 'Isar', hexId: ISAR_HEX, colour: 'yellow' },
+    { id: WESER, name: 'Weser', hexId: WESER_HEX, colour: 'yellow' },
+    { id: LAHN, name: 'Lahn', hexId: LAHN_HEX, colour: 'yellow' },
+    { id: SAALE, name: 'Saale', hexId: SAALE_HEX, colour: 'red' },
+    { id: HARZ, name: 'Harz', hexId: HARZ_HEX, colour: 'purple' },
+    { id: RHEIN, name: 'Rhein', hexId: RHEIN_HEX, colour: 'red' },
+    { id: INN, name: 'Inn', hexId: INN_HEX, colour: 'blue' },
+    { id: RUHR, name: 'Ruhr', hexId: RUHR_HEX, colour: 'purple' }
+]
+
+const GERMANY_FIXTURE_COLUMNS = 9
+const GERMANY_FIXTURE_LAST_DROW = 10
+
+function germanyFixtureHexes(): Hex[] {
+    const cityOfHex = new Map<HexId, CityId>(
+        GERMANY_FIXTURE_CITIES.map((germanCity) => [germanCity.hexId, germanCity.id])
+    )
+    const hexes: Hex[] = []
+    for (let col = 0; col < GERMANY_FIXTURE_COLUMNS; col++) {
+        for (let drow = col % 2; drow <= GERMANY_FIXTURE_LAST_DROW; drow += 2) {
+            const id: HexId = `hex.de.${col}-${drow}`
+            const cityId = cityOfHex.get(id)
+            hexes.push(cityId === undefined ? rural(id) : city(id, cityId))
+        }
+    }
+    return hexes
+}
 
 export const GERMANY_FIXTURE_MAP: MapDefinition = {
     id: 'map.de',
     key: 'de',
     orientation: HexOrientation.Flat,
-    hexes: [
-        { id: GERMANY_FIXTURE_BERLIN_HEX, kind: 'city', cityId: 'city.de.berlin' },
-        { id: 'hex.de.1-1', kind: 'rural' },
-        { id: ELBE_HEX, kind: 'city', cityId: ELBE }
-    ],
-    cities: [
-        {
-            id: 'city.de.berlin',
-            name: 'Berlin',
-            hexId: GERMANY_FIXTURE_BERLIN_HEX,
-            colour: 'white'
-        },
-        { id: ELBE, name: 'Elbe', hexId: ELBE_HEX, colour: 'blue' }
-    ],
-    impassable: []
+    hexes: germanyFixtureHexes(),
+    cities: GERMANY_FIXTURE_CITIES,
+    impassable: [
+        [SAALE_HEX, IMPASSABLE_FROM_SAALE],
+        [RUHR_HEX, 'hex.de.8-8'],
+        [RUHR_HEX, 'hex.de.7-9']
+    ]
 }

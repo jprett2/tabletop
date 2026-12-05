@@ -334,9 +334,14 @@ describe('the suburb rule (Build Railroad Track, rules-interpretations: The subu
     })
 
     it('does not apply on Germany, which has no Paris Suburbs (Germany)', () => {
+        // Red in Berlin may leave only through 1-1, where blue is, and on to Elbe: the other hexes
+        // around them are full.
         const track: Track = {
             [GERMANY_FIXTURE_BERLIN_HEX]: ['railroad.red'],
-            'hex.de.1-1': ['railroad.blue']
+            'hex.de.1-1': ['railroad.blue'],
+            'hex.de.0-2': ['railroad.green', 'railroad.yellow'],
+            'hex.de.1-3': ['railroad.green', 'railroad.yellow'],
+            'hex.de.2-2': ['railroad.purple', 'railroad.black']
         }
         expect(railroadsCutOffBy(germany, track, 'railroad.blue', ELBE_HEX)).toEqual([
             'railroad.red'

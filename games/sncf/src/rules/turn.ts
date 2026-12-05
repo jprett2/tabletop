@@ -5,6 +5,7 @@ import { RAILROAD_IDS } from '../data/railroads.js'
 import type { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState, SncfProjectedState } from '../model/gameState.js'
 import { buildableRailroads } from './placement.js'
+import { canStartARailroad, startIsForced } from './startRailroad.js'
 import { sellableRailroads } from './stock.js'
 import { hasSupply } from './supply.js'
 
@@ -46,13 +47,19 @@ export function surelyHasASale(state: SncfProjectedState, playerId: string): boo
     return player.shareCount > 0 && stockedBoxes >= 2
 }
 
-// The Turn: the seat has an action to take on its turn: a share to sell that leaves a buy, or a
-// railroad to build. The public counts settle it on France; only when they cannot does this read
-// the seat's own holdings (rules-interpretations: No action at all).
+// The Turn: the seat has an action to take on its turn: on Germany a railroad to start, a share to
+// sell that leaves a buy, or a railroad to build; the turn that must start a railroad offers only
+// the start. The public counts settle it on France; only when they cannot does this read the seat's
+// own holdings (rules-interpretations: No action at all).
 export function hasAnAction(state: HydratedSncfGameState, playerId: string): boolean {
+    const board = boardMap(state.mapId)
+    if (canStartARailroad(board, state)) {
+        return true
+    }
     return (
-        surelyHasASale(state, playerId) ||
-        buildableRailroads(boardMap(state.mapId), state).length > 0 ||
-        sellableRailroads(state, playerId).length > 0
+        !startIsForced(state) &&
+        (surelyHasASale(state, playerId) ||
+            buildableRailroads(board, state).length > 0 ||
+            sellableRailroads(state, playerId).length > 0)
     )
 }

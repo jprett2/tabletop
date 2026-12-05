@@ -27,6 +27,11 @@ export const STARTING_TRACK_PER_RAILROAD: Readonly<Record<MapId, number>> = {
     'map.de': 0
 }
 
+// Germany, Start a Railroad: a map with no start hexes starts each railroad by this action instead.
+export function startsByAction(mapId: MapId): boolean {
+    return STARTING_TRACK_PER_RAILROAD[mapId] === 0
+}
+
 export type RailroadDefinition = {
     readonly id: RailroadId
     readonly printedName: string
