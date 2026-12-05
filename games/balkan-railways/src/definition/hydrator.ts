@@ -3,6 +3,11 @@ import { HydratedBuildNothing, isBuildNothing } from '../actions/buildNothing.js
 import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
 import { HydratedBuyNothing, isBuyNothing } from '../actions/buyNothing.js'
 import { HydratedChooseAction, isChooseAction } from '../actions/chooseAction.js'
+import { HydratedCollectIncome, isCollectIncome } from '../actions/collectIncome.js'
+import { HydratedEndTurn, isEndTurn } from '../actions/endTurn.js'
+import { HydratedKeepLoans, isKeepLoans } from '../actions/keepLoans.js'
+import { HydratedPayInterest, isPayInterest } from '../actions/payInterest.js'
+import { HydratedPayOffLoan, isPayOffLoan } from '../actions/payOffLoan.js'
 import { HydratedPurchaseInterest, isPurchaseInterest } from '../actions/purchaseInterest.js'
 import {
     HydratedBalkanRailwaysGameState,
@@ -25,6 +30,16 @@ export class BalkanRailwaysHydrator implements GameHydrator<
                 return new HydratedPurchaseInterest(data)
             case isBuyNothing(data):
                 return new HydratedBuyNothing(data)
+            case isCollectIncome(data):
+                return new HydratedCollectIncome(data)
+            case isPayInterest(data):
+                return new HydratedPayInterest(data)
+            case isPayOffLoan(data):
+                return new HydratedPayOffLoan(data)
+            case isKeepLoans(data):
+                return new HydratedKeepLoans(data)
+            case isEndTurn(data):
+                return new HydratedEndTurn(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

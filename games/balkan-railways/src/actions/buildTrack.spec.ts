@@ -29,8 +29,10 @@ function building(
     )
 }
 
+// The state once the build itself has run, before the income step.
 function build(state: HydratedBalkanRailwaysGameState, hexes: HexId[]) {
-    return runAction(state, { type: ActionType.BuildTrack, playerId: 'dana', hexes })
+    const run = runAction(state, { type: ActionType.BuildTrack, playerId: 'dana', hexes })
+    return { after: run.afterAction, processed: run.processed }
 }
 
 function metadataOf(action: GameAction | undefined): BuildTrackMetadata {

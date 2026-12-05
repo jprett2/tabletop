@@ -3,5 +3,10 @@ export enum ActionType {
     BuildTrack = 'BuildTrack',
     BuildNothing = 'BuildNothing',
     PurchaseInterest = 'PurchaseInterest',
-    BuyNothing = 'BuyNothing'
+    BuyNothing = 'BuyNothing',
+    CollectIncome = 'CollectIncome',
+    PayInterest = 'PayInterest',
+    PayOffLoan = 'PayOffLoan',
+    KeepLoans = 'KeepLoans',
+    EndTurn = 'EndTurn'
 }

@@ -30,8 +30,10 @@ function purchasing(
     )
 }
 
+// The state once the purchase itself has run, before the income step.
 function buy(state: HydratedBalkanRailwaysGameState, cardId: CardId = RIJEKA_CARD) {
-    return runAction(state, { type: ActionType.PurchaseInterest, playerId: 'dana', cardId })
+    const run = runAction(state, { type: ActionType.PurchaseInterest, playerId: 'dana', cardId })
+    return { after: run.afterAction, processed: run.processed }
 }
 
 function metadataOf(action: GameAction | undefined): PurchaseInterestMetadata {

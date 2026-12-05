@@ -1,5 +1,6 @@
 import {
     ActionSource,
+    assertExists,
     GameEngine,
     PlayerStatus,
     type Game,
@@ -95,7 +96,10 @@ export function stateWithPlayers(
 }
 
 export type ActionRun = {
+    // Once the user action and every system action it led to have run.
     after: HydratedBalkanRailwaysGameState
+    // Once the user action alone has run.
+    afterAction: HydratedBalkanRailwaysGameState
     processed: GameAction[]
 }
 
@@ -115,8 +119,11 @@ export function runAction(
             ...fields
         }
     })
+    const [userTransition] = result.actionCascade.transitions
+    assertExists(userTransition, 'The engine ran the action')
     return {
         after: new HydratedBalkanRailwaysGameState(result.updatedState),
+        afterAction: new HydratedBalkanRailwaysGameState(userTransition.after),
         processed: result.processedActions
     }
 }

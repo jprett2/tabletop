@@ -7,6 +7,7 @@ export enum MachineState {
     Purchasing = 'Purchasing',
     ChoosingOrientExpressRoute = 'ChoosingOrientExpressRoute',
     CollectingIncome = 'CollectingIncome',
+    PayingInterest = 'PayingInterest',
     PayingOff = 'PayingOff',
     EndingTurn = 'EndingTurn',
     Ended = 'Ended'

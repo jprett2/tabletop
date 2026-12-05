@@ -21,6 +21,9 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 - **Choosing an action.** A player chooses Start, Expand, Merge or Purchase, but not the box their locomotive sits in, and the locomotive moves there. Every locomotive starts in Expand, so nobody's first action is Expand. A player with no railway may still choose Expand or Merge and build nothing, and an insolvent player may choose any of them but can then only do nothing. (`src/actions/chooseAction.spec.ts`)
 
+- **End of a turn.** After the action the player receives their income, then pays the interest on their loans, then may pay off a loan; that choice is offered only when it is possible. (`src/actions/endOfTurn.spec.ts`)
+- **End of the game.** The game ends at the end of a turn after which any player has no supply cube. (`src/actions/endOfTurn.spec.ts`)
+
 ## Cubes
 
 - **Cubes.** Each player has 31: one marks loans and one income from setup, so 29 are free for track. Each time income first passes $20, $40 or $60 another free cube becomes an income marker; with no free cube left, income stops at that figure. A player's supply is what is left: 29, less their track and each income marker past the first. (`src/data/ruleTables.spec.ts`, `src/model/gameState.spec.ts`, `src/rules/income.spec.ts`)
@@ -39,7 +42,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Expand.** The new cubes join one of the player's railways, reach at least one urban hex, and touch none of their other railways; touching another would be a Merge. (`src/rules/build.spec.ts`)
 - **Merge.** The new cubes join two or more of the player's railways into one. No urban hex is needed. A Merge adds $1 to income once, however many railways it joins, on top of any urban hexes it reaches. (`src/rules/build.spec.ts`, `src/rules/income.spec.ts`)
 - **Cubes join up.** Every cube placed in one build is connected, through the player's cubes, to the railway it starts, extends or merges. (`src/rules/build.spec.ts`)
-- **Build limit.** A build places at most as many cubes as the build limit shows, and no more than the player's supply holds. (`src/rules/build.spec.ts`)
+- **Build limit.** A build places at most as many cubes as the build limit shows, and no more than the player's supply holds. The limit starts at 3 and moves up one at the end of any turn in which a cube was built, whatever the action, to at most 8. (`src/rules/build.spec.ts`, `src/actions/endOfTurn.spec.ts`)
 - **Insolvency.** A player at 16 loans builds no track. (`src/rules/build.spec.ts`, `src/actions/buildTrack.spec.ts`)
 
 ## Income
@@ -56,7 +59,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 ## Money
 
 - **Loans are taken as needed.** When a payment (track, a card, interest) is more than the player's cash, they take the fewest $5 loans that cover it, and no more. (`src/rules/money.spec.ts`, `src/rules/build.spec.ts`)
-- **Interest.** Each loan taken to pay interest raises the interest due before it is paid, so the player takes the fewest loans that cover the interest at the new count: at 6 loans with $3, a 7th loan pays $8. (`src/rules/money.spec.ts`)
+- **Interest.** Each loan taken to pay interest raises the interest due before it is paid, so the player takes the fewest loans that cover the interest at the new count: at 6 loans with $3, a 7th loan pays $8. (`src/rules/money.spec.ts`, `src/actions/endOfTurn.spec.ts`)
 - **The loan ceiling.** No player takes a 17th loan, so a build that would need one is refused. A player at 16 loans who still cannot pay their interest pays all they have. (`src/rules/money.spec.ts`, `src/rules/build.spec.ts`)
-- **Paying off.** After interest, a player with a loan and $6 may pay $6 to clear one loan, once a turn, from cash. A player at 16 loans recovers to 15 this way. (`src/rules/money.spec.ts`)
-- **Removal.** At the end of their turn, a player at 16 loans with income below $26 is out: they take no more turns, and their track stays on the board. (`src/rules/money.spec.ts`)
+- **Paying off.** After interest, a player with a loan and $6 may pay $6 to clear one loan, once a turn, from cash. A player at 16 loans recovers to 15 this way. (`src/rules/money.spec.ts`, `src/actions/endOfTurn.spec.ts`)
+- **Removal.** At the end of their turn, a player at 16 loans with income below $26 is out: they take no more turns, and their track stays on the board. A player at 16 loans who cannot pay their interest has income below $26, so they are out too. (`src/rules/money.spec.ts`, `src/actions/endOfTurn.spec.ts`)
