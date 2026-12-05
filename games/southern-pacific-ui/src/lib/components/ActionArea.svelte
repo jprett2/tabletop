@@ -21,6 +21,8 @@
                 <BidRow range={gameSession.bidRange} />
             {:else if gameSession.offeringBullShare}
                 <BullMarketOfferRow />
+            {:else if gameSession.buildingFree}
+                <span class="hint">Choose a ringed link</span>
             {:else}
                 <WaitingView />
             {/if}
@@ -48,6 +50,12 @@
         min-height: 0;
         padding: 6px 12px;
         overflow: hidden;
+    }
+
+    .row :global(.hint) {
+        color: var(--sp-muted);
+        font-style: italic;
+        white-space: nowrap;
     }
 
     @media (max-width: 639px) {

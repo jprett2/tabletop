@@ -20,6 +20,12 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
     - **Bull Market auction** (slate band): "Bull Market · SLSF share", aside "Offered by Rhys · once around", with the same bidding controls.
 - **Waiting view.** For a seat that is not acting, the band shows the step under way exactly as the acting seat sees it, and the row reads "Waiting for [Name]" beside that seat's chip. In a sale the seat waited on is the President whose answer is awaited.
 - **Seat chips.** A circle in the seat's colour with its initial; its accessible name is the player's name.
+- **Map.** Drawn in code from the game's map data (its cities, links and home cities, at the positions the data gives), inside a plain clipped frame with 8 px corners and no line round it:
+    - the land is the frame's own colour and runs to its edges; the Gulf is a flat water colour with a roughened shore line and two fine water lines a little out to sea, drawn as far as the frame can show (`groundReach`). There are no state lines, rivers or terrain;
+    - a free link is a thin grey line with a white box at its middle; an owned link a thick line in its railroad's colour with its cube in the box;
+    - a city nobody reaches is a small white circle; a city a railroad reaches is a dark disc with its value now ("$3", "$2" or "$1"), so the value changes as railroads arrive; a home city has a ring in its railroad's colour;
+    - every city's name always shows, in the condensed face, haloed in the land's colour, at the spot round the city that clears every other name and city and touches the fewest link boxes (`mapLabels.ts`);
+    - zoom and full screen sit over the map, at its top left on a desktop and its lower left on a phone.
 
 ## Palette
 
@@ -29,6 +35,7 @@ Every colour the table draws for no player is a `--sp-*` token declared once in 
 - **Selectable.** Gold `#a87d00` (fill `#fff4cf`) marks only what may be chosen; it is used for nothing else.
 - **Railroads.** SP purple `#5b3f8f`, T&P black `#262626`, MP navy `#1f2d5a`, MKT green `#1d7f6e`, SLSF red `#c8232b`, GH&H orange `#e8681c`. Band text is white on five and dark (`#1b1b1b`) on the GH&H. The SP and the MP are the closest pair (about 27 apart); the T&P band always names "T&P".
 - **Seats.** Pink `#cc3385`, grey drawn sky `#3fa7e0`, yellow drawn lemon `#f2d634`, brown `#8a5a2b`, white drawn lime `#a6d13a`; initials white on pink and brown, dark on the others. With a viewer's preferred colour switched on, a seat still takes one of these five; the site's colour-blind palette is not used.
+- **Map.** Land `#ece6d6`, water `#c9dde8`, water lines `#a9c2cc`, shore `#7d8f8c`; free links `#9aa3ab`; boxes `#ffffff` edged `#7b858e`; cubes edged `#00000080`; cities `#ffffff` edged `#1f2a36`; value discs `#2b2f36` with white figures; names `#1f2a36`; the dim layer `#2a27224d`; ring tags `#1f2a36` with white figures, a ring's inner hairline `#1f2a36b3`; the link under sale outlined `#1f2a36` over a halo `#1f2a3659`.
 - **Non-player marks.** Every declared colour but the text inks (`--sp-ink`, `--sp-muted`, `--sp-on-*`) is at least ΔE 30 (CIE76) from every seat colour, and the seats at least that far from each other, under any viewer's preferred colour. Every band, disc, tag, seat initial and label has at least 4.5:1 contrast on its fill.
 
 ## Visual intents
@@ -37,6 +44,13 @@ Each intent belongs to exactly one machine state and one player, the one who act
 
 1. **Bid in an auction** (an initial auction, an Offer Stock auction, a Bull Market auction). The bidder to act gets the stepper, Bid and, when allowed, Pass. Nothing on the map is interactive.
 2. **Offer a Bull Market share.** The offerer gets one button per railroad with an unsold share, and Pass.
+3. **Build the free first link** (just after a railroad's initial auction). The band, in the railroad's colour, reads "MKT · Build the free first link", aside "Tovah is President"; the row reads "Choose a ringed link". Each free link out of its home city is ringed and tagged "Free"; a press builds it.
+
+## Picks and the zoom
+
+- **Rings.** A link the acting railroad may take now wears a gold ring round its box with an ink hairline inside it, and a dark tag above: "Free", "$5", or "Buy" (a buy keeps its owner's cube). Only links that pass every check ring; a link that fails one is not ringed, and no reason is shown. The ring's hit area (larger than the ring, so a finger can take it) is a button named by the link and its tag ("Beaumont–Houston $5"), taking a tap, Enter or Space; keyboard focus draws an ink edge. Rings are the only things on the map that take a press.
+- **The dim.** While rings show, one flat translucent layer lies over the land, never the sea; the ringed links, their boxes and the cities they join are drawn again over it, keeping their colours.
+- **The zoom.** On a step's first rings the map fits their box with a margin: on a desktop frame at most 1.5 times (a box about 18 px), and only where that draws them at least 1.1 times as large as at rest; on a phone (resting at a cover fit) at whatever scale shows every ring, at most 1.4 times. After a build the map fits again only if a ring has left the view. A manual pan or zoom stops the following until the next step. When the step ends, the map returns to the view from before the first zoom. Nothing animates.
 
 ## Coexistence and precedence
 
@@ -48,6 +62,12 @@ Only one intent is live at a time, because each belongs to one machine state.
 - **Called or finished game.** No step is left, even in a hotseat game: no controls.
 - **Save in flight.** While the session is busy with an action, `canAct` is false: the step's band and row stay on show, but every button and stepper is disabled. Undo of a staged choice stays live: popping a stage is local and never waits on a save.
 
+- **Rings.** Derived by the session (`linkTargets`) from the state and the acting seat; empty for every other seat, in History View and while a save is in flight. Read by the map (rings, the dim, the zoom). The zoom's step (`pickStep`) lasts through a save in flight, so a save does not end the step.
+
+## Render ownership
+
+The map is one SVG. Bottom to top: the water, its water lines (one clip of the water) and the shore, all clipped to the frame's reach; every link's line; every box and cube; every city's ring, disc and name; then, while rings show, the dim layer, the ringed links and boxes and the cities they join drawn again; the outline of a link under sale; the rings and their tags; and last the rings' hit areas, the only part of the map that takes a pointer.
+
 ## Verification scenarios
 
 The figures are examples, not fixtures. The session's views and every send are specified in `src/lib/model/session.spec.ts`; the palette in `src/lib/palette.spec.ts`; the stepper and share helpers in `src/lib/utils/*.spec.ts`.
@@ -57,3 +77,6 @@ The figures are examples, not fixtures. The session's views and every send are s
 3. **Save in flight.** A save held open. Expected: the band and row stay, no target and no control acts until it lands. Automated (session spec).
 4. **Preferred colours.** A viewer's preferred colour switched on. Expected: every seat colour still at least ΔE 30 from every non-player mark and from each other. Automated (palette spec).
 5. **No rules text.** Manual: read every band, aside, label and accessible name in each step; none explains a rule or shows a formula.
+6. **Free first link.** The SP's initial auction won. Expected: every free link out of Beaumont ringed "Free", everything else dimmed, the map zoomed to them; a press builds that link. Automated for the rings and the send (session spec), the names and the zoom (`mapLabels.spec.ts`, `pickFocus.spec.ts`); manual in the harness for the drawing.
+7. **City values.** The MKT and the MP both reach McAlester. Expected: McAlester's disc reads "$2", a city reached by one railroad "$3", a city nobody reaches a white circle. Automated (session spec).
+8. **The zoom returns.** The step ends. Expected: the map back at the view from before the first zoom; a manual pan during the step keeps the map where the player left it. Automated for the rule (`pickFocus.spec.ts`); manual in the harness.

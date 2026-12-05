@@ -29,6 +29,7 @@ import {
     TRACK_CUBES_PER_RAILROAD,
     WithdrawOffer,
     awaitedPresidentId,
+    cityValue,
     pendingSaleTerms,
     sellerRailroadId,
     type HydratedSpGameState,
@@ -526,6 +527,22 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
         this.auction?.kind === AuctionKind.BullMarket
             ? undefined
             : (this.auction?.railroadId ?? this.operation?.railroadId ?? this.sale?.buyerRailroadId)
+    )
+
+    // What each city pays each railroad reaching it now, from how many reach it; 0 for none.
+    cityValues: ReadonlyMap<string, number> = $derived.by(() => {
+        const state = this.gameState
+        const reaches = RAILROAD_ORDER.map((railroadId) => state.reach(railroadId))
+        return new Map(
+            state.map.cities.map((city) => [
+                city.id,
+                cityValue(reaches.filter((reach) => reach.has(city.id)).length)
+            ])
+        )
+    })
+
+    linkOwners: ReadonlyMap<string, RailroadId> = $derived(
+        new Map(this.gameState.links.map((built) => [built.linkId, built.railroadId]))
     )
 
     railroadCards: RailroadCardView[] = $derived.by(() => {

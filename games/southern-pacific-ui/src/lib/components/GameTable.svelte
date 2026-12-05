@@ -1,17 +1,29 @@
 <script lang="ts">
     import { untrack } from 'svelte'
+    import type { Attachment } from 'svelte/attachments'
     import {
         DefaultTableLayout,
         DefaultTabs,
         GameChat,
         HistoryControls,
         ScalingWrapper,
+        visualClientRect,
         type GameSession
     } from '@tabletop/frontend-components'
     import { assert } from '@tabletop/common'
     import type { HydratedSpGameState, SpGameState } from '@tabletop/southern-pacific'
     import { SpGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
+    import { BOARD, type Rect } from '$lib/utils/boardLayout.js'
+    import {
+        BOARD_VIEW,
+        PickZoom,
+        groundReach,
+        pickFocus,
+        picksInView,
+        restingShown,
+        type ViewSize
+    } from '$lib/utils/pickFocus.js'
     import { wideTable } from '$lib/utils/tableLayout.svelte.js'
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
@@ -24,6 +36,112 @@
         return gameSession
     })
     setGameSession(session)
+
+    let wrapper = $state<ScalingWrapper>()
+
+    // The wrapper's whole view as its overlay measures it; it follows a resize and full screen.
+    // The water is drawn only as far as that view can reach.
+    let frameWidth = $state(0)
+    let frameHeight = $state(0)
+    const reach = $derived(
+        frameWidth > 0 && frameHeight > 0
+            ? groundReach({ width: frameWidth, height: frameHeight })
+            : BOARD
+    )
+
+    function viewOf(frame: HTMLElement): ViewSize {
+        return { width: frame.clientWidth, height: frame.clientHeight }
+    }
+
+    // The part of the board the frame shows now, in map units, read from where the map is drawn.
+    function shownOf(frame: HTMLElement): Rect | undefined {
+        // Measured as drawn: the board sits in the wrapper's CSS zoom, which older Safari leaves
+        // out of getBoundingClientRect.
+        const svg = frame.querySelector('svg.board')
+        const board = svg ? visualClientRect(svg) : undefined
+        if (!board || board.width === 0) {
+            return undefined
+        }
+        const view = frame.getBoundingClientRect()
+        const scale = board.width / BOARD.width
+        return {
+            x: BOARD.x + (view.left - board.left) / scale,
+            y: BOARD.y + (view.top - board.top) / scale,
+            width: view.width / scale,
+            height: view.height / scale
+        }
+    }
+
+    const pickZoom = new PickZoom()
+    let restoreView: (() => void) | undefined
+
+    // Whether the map rests where the wrapper lays it out: the whole map fitted, or a phone's
+    // cover fit. A zoom to rings or a pan or zoom by hand moves it off; a return puts it back.
+    let resting = true
+
+    function movedByHand() {
+        resting = false
+        pickZoom.moveByHand()
+    }
+
+    // How to return to the view as it is now: a view at rest rests again (the frame may have
+    // changed size by then); any other view is put back as it was.
+    function rememberView(view: ScalingWrapper): () => void {
+        if (!resting) {
+            return view.captureView()
+        }
+        return () => {
+            view.fitToContent()
+            resting = true
+        }
+    }
+
+    // The map follows a step's rings (the free first link, building or buying track): it zooms
+    // to the first ones, keeps later ones in view, stops following after a manual pan or zoom,
+    // and returns to the view from before the first zoom when the step ends (pickFocus.ts).
+    const followPicks: Attachment<HTMLElement> = (frame) => {
+        const step = session.pickStep
+        const picks = session.linkTargets.map((target) => target.linkId)
+        const view = wrapper
+        if (!view) {
+            return
+        }
+        untrack(() => {
+            const move = pickZoom.follow({ step, picks })
+            if (!move) {
+                return
+            }
+            if (move.kind === 'restore') {
+                restoreView?.()
+                restoreView = undefined
+                return
+            }
+            const size = viewOf(frame)
+            const shown = resting ? restingShown(size) : shownOf(frame)
+            if (!shown || size.width <= 0 || size.height <= 0) {
+                return
+            }
+            if (move.kind === 'fit' && move.remember) {
+                restoreView = rememberView(view)
+            }
+            if (move.kind === 'keep-in-view' && picksInView(move.picks, shown)) {
+                return
+            }
+            const focus = pickFocus(move.picks, size)
+            if (focus) {
+                view.focusRect(
+                    {
+                        x: focus.rect.x - BOARD.x,
+                        y: focus.rect.y - BOARD.y,
+                        width: focus.rect.width,
+                        height: focus.rect.height
+                    },
+                    { maxScale: focus.maxScale, padding: 0 }
+                )
+                resting = false
+            }
+        })
+    }
 </script>
 
 <div class="sp-table" data-testid="sp-table">
@@ -80,9 +198,28 @@
                     <ActionArea />
                 </div>
                 <div class="play">
-                    <div class="board-frame">
-                        <ScalingWrapper justify="center" controls="top-left" expandable>
-                            <Board />
+                    <div class="board-frame" {@attach followPicks}>
+                        <ScalingWrapper
+                            bind:this={wrapper}
+                            justify="center"
+                            controls={wideTable.current ? 'top-left' : 'bottom-left'}
+                            insetTop={BOARD_VIEW.insetTop}
+                            maxScale={BOARD_VIEW.maxScale}
+                            maxFitScale={BOARD_VIEW.maxFitScale}
+                            coverBelowScale={BOARD_VIEW.coverBelowScale}
+                            renderAtViewScale
+                            expandable
+                            onManualViewChange={movedByHand}
+                        >
+                            <Board {reach} />
+                            {#snippet overlay()}
+                                <div
+                                    class="frame-measure"
+                                    aria-hidden="true"
+                                    bind:clientWidth={frameWidth}
+                                    bind:clientHeight={frameHeight}
+                                ></div>
+                            {/snippet}
                         </ScalingWrapper>
                     </div>
                     {#if wideTable.current}
@@ -95,6 +232,13 @@
 </div>
 
 <style>
+    /* The wrapper's view, measured; it shows nothing and takes no pointer. */
+    .frame-measure {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
     .sp-table {
         background-color: var(--sp-table);
         color: var(--sp-ink);

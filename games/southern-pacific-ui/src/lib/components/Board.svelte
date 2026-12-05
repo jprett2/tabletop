@@ -1,1 +1,35 @@
-<div class="relative h-[900px] w-[1280px]"></div>
+<script lang="ts">
+    import { BOARD, type Rect } from '$lib/utils/boardLayout.js'
+    import CityLayer from './board/CityLayer.svelte'
+    import GroundLayer from './board/GroundLayer.svelte'
+    import TargetLayer from './board/TargetLayer.svelte'
+    import TrackLayer from './board/TrackLayer.svelte'
+
+    // `reach` is as far as the frame can show, where the water stops.
+    let { reach = BOARD }: { reach?: Rect } = $props()
+</script>
+
+<!-- One surface: every layer is a group of this one SVG, drawn from the engine's map data. The
+     water paints past its view box into the frame's margins, as far as the frame can reach. -->
+<svg
+    class="board"
+    width={BOARD.width}
+    height={BOARD.height}
+    viewBox="{BOARD.x} {BOARD.y} {BOARD.width} {BOARD.height}"
+    role="group"
+    aria-label="Map"
+>
+    <GroundLayer {reach} />
+    <TrackLayer />
+    <CityLayer />
+    <TargetLayer {reach} />
+</svg>
+
+<style>
+    .board {
+        display: block;
+        overflow: visible;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+</style>

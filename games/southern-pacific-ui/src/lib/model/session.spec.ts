@@ -383,6 +383,23 @@ describe('a track sale', () => {
     })
 })
 
+describe('the map', () => {
+    it('shows each city’s value now: $3 reached by one railroad, $2 by two, nothing by none', async () => {
+        const session = await openSessionOn(mktBuilding())
+        expect(session.cityValues.get('acme')).toBe(3)
+        expect(session.cityValues.get('mcalester')).toBe(2)
+        expect(session.cityValues.get('amarillo')).toBe(0)
+        expect([...session.cityValues.keys()].length).toBe(34)
+    })
+
+    it('knows each built link’s railroad, and none for a free link', async () => {
+        const session = await openSessionOn(mktBuilding())
+        expect(session.linkOwners.get('mcalester~paris')).toBe(RailroadId.MP)
+        expect(session.linkOwners.get('acme~oklahoma-city')).toBe(RailroadId.MKT)
+        expect(session.linkOwners.has('acme~plainview')).toBe(false)
+    })
+})
+
 describe('paying dividends', () => {
     it('shows the income, the treasury it joins and the most a share may be paid', async () => {
         const session = await openSessionOn(mktDividends())
