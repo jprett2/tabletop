@@ -4,6 +4,10 @@ import {
     LINK_BOX_HALF,
     linkMidpoint,
     ringBoxes,
+    tagBox,
+    TAG_SIDES,
+    TagSide,
+    type PlacedRing,
     type Rect,
     type Ring
 } from './boardLayout.js'
@@ -85,9 +89,13 @@ export function labelBox(label: CityLabel): Rect {
     }
 }
 
-function overlaps(a: Rect, b: Rect): boolean {
+// Whether two boxes share more than `margin` units each way.
+function overlaps(a: Rect, b: Rect, margin = 0): boolean {
     return (
-        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+        a.x + margin < b.x + b.width &&
+        b.x + margin < a.x + a.width &&
+        a.y + margin < b.y + b.height &&
+        b.y + margin < a.y + a.height
     )
 }
 
@@ -150,33 +158,39 @@ export function cityLabels(): CityLabel[] {
 // Every name, placed once: the map does not change during a game.
 export const CITY_LABELS: readonly CityLabel[] = cityLabels()
 
-// A name as a pick step draws it: `lifted` when no spot round its city is clear of the rings, so
-// it is drawn over them.
+// A name as a pick step draws it: `lifted` when no spot round its city is clear of the rings'
+// squares, so it is drawn over them. A name never lies on a tag: the tag says what the ring does.
 export type MapLabel = CityLabel & { lifted: boolean }
 
-type Spot = { label: MapLabel; covers: number; touched: number }
+// A pick step's map: the names, and the rings with the side of each one its tag sits on.
+export type PickLayout = { labels: MapLabel[]; rings: PlacedRing[] }
 
-// The names with the step's rings on the map. A name a ring or its tag would cover moves, in the
-// order the names were placed, to the spot clear of every city mark and other name that the
-// fewest rings and tags cover (a tag counting double, since a name over it hides what the ring
-// does), then touching the fewest link boxes. A name no spot keeps clear of the rings is lifted:
-// drawn over them. Every other name keeps its place.
-export function labelsAround(rings: readonly Ring[]): MapLabel[] {
-    const ringed = rings.map(ringBoxes)
+type Spot = { label: CityLabel; box: Rect; squares: number; tags: number; touched: number }
+
+// Fewer squares met, then fewer tags, then fewer link boxes touched; the earlier spot on a tie.
+function bySpot(a: Spot, b: Spot): number {
+    return a.squares - b.squares || a.tags - b.tags || a.touched - b.touched
+}
+
+// The names with these rings on the map. A name a ring's square or tag covers moves, in the
+// order the names were placed, to the spot clear of every city mark, other name and tag that
+// the fewest squares cover, then touching the fewest link boxes; it is lifted (drawn over the
+// squares) when that spot meets a square. `stuck` holds, for each name no spot keeps clear of
+// the tags, the spots it could take in that order; meanwhile it takes the first of them.
+function namesAround(rings: readonly PlacedRing[]): { labels: MapLabel[]; stuck: Spot[][] } {
+    const squares = rings.map((ring) => ringBoxes(ring)[0])
+    const tags = rings.map(tagBox)
+    const count = (boxes: readonly Rect[], box: Rect) =>
+        boxes.filter((other) => overlaps(box, other)).length
     const labels: MapLabel[] = CITY_LABELS.map((label) => ({ ...label, lifted: false }))
-    const covers = (box: Rect) =>
-        ringed.reduce(
-            (sum, [square, tag]) =>
-                sum + (overlaps(box, square) ? 1 : 0) + (overlaps(box, tag) ? 2 : 0),
-            0
-        )
+    const stuck: Spot[][] = []
     for (const [index, label] of labels.entries()) {
-        if (covers(labelBox(label)) === 0) {
+        const box = labelBox(label)
+        if (count(squares, box) === 0 && count(tags, box) === 0) {
             continue
         }
         const others = labels.filter((_other, i) => i !== index).map(labelBox)
-        // The name's own spot is always free of other names and marks, so there is a best.
-        const best = LABEL_SPOTS.map((spot) => ({ ...label, spot }))
+        const spots = LABEL_SPOTS.map((spot): CityLabel => ({ ...label, spot }))
             .map((candidate) => ({ candidate, box: labelBox(candidate) }))
             .filter(
                 ({ box }) =>
@@ -185,21 +199,137 @@ export function labelsAround(rings: readonly Ring[]): MapLabel[] {
             )
             .map(({ candidate, box }): Spot => ({
                 label: candidate,
-                covers: covers(box),
-                touched: LINK_BOXES.filter((linkBox) => overlaps(box, linkBox)).length
+                box,
+                squares: count(squares, box),
+                tags: count(tags, box),
+                touched: count(LINK_BOXES, box)
             }))
-            .reduce<Spot | undefined>(
-                (chosen, next) =>
-                    chosen === undefined ||
-                    next.covers < chosen.covers ||
-                    (next.covers === chosen.covers && next.touched < chosen.touched)
-                        ? next
-                        : chosen,
-                undefined
-            )
+            .toSorted(bySpot)
+        const clear = spots.filter((spot) => spot.tags === 0)
+        if (clear.length === 0) {
+            stuck.push(spots)
+        }
+        // The name's own spot is always free of other names and marks, so there is a spot.
+        const best = clear[0] ?? spots[0]
         if (best) {
-            labels[index] = { ...best.label, lifted: best.covers > 0 }
+            labels[index] = { ...best.label, lifted: best.squares > 0 || best.tags > 0 }
         }
     }
-    return labels
+    return { labels, stuck }
+}
+
+// How far a moved tag may run onto a city's mark or another ring: less than the 4 units of
+// padding either side of its figure, so its figure stays whole.
+const TAG_GRAZE = 1
+
+// The rings with every tag the spot lies on moved off its ring's top, when each such tag is
+// still there and some other side takes it clear of the spot, every city mark and every other
+// ring's square and tag: the first such side in TAG_SIDES that also keeps clear of the names,
+// else the first that does not.
+function turnedFor(
+    spot: Spot,
+    rings: readonly PlacedRing[],
+    names: readonly Rect[]
+): PlacedRing[] | undefined {
+    const onSpot = rings.map((ring) => overlaps(spot.box, tagBox(ring)))
+    if (rings.some((ring, i) => onSpot[i] && ring.tagSide !== TagSide.Above)) {
+        return undefined
+    }
+    const turned = [...rings]
+    const moved = new Set<number>()
+    for (const [i, ring] of rings.entries()) {
+        if (!onSpot[i]) continue
+        // A tag still to move is not in the way; one already moved is, where it went. A tag may
+        // graze a mark or another ring by TAG_GRAZE, inside its own padding, never the name.
+        const lands = (side: TagSide) => {
+            const box = tagBox({ ...ring, tagSide: side })
+            return (
+                !overlaps(box, spot.box) &&
+                !CITY_MARKS.some((mark) => overlaps(box, mark, TAG_GRAZE)) &&
+                turned.every((other, j) => {
+                    if (j === i) return true
+                    const [square, tag] = ringBoxes(other)
+                    const inWay = !onSpot[j] || moved.has(j)
+                    return (
+                        !overlaps(box, square, TAG_GRAZE) &&
+                        !(inWay && overlaps(box, tag, TAG_GRAZE))
+                    )
+                })
+            )
+        }
+        const sides = TAG_SIDES.filter((side) => side !== TagSide.Above && lands(side))
+        const side =
+            sides.find((candidate) => {
+                const box = tagBox({ ...ring, tagSide: candidate })
+                return !names.some((name) => overlaps(box, name))
+            }) ?? sides[0]
+        if (!side) return undefined
+        turned[i] = { ...ring, tagSide: side }
+        moved.add(i)
+    }
+    return turned
+}
+
+// The rings with the first tag still above its ring that lies on another ring's tag moved to
+// the first other side clear of every name, city mark and other ring's square and tag, so
+// neither tag hides the other's figure.
+function uncrowded(rings: readonly PlacedRing[], names: readonly Rect[]): PlacedRing[] | undefined {
+    for (const [i, ring] of rings.entries()) {
+        if (ring.tagSide !== TagSide.Above) continue
+        const others = rings.filter((_other, j) => j !== i)
+        const box = tagBox(ring)
+        if (!others.some((other) => overlaps(box, tagBox(other), TAG_GRAZE))) continue
+        const side = TAG_SIDES.find((candidate) => {
+            if (candidate === TagSide.Above) return false
+            const moved = tagBox({ ...ring, tagSide: candidate })
+            return (
+                !names.some((name) => overlaps(moved, name)) &&
+                !CITY_MARKS.some((mark) => overlaps(moved, mark, TAG_GRAZE)) &&
+                others.every((other) =>
+                    ringBoxes(other).every((part) => !overlaps(moved, part, TAG_GRAZE))
+                )
+            )
+        })
+        if (side) {
+            return rings.map((other, j) => (j === i ? { ...ring, tagSide: side } : other))
+        }
+    }
+    return undefined
+}
+
+// The step's map with its rings: every tag above its ring, but where a name has no clear spot
+// other than on a tag, that tag moves to another side of its ring and the names are laid again:
+// of the moves that would clear some spot of such a name, the one that leaves the fewest such
+// names, the first on a tie. Then a tag on another's tag moves off it. A tag once moved stays
+// where it went, so this ends.
+export function pickLayout(rings: readonly Ring[]): PickLayout {
+    let placed: PlacedRing[] = rings.map((ring) => ({ ...ring, tagSide: TagSide.Above }))
+    let laid = namesAround(placed)
+    for (;;) {
+        const { labels, stuck } = laid
+        const names = labels.map(labelBox)
+        const freeing = stuck
+            .flat()
+            .flatMap((spot) => {
+                const turned = turnedFor(
+                    spot,
+                    placed,
+                    names.filter((_name, i) => labels[i]?.cityId !== spot.label.cityId)
+                )
+                return turned ? [{ turned, laid: namesAround(turned) }] : []
+            })
+            .reduce<{ turned: PlacedRing[]; laid: ReturnType<typeof namesAround> } | undefined>(
+                (best, candidate) =>
+                    best === undefined || candidate.laid.stuck.length < best.laid.stuck.length
+                        ? candidate
+                        : best,
+                undefined
+            )
+        const turned = freeing?.turned ?? uncrowded(placed, names)
+        if (!turned) {
+            return { labels, rings: placed }
+        }
+        placed = turned
+        laid = freeing?.laid ?? namesAround(turned)
+    }
 }

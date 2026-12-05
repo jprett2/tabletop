@@ -7,10 +7,9 @@
         PICK_HIT,
         PICK_RING,
         PICK_RING_STROKE,
-        TAG_GAP,
-        TAG_HEIGHT,
+        TAG_BASELINE_LIFT,
         linkMidpoint,
-        tagWidth,
+        tagBox,
         type Rect
     } from '$lib/utils/boardLayout.js'
     import { placeLabel } from '$lib/utils/mapLabels.js'
@@ -26,7 +25,7 @@
     const RING_EDGE_INSET = 2.6
     const SALE_HALO_WIDTH = 10
 
-    const rings = $derived(gameSession.rings)
+    const rings = $derived(gameSession.placedRings)
     const labels = $derived(new Map(gameSession.cityLabels.map((label) => [label.cityId, label])))
     // The names no spot keeps clear of the rings, drawn again over them.
     const lifted = $derived(gameSession.cityLabels.filter((label) => label.lifted).map(placeLabel))
@@ -118,9 +117,8 @@
     {#each rings as ring (ring.linkId)}
         {@const middle = linkMidpoint(ring.linkId)}
         {@const text = ring.tag}
-        {@const width = tagWidth(text)}
-        <!-- A ring: gold with an ink hairline inside, its tag above, and a hit area a finger can
-             take, the only thing on the map that takes a press. -->
+        <!-- A ring: gold with an ink hairline inside, and a hit area a finger can take, the only
+             thing on the map that takes a press. Its tag is drawn last. -->
         <g class="ring" pointer-events="none">
             <rect
                 x={middle.x - PICK_RING / 2}
@@ -142,20 +140,6 @@
                 stroke="var(--sp-ring-edge)"
                 stroke-width="1"
             ></rect>
-            <rect
-                x={middle.x - width / 2}
-                y={middle.y - PICK_RING / 2 - TAG_GAP - TAG_HEIGHT}
-                {width}
-                height={TAG_HEIGHT}
-                rx="4"
-                fill="var(--sp-tag)"
-            ></rect>
-            <text
-                class="tag"
-                x={middle.x}
-                y={middle.y - PICK_RING / 2 - TAG_GAP - 4}
-                text-anchor="middle">{text}</text
-            >
         </g>
         <rect
             class="hit"
@@ -185,6 +169,28 @@
             pointer-events="none">{name.name}</text
         >
     {/each}
+    <!-- Each ring's tag, on the side of its ring the names leave it (above unless a name or
+         another tag needs the room), over every ring and name so its figure always reads. -->
+    <g class="tags" pointer-events="none">
+        {#each rings as ring (ring.linkId)}
+            {@const tag = tagBox(ring)}
+            <rect
+                x={tag.x}
+                y={tag.y}
+                width={tag.width}
+                height={tag.height}
+                rx="4"
+                fill="var(--sp-tag)"
+            ></rect>
+            <text
+                class="tag"
+                data-tag={ring.linkId}
+                x={tag.x + tag.width / 2}
+                y={tag.y + tag.height - TAG_BASELINE_LIFT}
+                text-anchor="middle">{ring.tag}</text
+            >
+        {/each}
+    </g>
 </g>
 
 <style>

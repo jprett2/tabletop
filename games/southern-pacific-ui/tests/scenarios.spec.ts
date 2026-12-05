@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { actionBox, band, shot } from './harness.js'
+import { actionBox, band, openScenario, shot } from './harness.js'
 
 // The harness's scenarios (src/scenarios), as its Scenarios menu names them.
 const SCENARIOS = [
@@ -24,18 +24,6 @@ const PHONE = {
     deviceScaleFactor: 2,
     hasTouch: true,
     isMobile: true
-}
-
-// Opens a scenario from the harness's Scenarios menu, failing on any error the page throws.
-async function openScenario(page: Page, name: string) {
-    const errors: string[] = []
-    page.on('pageerror', (error) => errors.push(error.message))
-    await page.goto('/')
-    await page.getByRole('button', { name: 'Scenarios' }).click()
-    await page.getByText(name, { exact: true }).click()
-    await expect(page.getByTestId('sp-table')).toBeVisible({ timeout: 20_000 })
-    await expect(band(page)).not.toHaveText('')
-    return errors
 }
 
 // Nothing in the action box is cut off and nothing on the page scrolls sideways.

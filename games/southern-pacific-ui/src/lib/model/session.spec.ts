@@ -28,7 +28,7 @@ import {
     type PlayedTable
 } from '$lib/testing/sessionHarness.js'
 import { LAYS_TRACK, isOver, tableWhere } from '$lib/testing/scriptedSeats.js'
-import { labelsAround } from '$lib/utils/mapLabels.js'
+import { pickLayout } from '$lib/utils/mapLabels.js'
 import { LinkTargetKind, OperatingStep, PickStep } from './session.svelte.js'
 
 afterEach(() => {
@@ -240,11 +240,13 @@ describe('building and buying track', () => {
                 tag: tags.get(target.kind)
             }))
         )
-        expect(session.cityLabels).toEqual(labelsAround(session.rings))
-        expect(session.cityLabels).not.toEqual(labelsAround([]))
+        expect(session.cityLabels).toEqual(pickLayout(session.rings).labels)
+        expect(session.placedRings).toEqual(pickLayout(session.rings).rings)
+        expect(session.cityLabels).not.toEqual(pickLayout([]).labels)
         session.setViewingAsNonActivePlayer(true)
         expect(session.rings).toEqual([])
-        expect(session.cityLabels).toEqual(labelsAround([]))
+        expect(session.placedRings).toEqual([])
+        expect(session.cityLabels).toEqual(pickLayout([]).labels)
     })
 })
 

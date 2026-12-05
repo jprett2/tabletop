@@ -165,3 +165,15 @@ export async function payFiveHolders(page: Page, railroadId: string) {
     await page.keyboard.press('Escape')
     await expect(page.getByText('Save as scenario', { exact: true })).toBeHidden()
 }
+
+// Opens a scenario from the harness's Scenarios menu, and returns the errors the page throws.
+export async function openScenario(page: Page, name: string): Promise<string[]> {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Scenarios' }).click()
+    await page.getByText(name, { exact: true }).click()
+    await expect(page.getByTestId('sp-table')).toBeVisible({ timeout: 20_000 })
+    await expect(band(page)).not.toHaveText('')
+    return errors
+}

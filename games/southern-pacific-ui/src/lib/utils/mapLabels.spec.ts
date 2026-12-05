@@ -9,12 +9,15 @@ import {
     type HydratedSpGameState
 } from '@tabletop/southern-pacific'
 import { EVEN, LAYS_TRACK, SELLS_SHARES, isOver, tableWhere } from '$lib/testing/scriptedSeats.js'
-import { cityLabels, labelBox, labelsAround, LABEL_SPOTS, type CityLabel } from './mapLabels.js'
+import { cityLabels, labelBox, LABEL_SPOTS, pickLayout, type CityLabel } from './mapLabels.js'
 import {
     CITY_MARK_RADIUS,
     LINK_BOX_HALF,
     linkMidpoint,
     ringBoxes,
+    tagBox,
+    TagSide,
+    type PlacedRing,
     type Rect,
     type Ring
 } from './boardLayout.js'
@@ -139,17 +142,20 @@ function ringSets(): Ring[][] {
 
 describe('city names in a pick step', () => {
     const sets = ringSets()
+    const layouts = sets.map((rings) => ({ rings, layout: pickLayout(rings) }))
+    const named = (rings: readonly Ring[]) =>
+        rings.map((ring) => `${ring.linkId} ${ring.tag}`).join(', ')
 
     it('leaves every name where it is when nothing is ringed', () => {
-        const around = labelsAround([])
+        const around = pickLayout([]).labels
         expect(around.map(({ lifted: _lifted, ...label }) => label)).toEqual(labels)
         expect(around.filter((label) => label.lifted)).toEqual([])
     })
 
     it('moves only a name that a ring or its tag covers', () => {
-        const needless = sets.flatMap((rings) => {
-            const boxes = rings.flatMap(ringBoxes)
-            return labelsAround(rings)
+        const needless = layouts.flatMap(({ layout }) => {
+            const boxes = layout.rings.flatMap(ringBoxes)
+            return layout.labels
                 .filter((label, i) => label.spot !== labels[i]?.spot || label.lifted)
                 .filter((label) => {
                     const before = labels.find((other) => other.cityId === label.cityId)
@@ -162,9 +168,9 @@ describe('city names in a pick step', () => {
 
     it('covers no name with a ring or a tag, in any pick step of seeded games', () => {
         expect(sets.length).toBeGreaterThan(50)
-        const covered = sets.flatMap((rings) => {
-            const boxes = rings.flatMap(ringBoxes)
-            return labelsAround(rings)
+        const covered = layouts.flatMap(({ layout }) => {
+            const boxes = layout.rings.flatMap(ringBoxes)
+            return layout.labels
                 .filter(
                     (label) => !label.lifted && boxes.some((box) => overlaps(labelBox(label), box))
                 )
@@ -173,9 +179,63 @@ describe('city names in a pick step', () => {
         expect(covered).toEqual([])
     })
 
+    it('lays no name, lifted or not, over any ring’s tag, in any pick step of seeded games', () => {
+        const overTags = layouts.flatMap(({ rings, layout }) => {
+            const tags = layout.rings.map(tagBox)
+            return layout.labels
+                .filter((label) => tags.some((tag) => overlaps(labelBox(label), tag)))
+                .map((label) => `${label.cityId} in ${named(rings)}`)
+        })
+        expect(overTags).toEqual([])
+    })
+
+    // A tag less a unit all round: its figure sits inside 4 units of padding.
+    function figure(ring: PlacedRing): Rect {
+        const tag = tagBox(ring)
+        return { x: tag.x + 1, y: tag.y + 1, width: tag.width - 2, height: tag.height - 2 }
+    }
+
+    it('moves some tags off their rings’ tops', () => {
+        const moved = layouts.flatMap(({ layout }) =>
+            layout.rings.filter((ring) => ring.tagSide !== TagSide.Above)
+        )
+        expect(moved.length).toBeGreaterThan(0)
+    })
+
+    it('lays no tag on another ring’s tag past its padding, in any pick step of seeded games', () => {
+        const clashes = layouts.flatMap(({ rings, layout }) =>
+            layout.rings.flatMap((ring, i) => {
+                const box = figure(ring)
+                return layout.rings
+                    .filter((other, j) => j > i && overlaps(box, tagBox(other)))
+                    .map((other) => `${ring.linkId}'s tag on ${other.linkId}'s in ${named(rings)}`)
+            })
+        )
+        expect(clashes).toEqual([])
+    })
+
+    it('moves a tag off its ring’s top only where it runs onto no other ring or city past its padding', () => {
+        const clashes = layouts.flatMap(({ rings, layout }) =>
+            layout.rings.flatMap((ring, i) => {
+                if (ring.tagSide === TagSide.Above) return []
+                const box = figure(ring)
+                return [
+                    ...layout.rings
+                        .filter((other, j) => j !== i)
+                        .filter((other) => ringBoxes(other).some((part) => overlaps(box, part)))
+                        .map((other) => other.linkId),
+                    ...SP_MAP.cities
+                        .filter((city) => overlaps(box, cityMark(city.id)))
+                        .map((city) => city.id)
+                ].map((clash) => `${ring.linkId}'s tag on ${clash} in ${named(rings)}`)
+            })
+        )
+        expect(clashes).toEqual([])
+    })
+
     it('keeps every name clear of every other name and every city’s mark', () => {
-        const clashes = sets.flatMap((rings) => {
-            const around = labelsAround(rings)
+        const clashes = layouts.flatMap(({ layout }) => {
+            const around = layout.labels
             return around.flatMap((label, i) => {
                 const box = labelBox(label)
                 return [
