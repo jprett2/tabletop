@@ -4,10 +4,11 @@ import type {
     ColoradoMidlandGameState
 } from '@tabletop/colorado-midland'
 import { ColoradoMidlandRuntime } from '@tabletop/colorado-midland'
-import { DefaultColorizer } from '@tabletop/frontend-components'
 import { mountDynamicComponent } from '@tabletop/frontend-components/utils/dynamicComponent'
 import GameTable from '../components/GameTable.svelte'
 import { ColoradoMidlandGameSession } from '$lib/model/session.svelte.js'
+import { ColoradoMidlandColorizer } from './colorizer.js'
+import { ColoradoMidlandSeatPalette } from './seatPalette.js'
 import '../../app.css'
 
 export const ColoradoMidlandUiRuntime: GameUIRuntime<
@@ -21,5 +22,6 @@ export const ColoradoMidlandUiRuntime: GameUIRuntime<
         mount: mountDynamicComponent
     },
     sessionClass: ColoradoMidlandGameSession,
-    colorizer: new DefaultColorizer()
+    colorizer: new ColoradoMidlandColorizer(),
+    playerColorPalette: ColoradoMidlandSeatPalette
 }

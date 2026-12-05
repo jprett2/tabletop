@@ -1,0 +1,231 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import { GameSession } from '@tabletop/frontend-components'
+import {
+    ActionType,
+    BuildTrack,
+    DISTRICT_VP,
+    MachineState,
+    claimCount,
+    claimName,
+    coloradoBoard,
+    legalPlacements,
+    type DistrictId,
+    type HexId
+} from '@tabletop/colorado-midland'
+import {
+    act,
+    disposeSessions,
+    edited,
+    hydrated,
+    onTheClock,
+    openSessionHoldingSaves,
+    openSessionOn,
+    seatId,
+    setUpTable,
+    startTable,
+    type PlayedTable
+} from '$lib/testing/sessionHarness.js'
+import type { ColoradoMidlandGameSession } from './session.svelte.js'
+
+afterEach(() => {
+    disposeSessions()
+    vi.restoreAllMocks()
+})
+
+const board = coloradoBoard()
+
+function spyOnApply() {
+    return vi.spyOn(GameSession.prototype, 'applyAction').mockResolvedValue()
+}
+
+async function settled(session: ColoradoMidlandGameSession) {
+    flushSync()
+    await session.waitForVisibleTransitionSettled()
+    flushSync()
+}
+
+// Dana, the First Player, has chosen to build in the first round.
+function buildingTable(): PlayedTable {
+    return act(setUpTable(), { type: ActionType.Build })
+}
+
+describe('setup', () => {
+    it('lets the First Player choose any of the six colour groups for the first railroad', async () => {
+        const session = await openSessionOn(startTable())
+        expect(session.myPlayerId).toBe(seatId('Dana'))
+        expect(session.choosingFirstRailroad).toBe(true)
+        expect(session.firstRailroadChoices).toEqual([
+            'railroad.purple',
+            'railroad.blue',
+            'railroad.yellow',
+            'railroad.green',
+            'railroad.red',
+            'railroad.brown'
+        ])
+        expect(session.claimChoices).toEqual([])
+        expect(session.progressLine).toBe('Setup')
+    })
+
+    it('offers the placing player each district they hold, with its count and value, highest value first', async () => {
+        const table = act(startTable(), {
+            type: ActionType.ChooseFirstRailroad,
+            railroadId: 'railroad.blue'
+        })
+        const session = await openSessionOn(table)
+        const holdings = hydrated(table).getPlayerState(seatId('Dana')).holdings
+        expect(session.placingClaim).toBe(true)
+        expect(session.fillingPosition).toBe(0)
+        expect(session.claimChoices.length).toBeGreaterThan(0)
+        for (const choice of session.claimChoices) {
+            expect(choice.count).toBe(claimCount(holdings, choice.districtId))
+            expect(choice.value).toBe(DISTRICT_VP[choice.districtId])
+        }
+        const values = session.claimChoices.map((choice) => choice.value)
+        expect(values).toEqual(values.toSorted((a, b) => b - a))
+        expect(session.claimChoices.reduce((total, choice) => total + choice.count, 0)).toBe(
+            session.totalHoldings(seatId('Dana'))
+        )
+    })
+
+    it('takes a hotseat game through setup to the first action, each claim to the next position under its card’s name', async () => {
+        const session = await openSessionOn(startTable())
+        await session.chooseFirstRailroad('railroad.blue')
+        await settled(session)
+        expect(session.gameState.track).toEqual({ [board.cityHexId('denver')]: ['railroad.blue'] })
+        const placed: DistrictId[] = []
+        while (session.placingClaim) {
+            const position = session.fillingPosition
+            const [choice] = session.claimChoices
+            await session.placeClaim(choice.districtId)
+            await settled(session)
+            expect(session.gameState.mineTrack[position ?? -1]?.districtId).toBe(choice.districtId)
+            placed.push(choice.districtId)
+        }
+        expect(placed).toHaveLength(12)
+        expect(session.gameState.machineState).toBe(MachineState.ChoosingAction)
+        expect(session.choosingAction).toBe(true)
+        expect(session.myPlayerId).toBe(seatId('Dana'))
+        const first = session.mineRows[0]
+        expect(first.claimName).toBe(claimName(placed[0], 1))
+        expect(session.progressLine).toMatch(/^Round 1 · /)
+    })
+})
+
+describe('the action choice', () => {
+    it('offers the First Player all three actions, with an own mine on the track and a group and city free', async () => {
+        const session = await openSessionOn(setUpTable())
+        expect(session.actionChoices).toEqual({ build: true, start: true, shutDown: true })
+    })
+
+    it('offers Start a railroad to the First Player only, and Shut down only with an own mine on the track', async () => {
+        let table = act(setUpTable(), {
+            type: ActionType.StartRailroad,
+            groupId: 'railroad.red',
+            cityId: 'pueblo'
+        })
+        expect(onTheClock(table)).toBe(seatId('Rhys'))
+        table = edited(table, (state) => {
+            state.mineTrack = state.mineTrack.map((mine) =>
+                mine?.playerId === seatId('Rhys') ? null : mine
+            )
+        })
+        const session = await openSessionOn(table)
+        expect(session.actionChoices).toEqual({ build: true, start: false, shutDown: false })
+    })
+})
+
+describe('building', () => {
+    it('rings each hex a cube may go to with its cost and the railroads that may place it', async () => {
+        const table = buildingTable()
+        const session = await openSessionOn(table)
+        const placements = legalPlacements(board, hydrated(table), 5)
+        expect(placements.length).toBeGreaterThan(0)
+        const hexes = new Set<HexId>(placements.map((placement) => placement.hexId))
+        expect(session.buildRings.map((ring) => ring.hexId).toSorted()).toEqual(
+            [...hexes].toSorted()
+        )
+        for (const ring of session.buildRings) {
+            expect(ring.cost).toBe(board.cost(ring.hexId))
+            expect(ring.railroadIds).toEqual(
+                placements
+                    .filter((placement) => placement.hexId === ring.hexId)
+                    .map((placement) => placement.railroadId)
+            )
+        }
+    })
+
+    it('rings nothing while a save is in flight', async () => {
+        const { session, release } = await openSessionHoldingSaves(buildingTable())
+        const [ring] = session.buildRings
+        expect(ring).toBeDefined()
+        void session.applyAction(
+            session.createPlayerAction(BuildTrack, {
+                railroadId: ring.railroadIds[0],
+                hexId: ring.hexId
+            })
+        )
+        flushSync()
+        expect(session.busy).toBe(true)
+        expect(session.canAct).toBe(false)
+        expect(session.buildRings).toEqual([])
+        release()
+    })
+})
+
+describe('the Mine Track', () => {
+    it('shows each mine’s card name, the railroads at its district and what it would score now', async () => {
+        const table = edited(setUpTable(), (state) => {
+            const mine = state.mineTrack[0]
+            if (mine) {
+                state.track = {
+                    ...state.track,
+                    [board.districtHexId(mine.districtId)]: ['railroad.blue', 'railroad.red']
+                }
+            }
+        })
+        const session = await openSessionOn(table)
+        const [first, second] = session.mineRows
+        const mine = first.mine
+        expect(mine).toBeDefined()
+        if (!mine) return
+        expect(first.claimName).toBe(claimName(mine.districtId, mine.claimNumber))
+        expect(first.railroadIds).toEqual(['railroad.blue', 'railroad.red'])
+        expect(first.value).toBe(DISTRICT_VP[mine.districtId])
+        expect(first.scoresNow).toBe(2 * DISTRICT_VP[mine.districtId])
+        if (second.mine && second.mine.districtId !== mine.districtId) {
+            expect(second.railroadIds).toEqual([])
+            expect(second.scoresNow).toBe(0)
+        }
+    })
+
+    it('lists every position, the empty ones without a mine', async () => {
+        const table = act(startTable(3), {
+            type: ActionType.ChooseFirstRailroad,
+            railroadId: 'railroad.blue'
+        })
+        const session = await openSessionOn(table)
+        expect(session.mineRows).toHaveLength(9)
+        expect(session.mineRows.every((row) => row.mine === undefined)).toBe(true)
+    })
+})
+
+describe('a save in flight', () => {
+    it('sends nothing more until the save lands', async () => {
+        const table = act(startTable(), {
+            type: ActionType.ChooseFirstRailroad,
+            railroadId: 'railroad.blue'
+        })
+        const { session, release } = await openSessionHoldingSaves(table)
+        const [first, second] = session.claimChoices
+        void session.placeClaim(first.districtId)
+        flushSync()
+        expect(session.busy).toBe(true)
+        expect(session.canAct).toBe(false)
+        const apply = spyOnApply()
+        await session.placeClaim((second ?? first).districtId)
+        expect(apply).not.toHaveBeenCalled()
+        apply.mockRestore()
+        release()
+    })
+})

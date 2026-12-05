@@ -27,6 +27,92 @@
     --color-secondary-900: #0c4a6e;
 }
 
+/* Colorado Midland's palette. Components name these tokens, never a raw colour. The scope plugin in
+   postcss.config.js rewrites `:root` to the title root, `[data-game-ui="colorado-midland"]`. Gold
+   marks what the player may choose; nothing else is gold. Each district hex takes a hue after its
+   printed colour, its name in ink or white, whichever reads; a railroad cube wears an ink edge
+   inside a pale halo, so one of the two stands out on every fill. Seat colours keep ΔE 30 from
+   every colour the table draws for no player (palette.spec.ts). */
+:root {
+    --cm-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --cm-font-map: 'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+
+    /* Interface */
+    --cm-ink: #1f2a36;
+    --cm-muted: #5d6873;
+    --cm-line: #c9d0d6;
+    --cm-line-soft: #edf0f2;
+    --cm-table: #e7ebee;
+    --cm-panel: #ffffff;
+    --cm-panel-quiet: #f4f6f8;
+    --cm-band: #2c3a48;
+    --cm-on-band: #f4f6f8;
+    --cm-gold: #a87d00;
+    --cm-gold-fill: #fff4cf;
+    /* A district's value: a white disc with an ink ring and figure, kept apart from the charcoal
+       seat. */
+    --cm-badge: #ffffff;
+    --cm-badge-ring: #1f2a36;
+    --cm-on-badge: #1f2a36;
+    --cm-disabled: #737c85;
+    --cm-disabled-fill: #eef0f2;
+    --cm-disabled-line: #c3c9ce;
+    --cm-scored: #1e6b34;
+    --cm-hover-tint: #f1f4f6;
+
+    /* Board */
+    --cm-ground: #e4dfd3;
+    --cm-normal: #e9d9b4;
+    --cm-difficult: #b9cc9c;
+    --cm-pass: #f7f6f0;
+    --cm-pass-peak: #8a867b;
+    --cm-city: #d6c8e8;
+    --cm-hex-edge: #fbf8f1;
+    --cm-impassable: #d61f1f;
+    --cm-dim: #1f2a36;
+    --cm-halo: #fbfaf6;
+
+    /* Districts, after their printed colours */
+    --cm-district-georgetown: #a02828;
+    --cm-district-cripple-creek: #2f5d3a;
+    --cm-district-aspen: #9a4a1e;
+    --cm-district-leadville: #5e2f5a;
+    --cm-district-lake-city: #7a5634;
+    --cm-district-silverton: #dbe08a;
+    --cm-district-creede: #e8806a;
+    --cm-district-crested-butte: #ecc54e;
+    --cm-district-ouray: #8ec3e0;
+    --cm-district-telluride: #1f3f8f;
+    --cm-district-georgetown-text: #ffffff;
+    --cm-district-cripple-creek-text: #ffffff;
+    --cm-district-aspen-text: #ffffff;
+    --cm-district-leadville-text: #ffffff;
+    --cm-district-lake-city-text: #ffffff;
+    --cm-district-silverton-text: #1f2a36;
+    --cm-district-creede-text: #1f2a36;
+    --cm-district-crested-butte-text: #1f2a36;
+    --cm-district-ouray-text: #1f2a36;
+    --cm-district-telluride-text: #ffffff;
+
+    /* Railroads */
+    --cm-railroad-purple: #7e4fa3;
+    --cm-railroad-blue: #2f6db5;
+    --cm-railroad-yellow: #f2d634;
+    --cm-railroad-green: #2e7d32;
+    --cm-railroad-red: #c8372d;
+    --cm-railroad-brown: #7b4a28;
+    --cm-on-railroad-dark: #ffffff;
+
+    /* Seats, by engine colour: grey is drawn teal, black charcoal and white lime */
+    --cm-seat-orange: #f47c20;
+    --cm-seat-gray: #16a5a1;
+    --cm-seat-pink: #e85fa8;
+    --cm-seat-black: #30343b;
+    --cm-seat-white: #a6d13a;
+
+    --cm-radius: 8px;
+}
+
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";
