@@ -21,9 +21,8 @@ function midGame(): BalkanRailwaysGameState {
     ).dehydrate()
 }
 
-// Nothing is hidden, so either source is the whole state and an exploration copies it
-// (rules-interpretations.md, Hidden information).
-describe('exploration (rules-interpretations.md, Hidden information)', () => {
+// Nothing is hidden, so either source is the whole state and an exploration copies it.
+describe('exploration (rules-interpretations.md, Nothing is hidden)', () => {
     const sources = {
         canonical: (state: BalkanRailwaysGameState) => exploration.createFromCanonicalState(state),
         projected: (state: BalkanRailwaysGameState) =>

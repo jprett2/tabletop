@@ -52,7 +52,7 @@ describe('paying interest (rules-interpretations.md, Interest)', () => {
         expect(interestPayment(0, 6)).toEqual({ interest: 9, loansTaken: 2, paid: 9, unpaid: 0 })
     })
 
-    it('stops at 16 loans: a player who still cannot pay pays all they have (rules-interpretations.md, The loan ceiling)', () => {
+    it('borrows up to 16 loans even when that cannot cover the interest, then pays all they have (rules-interpretations.md, The loan ceiling)', () => {
         expect(interestPayment(0, 14)).toEqual({
             interest: 25,
             loansTaken: 2,
