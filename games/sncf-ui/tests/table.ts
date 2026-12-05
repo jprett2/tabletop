@@ -47,7 +47,7 @@ export function actionArea(page: Page) {
 }
 
 export function map(page: Page) {
-    return table(page).getByRole('group', { name: 'Map' })
+    return table(page).getByRole('group', { name: 'Map', exact: true })
 }
 
 // Waits until the session has published its state and is not busy with an action.

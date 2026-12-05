@@ -20,6 +20,8 @@
     import Header from './Header.svelte'
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
+    import PointsStrip from './PointsStrip.svelte'
+    import RailroadsPanel from './RailroadsPanel.svelte'
     import StatusBlock from './StatusBlock.svelte'
     import { railroadsPane } from '$lib/utils/tableLayout.svelte.js'
     import {
@@ -189,7 +191,10 @@
         phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}
     >
         {#snippet endContent()}
-            <div class="end-pane"></div>
+            <div class="end-pane">
+                <RailroadsPanel />
+                <PointsStrip pane />
+            </div>
         {/snippet}
         {#snippet mobileControlsContent()}
             <HistoryControls
@@ -269,9 +274,15 @@
                                 {/snippet}
                             </ScalingWrapper>
                         </div>
+                        {#if !railroadsPane.current}
+                            <PointsStrip />
+                        {/if}
                     </div>
                     <div class="side">
                         <StatusBlock />
+                        {#if !railroadsPane.current}
+                            <RailroadsPanel />
+                        {/if}
                     </div>
                 </div>
             </div>

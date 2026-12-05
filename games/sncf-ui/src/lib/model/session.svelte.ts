@@ -22,6 +22,7 @@ import {
     scoreOf,
     sellableRailroads,
     stockLimit,
+    trackCount,
     type BoardMap,
     type HexId,
     type HydratedSncfGameState,
@@ -42,6 +43,23 @@ export type SellChoice = { railroadId: RailroadId; count: number; sellable: bool
 // A railroad in the buy row: whether one or two of its shares may be bought now, and whether it is
 // the colour just sold.
 export type BuyChoice = { railroadId: RailroadId; one: boolean; two: boolean; sold: boolean }
+
+// A railroad's row in the Railroads panel: its points, the cubes in its box and on the map, whether
+// the player may build it now (gold), and whether it is the railroad being built (ink).
+export type RailroadRow = {
+    railroadId: RailroadId
+    points: number
+    box: number
+    onMap: number
+    buildable: boolean
+    building: boolean
+}
+
+// A cell of the points track and the railroads whose points it shows.
+export type PointsCell = { value: number; railroadIds: RailroadId[] }
+
+// The points track reaches at least 30, and further when a railroad passes it.
+export const POINTS_TRACK_END = 30
 
 export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSncfGameState> {
     constructor(options: SessionOptions) {
@@ -226,6 +244,33 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
             await this.applyAction(this.createPlayerAction(BuyShares, { railroadId, count }))
         }
     }
+
+    // The Railroads panel: one row a railroad, in railroad order.
+    railroadRows: RailroadRow[] = $derived.by(() => {
+        const { boxes, points, track } = this.gameState
+        const buildable = this.canAct ? this.buildChoices : []
+        return RAILROAD_ORDER.map((railroadId) => ({
+            railroadId,
+            points: points[railroadId],
+            box: boxes[railroadId],
+            onMap: trackCount(track, railroadId),
+            buildable: buildable.includes(railroadId),
+            building:
+                this.gameState.machineState === MachineState.Building &&
+                this.buildingRailroadId === railroadId
+        }))
+    })
+
+    // The points track: cells from 0 to 30, or to the leading railroad's points past it, each
+    // with the railroads on it.
+    pointsCells: PointsCell[] = $derived.by(() => {
+        const { points } = this.gameState
+        const end = Math.max(POINTS_TRACK_END, ...RAILROAD_ORDER.map((id) => points[id]))
+        return Array.from({ length: end + 1 }, (_, value) => ({
+            value,
+            railroadIds: RAILROAD_ORDER.filter((railroadId) => points[railroadId] === value)
+        }))
+    })
 
     // The status line: the round and how near the end is, and once the game is over its last
     // round, "final".
