@@ -111,15 +111,21 @@ describe('scoring the mines (Score Mining VP; rules-interpretations: Scoring cou
         expect(state.getPlayerState('rhys').vp).toBe(64)
     })
 
-    it('records the round and each mine’s score, top to bottom, empty positions left out', () => {
+    it('records the round and each mine’s card and score, top to bottom, empty positions left out', () => {
         const state = endingRound({ mineTrack: [...MINES.slice(0, 3), null, ...MINES.slice(4)] })
         const action = scoreMines(state)
         expect(action.metadata?.round).toBe(1)
         expect(action.metadata?.scores.slice(0, 4)).toEqual([
-            { position: 0, playerId: 'dana', districtId: 'leadville', vp: 2 },
-            { position: 1, playerId: 'rhys', districtId: 'aspen', vp: 6 },
-            { position: 2, playerId: 'ann', districtId: 'silverton', vp: 0 },
-            { position: 4, playerId: MINES[4].playerId, districtId: MINES[4].districtId, vp: 0 }
+            { position: 0, playerId: 'dana', districtId: 'leadville', claimNumber: 1, vp: 2 },
+            { position: 1, playerId: 'rhys', districtId: 'aspen', claimNumber: 1, vp: 6 },
+            { position: 2, playerId: 'ann', districtId: 'silverton', claimNumber: 1, vp: 0 },
+            {
+                position: 4,
+                playerId: MINES[4].playerId,
+                districtId: MINES[4].districtId,
+                claimNumber: MINES[4].claimNumber,
+                vp: 0
+            }
         ])
         expect(action.metadata?.scores).toHaveLength(MINES.length - 1)
     })

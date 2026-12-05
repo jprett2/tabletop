@@ -129,14 +129,17 @@ describe('shutting down a mine (Shut Down a Mine; rules-interpretations: Shut do
         expect(first.prng.invocations).toBeGreaterThan(state.prng.invocations)
     })
 
-    it('records the round, where the mine sat and its district, and where its replacement went, counted from the top', () => {
+    it('records the round, where the mine sat, its district and card, and where its replacement went and which card it is, counted from the top', () => {
         const run = shutDown(choosing(), AT_FIVE.mineId, 'silverton')
+        const silvertonsOnTrack = TRACK.filter((mine) => mine.districtId === 'silverton').length
         expect(run.processed.map(metadataOf)).toEqual([
             {
                 round: 1,
                 position: 4,
                 districtId: AT_FIVE.districtId,
+                claimNumber: AT_FIVE.claimNumber,
                 replacementPosition: TRACK.length - 1,
+                replacementClaimNumber: silvertonsOnTrack + 1,
                 triggersMet: []
             }
         ])
@@ -195,6 +198,7 @@ describe('shutting down a mine (Shut Down a Mine; rules-interpretations: Shut do
                 round: 1,
                 position: 0,
                 districtId: AT_ONE.districtId,
+                claimNumber: AT_ONE.claimNumber,
                 triggersMet: ['empty-holdings']
             }
         ])

@@ -10,6 +10,7 @@ import {
     emptyPositions,
     mineScore,
     mineTrackAfterClosing,
+    nextClaimNumber,
     nextRefill,
     replacementBoxes,
     withScoringMarks
@@ -227,5 +228,21 @@ describe('Big Bonus payees (build railroad track: building to a mine district)',
         expect(bigBonusPayees(mineTrack, 'aspen')).toEqual(['rhys', 'ann'])
         expect(bigBonusPayees(mineTrack, 'leadville')).toEqual(['dana'])
         expect(bigBonusPayees(mineTrack, 'ouray')).toEqual([])
+    })
+})
+
+describe('claim numbers (claim names)', () => {
+    it('numbers a new mine after its district’s mines on the track and those closed or shut down', () => {
+        const mineTrack: MineTrackPosition[] = [
+            mine('leadville', 'dana'),
+            mine('aspen', 'rhys'),
+            mine('leadville', 'ann'),
+            null
+        ]
+        const discards: ClaimCounts = { leadville: 2, creede: 1 }
+        expect(nextClaimNumber(mineTrack, discards, 'leadville')).toBe(5)
+        expect(nextClaimNumber(mineTrack, discards, 'aspen')).toBe(2)
+        expect(nextClaimNumber(mineTrack, discards, 'creede')).toBe(2)
+        expect(nextClaimNumber(mineTrack, discards, 'telluride')).toBe(1)
     })
 })

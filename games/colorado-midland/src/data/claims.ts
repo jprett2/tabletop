@@ -12,6 +12,8 @@ export type ClaimId = Type.Static<typeof ClaimId>
 export type Claim = {
     readonly id: ClaimId
     readonly districtId: DistrictId
+    // The name printed on the card.
+    readonly name: string
 }
 
 export const CLAIMS_PER_DISTRICT: Readonly<Record<DistrictId, number>> = {
@@ -27,8 +29,78 @@ export const CLAIMS_PER_DISTRICT: Readonly<Record<DistrictId, number>> = {
     'lake-city': 2
 }
 
-// Provisional: read from the rulebook's small picture of the cards, to be confirmed from a card of
-// each district.
+// The names printed on each district's cards, in card order: claim n of a district is the n-th name.
+export const CLAIM_NAMES: Readonly<Record<DistrictId, readonly string[]>> = {
+    leadville: [
+        'Square Dime',
+        'Brass Monkey',
+        'Crown Seven',
+        'Dutch Girl',
+        'Wooden Nickel',
+        'Hoodo Gulch',
+        'Admiral Foote',
+        'Smokey Hole',
+        'Jack Pot',
+        'Gold Bullet',
+        'Liberty Bell'
+    ],
+    silverton: [
+        'Cyanide Wash',
+        'Yankee Girl',
+        'Sweet Sue',
+        'Union Rebel',
+        'Fat Pirate',
+        'Gone West',
+        'Blind Drunk',
+        'Victory Creek',
+        'New Cardiff',
+        'Plain Jane'
+    ],
+    creede: [
+        'Tough Nut',
+        'Rusty Bucket',
+        'Corporal Bill',
+        'Wind Up',
+        'Bean Pot',
+        "Betty's Promise",
+        'Tricky Dave',
+        'Blue Ridge',
+        'Home Brew'
+    ],
+    'crested-butte': [
+        'Broken Trail',
+        "Jobu's Gift",
+        'Old Reliable',
+        'Third Joker',
+        'Never Faithful',
+        'Bent Ace',
+        'Lone Star',
+        'Ready Pay'
+    ],
+    aspen: [
+        'Pay Master',
+        'Bottom Dollar',
+        'No Guarantee',
+        'Rough Rider',
+        'Monkey Wrench',
+        'Tell No Lie',
+        'Turkey Shoot'
+    ],
+    'cripple-creek': [
+        'Lying Brit',
+        'Slick Dick',
+        "Hud's Hope",
+        'Dim Derk',
+        'Bad Pete',
+        'Jolly Gents'
+    ],
+    ouray: ['Wu Master', 'Whiskey Keg', 'Tiny Tim', 'Hard Luck', 'Bonanza City'],
+    georgetown: ['Broken Toe', 'Last Chance', 'Eagle Claw', 'Dead Prince'],
+    telluride: ['Gay Blade', 'Bent Nose', 'Sure Thing'],
+    'lake-city': ['Good Hootch', 'Lucky You']
+}
+
+// Every claim of a district prints the same victory points.
 export const DISTRICT_VP: Readonly<Record<DistrictId, number>> = {
     'cripple-creek': 1,
     georgetown: 1,
@@ -45,9 +117,22 @@ export const DISTRICT_VP: Readonly<Record<DistrictId, number>> = {
 export const CLAIMS: readonly Claim[] = DISTRICT_IDS.flatMap((districtId) =>
     Array.from({ length: CLAIMS_PER_DISTRICT[districtId] }, (_, index): Claim => ({
         id: `claim.${districtId}.${index + 1}`,
-        districtId
+        districtId,
+        name: claimName(districtId, index + 1)
     }))
 )
+
+// The printed name of a district's n-th card, n counting from 1.
+export function claimName(districtId: DistrictId, claimNumber: number): string {
+    const name = CLAIM_NAMES[districtId][claimNumber - 1]
+    assertExists(name, `No claim ${claimNumber} of ${districtId}`)
+    return name
+}
+
+// The name of the card a mine on the Mine Track is.
+export function mineClaimName(mine: { districtId: DistrictId; claimNumber: number }): string {
+    return claimName(mine.districtId, mine.claimNumber)
+}
 
 const CLAIMS_BY_ID: ReadonlyMap<string, Claim> = new Map(CLAIMS.map((claim) => [claim.id, claim]))
 

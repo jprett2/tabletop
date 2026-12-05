@@ -17,7 +17,9 @@ export type PlaceClaimMetadata = Type.Static<typeof PlaceClaimMetadata>
 export const PlaceClaimMetadata = Type.Object({
     round: ActionRound,
     // Counted from the top, 0 for position 1.
-    position: Type.Integer({ minimum: 0 })
+    position: Type.Integer({ minimum: 0 }),
+    // Which of its district's cards the claim placed is.
+    claimNumber: Type.Integer({ minimum: 1 })
 })
 
 export type PlaceClaim = Type.Static<typeof PlaceClaim>
@@ -81,7 +83,8 @@ export class HydratedPlaceClaim extends HydratableAction<typeof PlaceClaim> impl
         assertExists(position, 'The Mine Track has no position to fill')
         const player = state.getPlayerState(this.playerId)
         player.holdings = withClaims(player.holdings, this.districtId, -1)
-        state.mineTrack[position] = newMine(state, this.districtId, this.playerId)
-        this.metadata = { round: roundNumber(state), position }
+        const mine = newMine(state, this.districtId, this.playerId)
+        state.mineTrack[position] = mine
+        this.metadata = { round: roundNumber(state), position, claimNumber: mine.claimNumber }
     }
 }

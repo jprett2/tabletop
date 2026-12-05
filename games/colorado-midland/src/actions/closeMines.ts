@@ -16,6 +16,7 @@ export const ClosedMine = Type.Object({
     mineId: Type.String({ minLength: 1 }),
     playerId: Type.String(),
     districtId: DistrictId,
+    claimNumber: Type.Integer({ minimum: 1 }),
     scored: Type.Boolean()
 })
 

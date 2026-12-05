@@ -1,6 +1,6 @@
 import { ActionSource, assertExists } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
-import { claimCount, districtsHeld, totalClaims } from '../data/claims.js'
+import { claimCount, claimName, districtsHeld, mineClaimName, totalClaims } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
 import { MINE_TRACK_LENGTH, PLAYER_COUNTS } from '../data/playerCounts.js'
 import { ActionType } from '../definition/actions.js'
@@ -97,13 +97,31 @@ describe('filling the Mine Track (Setup)', () => {
         expect(first.prng.invocations).toBeGreaterThan(state.prng.invocations)
     })
 
-    it('records the position the claim went to, counted from the top', () => {
+    it('gives two mines of one district different claim names, the first and second of its cards (claim names)', () => {
         const state = filling()
-        const first = run(state, 'dana', firstHolding(state, 'dana'))
-        const next = hydrated(first.after)
-        const second = run(next, 'rhys', firstHolding(next, 'rhys'))
-        expect(first.processed.map(metadataOf)).toEqual([{ round: 1, position: 0 }])
-        expect(second.processed.map(metadataOf)).toEqual([{ round: 1, position: 1 }])
+        state.getPlayerState('dana').holdings = { leadville: 2, aspen: 1 }
+        state.getPlayerState('rhys').holdings = { leadville: 1, aspen: 1 }
+        const first = hydrated(run(state, 'dana', 'leadville').after)
+        const second = hydrated(run(first, 'rhys', 'leadville').after)
+        const [danasMine, rhyssMine] = second.mineTrack
+        assertExists(danasMine, 'Dana placed first')
+        assertExists(rhyssMine, 'Rhys placed second')
+        expect([danasMine.claimNumber, rhyssMine.claimNumber]).toEqual([1, 2])
+        expect(mineClaimName(danasMine)).toBe(claimName('leadville', 1))
+        expect(mineClaimName(rhyssMine)).toBe(claimName('leadville', 2))
+        expect(mineClaimName(danasMine)).not.toBe(mineClaimName(rhyssMine))
+    })
+
+    it('records the position the claim went to, counted from the top, and which of its district’s cards it is', () => {
+        const state = filling()
+        state.getPlayerState('dana').holdings = { leadville: 2, aspen: 1 }
+        state.getPlayerState('rhys').holdings = { leadville: 1, aspen: 1 }
+        const first = run(state, 'dana', 'leadville')
+        const second = run(hydrated(first.after), 'rhys', 'leadville')
+        expect(first.processed.map(metadataOf)).toEqual([{ round: 1, position: 0, claimNumber: 1 }])
+        expect(second.processed.map(metadataOf)).toEqual([
+            { round: 1, position: 1, claimNumber: 2 }
+        ])
     })
 
     it('refuses a district the player holds no claim of, whoever else holds one', () => {

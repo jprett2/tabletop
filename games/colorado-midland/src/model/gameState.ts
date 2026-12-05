@@ -39,11 +39,13 @@ export const StartedRailroad = Type.Object({
 // A mine on the Mine Track: a claim of a district with its owner's cube; `scored` marks it as
 // scoring this round, for the closing step. `mineId` is given when the claim is placed and kept
 // while the mine moves up the track, so an action names the mine itself
-// (rules-interpretations: A mine named by its id).
+// (rules-interpretations: A mine named by its id). `claimNumber` says which of its district's cards
+// it is, for the card's name (rules-interpretations: Claim names).
 export type MineOnTrack = Type.Static<typeof MineOnTrack>
 export const MineOnTrack = Type.Object({
     mineId: Type.String({ minLength: 1 }),
     districtId: DistrictId,
+    claimNumber: Type.Integer({ minimum: 1 }),
     playerId: Type.String(),
     scored: Type.Boolean()
 })

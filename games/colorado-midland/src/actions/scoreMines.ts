@@ -13,6 +13,8 @@ export const MineScore = Type.Object({
     position: Type.Integer({ minimum: 0 }),
     playerId: Type.String(),
     districtId: DistrictId,
+    // Which of its district's cards the mine is.
+    claimNumber: Type.Integer({ minimum: 1 }),
     vp: Type.Integer({ minimum: 0 })
 })
 
@@ -62,6 +64,7 @@ export class HydratedScoreMines extends HydratableAction<typeof ScoreMines> impl
                           position,
                           playerId: mine.playerId,
                           districtId: mine.districtId,
+                          claimNumber: mine.claimNumber,
                           vp: mineScore(board, state.track, mine.districtId)
                       }
                   ]

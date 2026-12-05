@@ -28,9 +28,11 @@ export const ShutDownMineMetadata = Type.Object({
     round: ActionRound,
     // Where the mine shut down sat, counted from the top, 0 for position 1.
     position: Type.Integer({ minimum: 0 }),
-    // The district of the mine shut down.
+    // The district of the mine shut down, and which of its cards it was.
     districtId: DistrictId,
+    claimNumber: Type.Integer({ minimum: 1 }),
     replacementPosition: Type.Optional(Type.Integer({ minimum: 0 })),
+    replacementClaimNumber: Type.Optional(Type.Integer({ minimum: 1 })),
     triggersMet: Type.Array(EndTrigger)
 })
 
@@ -120,10 +122,14 @@ export class HydratedShutDownMine
             round: roundNumber(state),
             position,
             districtId: verdict.mine.districtId,
+            claimNumber: verdict.mine.claimNumber,
             ...(replacement === undefined
                 ? {}
-                : // The replacement is the last mine on the track.
-                  { replacementPosition: state.mineTrack.findLastIndex((mine) => mine !== null) }),
+                : {
+                      // The replacement is the last mine on the track.
+                      replacementPosition: state.mineTrack.findLastIndex((mine) => mine !== null),
+                      replacementClaimNumber: replacement.claimNumber
+                  }),
             triggersMet
         }
     }

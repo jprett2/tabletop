@@ -1,10 +1,12 @@
 import { GameResult, assertExists, validateGameResult, type GameAction } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
+import { CLAIMS_PER_DISTRICT, mineClaimName } from '../data/claims.js'
 import { COLORADO_MAP, coloradoBoard } from '../data/coloradoMap.js'
 import { PLAYER_COUNTS, type PlayerCount } from '../data/playerCounts.js'
 import {
     ColoradoMidlandGameStateValidator,
-    type ColoradoMidlandGameState
+    type ColoradoMidlandGameState,
+    type MineOnTrack
 } from '../model/gameState.js'
 import { winningPlayerIds } from '../rules/endOfGame.js'
 import { driveGame, startDrivenGame, submit, type DrivenGame } from '../testing/driver.js'
@@ -34,6 +36,19 @@ function played({ playerCount, seed }: Script): DrivenGame {
 // The state's id is instance metadata, generated afresh for each game started: not a rule value.
 function ruleValues(state: ColoradoMidlandGameState): ColoradoMidlandGameState {
     return { ...state, id: 'state' }
+}
+
+// Every mine that was ever on the track in the game, once each, by its id.
+function minesPlaced(game: DrivenGame): MineOnTrack[] {
+    const byId = new Map<string, MineOnTrack>()
+    for (const state of [game.initial, ...game.steps.map((step) => step.after)]) {
+        for (const mine of state.mineTrack) {
+            if (mine !== null && !byId.has(mine.mineId)) {
+                byId.set(mine.mineId, mine)
+            }
+        }
+    }
+    return [...byId.values()]
 }
 
 function endGameOf(game: DrivenGame): GameAction {
@@ -103,6 +118,33 @@ describe('whole seeded games (a test-only driver plays every seat)', () => {
                 game.steps.map((step) => step.input)
             )
             expect(ruleValues(again.final)).toEqual(ruleValues(game.final))
+        },
+        WHOLE_GAME_TIMEOUT
+    )
+
+    it.each(SCRIPTS)(
+        'names each mine of the $playerCount-player game (seed $seed) after a card of its district not named before, never past the district’s cards (claim names)',
+        (script) => {
+            const mines = minesPlaced(played(script))
+            expect(mines.length).toBeGreaterThan(script.playerCount * 3)
+            for (const mine of mines) {
+                expect(mine.claimNumber).toBeGreaterThanOrEqual(1)
+                expect(mine.claimNumber).toBeLessThanOrEqual(CLAIMS_PER_DISTRICT[mine.districtId])
+            }
+            const names = mines.map((mine) => `${mine.districtId}:${mineClaimName(mine)}`)
+            expect(new Set(names).size).toBe(names.length)
+        },
+        WHOLE_GAME_TIMEOUT
+    )
+
+    it.each(SCRIPTS)(
+        'gives every mine of the $playerCount-player game (seed $seed) the same claim name when the game replays (claim names)',
+        (script) => {
+            const game = played(script)
+            const again = driveGame(script.playerCount, script.seed)
+            const named = (mines: MineOnTrack[]) =>
+                mines.map((mine) => [mine.mineId, mineClaimName(mine)])
+            expect(named(minesPlaced(again))).toEqual(named(minesPlaced(game)))
         },
         WHOLE_GAME_TIMEOUT
     )

@@ -1,6 +1,6 @@
 import { assertExists } from '@tabletop/common'
 import type { BoardMap } from '../data/boardMap.js'
-import { DISTRICT_VP, totalClaims } from '../data/claims.js'
+import { DISTRICT_VP, claimCount, totalClaims, type ClaimCounts } from '../data/claims.js'
 import type { DistrictId } from '../data/coloradoMap.js'
 import { closuresPerRound, type PlayerCount } from '../data/playerCounts.js'
 import {
@@ -15,13 +15,32 @@ import {
 import { railroadsIn } from './track.js'
 
 // A claim placed on the Mine Track becomes a mine with an id of its own, drawn from the public
-// stream so a game replays it identically (rules-interpretations: A mine named by its id).
+// stream so a game replays it identically (rules-interpretations: A mine named by its id), and the
+// next of its district's cards (rules-interpretations: Claim names).
 export function newMine(
     state: HydratedColoradoMidlandGameState,
     districtId: DistrictId,
     playerId: string
 ): MineOnTrack {
-    return { mineId: state.getPublicPrng().randId(), districtId, playerId, scored: false }
+    return {
+        mineId: state.getPublicPrng().randId(),
+        districtId,
+        claimNumber: nextClaimNumber(state.mineTrack, state.discards, districtId),
+        playerId,
+        scored: false
+    }
+}
+
+// Which of its district's cards the next claim placed is: one past the district's claims placed
+// before it, those on the Mine Track and those closed or shut down (rules-interpretations: Claim
+// names).
+export function nextClaimNumber(
+    mineTrack: readonly MineTrackPosition[],
+    discards: ClaimCounts,
+    districtId: DistrictId
+): number {
+    const onTrack = mineTrack.filter((mine) => mine?.districtId === districtId).length
+    return onTrack + claimCount(discards, districtId) + 1
 }
 
 // Score Mining VP: nothing with no railroad in the district's hex, the claim's value with one,

@@ -6,6 +6,7 @@ import {
     DISTRICT_VP,
     claimCount,
     claimDistrict,
+    claimName,
     countByDistrict,
     districtsHeld,
     totalClaims,
@@ -103,7 +104,11 @@ describe('mine claims (components: 65 claims in ten districts)', () => {
     it('are 65, with stable unique ids', () => {
         expect(CLAIMS).toHaveLength(65)
         expect(new Set(CLAIMS.map((claim) => claim.id)).size).toBe(65)
-        expect(CLAIMS[0]).toEqual({ id: 'claim.leadville.1', districtId: 'leadville' })
+        expect(CLAIMS[0]).toEqual({
+            id: 'claim.leadville.1',
+            districtId: 'leadville',
+            name: 'Square Dime'
+        })
     })
 
     it('count 11/10/9/8/7/6/5/4/3/2 by district', () => {
@@ -143,6 +148,27 @@ describe('mine claims (components: 65 claims in ten districts)', () => {
         expect(claimDistrict(silverton)).toBe('silverton')
         expect(DISTRICT_VP[claimDistrict(silverton)]).toBe(5)
         expect(DISTRICT_VP[claimDistrict('claim.georgetown.1')]).toBe(1)
+    })
+
+    it('name each claim with its card’s printed name, claim n of a district taking the n-th name', () => {
+        expect(CLAIMS.find((claim) => claim.id === 'claim.georgetown.1')?.name).toBe('Broken Toe')
+        expect(CLAIMS.find((claim) => claim.id === 'claim.georgetown.4')?.name).toBe('Dead Prince')
+        expect(claimName('lake-city', 2)).toBe('Lucky You')
+        expect(claimName('leadville', 11)).toBe('Liberty Bell')
+        expect(claimName('silverton', 1)).toBe('Cyanide Wash')
+        for (const districtId of DISTRICT_IDS) {
+            const names = CLAIMS.filter((claim) => claim.districtId === districtId).map(
+                (claim) => claim.name
+            )
+            expect(names).toHaveLength(CLAIMS_PER_DISTRICT[districtId])
+            expect(new Set(names).size).toBe(names.length)
+        }
+        expect(new Set(CLAIMS.map((claim) => claim.name)).size).toBe(65)
+    })
+
+    it('refuses a claim number past the district’s cards', () => {
+        expect(() => claimName('lake-city', 3)).toThrow(/lake-city/)
+        expect(() => claimName('georgetown', 0)).toThrow(/georgetown/)
     })
 
     it('refuses an id no claim has', () => {

@@ -140,17 +140,23 @@ describe('closing mines (Close Mines; rules-interpretations: Closing)', () => {
         expect(minesPerPlayer(after)).toEqual({ dana: 3, rhys: 3, ann: 3, tovah: 3, imre: 3 })
     })
 
-    it('records each closed mine under its own id, a field the record declares', () => {
+    it('records each closed mine under its own id and card, fields the record declares', () => {
         const run = lastActionOfRound(4, [4, 6, 7])
         const before = hydrated(run.before).mineTrack
-        const closedIds = [3, 5, 6, 0].map((position) => before[position]?.mineId)
-        expect(closedIds.every((mineId) => mineId !== undefined)).toBe(true)
+        const closedMines = [3, 5, 6, 0].map((position) => before[position])
+        expect(closedMines.every((mine) => mine !== null && mine !== undefined)).toBe(true)
         expect(metadataOf(closeMinesOf(run))).toMatchObject({
-            closed: closedIds.map((mineId) => ({ mineId }))
+            closed: closedMines.map((mine) => ({
+                mineId: mine?.mineId,
+                claimNumber: mine?.claimNumber
+            }))
         })
         const unnamed = { position: 0, playerId: 'dana', districtId: 'silverton', scored: false }
         expect(ClosedMineValidator.Check(unnamed)).toBe(false)
-        expect(ClosedMineValidator.Check({ ...unnamed, mineId: 'mine-1' })).toBe(true)
+        expect(ClosedMineValidator.Check({ ...unnamed, mineId: 'mine-1' })).toBe(false)
+        expect(ClosedMineValidator.Check({ ...unnamed, mineId: 'mine-1', claimNumber: 1 })).toBe(
+            true
+        )
     })
 
     it('closes scoring 4, 6 and 7, then unscoring 1, with 4 players (the rulebook’s second example)', () => {
@@ -229,10 +235,16 @@ describe('refilling the track (Close Mines; rules-interpretations: Refilling)', 
         ])
     })
 
-    it('records the round and the position each refill went to', () => {
+    it('records the round, the position each refill went to and which card it is', () => {
         const run = lastActionOfRound(3, [2, 3, 5, 6, 7, 8])
-        const refill = place(hydrated(run.after), 'rhys', 'creede')
-        expect(refill.processed.map(metadataOf)).toEqual([{ round: 1, position: 6 }])
+        const before = hydrated(run.after)
+        const creedes =
+            before.mineTrack.filter((mine) => mine?.districtId === 'creede').length +
+            (before.discards.creede ?? 0)
+        const refill = place(before, 'rhys', 'creede')
+        expect(refill.processed.map(metadataOf)).toEqual([
+            { round: 1, position: 6, claimNumber: creedes + 1 }
+        ])
     })
 
     it('runs the refill turns through the turn manager, leaving the turn order as it was', () => {

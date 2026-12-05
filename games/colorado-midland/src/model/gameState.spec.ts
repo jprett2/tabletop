@@ -31,10 +31,16 @@ function midGameState(): HydratedColoradoMidlandGameState {
     ]
     state.declinedTakeover = ['railroad.red']
     state.mineTrack = [
-        { mineId: 'mine-a', districtId: 'creede', playerId: 'ann', scored: true },
-        { mineId: 'mine-b', districtId: 'ouray', playerId: 'dana', scored: false },
+        { mineId: 'mine-a', districtId: 'creede', claimNumber: 1, playerId: 'ann', scored: true },
+        { mineId: 'mine-b', districtId: 'ouray', claimNumber: 2, playerId: 'dana', scored: false },
         null,
-        { mineId: 'mine-c', districtId: 'leadville', playerId: 'rhys', scored: false },
+        {
+            mineId: 'mine-c',
+            districtId: 'leadville',
+            claimNumber: 1,
+            playerId: 'rhys',
+            scored: false
+        },
         null,
         null,
         null,
@@ -81,6 +87,7 @@ describe('state round trip', () => {
         state.mineTrack[2] = {
             mineId: 'mine-a',
             districtId: 'aspen',
+            claimNumber: 1,
             playerId: 'rhys',
             scored: false
         }
@@ -88,6 +95,7 @@ describe('state round trip', () => {
         state.mineTrack[2] = {
             mineId: 'mine-d',
             districtId: 'aspen',
+            claimNumber: 1,
             playerId: 'rhys',
             scored: false
         }
