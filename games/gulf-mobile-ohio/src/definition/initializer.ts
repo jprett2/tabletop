@@ -11,6 +11,10 @@ import {
     type StartingPositionAssignment,
     type UninitializedGameState
 } from '@tabletop/common'
+import { boardMap } from '../data/boardMaps.js'
+import { MAP_RULES } from '../data/maps.js'
+import { isPlayerCount, STARTING_CASH } from '../data/playerCounts.js'
+import { initialRailroads, initialShares } from '../rules/setup.js'
 import {
     CURRENT_GULF_MOBILE_OHIO_REVISION,
     HydratedGulfMobileOhioGameState,
@@ -40,12 +44,12 @@ export class GulfMobileOhioGameInitializer
         const { minPlayers, maxPlayers } = GulfMobileOhioInfo.metadata
         const playerCount = game.players.length
         assert(
-            playerCount >= minPlayers && playerCount <= maxPlayers,
+            isPlayerCount(playerCount),
             `Gulf, Mobile & Ohio takes ${minPlayers} to ${maxPlayers} players, not ${playerCount}`
         )
 
         const prng = new Prng(state.prng)
-        const players = this.initializePlayers(game, prng)
+        const players = this.initializePlayers(game, prng, STARTING_CASH[playerCount])
         // Setup: the start player is drawn at random from the public stream, and play goes
         // clockwise from there (rules-interpretations: Start player). An assigned starting order
         // replaces the draw, position zero first.
@@ -56,13 +60,22 @@ export class GulfMobileOhioGameInitializer
             return player
         })
 
+        // The map chosen at creation (rules-interpretations: Maps).
+        const mapId = mapFromConfig(game.config)
+        const board = boardMap(mapId)
+        const rules = MAP_RULES[mapId]
         const gulfMobileOhioGameState: GulfMobileOhioGameState = Object.assign(state, {
             players: orderedPlayers,
             machineState: MachineState.ChoosingAction,
             turnManager,
             gulfMobileOhioRevision: CURRENT_GULF_MOBILE_OHIO_REVISION,
-            // The map chosen at creation (rules-interpretations: Maps).
-            mapId: mapFromConfig(game.config)
+            mapId,
+            track: {},
+            railroads: initialRailroads(board, rules, this.protectedRandom(state)),
+            shares: initialShares(board),
+            saleMarker: 0,
+            consecutivePasses: 0,
+            firstCharterForced: rules.forcedFirstCharter !== undefined
         })
 
         const hydrated = new HydratedGulfMobileOhioGameState(gulfMobileOhioGameState)
@@ -73,7 +86,19 @@ export class GulfMobileOhioGameInitializer
         return hydrated
     }
 
-    private initializePlayers(game: Game, prng: Prng): GulfMobileOhioPlayerState[] {
+    // Setup: a map's extra random starter is drawn from the protected stream, so the public draws
+    // above leave it alone. Read only when drawn.
+    private protectedRandom(state: UninitializedGameState): () => number {
+        return () => {
+            assertExists(
+                state.protectedPrng,
+                'Drawing a starting railroad requires protected randomness'
+            )
+            return new Prng(state.protectedPrng).random()
+        }
+    }
+
+    private initializePlayers(game: Game, prng: Prng, cash: number): GulfMobileOhioPlayerState[] {
         const colors = [...GulfMobileOhioColors]
         shuffle(colors, prng.random)
 
@@ -82,6 +107,7 @@ export class GulfMobileOhioGameInitializer
                 new HydratedGulfMobileOhioPlayerState({
                     playerId: player.id,
                     color: colors[index],
+                    cash,
                     vp: 0
                 })
         )

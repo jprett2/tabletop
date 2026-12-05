@@ -7,6 +7,7 @@ export const GulfMobileOhioPlayerState = Type.Evaluate(
     Type.Intersect([
         PlayerState,
         Type.Object({
+            cash: Type.Integer({ minimum: 0 }),
             // The true total: the printed track ends, the score does not.
             vp: Type.Integer({ minimum: 0 })
         })
@@ -21,6 +22,7 @@ export class HydratedGulfMobileOhioPlayerState
 {
     declare playerId: string
     declare color: Color
+    declare cash: number
     declare vp: number
 
     constructor(data: GulfMobileOhioPlayerState) {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { BOARD_MAPS } from '../data/boardMaps.js'
 import { MAP_IDS } from '../data/maps.js'
+import { PLAYER_COUNTS, STARTING_CASH } from '../data/playerCounts.js'
 import {
     CURRENT_GULF_MOBILE_OHIO_REVISION,
     GulfMobileOhioGameStateValidator
@@ -8,8 +10,6 @@ import { freshState, seatIds } from '../testing/fixtures.js'
 import { GulfMobileOhioColors } from './colors.js'
 import { GulfMobileOhioRuntime } from './runtime.js'
 import { MachineState } from './states.js'
-
-const PLAYER_COUNTS = [3, 4, 5] as const
 
 describe('initialization', () => {
     it('records the revision the game was created under', () => {
@@ -53,6 +53,46 @@ describe('initialization', () => {
 
     it('refuses a game of two players (rules-interpretations: Players and money)', () => {
         expect(() => freshState(2)).toThrow(/3 to 5 players/)
+    })
+
+    it.each(PLAYER_COUNTS)(
+        'gives each of %i players the starting cash (rules-interpretations: Players and money)',
+        (playerCount) => {
+            const state = freshState(playerCount)
+            for (const player of state.players) {
+                expect(player.cash).toBe(STARTING_CASH[playerCount])
+            }
+        }
+    )
+
+    it.each(MAP_IDS)('lays out an empty board, the sale marker on Start, on %s', (mapId) => {
+        const state = freshState(4, mapId)
+        expect(state.track).toEqual({})
+        expect(state.saleMarker).toBe(0)
+        expect(state.consecutivePasses).toBe(0)
+        expect(state.auction).toBeUndefined()
+        expect(state.building).toBeUndefined()
+    })
+
+    it.each(MAP_IDS)(
+        'makes the starting railroads available and leaves every share unsold on %s (rules-interpretations: Maps and their starting railroads)',
+        (mapId) => {
+            const state = freshState(4, mapId)
+            const board = BOARD_MAPS[mapId]
+            for (const railroad of board.railroads) {
+                expect(state.railroads[railroad.id]).toEqual({
+                    status: railroad.starting ? 'available' : 'unavailable'
+                })
+                expect(state.shares[railroad.id]).toEqual({ charterFlipped: false })
+            }
+            expect(Object.keys(state.railroads)).toHaveLength(board.railroads.length)
+        }
+    )
+
+    it('forces the first charter on the Southern US only (rules-interpretations: Maps and their starting railroads)', () => {
+        expect(freshState(4, 'south').firstCharterForced).toBe(true)
+        expect(freshState(4, 'france').firstCharterForced).toBe(false)
+        expect(freshState(4, 'germany').firstCharterForced).toBe(false)
     })
 
     it('keeps the seat colours apart from the six railroad colours', () => {
