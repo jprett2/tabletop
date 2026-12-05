@@ -76,3 +76,14 @@ A small panel drawn on the board surface in the Adriatic corner (the board's sou
 - Names are shown on every urban hex at all times (see Map, Names).
 - A phone's map never zooms out past the board's full height, so when picks span the board it pans rather than showing them all at once (see Map, View).
 - The four reason labels for a staged set that cannot be built are added to the approved wording.
+
+## Verification scenarios
+
+- A four-seat hotseat game played through the session: Dana and Rhys start railways, Ann purchases, Tovah chooses Merge and builds nothing, and round 2 opens with Dana to act (automated: `session.spec.ts`, "plays the first round …").
+- The action choice greys the locomotive's box; the rings match the engine's legal next hexes with each step; a Start's first cube is ringed only in cities and Approaches; an Approach cube clears the rings; the staged build's count, price, loans and income; a re-press takes back the last cube (automated: `session.spec.ts`).
+- The four reason labels, each on the staged set that earns it, and Build sending nothing then (automated: `session.spec.ts`, "a staged set that cannot be built"; the words: `utils/wording.spec.ts`).
+- The buyable cards and their rings; the pay-off step's figures; the Orient Express picks, the railways that may come next, Undo stepping back one pick, and the whole route confirmed as one action (automated: `session.spec.ts`).
+- Undo hidden while choosing, with nothing staged and on another seat's turn; shown with staged cubes (taking back one locally) and at the pay-off step (taking back the build) (automated: `session.spec.ts`, "Undo").
+- A save held open: no control or pick is offered and a second press sends nothing; the board look still switches (automated: `session.spec.ts`, "a save in flight", "the board look").
+- The palette: every token a plain hex; seats ΔE 30 from every colour drawn for no player in both looks and from one another; every text 4.5:1 on its fill, greyed buttons 3:1; no raw or computed colour in a component; no dark-theme rule; with each platform colour preferred, no seat drawn in a colour the board draws for no player (automated: `palette.spec.ts`).
+- At 1280 × 900 on an action choice the map's frame is at least 520 px tall and the action box at most 110 px (automated: `tests/floor.spec.ts`).

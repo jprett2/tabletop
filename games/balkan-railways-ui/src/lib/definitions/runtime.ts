@@ -6,6 +6,7 @@ import type {
 import { BalkanRailwaysRuntime } from '@tabletop/balkan-railways'
 import { mountDynamicComponent } from '@tabletop/frontend-components/utils/dynamicComponent'
 import { BalkanRailwaysGameColorizer } from './colorizer.js'
+import { BalkanRailwaysSeatPalette } from './seatPalette.js'
 import GameTable from '../components/GameTable.svelte'
 import { BalkanRailwaysGameSession } from '$lib/model/session.svelte.js'
 import '../../app.css'
@@ -21,5 +22,6 @@ export const BalkanRailwaysUiRuntime: GameUIRuntime<
         mount: mountDynamicComponent
     },
     sessionClass: BalkanRailwaysGameSession,
-    colorizer: new BalkanRailwaysGameColorizer()
+    colorizer: new BalkanRailwaysGameColorizer(),
+    playerColorPalette: BalkanRailwaysSeatPalette
 }

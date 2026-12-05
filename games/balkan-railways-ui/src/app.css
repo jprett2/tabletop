@@ -27,6 +27,81 @@
     --color-secondary-900: #0c4a6e;
 }
 
+/* Balkan Railways' palette. Components name these tokens, never a raw colour. The scope plugin in
+   postcss.config.js rewrites `:root` to the title root, `[data-game-ui="balkan-railways"]`. Gold
+   marks what the player may choose; nothing else is gold. Seat colours keep ΔE 30 from every
+   colour the table draws for no player (palette.spec.ts). Like a printed board, the table keeps
+   one look in the site's light and dark themes. */
+:root {
+    --br-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --br-font-map: 'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+    --br-font-sea: Georgia, 'Times New Roman', serif;
+
+    /* Interface */
+    --br-ink: #1f2a36;
+    --br-muted: #5d6873;
+    --br-line: #c9d0d6;
+    --br-table: #e7ebee;
+    --br-panel: #ffffff;
+    --br-band: #2c3a48;
+    --br-on-band: #f4f6f8;
+    --br-gold: #a87d00;
+    --br-gold-fill: #fff4cf;
+    --br-disabled: #737c85;
+    --br-disabled-fill: #eef0f2;
+    --br-disabled-line: #c3c9ce;
+    --br-hover-tint: #f1f4f6;
+    --br-on-ink: #ffffff;
+    --br-chip-ink: #1b1b1b;
+    --br-control: #2b2f35;
+    --br-control-edge: #374151;
+    --br-on-control: #d1d5db;
+
+    /* Board, both looks */
+    --br-hex-edge: #fbf8f1;
+    --br-dim: #2a2722;
+    --br-plain: #ece3c4;
+    --br-hills: #d9c792;
+    --br-mountain: #b5aa98;
+    --br-trieste: #2a2a2a;
+    --br-town: #f1d35a;
+    --br-minor-city: #b99ad8;
+    --br-major-city: #e47d70;
+    --br-major-capital: #6e9fda;
+    --br-approach: #ffffff;
+    --br-istanbul: #9aa0a6;
+    --br-istanbul-hatch: #6d737a;
+    --br-istanbul-halo: #c9cdd1;
+    --br-hills-mark: #4a4a4a;
+    --br-peak: #45403a;
+    --br-mark-disc: #ffffff;
+    --br-town-mark: #262000;
+    --br-minor-city-mark: #3b2366;
+    --br-major-city-mark: #4a0f1c;
+    --br-major-capital-mark: #14365e;
+    --br-approach-mark: #4a5560;
+    --br-on-trieste: #ffffff;
+
+    /* Classic ground */
+    --br-ground: #e3e0d7;
+
+    /* Atlas ground */
+    --br-sea: #b9d4e2;
+    --br-sea-line: #9db9c9;
+    --br-land: #e6dfc9;
+    --br-coast: #5b6f7a;
+    --br-sea-name: #2f5566;
+
+    /* Seats, by engine colour: grey is drawn teal */
+    --br-seat-orange: #f07a1a;
+    --br-seat-green: #2b7f35;
+    --br-seat-pink: #e2479d;
+    --br-seat-brown: #7a4622;
+    --br-seat-gray: #14a3a0;
+
+    --br-radius: 8px;
+}
+
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";

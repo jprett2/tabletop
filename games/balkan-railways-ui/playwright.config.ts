@@ -11,7 +11,12 @@ const config: PlaywrightTestConfig = {
         { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },
         {
             name: 'phone',
-            use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true }
+            use: {
+                viewport: { width: 390, height: 844 },
+                deviceScaleFactor: 2,
+                hasTouch: true,
+                isMobile: true
+            }
         }
     ],
     timeout: 60_000,
