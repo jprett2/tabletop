@@ -92,3 +92,30 @@ export const FIXTURE_MAP: MapDefinition = {
     cities: FIXTURE_CITIES,
     impassable: [[DOLE_HEX, IMPASSABLE_FROM_DOLE]]
 }
+
+// An invented Germany-like map, never the game's: no Paris and no suburbs, with Berlin (white)
+// at 0-0, a blue city Elbe at 2-0 and a rural hex between them at 1-1.
+export const ELBE: CityId = 'city.de.elbe'
+export const GERMANY_FIXTURE_BERLIN_HEX: HexId = 'hex.de.0-0'
+export const ELBE_HEX: HexId = 'hex.de.2-0'
+
+export const GERMANY_FIXTURE_MAP: MapDefinition = {
+    id: 'map.de',
+    key: 'de',
+    orientation: HexOrientation.Flat,
+    hexes: [
+        { id: GERMANY_FIXTURE_BERLIN_HEX, kind: 'city', cityId: 'city.de.berlin' },
+        { id: 'hex.de.1-1', kind: 'rural' },
+        { id: ELBE_HEX, kind: 'city', cityId: ELBE }
+    ],
+    cities: [
+        {
+            id: 'city.de.berlin',
+            name: 'Berlin',
+            hexId: GERMANY_FIXTURE_BERLIN_HEX,
+            colour: 'white'
+        },
+        { id: ELBE, name: 'Elbe', hexId: ELBE_HEX, colour: 'blue' }
+    ],
+    impassable: []
+}

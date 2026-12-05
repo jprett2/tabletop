@@ -42,6 +42,12 @@ function isMapKey(key: string): key is MapKey {
     return MAP_KEYS.some((candidate) => candidate === key)
 }
 
+// Whether a string is a hex id of either map, as a track key read back from state is.
+export function isHexId(value: string): value is HexId {
+    const match = HEX_ID_PATTERN.exec(value)
+    return match !== null && isMapKey(match[1])
+}
+
 function hexIdParts(hexId: HexId): { mapKey: MapKey; a: number; b: number } {
     const match = HEX_ID_PATTERN.exec(hexId)
     assertExists(match, `Malformed hex id ${hexId}`)
