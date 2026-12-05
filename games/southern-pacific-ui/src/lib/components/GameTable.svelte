@@ -41,6 +41,24 @@
 
     let wrapper = $state<ScalingWrapper>()
 
+    // The wrapper shows full screen only as its dialog becoming modal; the turn header and the
+    // action box then render inside it, since everything outside a modal dialog is inert, and the
+    // zoom controls move to the lower left, clear of them.
+    let expanded = $state(false)
+    const watchExpansion: Attachment<HTMLElement> = (node) => {
+        const dialog = node.closest('dialog')
+        if (!dialog) {
+            return
+        }
+        const read = () => {
+            expanded = dialog.matches(':modal')
+        }
+        const observer = new MutationObserver(read)
+        observer.observe(dialog, { attributes: true, attributeFilter: ['role'] })
+        read()
+        return () => observer.disconnect()
+    }
+
     // The wrapper's whole view as its overlay measures it; it follows a resize and full screen.
     // The water is drawn only as far as that view can reach.
     let frameWidth = $state(0)
@@ -146,6 +164,13 @@
     }
 </script>
 
+{#snippet turnControls()}
+    <Header />
+    <div class="action-box">
+        <ActionArea />
+    </div>
+{/snippet}
+
 <div class="sp-table" data-testid="sp-table">
     <!-- On a phone the railroads' pane peeks in beside the game column like the sidebar: each
          peeks 5 vw, so the game column keeps 90 vw, and one swipe turns one page. -->
@@ -198,16 +223,13 @@
         {/snippet}
         {#snippet gameContent()}
             <div class="table-column">
-                <Header />
-                <div class="action-box">
-                    <ActionArea />
-                </div>
+                {@render turnControls()}
                 <div class="play" class:stacked={wideTable.current && !cardsBeside.current}>
                     <div class="board-frame" {@attach followPicks}>
                         <ScalingWrapper
                             bind:this={wrapper}
                             justify="center"
-                            controls={wideTable.current ? 'top-left' : 'bottom-left'}
+                            controls={wideTable.current && !expanded ? 'top-left' : 'bottom-left'}
                             insetTop={BOARD_VIEW.insetTop}
                             maxScale={BOARD_VIEW.maxScale}
                             maxFitScale={BOARD_VIEW.maxFitScale}
@@ -217,6 +239,15 @@
                             onManualViewChange={movedByHand}
                         >
                             <Board {reach} />
+                            {#snippet toolbar()}
+                                <div {@attach watchExpansion}>
+                                    {#if expanded}
+                                        <div class="fullscreen-controls">
+                                            {@render turnControls()}
+                                        </div>
+                                    {/if}
+                                </div>
+                            {/snippet}
                             {#snippet overlay()}
                                 <div
                                     class="frame-measure"
@@ -277,6 +308,15 @@
         flex: none;
         flex-direction: column;
         min-height: 112px;
+    }
+
+    /* Beside the sidebar but under 64rem the column is 320 px to 680 px wide and a long row wraps,
+       so the box keeps the height of the tallest row at 640 px (dividends paying five holders,
+       three lines) at every step, and the map below it never moves. */
+    @media (40rem <= width < 64rem) {
+        .action-box {
+            min-height: 182px;
+        }
     }
 
     .play {
@@ -346,12 +386,18 @@
         text-transform: uppercase;
     }
 
+    /* Full screen: the turn header and the action box over the map, on the table's colour. */
+    .fullscreen-controls {
+        padding: 0 8px 8px;
+        background: var(--sp-table);
+    }
+
     .status-line {
         flex: none;
         margin: 6px 6px 0;
     }
 
-    @media (max-width: 639px) {
+    @media (width < 40rem) {
         .table-column {
             padding: 0 0 8px;
         }

@@ -46,7 +46,7 @@
         white-space: nowrap;
     }
 
-    @media (max-width: 639px) {
+    @media (width < 40rem) {
         .band {
             flex-wrap: wrap;
             row-gap: 2px;

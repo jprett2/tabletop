@@ -57,12 +57,14 @@
     }
 
     /* One row at every desktop width the sheet was drawn for; a narrow column wraps it rather
-       than cut a control off. */
+       than cut a control off, inside the box's one height (GameTable), its lines kept together in
+       the middle. */
     .row {
         display: flex;
         flex: 1;
         flex-wrap: wrap;
         gap: 6px 8px;
+        align-content: center;
         align-items: center;
         padding: 6px 12px;
     }
@@ -73,7 +75,7 @@
         white-space: nowrap;
     }
 
-    @media (max-width: 639px) {
+    @media (width < 40rem) {
         .row {
             gap: 6px;
             min-height: 50px;

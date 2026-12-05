@@ -77,7 +77,7 @@
         cursor: default;
     }
 
-    @media (max-width: 639px) {
+    @media (width < 40rem) {
         .header {
             height: 36px;
             padding: 0 8px;
