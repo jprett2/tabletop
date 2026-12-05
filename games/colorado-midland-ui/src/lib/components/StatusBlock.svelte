@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { statusSeatKey, vpKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import Locomotive from './Locomotive.svelte'
     import SeatChip from './SeatChip.svelte'
@@ -13,9 +14,11 @@
     <div class="order">
         <Locomotive />
         {#each gameSession.turnOrder as playerId (playerId)}
-            <span class="seat">
+            <span class="seat" {@attach gameSession.motion.target(statusSeatKey(playerId))}>
                 <SeatChip {playerId} now={playerId === gameSession.actingPlayerId} />
-                <span class="vp">{gameSession.vpOf(playerId)}</span>
+                <span class="vp" {@attach gameSession.motion.target(vpKey(playerId))}
+                    >{gameSession.motion.shown(vpKey(playerId), gameSession.vpOf(playerId))}</span
+                >
             </span>
         {/each}
     </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { RailroadCardView } from '$lib/model/session.svelte.js'
+    import { railroadCardKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { RAILROAD_STYLE, railroadName } from '$lib/utils/style.js'
 
@@ -56,6 +57,7 @@
         aria-label={label}
         disabled={!gameSession.canAct}
         onclick={() => gameSession.chooseRailroadCard(card.railroadId)}
+        {@attach gameSession.motion.target(railroadCardKey(card.railroadId))}
     >
         {@render face()}
     </button>
@@ -67,6 +69,7 @@
         style:--on-fill={style.text}
         role="group"
         aria-label={label}
+        {@attach gameSession.motion.target(railroadCardKey(card.railroadId))}
     >
         {@render face()}
     </div>

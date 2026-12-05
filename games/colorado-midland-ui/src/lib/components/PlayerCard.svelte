@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { locomotiveKey, seatNameKey, vpKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { districtName } from '$lib/utils/style.js'
     import Locomotive from './Locomotive.svelte'
@@ -26,11 +27,22 @@
     <div class="head">
         <span class="name">
             <SeatChip {playerId} small />
-            <span class="text" title={name}>{name}</span>
-            {#if gameSession.firstPlayerId === playerId}<Locomotive />{/if}
+            <span
+                class="text"
+                title={name}
+                {@attach gameSession.motion.target(seatNameKey(playerId))}>{name}</span
+            >
+            {#if gameSession.firstPlayerId === playerId}<span
+                    class="loco-slot"
+                    {@attach gameSession.motion.target(locomotiveKey(playerId))}
+                    ><Locomotive /></span
+                >{/if}
             {#if acting}<span class="to-act">to act</span>{/if}
         </span>
-        <span class="vp"><small>VP</small> {gameSession.vpOf(playerId)}</span>
+        <span class="vp" {@attach gameSession.motion.target(vpKey(playerId))}
+            ><small>VP</small>
+            {gameSession.motion.shown(vpKey(playerId), gameSession.vpOf(playerId))}</span
+        >
     </div>
     <ul class="holdings" aria-label="Holdings">
         {#each holdings as choice (choice.districtId)}
@@ -96,6 +108,11 @@
         font-weight: 600;
         letter-spacing: 0;
         text-transform: none;
+    }
+
+    .loco-slot {
+        display: inline-flex;
+        flex: none;
     }
 
     .vp {

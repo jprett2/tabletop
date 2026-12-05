@@ -4,6 +4,8 @@
 </script>
 
 <script lang="ts">
+    import { visualClientRect } from '@tabletop/frontend-components'
+    import { BOARD_KEY } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BOARD_HEIGHT, BOARD_WIDTH, hexBox } from '$lib/utils/boardGeometry.js'
     import HexLayer from './board/HexLayer.svelte'
@@ -11,7 +13,7 @@
     import PickLayer from './board/PickLayer.svelte'
     import TrackLayer from './board/TrackLayer.svelte'
 
-    // The scale the map is shown at, for the names that read only from a size.
+    // The scale the map's view has settled at, for the names that read only from a size.
     let { viewScale = 1 }: { viewScale?: number } = $props()
 
     const gameSession = getGameSession()
@@ -28,6 +30,7 @@
     viewBox="0 0 {BOARD_WIDTH} {BOARD_HEIGHT}"
     role="group"
     aria-label="Map"
+    {@attach gameSession.motion.target(BOARD_KEY, visualClientRect)}
 >
     <HexLayer {viewScale} />
     <ImpassableLayer />

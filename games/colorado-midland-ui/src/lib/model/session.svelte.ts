@@ -1,4 +1,8 @@
-import { GameSession, undoableStagedSelection } from '@tabletop/frontend-components'
+import {
+    GameSession,
+    undoableStagedSelection,
+    type PresentedTransition
+} from '@tabletop/frontend-components'
 import {
     ActionType,
     Build,
@@ -43,6 +47,8 @@ import {
     type MineOnTrack,
     type RailroadId
 } from '@tabletop/colorado-midland'
+import { TableMotion } from '$lib/animators/motion.svelte.js'
+import { tableAnimator } from '$lib/animators/tableAnimator.js'
 import { describeAction, winnerText } from '$lib/utils/describeAction.js'
 import { historyRounds, type HistoryRound } from '$lib/utils/history.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
@@ -155,6 +161,13 @@ export class ColoradoMidlandGameSession extends GameSession<
 > {
     private turnSelection: TurnSelection = $state({})
 
+    // The live game's action count, which a newer state moves on while a change plays.
+    private liveActionCount: number = $derived(this.actionTarget.state.actionCount)
+
+    // Contract, Animation plan: the table's motion, played by one state-change animator added
+    // once for the session's life; it moves nothing while no table is drawn.
+    readonly motion = new TableMotion(() => this.liveActionCount)
+
     constructor(options: SessionOptions) {
         super(options)
         this.localSelections.register(
@@ -164,6 +177,12 @@ export class ColoradoMidlandGameSession extends GameSession<
                 (selection) => (this.turnSelection = selection)
             )
         )
+        this.addGameStateChangeListener(tableAnimator(this.motion))
+    }
+
+    // A new state draws everything the motion showed ahead of it.
+    override beforeNewState(_transition: PresentedTransition) {
+        this.motion.settle()
     }
 
     myPlayerId = $derived(this.myPlayer?.id)

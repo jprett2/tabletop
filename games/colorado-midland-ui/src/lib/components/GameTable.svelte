@@ -16,6 +16,11 @@
         ColoradoMidlandGameState,
         HydratedColoradoMidlandGameState
     } from '@tabletop/colorado-midland'
+    import {
+        ACTION_ROW_KEY,
+        BOARD_FRAME_KEY,
+        prefersReducedMotion
+    } from '$lib/animators/motion.svelte.js'
     import { ColoradoMidlandGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
     import ActionArea from './ActionArea.svelte'
@@ -24,9 +29,11 @@
     import Header from './Header.svelte'
     import History from './History.svelte'
     import MineTrack from './MineTrack.svelte'
+    import MotionLayer from './MotionLayer.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import RailroadCards from './RailroadCards.svelte'
     import StatusBlock from './StatusBlock.svelte'
+    import { SettledScale } from '$lib/utils/settledScale.svelte.js'
     import { railroadsPane } from '$lib/utils/tableLayout.svelte.js'
     import { BOARD_WIDTH } from '$lib/utils/boardGeometry.js'
     import {
@@ -54,6 +61,14 @@
     setGameSession(session)
 
     let wrapper = $state<ScalingWrapper>()
+
+    // The map's names follow the scale the view settles at, so a zoom never flickers them in and
+    // out at their legible size on its way.
+    const nameScale = new SettledScale()
+    const watchScale: Attachment<HTMLElement> = () => {
+        nameScale.see(wrapper?.viewScale() ?? 1)
+        return () => nameScale.dispose()
+    }
 
     // The zoom and full-screen controls sit at the map's top left, and at its foot on a phone.
     const phone = new MediaQuery('(width < 40rem)')
@@ -110,8 +125,9 @@
     }
 
     // Puts the map at its rest: the whole map fitted on a desktop frame, and on a phone the board's
-    // centre at the resting floor (pickFocus.ts has the rule).
-    function rest(view: ScalingWrapper, frame: HTMLElement, animate: boolean) {
+    // centre at the resting floor (pickFocus.ts has the rule). With reduced motion it jumps.
+    function rest(view: ScalingWrapper, frame: HTMLElement, glide: boolean) {
+        const animate = glide && !prefersReducedMotion()
         const focus = restingFocus(viewOf(frame))
         if (focus) {
             view.focusRect(focus.rect, { maxScale: focus.maxScale, padding: 0, animate })
@@ -191,6 +207,7 @@
 </script>
 
 <div class="cm-table" data-testid="colorado-midland-table">
+    <MotionLayer />
     <!-- The railroads' own pane, where there is one, peeks in beside the game column like the
          sidebar; on a phone each peeks 5 vw, so the game column keeps 90 vw, and one swipe turns
          one column. -->
@@ -247,13 +264,19 @@
             <div class="column">
                 <div class="shrink-0">
                     <Header />
-                    <div class="action-area">
+                    <div class="action-area" {@attach session.motion.target(ACTION_ROW_KEY)}>
                         <ActionArea />
                     </div>
                 </div>
                 <div class="main">
                     <div class="map-column">
-                        <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
+                        <div
+                            class="board-frame"
+                            {@attach followPicks}
+                            {@attach restOnResize}
+                            {@attach watchScale}
+                            {@attach session.motion.target(BOARD_FRAME_KEY)}
+                        >
                             <ScalingWrapper
                                 bind:this={wrapper}
                                 justify="center"
@@ -266,14 +289,17 @@
                                 expandable
                                 onManualViewChange={movedByHand}
                             >
-                                <Board viewScale={wrapper?.viewScale() ?? 1} />
+                                <Board viewScale={nameScale.current ?? wrapper?.viewScale() ?? 1} />
                                 {#snippet toolbar()}
                                     <BoardPopup />
                                     <div {@attach watchExpansion}>
                                         {#if expanded}
                                             <div class="full-screen-controls">
                                                 <Header />
-                                                <div class="action-area">
+                                                <div
+                                                    class="action-area"
+                                                    {@attach session.motion.target(ACTION_ROW_KEY)}
+                                                >
                                                     <ActionArea />
                                                 </div>
                                             </div>

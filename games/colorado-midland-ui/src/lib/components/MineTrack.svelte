@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { RailroadId } from '@tabletop/colorado-midland'
+    import { mineRowKey, mineScoreKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { RAILROAD_STYLE, districtName } from '$lib/utils/style.js'
     import SeatChip from './SeatChip.svelte'
@@ -47,7 +48,12 @@
     <ol class="rows track">
         {#each gameSession.mineRows as row (row.position)}
             {@const filling = gameSession.fillingPosition === row.position}
-            <li class="row" class:empty={!row.mine} class:filling>
+            <li
+                class="row"
+                class:empty={!row.mine}
+                class:filling
+                {@attach gameSession.motion.target(mineRowKey(row.position))}
+            >
                 <span class="position">{row.position + 1}</span>
                 {#if row.mine}
                     {@const mine = row.mine}
@@ -79,11 +85,12 @@
                         {/each}
                     </span>
                     {#if row.value !== undefined}<ValueBadge value={row.value} small />{/if}
-                    {#if row.scoredThisRound !== undefined}
-                        <span class="now got">{scoreText(row.scoredThisRound)}</span>
-                    {:else}
-                        <span class="now">{scoreText(row.scoresNow)}</span>
-                    {/if}
+                    <span
+                        class="now"
+                        class:got={row.scoredThisRound !== undefined}
+                        {@attach gameSession.motion.target(mineScoreKey(row.position))}
+                        >{scoreText(row.scoredThisRound ?? row.scoresNow)}</span
+                    >
                 {:else}
                     <span class="placeholder">
                         {#if filling && gameSession.actingPlayerId}

@@ -147,7 +147,8 @@ export async function expectNoRulesText(page: Page) {
     expect(found).toEqual([])
 }
 
-// Nothing in the title's DOM is running a CSS animation or transition.
+// Nothing in the title's DOM is running a CSS animation or transition: the title's motion is the
+// state-change animator's alone.
 export async function expectNoAnimation(page: Page) {
     const running = await table(page).evaluate((root) =>
         root.getAnimations({ subtree: true }).map((animation) => {

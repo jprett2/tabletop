@@ -30,13 +30,15 @@ const SCENARIOS = [
 const ENDS = SCENARIOS.filter((name) => name.startsWith('Game end'))
 
 for (const scenario of SCENARIOS) {
-    test(`${scenario} loads in the harness, with no rules text, no animation and no sideways scroll`, async ({
+    test(`${scenario} loads in the harness at rest, with no rules text and no sideways scroll`, async ({
         page
     }) => {
         await openScenario(page, scenario)
         await expect(map(page)).toHaveCount(1)
         await expectNoRulesText(page)
+        // Opening a game plays no change: nothing travels and no CSS animation runs.
         await expectNoAnimation(page)
+        await expect(table(page).locator('.motion-layer .flyer')).toHaveCount(0)
         await expectNoSidewaysScroll(page)
     })
 }

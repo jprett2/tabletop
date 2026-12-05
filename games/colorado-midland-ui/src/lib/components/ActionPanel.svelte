@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { claimChoiceKey } from '$lib/animators/motion.svelte.js'
     import type { DistrictId, RailroadId } from '@tabletop/colorado-midland'
     import type { ClaimChoice } from '$lib/model/session.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
@@ -35,6 +36,7 @@
             aria-label="{districtName(choice.districtId)}, {choice.claimName}, {choice.count}"
             disabled={!gameSession.canAct}
             onclick={() => onPick(choice.districtId)}
+            {@attach gameSession.motion.target(claimChoiceKey(choice.districtId))}
         >
             <ValueBadge value={choice.value} small />
             <span class="names">
