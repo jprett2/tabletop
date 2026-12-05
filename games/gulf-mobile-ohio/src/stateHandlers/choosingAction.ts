@@ -1,14 +1,15 @@
 import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
+import { HydratedAuctionCommon } from '../actions/auctionCommon.js'
 import { HydratedCharterRailroad } from '../actions/charterRailroad.js'
 import { HydratedPass } from '../actions/pass.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
-import { charterableRailroadIds } from '../rules/actionsOffered.js'
+import { auctionableCommonIds, charterableRailroadIds } from '../rules/actionsOffered.js'
 import { turnPlayerId } from '../rules/turns.js'
 import { endActionTurn } from './flow.js'
 
-type ChoosingActionAction = HydratedCharterRailroad | HydratedPass
+type ChoosingActionAction = HydratedCharterRailroad | HydratedAuctionCommon | HydratedPass
 
 // A turn: the turn player takes one action, each offered only when it can be taken; Pass always
 // (rules-interpretations: Actions offered).
@@ -20,7 +21,11 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         action: HydratedAction,
         context: MachineContext<HydratedGulfMobileOhioGameState>
     ): action is ChoosingActionAction {
-        if (action instanceof HydratedCharterRailroad || action instanceof HydratedPass) {
+        if (
+            action instanceof HydratedCharterRailroad ||
+            action instanceof HydratedAuctionCommon ||
+            action instanceof HydratedPass
+        ) {
             return action.verdict(context.gameState).legal
         }
         return false
@@ -36,6 +41,7 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         }
         const offered: [ActionType, boolean][] = [
             [ActionType.CharterRailroad, charterableRailroadIds(state).length > 0],
+            [ActionType.AuctionCommon, auctionableCommonIds(state).length > 0],
             [ActionType.Pass, true]
         ]
         return offered.filter(([, allowed]) => allowed).map(([type]) => type)
@@ -50,9 +56,9 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         action: ChoosingActionAction,
         context: MachineContext<HydratedGulfMobileOhioGameState>
     ): MachineState {
-        if (action instanceof HydratedCharterRailroad) {
-            return MachineState.Bidding
+        if (action instanceof HydratedPass) {
+            return endActionTurn(context.gameState, { passed: true })
         }
-        return endActionTurn(context.gameState, { passed: true })
+        return MachineState.Bidding
     }
 }

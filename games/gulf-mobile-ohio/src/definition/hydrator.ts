@@ -1,4 +1,5 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
+import { HydratedAuctionCommon, isAuctionCommon } from '../actions/auctionCommon.js'
 import { HydratedAwardShare, isAwardShare } from '../actions/awardShare.js'
 import { HydratedCancelCharter, isCancelCharter } from '../actions/cancelCharter.js'
 import { HydratedCharterRailroad, isCharterRailroad } from '../actions/charterRailroad.js'
@@ -28,6 +29,8 @@ export class GulfMobileOhioHydrator implements GameHydrator<
         switch (true) {
             case isCharterRailroad(data):
                 return new HydratedCharterRailroad(data)
+            case isAuctionCommon(data):
+                return new HydratedAuctionCommon(data)
             case isPass(data):
                 return new HydratedPass(data)
             case isPlaceBid(data):

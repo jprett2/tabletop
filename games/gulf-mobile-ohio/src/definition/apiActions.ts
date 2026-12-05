@@ -1,4 +1,5 @@
 import type * as Type from 'typebox'
+import { AuctionCommon } from '../actions/auctionCommon.js'
 import { CharterRailroad } from '../actions/charterRailroad.js'
 import { ChooseColour } from '../actions/chooseColour.js'
 import { ChooseHome } from '../actions/chooseHome.js'
@@ -13,6 +14,7 @@ import { ActionType } from './actions.js'
 // validated endpoint each. The game's own actions are taken in a cascade and never submitted.
 export const GulfMobileOhioApiActions: Record<string, Type.TSchema> = {
     [ActionType.CharterRailroad]: CharterRailroad,
+    [ActionType.AuctionCommon]: AuctionCommon,
     [ActionType.Pass]: Pass,
     [ActionType.PlaceBid]: PlaceBid,
     [ActionType.DropOut]: DropOut,

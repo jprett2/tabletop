@@ -1,5 +1,6 @@
 export enum ActionType {
     CharterRailroad = 'CharterRailroad',
+    AuctionCommon = 'AuctionCommon',
     Pass = 'Pass',
     PlaceBid = 'PlaceBid',
     DropOut = 'DropOut',
