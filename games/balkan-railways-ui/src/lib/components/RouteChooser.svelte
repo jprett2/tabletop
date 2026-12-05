@@ -7,14 +7,19 @@
 
     // Beside a hex where two or more railways that may come next meet: one button a railway, its
     // owner's chip and name. Focus moves in and stays in; Escape or a tap anywhere else closes it
-    // (the browser's own light dismiss); focus then returns to the hex, or to the map when the
-    // pick took the hex out of the route's reach.
+    // (the browser's own light dismiss); focus then returns to the hex. When the pick took the
+    // hex out of the route's reach, focus goes to the first hex still in reach, or to the map
+    // itself when none is left, without moving the board.
     const gameSession = getGameSession()
 
     const choice = $derived(gameSession.routeChoice)
 
     function buttonsOf(group: HTMLElement): HTMLButtonElement[] {
         return [...group.querySelectorAll('button')]
+    }
+
+    function focusable(element: Element | null): SVGElement | HTMLElement | null {
+        return element instanceof SVGElement || element instanceof HTMLElement ? element : null
     }
 
     const holdFocus: Attachment<HTMLElement> = (group) => {
@@ -26,10 +31,15 @@
         return () => {
             cancelAnimationFrame(frame)
             const hex = hexId ? document.querySelector(`[data-route-hex="${hexId}"]`) : null
-            const back = hex ?? (opener?.isConnected ? opener : null)
-            if (back instanceof SVGElement || back instanceof HTMLElement) {
+            const back = focusable(hex ?? (opener?.isConnected ? opener : null))
+            if (back) {
                 back.focus()
+                return
             }
+            const map = focusable(
+                document.querySelector('[data-route-hex]') ?? document.querySelector('[data-map]')
+            )
+            map?.focus({ preventScroll: true })
         }
     }
 

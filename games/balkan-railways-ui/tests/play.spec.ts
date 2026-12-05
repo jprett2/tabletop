@@ -205,6 +205,22 @@ test('the chooser where railways meet holds focus, closes on Escape or a tap els
     await actionArea(page).locator('.band').click()
     await expect(chooser).toHaveCount(0)
     expect(await session(page, (current) => current.routePicked.length)).toBe(0)
+
+    // A pick that takes the hex out of reach hands focus to the first hex still in reach.
+    const hexId = await shared.getAttribute('data-route-hex')
+    await shared.focus()
+    await page.keyboard.press('Enter')
+    await expect(chooser).toBeVisible()
+    await expect(railways.first()).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Enter')
+    await expect(chooser).toHaveCount(0)
+    expect(await session(page, (current) => current.routePicked.length)).toBe(1)
+    await expect(map(page).locator(`[data-route-hex="${hexId}"]`)).toHaveCount(0)
+    await expect(map(page).locator('[data-route-hex]').first()).toBeFocused()
+    expect(await map(page).evaluate((svg) => svg.contains(svg.ownerDocument.activeElement))).toBe(
+        true
+    )
 })
 
 test('reads the end panel of a finished game: the winner line, the ranking and the awards', async ({

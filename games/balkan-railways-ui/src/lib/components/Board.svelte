@@ -28,6 +28,8 @@
     viewBox="0 0 {BOARD_WIDTH} {BOARD_HEIGHT}"
     role="group"
     aria-label="Map"
+    tabindex="-1"
+    data-map
 >
     <GroundLayer {reach} />
     <HexLayer />
