@@ -1,0 +1,1268 @@
+{
+ "game": {
+  "id": "eK44ELix0nQcYtbVt7nIO",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "colorado-midland",
+  "deleted": false,
+  "name": "Shut down",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {},
+  "hotseat": true,
+  "winningPlayerIds": [],
+  "seed": 11,
+  "activePlayerIds": [
+   "rhys"
+  ],
+  "createdAt": "2026-12-05T03:18:25.171Z",
+  "storage": "remote",
+  "parentId": "colorado-midland-session",
+  "category": "standard",
+  "updatedAt": "2026-12-05T03:18:25.171Z",
+  "startedAt": "2026-12-05T03:18:25.171Z",
+  "progress": {
+   "fraction": 0.267,
+   "label": "Round 1 · 11 claims left"
+  },
+  "lastActionAt": "2026-12-05T03:18:25.170Z",
+  "lastActionPlayerId": "dana"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "R_S7Pa5kJDLfDVfxm2F2x",
+  "gameId": "eK44ELix0nQcYtbVt7nIO",
+  "seed": 3367980177,
+  "prng": {
+   "seed": 3367980177,
+   "invocations": 462
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "033aacbe6212a2c9bee0cb5c71682e564dd13d1188be676e6f5a533a83f821c3",
+   "invocations": 64
+  },
+  "masterSeed": "0123456789abcdef0123456789abcdef",
+  "activePlayerIds": [
+   "rhys"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 14,
+  "actionChecksum": -610389215,
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "white",
+    "vp": 0,
+    "holdings": {
+     "silverton": 3,
+     "crested-butte": 2,
+     "lake-city": 1,
+     "creede": 2,
+     "aspen": 1,
+     "telluride": 1,
+     "georgetown": 1
+    }
+   },
+   {
+    "playerId": "rhys",
+    "color": "orange",
+    "vp": 0,
+    "holdings": {
+     "creede": 2,
+     "silverton": 5,
+     "cripple-creek": 1,
+     "lake-city": 1,
+     "crested-butte": 1,
+     "leadville": 2
+    }
+   },
+   {
+    "playerId": "ann",
+    "color": "pink",
+    "vp": 0,
+    "holdings": {
+     "leadville": 2,
+     "creede": 3,
+     "aspen": 1,
+     "silverton": 2,
+     "georgetown": 3,
+     "ouray": 1
+    }
+   },
+   {
+    "playerId": "tovah",
+    "color": "gray",
+    "vp": 0,
+    "holdings": {
+     "creede": 2,
+     "aspen": 2,
+     "crested-butte": 4,
+     "leadville": 1,
+     "ouray": 1,
+     "cripple-creek": 2
+    }
+   }
+  ],
+  "machineState": "ChoosingAction",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 0,
+     "end": 2
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 2,
+     "end": 3
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 3,
+     "end": 4
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 4,
+     "end": 5
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 5,
+     "end": 6
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 6,
+     "end": 7
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 7,
+     "end": 8
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 8,
+     "end": 9
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 9,
+     "end": 10
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 10,
+     "end": 11
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 11,
+     "end": 12
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 12,
+     "end": 13
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 13,
+     "end": 14
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 14
+    }
+   ],
+   "turnOrder": [
+    "dana",
+    "rhys",
+    "ann",
+    "tovah"
+   ],
+   "turnCounts": {
+    "dana": 4,
+    "rhys": 3,
+    "ann": 3,
+    "tovah": 3
+   }
+  },
+  "coloradoMidlandRevision": 1,
+  "roundManager": {
+   "series": [
+    {
+     "type": "round",
+     "start": 0,
+     "number": 1
+    }
+   ]
+  },
+  "track": {
+   "hex.25.1": [
+    "railroad.yellow"
+   ]
+  },
+  "railroads": [
+   {
+    "id": "railroad.yellow",
+    "groups": [
+     "railroad.yellow"
+    ]
+   }
+  ],
+  "declinedTakeover": [],
+  "mineTrack": [
+   {
+    "mineId": "xbg1z7cets1nPj2H8lIrz",
+    "districtId": "leadville",
+    "claimNumber": 1,
+    "playerId": "dana",
+    "scored": false
+   },
+   {
+    "mineId": "v9NQuyIv6GgFj8xNnwdo0",
+    "districtId": "telluride",
+    "claimNumber": 1,
+    "playerId": "rhys",
+    "scored": false
+   },
+   {
+    "mineId": "tXcGAM4hhN24pqazHkA9Y",
+    "districtId": "cripple-creek",
+    "claimNumber": 1,
+    "playerId": "ann",
+    "scored": false
+   },
+   {
+    "mineId": "2TiGAiIvQbwUvCkxANmcd",
+    "districtId": "leadville",
+    "claimNumber": 2,
+    "playerId": "tovah",
+    "scored": false
+   },
+   {
+    "mineId": "pfkzxSPnInCmLcy625Dfj",
+    "districtId": "crested-butte",
+    "claimNumber": 1,
+    "playerId": "rhys",
+    "scored": false
+   },
+   {
+    "mineId": "WLrSPQil8tjeAeWL075yK",
+    "districtId": "ouray",
+    "claimNumber": 1,
+    "playerId": "ann",
+    "scored": false
+   },
+   {
+    "mineId": "W8nkFviujYeOdOTs8Lo3y",
+    "districtId": "ouray",
+    "claimNumber": 2,
+    "playerId": "tovah",
+    "scored": false
+   },
+   {
+    "mineId": "PST7CdgfH5Bvplzk998Mm",
+    "districtId": "ouray",
+    "claimNumber": 3,
+    "playerId": "dana",
+    "scored": false
+   },
+   {
+    "mineId": "xCcwWdf6y16byoVL1LT3u",
+    "districtId": "aspen",
+    "claimNumber": 1,
+    "playerId": "rhys",
+    "scored": false
+   },
+   {
+    "mineId": "m5RSgpGFcym4PVpg9nhT0",
+    "districtId": "cripple-creek",
+    "claimNumber": 3,
+    "playerId": "ann",
+    "scored": false
+   },
+   {
+    "mineId": "aBuWFf9ACm1zz5izZev6G",
+    "districtId": "leadville",
+    "claimNumber": 3,
+    "playerId": "tovah",
+    "scored": false
+   },
+   {
+    "mineId": "2eiYuEkVlmIUZWldr7g6G",
+    "districtId": "leadville",
+    "claimNumber": 4,
+    "playerId": "dana",
+    "scored": false
+   }
+  ],
+  "replacementOrder": [],
+  "setAside": {
+   "aspen": 2,
+   "leadville": 2,
+   "telluride": 1
+  },
+  "discards": {
+   "cripple-creek": 1
+  },
+  "endTriggers": []
+ },
+ "actions": [
+  {
+   "id": "a-0",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "dana",
+   "type": "ChooseFirstRailroad",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-05T03:18:25.166Z",
+   "metadata": {
+    "round": 1,
+    "hexId": "hex.25.1"
+   },
+   "index": 0,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingFirstRailroad"
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.1"
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/0"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-1",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "leadville",
+   "createdAt": "2026-12-05T03:18:25.166Z",
+   "metadata": {
+    "round": 1,
+    "position": 0,
+    "claimNumber": 1
+   },
+   "index": 1,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1307156706
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/holdings/leadville",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/0",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-2",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "telluride",
+   "createdAt": "2026-12-05T03:18:25.167Z",
+   "metadata": {
+    "round": 1,
+    "position": 1,
+    "claimNumber": 1
+   },
+   "index": 2,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 42
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 477337568
+    },
+    {
+     "op": "add",
+     "path": "/players/1/holdings/telluride",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/1",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-3",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "cripple-creek",
+   "createdAt": "2026-12-05T03:18:25.167Z",
+   "metadata": {
+    "round": 1,
+    "position": 2,
+    "claimNumber": 1
+   },
+   "index": 3,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 77
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1252917013
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/holdings/cripple-creek",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/2",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-4",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "leadville",
+   "createdAt": "2026-12-05T03:18:25.167Z",
+   "metadata": {
+    "round": 1,
+    "position": 3,
+    "claimNumber": 2
+   },
+   "index": 4,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 112
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 381340940
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/holdings/leadville",
+     "value": 3
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/3",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-5",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "cripple-creek",
+   "createdAt": "2026-12-05T03:18:25.167Z",
+   "metadata": {
+    "round": 1,
+    "position": 4,
+    "claimNumber": 2
+   },
+   "index": 5,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 147
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 5
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -800906208
+    },
+    {
+     "op": "add",
+     "path": "/players/0/holdings/cripple-creek",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/4",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-6",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "crested-butte",
+   "createdAt": "2026-12-05T03:18:25.168Z",
+   "metadata": {
+    "round": 1,
+    "position": 5,
+    "claimNumber": 1
+   },
+   "index": 6,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 182
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 300564818
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/holdings/crested-butte",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/5",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-7",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "ouray",
+   "createdAt": "2026-12-05T03:18:25.168Z",
+   "metadata": {
+    "round": 1,
+    "position": 6,
+    "claimNumber": 1
+   },
+   "index": 7,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 217
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1384526610
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/holdings/ouray",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/6",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-8",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "ouray",
+   "createdAt": "2026-12-05T03:18:25.168Z",
+   "metadata": {
+    "round": 1,
+    "position": 7,
+    "claimNumber": 2
+   },
+   "index": 8,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 252
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 438525446
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/holdings/ouray",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/7",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-9",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "ouray",
+   "createdAt": "2026-12-05T03:18:25.169Z",
+   "metadata": {
+    "round": 1,
+    "position": 8,
+    "claimNumber": 3
+   },
+   "index": 9,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 287
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1071774218
+    },
+    {
+     "op": "add",
+     "path": "/players/0/holdings/ouray",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/8",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-10",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "aspen",
+   "createdAt": "2026-12-05T03:18:25.169Z",
+   "metadata": {
+    "round": 1,
+    "position": 9,
+    "claimNumber": 1
+   },
+   "index": 10,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 322
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 352669909
+    },
+    {
+     "op": "add",
+     "path": "/players/1/holdings/aspen",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/9",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-11",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "cripple-creek",
+   "createdAt": "2026-12-05T03:18:25.170Z",
+   "metadata": {
+    "round": 1,
+    "position": 10,
+    "claimNumber": 3
+   },
+   "index": 11,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 357
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 11
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1148931202
+    },
+    {
+     "op": "add",
+     "path": "/players/2/holdings/cripple-creek",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/11"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/10",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-12",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "leadville",
+   "createdAt": "2026-12-05T03:18:25.170Z",
+   "metadata": {
+    "round": 1,
+    "position": 11,
+    "claimNumber": 3
+   },
+   "index": 12,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 392
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -76374955
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/holdings/leadville",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "FillingMineTrack"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/11/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/12"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/11",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  },
+  {
+   "id": "a-13",
+   "gameId": "eK44ELix0nQcYtbVt7nIO",
+   "source": "user",
+   "playerId": "dana",
+   "type": "ShutDownMine",
+   "mineId": "wFN0HgvMy43YGK6bacMbT",
+   "replacementDistrictId": "leadville",
+   "createdAt": "2026-12-05T03:18:25.170Z",
+   "metadata": {
+    "round": 1,
+    "position": 4,
+    "districtId": "cripple-creek",
+    "claimNumber": 2,
+    "replacementPosition": 11,
+    "replacementClaimNumber": 4,
+    "triggersMet": []
+   },
+   "index": 13,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 427
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 13
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -773745356
+    },
+    {
+     "op": "add",
+     "path": "/players/0/holdings/leadville",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/12/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/13"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/4",
+     "value": {
+      "mineId": "wFN0HgvMy43YGK6bacMbT",
+      "districtId": "cripple-creek",
+      "claimNumber": 2,
+      "playerId": "dana",
+      "scored": false
+     }
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/12"
+    },
+    {
+     "op": "remove",
+     "path": "/discards/cripple-creek"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "eK44ELix0nQcYtbVt7nIO"
+    }
+   ]
+  }
+ ]
+}

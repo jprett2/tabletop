@@ -1,0 +1,5324 @@
+{
+ "game": {
+  "id": "2tAzH2UMtxk4e4rlSb9QW",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "colorado-midland",
+  "deleted": false,
+  "name": "Pass entry",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {},
+  "hotseat": true,
+  "winningPlayerIds": [],
+  "seed": 11,
+  "activePlayerIds": [
+   "ann"
+  ],
+  "createdAt": "2026-12-05T03:18:24.767Z",
+  "storage": "remote",
+  "parentId": "colorado-midland-session",
+  "category": "standard",
+  "updatedAt": "2026-12-05T03:18:24.767Z",
+  "startedAt": "2026-12-05T03:18:24.767Z",
+  "progress": {
+   "fraction": 0.333,
+   "label": "Round 3 · 10 claims left"
+  },
+  "lastActionAt": "2026-12-05T03:18:24.767Z",
+  "lastActionPlayerId": "ann"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "_-8L_FAXH_jQ3wbmQdoNJ",
+  "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+  "seed": 3367980177,
+  "prng": {
+   "seed": 3367980177,
+   "invocations": 1197
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "033aacbe6212a2c9bee0cb5c71682e564dd13d1188be676e6f5a533a83f821c3",
+   "invocations": 64
+  },
+  "masterSeed": "0123456789abcdef0123456789abcdef",
+  "activePlayerIds": [
+   "ann"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 85,
+  "actionChecksum": 526994297,
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "white",
+    "vp": 0,
+    "holdings": {
+     "silverton": 2,
+     "crested-butte": 2,
+     "creede": 2,
+     "aspen": 1,
+     "leadville": 1,
+     "telluride": 1,
+     "georgetown": 1
+    }
+   },
+   {
+    "playerId": "rhys",
+    "color": "orange",
+    "vp": 0,
+    "holdings": {
+     "creede": 2,
+     "silverton": 5,
+     "cripple-creek": 1,
+     "leadville": 2
+    }
+   },
+   {
+    "playerId": "ann",
+    "color": "pink",
+    "vp": 0,
+    "holdings": {
+     "leadville": 2,
+     "creede": 3,
+     "aspen": 1,
+     "georgetown": 3,
+     "ouray": 1
+    }
+   },
+   {
+    "playerId": "tovah",
+    "color": "gray",
+    "vp": 0,
+    "holdings": {
+     "creede": 2,
+     "aspen": 2,
+     "crested-butte": 4,
+     "leadville": 1,
+     "cripple-creek": 1
+    }
+   }
+  ],
+  "machineState": "Building",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 0,
+     "end": 2
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 2,
+     "end": 3
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 3,
+     "end": 4
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 4,
+     "end": 5
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 5,
+     "end": 6
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 6,
+     "end": 7
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 7,
+     "end": 8
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 8,
+     "end": 9
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 9,
+     "end": 10
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 10,
+     "end": 11
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 11,
+     "end": 12
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 12,
+     "end": 13
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 13,
+     "end": 20
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 20,
+     "end": 27
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 27,
+     "end": 34
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 34,
+     "end": 41
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 43,
+     "end": 44
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 44,
+     "end": 45
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 45,
+     "end": 46
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 46,
+     "end": 47
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 48,
+     "end": 55
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 55,
+     "end": 62
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 62,
+     "end": 69
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 69,
+     "end": 76
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 78,
+     "end": 79
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 79,
+     "end": 80
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 80,
+     "end": 81
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 81,
+     "end": 82
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 83
+    }
+   ],
+   "turnOrder": [
+    "ann",
+    "tovah",
+    "dana",
+    "rhys"
+   ],
+   "turnCounts": {
+    "dana": 7,
+    "rhys": 7,
+    "ann": 7,
+    "tovah": 7
+   }
+  },
+  "coloradoMidlandRevision": 1,
+  "roundManager": {
+   "series": [
+    {
+     "type": "round",
+     "start": 0,
+     "number": 1,
+     "end": 48
+    },
+    {
+     "type": "round",
+     "start": 48,
+     "number": 2,
+     "end": 83
+    },
+    {
+     "type": "round",
+     "start": 83,
+     "number": 3
+    }
+   ]
+  },
+  "track": {
+   "hex.25.1": [
+    "railroad.yellow"
+   ],
+   "hex.25.0": [
+    "railroad.yellow"
+   ],
+   "hex.26.1": [
+    "railroad.yellow"
+   ],
+   "hex.24.2": [
+    "railroad.yellow"
+   ],
+   "hex.26.2": [
+    "railroad.yellow"
+   ],
+   "hex.24.0": [
+    "railroad.yellow"
+   ],
+   "hex.23.2": [
+    "railroad.yellow"
+   ],
+   "hex.25.2": [
+    "railroad.yellow"
+   ],
+   "hex.26.0": [
+    "railroad.yellow"
+   ],
+   "hex.23.0": [
+    "railroad.yellow"
+   ],
+   "hex.22.3": [
+    "railroad.yellow"
+   ],
+   "hex.25.3": [
+    "railroad.yellow"
+   ],
+   "hex.26.3": [
+    "railroad.yellow"
+   ],
+   "hex.25.4": [
+    "railroad.yellow"
+   ],
+   "hex.26.4": [
+    "railroad.yellow"
+   ],
+   "hex.25.5": [
+    "railroad.yellow"
+   ],
+   "hex.26.5": [
+    "railroad.yellow"
+   ],
+   "hex.26.6": [
+    "railroad.yellow"
+   ],
+   "hex.26.7": [
+    "railroad.yellow"
+   ],
+   "hex.25.6": [
+    "railroad.yellow"
+   ],
+   "hex.26.8": [
+    "railroad.yellow"
+   ],
+   "hex.25.7": [
+    "railroad.yellow"
+   ],
+   "hex.26.9": [
+    "railroad.yellow"
+   ],
+   "hex.27.8": [
+    "railroad.yellow"
+   ],
+   "hex.26.10": [
+    "railroad.yellow"
+   ],
+   "hex.27.9": [
+    "railroad.yellow"
+   ],
+   "hex.26.11": [
+    "railroad.yellow"
+   ],
+   "hex.27.10": [
+    "railroad.yellow"
+   ],
+   "hex.25.12": [
+    "railroad.yellow"
+   ],
+   "hex.24.13": [
+    "railroad.yellow"
+   ],
+   "hex.23.14": [
+    "railroad.yellow"
+   ],
+   "hex.22.1": [
+    "railroad.yellow"
+   ],
+   "hex.26.12": [
+    "railroad.yellow"
+   ],
+   "hex.27.12": [
+    "railroad.yellow"
+   ],
+   "hex.27.13": [
+    "railroad.yellow"
+   ],
+   "hex.26.14": [
+    "railroad.yellow"
+   ],
+   "hex.27.14": [
+    "railroad.yellow"
+   ],
+   "hex.22.14": [
+    "railroad.yellow"
+   ],
+   "hex.27.11": [
+    "railroad.yellow"
+   ],
+   "hex.25.13": [
+    "railroad.yellow"
+   ],
+   "hex.21.14": [
+    "railroad.yellow"
+   ]
+  },
+  "railroads": [
+   {
+    "id": "railroad.yellow",
+    "groups": [
+     "railroad.yellow",
+     "railroad.green"
+    ]
+   }
+  ],
+  "declinedTakeover": [],
+  "mineTrack": [
+   {
+    "mineId": "PST7CdgfH5Bvplzk998Mm",
+    "districtId": "ouray",
+    "claimNumber": 3,
+    "playerId": "dana",
+    "scored": false
+   },
+   {
+    "mineId": "xCcwWdf6y16byoVL1LT3u",
+    "districtId": "aspen",
+    "claimNumber": 1,
+    "playerId": "rhys",
+    "scored": false
+   },
+   {
+    "mineId": "m5RSgpGFcym4PVpg9nhT0",
+    "districtId": "cripple-creek",
+    "claimNumber": 3,
+    "playerId": "ann",
+    "scored": false
+   },
+   {
+    "mineId": "aBuWFf9ACm1zz5izZev6G",
+    "districtId": "leadville",
+    "claimNumber": 3,
+    "playerId": "tovah",
+    "scored": false
+   },
+   {
+    "mineId": "KzPmnrhbGnL5fpeRFlyqE",
+    "districtId": "lake-city",
+    "claimNumber": 1,
+    "playerId": "dana",
+    "scored": false
+   },
+   {
+    "mineId": "677Rvj1MWT1QlPAH4NyRC",
+    "districtId": "crested-butte",
+    "claimNumber": 2,
+    "playerId": "rhys",
+    "scored": false
+   },
+   {
+    "mineId": "KwKngWTAYq4VX4pTkj65o",
+    "districtId": "silverton",
+    "claimNumber": 1,
+    "playerId": "ann",
+    "scored": false
+   },
+   {
+    "mineId": "BSMpl85MKY4CUco8Uv54U",
+    "districtId": "cripple-creek",
+    "claimNumber": 4,
+    "playerId": "tovah",
+    "scored": false
+   },
+   {
+    "mineId": "mDkWOyMU93qQCHWYMo4PO",
+    "districtId": "silverton",
+    "claimNumber": 2,
+    "playerId": "dana",
+    "scored": false
+   },
+   {
+    "mineId": "n1KTJ7Uz2a3Hc6eOSmqL3",
+    "districtId": "lake-city",
+    "claimNumber": 2,
+    "playerId": "rhys",
+    "scored": false
+   },
+   {
+    "mineId": "qTJSiQ8ncvDiGQn9KJzbM",
+    "districtId": "silverton",
+    "claimNumber": 3,
+    "playerId": "ann",
+    "scored": false
+   },
+   {
+    "mineId": "pBboqngyoMsF71VeQLgCB",
+    "districtId": "ouray",
+    "claimNumber": 4,
+    "playerId": "tovah",
+    "scored": false
+   }
+  ],
+  "replacementOrder": [],
+  "setAside": {
+   "aspen": 2,
+   "leadville": 2,
+   "telluride": 1
+  },
+  "discards": {
+   "leadville": 2,
+   "telluride": 1,
+   "cripple-creek": 2,
+   "crested-butte": 1,
+   "ouray": 2
+  },
+  "endTriggers": [],
+  "building": {
+   "pointsLeft": 1
+  }
+ },
+ "actions": [
+  {
+   "id": "a-0",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "ChooseFirstRailroad",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-05T03:18:24.710Z",
+   "metadata": {
+    "round": 1,
+    "hexId": "hex.25.1"
+   },
+   "index": 0,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingFirstRailroad"
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.1"
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/0"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-1",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "leadville",
+   "createdAt": "2026-12-05T03:18:24.710Z",
+   "metadata": {
+    "round": 1,
+    "position": 0,
+    "claimNumber": 1
+   },
+   "index": 1,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1307156706
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/holdings/leadville",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/0",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-2",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "telluride",
+   "createdAt": "2026-12-05T03:18:24.711Z",
+   "metadata": {
+    "round": 1,
+    "position": 1,
+    "claimNumber": 1
+   },
+   "index": 2,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 42
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 477337568
+    },
+    {
+     "op": "add",
+     "path": "/players/1/holdings/telluride",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/1",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-3",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "cripple-creek",
+   "createdAt": "2026-12-05T03:18:24.711Z",
+   "metadata": {
+    "round": 1,
+    "position": 2,
+    "claimNumber": 1
+   },
+   "index": 3,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 77
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1252917013
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/holdings/cripple-creek",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/2",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-4",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "leadville",
+   "createdAt": "2026-12-05T03:18:24.712Z",
+   "metadata": {
+    "round": 1,
+    "position": 3,
+    "claimNumber": 2
+   },
+   "index": 4,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 112
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 381340940
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/holdings/leadville",
+     "value": 3
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/3",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-5",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "cripple-creek",
+   "createdAt": "2026-12-05T03:18:24.712Z",
+   "metadata": {
+    "round": 1,
+    "position": 4,
+    "claimNumber": 2
+   },
+   "index": 5,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 147
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 5
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -800906208
+    },
+    {
+     "op": "add",
+     "path": "/players/0/holdings/cripple-creek",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/4",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-6",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "crested-butte",
+   "createdAt": "2026-12-05T03:18:24.712Z",
+   "metadata": {
+    "round": 1,
+    "position": 5,
+    "claimNumber": 1
+   },
+   "index": 6,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 182
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 300564818
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/holdings/crested-butte",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/5",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-7",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "ouray",
+   "createdAt": "2026-12-05T03:18:24.713Z",
+   "metadata": {
+    "round": 1,
+    "position": 6,
+    "claimNumber": 1
+   },
+   "index": 7,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 217
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1384526610
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/holdings/ouray",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/6",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-8",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "ouray",
+   "createdAt": "2026-12-05T03:18:24.713Z",
+   "metadata": {
+    "round": 1,
+    "position": 7,
+    "claimNumber": 2
+   },
+   "index": 8,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 252
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 438525446
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/holdings/ouray",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/7",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-9",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "ouray",
+   "createdAt": "2026-12-05T03:18:24.714Z",
+   "metadata": {
+    "round": 1,
+    "position": 8,
+    "claimNumber": 3
+   },
+   "index": 9,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 287
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1071774218
+    },
+    {
+     "op": "add",
+     "path": "/players/0/holdings/ouray",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/8",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-10",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "aspen",
+   "createdAt": "2026-12-05T03:18:24.714Z",
+   "metadata": {
+    "round": 1,
+    "position": 9,
+    "claimNumber": 1
+   },
+   "index": 10,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 322
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 352669909
+    },
+    {
+     "op": "add",
+     "path": "/players/1/holdings/aspen",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/9",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-11",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "cripple-creek",
+   "createdAt": "2026-12-05T03:18:24.715Z",
+   "metadata": {
+    "round": 1,
+    "position": 10,
+    "claimNumber": 3
+   },
+   "index": 11,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 357
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 11
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1148931202
+    },
+    {
+     "op": "add",
+     "path": "/players/2/holdings/cripple-creek",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/11"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/10",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-12",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "leadville",
+   "createdAt": "2026-12-05T03:18:24.715Z",
+   "metadata": {
+    "round": 1,
+    "position": 11,
+    "claimNumber": 3
+   },
+   "index": 12,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 392
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -76374955
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/holdings/leadville",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "FillingMineTrack"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/11/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/12"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/11",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-13",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.716Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 13,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 13
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -773745356
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-14",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.0",
+   "createdAt": "2026-12-05T03:18:24.717Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 4,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 14,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 14
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -610389215
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.0"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-15",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.1",
+   "createdAt": "2026-12-05T03:18:24.718Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 15,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 15
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1523214749
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.1"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 4
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-16",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.24.2",
+   "createdAt": "2026-12-05T03:18:24.718Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 16,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 16
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1836988057
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.24.2"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-17",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.2",
+   "createdAt": "2026-12-05T03:18:24.719Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 17,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 17
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1296195572
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.2"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-18",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.24.0",
+   "createdAt": "2026-12-05T03:18:24.720Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 18,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 427
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 18
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1299289669
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.24.0"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "2eiYuEkVlmIUZWldr7g6G",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "dana",
+   "createdAt": "2026-12-05T03:18:24.720Z",
+   "metadata": {
+    "round": 1,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 19,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 19
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 969006207
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/12/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/13"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-20",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.721Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 20,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 20
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1652388426
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-21",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.23.2",
+   "createdAt": "2026-12-05T03:18:24.721Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 4,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 21,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -981883700
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.23.2"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-22",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.2",
+   "createdAt": "2026-12-05T03:18:24.722Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 22,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -695071807
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.2"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 4
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-23",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.0",
+   "createdAt": "2026-12-05T03:18:24.723Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 23,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -141234803
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.0"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-24",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.23.0",
+   "createdAt": "2026-12-05T03:18:24.723Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 24,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1226496361
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.23.0"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-25",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.22.3",
+   "createdAt": "2026-12-05T03:18:24.724Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 25,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 462
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1632317789
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.22.3"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "Q9kwII6Lt81jkJfkDAmj6",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "rhys",
+   "createdAt": "2026-12-05T03:18:24.724Z",
+   "metadata": {
+    "round": 1,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 26,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 26
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1366688301
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/13/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/14"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-27",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.725Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 27,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 27
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -625164487
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-28",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.3",
+   "createdAt": "2026-12-05T03:18:24.725Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 4,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 28,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 28
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1854614296
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.3"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-29",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.3",
+   "createdAt": "2026-12-05T03:18:24.726Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 29,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 29
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 39649133
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.3"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 4
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-30",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.4",
+   "createdAt": "2026-12-05T03:18:24.727Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 30,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 30
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -668282257
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.4"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-31",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.4",
+   "createdAt": "2026-12-05T03:18:24.727Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 31,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 31
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1164412498
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.4"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-32",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.5",
+   "createdAt": "2026-12-05T03:18:24.728Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 32,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 497
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 32
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -119929111
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.5"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "N74E1TTRvHLkUypzbuyTQ",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "ann",
+   "createdAt": "2026-12-05T03:18:24.728Z",
+   "metadata": {
+    "round": 1,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 33,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 33
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -834394664
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/14/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/15"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-34",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.729Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 34,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 34
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1565894165
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-35",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.5",
+   "createdAt": "2026-12-05T03:18:24.730Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 4,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 35,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 35
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 811393577
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.5"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-36",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.6",
+   "createdAt": "2026-12-05T03:18:24.730Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 36,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 36
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2091464946
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.6"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 4
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-37",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.7",
+   "createdAt": "2026-12-05T03:18:24.731Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 37,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 37
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1898128953
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.7"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-38",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.6",
+   "createdAt": "2026-12-05T03:18:24.732Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 38,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 38
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1983120565
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.6"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-39",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.8",
+   "createdAt": "2026-12-05T03:18:24.733Z",
+   "metadata": {
+    "round": 1,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 39,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 532
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 39
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -353654143
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.8"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "27GAku7HwnqewQSBSxZSf",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "tovah",
+   "createdAt": "2026-12-05T03:18:24.733Z",
+   "metadata": {
+    "round": 1,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 40,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 567
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 40
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -493140105
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/15/end"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "uTDuGwVookgL5fNV9YNMc",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "ScoreMines",
+   "createdAt": "2026-12-05T03:18:24.733Z",
+   "metadata": {
+    "round": 1,
+    "scores": [
+     {
+      "position": 0,
+      "playerId": "dana",
+      "districtId": "leadville",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 1,
+      "playerId": "rhys",
+      "districtId": "telluride",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 2,
+      "playerId": "ann",
+      "districtId": "cripple-creek",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 3,
+      "playerId": "tovah",
+      "districtId": "leadville",
+      "claimNumber": 2,
+      "vp": 0
+     },
+     {
+      "position": 4,
+      "playerId": "dana",
+      "districtId": "cripple-creek",
+      "claimNumber": 2,
+      "vp": 0
+     },
+     {
+      "position": 5,
+      "playerId": "rhys",
+      "districtId": "crested-butte",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 6,
+      "playerId": "ann",
+      "districtId": "ouray",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 7,
+      "playerId": "tovah",
+      "districtId": "ouray",
+      "claimNumber": 2,
+      "vp": 0
+     },
+     {
+      "position": 8,
+      "playerId": "dana",
+      "districtId": "ouray",
+      "claimNumber": 3,
+      "vp": 0
+     },
+     {
+      "position": 9,
+      "playerId": "rhys",
+      "districtId": "aspen",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 10,
+      "playerId": "ann",
+      "districtId": "cripple-creek",
+      "claimNumber": 3,
+      "vp": 0
+     },
+     {
+      "position": 11,
+      "playerId": "tovah",
+      "districtId": "leadville",
+      "claimNumber": 3,
+      "vp": 0
+     }
+    ]
+   },
+   "index": 41,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 602
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 41
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1508536552
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "DvhPmGrE7cKDUP6Tai9xQ",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "CloseMines",
+   "createdAt": "2026-12-05T03:18:24.733Z",
+   "metadata": {
+    "round": 1,
+    "closed": [
+     {
+      "position": 0,
+      "mineId": "xbg1z7cets1nPj2H8lIrz",
+      "districtId": "leadville",
+      "claimNumber": 1,
+      "playerId": "dana",
+      "scored": false
+     },
+     {
+      "position": 1,
+      "mineId": "v9NQuyIv6GgFj8xNnwdo0",
+      "districtId": "telluride",
+      "claimNumber": 1,
+      "playerId": "rhys",
+      "scored": false
+     },
+     {
+      "position": 2,
+      "mineId": "tXcGAM4hhN24pqazHkA9Y",
+      "districtId": "cripple-creek",
+      "claimNumber": 1,
+      "playerId": "ann",
+      "scored": false
+     },
+     {
+      "position": 3,
+      "mineId": "2TiGAiIvQbwUvCkxANmcd",
+      "districtId": "leadville",
+      "claimNumber": 2,
+      "playerId": "tovah",
+      "scored": false
+     }
+    ],
+    "replacementOrder": [
+     {
+      "playerId": "dana",
+      "position": 8
+     },
+     {
+      "playerId": "rhys",
+      "position": 9
+     },
+     {
+      "playerId": "ann",
+      "position": 10
+     },
+     {
+      "playerId": "tovah",
+      "position": 11
+     }
+    ]
+   },
+   "index": 42,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 42
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 454144873
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "EndingRound"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/16"
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/0",
+     "value": {
+      "mineId": "xbg1z7cets1nPj2H8lIrz",
+      "districtId": "leadville",
+      "claimNumber": 1,
+      "playerId": "dana",
+      "scored": false
+     }
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/1",
+     "value": {
+      "mineId": "v9NQuyIv6GgFj8xNnwdo0",
+      "districtId": "telluride",
+      "claimNumber": 1,
+      "playerId": "rhys",
+      "scored": false
+     }
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/2",
+     "value": {
+      "mineId": "tXcGAM4hhN24pqazHkA9Y",
+      "districtId": "cripple-creek",
+      "claimNumber": 1,
+      "playerId": "ann",
+      "scored": false
+     }
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/3",
+     "value": {
+      "mineId": "2TiGAiIvQbwUvCkxANmcd",
+      "districtId": "leadville",
+      "claimNumber": 2,
+      "playerId": "tovah",
+      "scored": false
+     }
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/15"
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/14"
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/13"
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/12"
+    },
+    {
+     "op": "replace",
+     "path": "/replacementOrder",
+     "value": []
+    },
+    {
+     "op": "replace",
+     "path": "/discards",
+     "value": {}
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-43",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "lake-city",
+   "createdAt": "2026-12-05T03:18:24.735Z",
+   "metadata": {
+    "round": 1,
+    "position": 8,
+    "claimNumber": 1
+   },
+   "index": 43,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 637
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 43
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2108901280
+    },
+    {
+     "op": "add",
+     "path": "/players/0/holdings/lake-city",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/16/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/17"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/8",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-44",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "crested-butte",
+   "createdAt": "2026-12-05T03:18:24.735Z",
+   "metadata": {
+    "round": 1,
+    "position": 9,
+    "claimNumber": 2
+   },
+   "index": 44,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 672
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 44
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 184452660
+    },
+    {
+     "op": "add",
+     "path": "/players/1/holdings/crested-butte",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/17/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/18"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/9",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-45",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "silverton",
+   "createdAt": "2026-12-05T03:18:24.736Z",
+   "metadata": {
+    "round": 1,
+    "position": 10,
+    "claimNumber": 1
+   },
+   "index": 45,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 707
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 45
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1033637819
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/holdings/silverton",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/18/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/19"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/10",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-46",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "cripple-creek",
+   "createdAt": "2026-12-05T03:18:24.737Z",
+   "metadata": {
+    "round": 1,
+    "position": 11,
+    "claimNumber": 4
+   },
+   "index": 46,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 742
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 46
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 714291236
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/holdings/cripple-creek",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/19/end"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/11",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "FXLGqzzRY3Rt2lVVIflqt",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "EndRound",
+   "createdAt": "2026-12-05T03:18:24.737Z",
+   "metadata": {
+    "round": 1,
+    "firstPlayerId": "rhys"
+   },
+   "index": 47,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 47
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 706133244
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ReplacingMines"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/20"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnOrder",
+     "value": [
+      "dana",
+      "rhys",
+      "ann",
+      "tovah"
+     ]
+    },
+    {
+     "op": "replace",
+     "path": "/roundManager/series",
+     "value": [
+      {
+       "type": "round",
+       "start": 0,
+       "number": 1
+      }
+     ]
+    },
+    {
+     "op": "replace",
+     "path": "/replacementOrder",
+     "value": [
+      {
+       "playerId": "dana",
+       "position": 8
+      },
+      {
+       "playerId": "rhys",
+       "position": 9
+      },
+      {
+       "playerId": "ann",
+       "position": 10
+      },
+      {
+       "playerId": "tovah",
+       "position": 11
+      }
+     ]
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-48",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.738Z",
+   "metadata": {
+    "round": 2
+   },
+   "index": 48,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 48
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 487774783
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-49",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.7",
+   "createdAt": "2026-12-05T03:18:24.739Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 4,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 49,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 49
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2072678551
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.7"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-50",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.9",
+   "createdAt": "2026-12-05T03:18:24.739Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 50,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 50
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1033636126
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.9"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 4
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-51",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.27.8",
+   "createdAt": "2026-12-05T03:18:24.740Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 51,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 51
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -516160754
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.27.8"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-52",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.10",
+   "createdAt": "2026-12-05T03:18:24.741Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 52,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 52
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1057155042
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.10"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-53",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.27.9",
+   "createdAt": "2026-12-05T03:18:24.742Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 53,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 812
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 53
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -892573630
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.27.9"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "Cvp2EpiBdkAuqhZrh4BIY",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "rhys",
+   "createdAt": "2026-12-05T03:18:24.742Z",
+   "metadata": {
+    "round": 2,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 54,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 54
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 588533367
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/20/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/21"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-55",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.743Z",
+   "metadata": {
+    "round": 2
+   },
+   "index": 55,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 55
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -399722896
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-56",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.11",
+   "createdAt": "2026-12-05T03:18:24.744Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 4,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 56,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 56
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1215359665
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.11"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-57",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.27.10",
+   "createdAt": "2026-12-05T03:18:24.745Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 57,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 57
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1559178084
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.27.10"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 4
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-58",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.12",
+   "createdAt": "2026-12-05T03:18:24.745Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 58,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 58
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1466184810
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.12"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-59",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.24.13",
+   "createdAt": "2026-12-05T03:18:24.746Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 59,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 59
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 196167582
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.24.13"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-60",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.23.14",
+   "createdAt": "2026-12-05T03:18:24.747Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 60,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 847
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 60
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1348427357
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.23.14"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "gh9w9BElKlyf5hQ4JgLR4",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "ann",
+   "createdAt": "2026-12-05T03:18:24.747Z",
+   "metadata": {
+    "round": 2,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 61,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 61
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -657033241
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/21/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/22"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-62",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.748Z",
+   "metadata": {
+    "round": 2
+   },
+   "index": 62,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 62
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1729803615
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-63",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.22.1",
+   "createdAt": "2026-12-05T03:18:24.749Z",
+   "metadata": {
+    "round": 2,
+    "cost": 2,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": true
+   },
+   "index": 63,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 63
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1148416097
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.22.1"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-64",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "TakeOverGroup",
+   "groupId": "railroad.green",
+   "createdAt": "2026-12-05T03:18:24.750Z",
+   "metadata": {
+    "round": 2,
+    "railroadId": "railroad.yellow"
+   },
+   "index": 64,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 64
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 895758572
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/0/groups/1"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-65",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.12",
+   "createdAt": "2026-12-05T03:18:24.751Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 65,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 65
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1216941577
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.12"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-66",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.27.12",
+   "createdAt": "2026-12-05T03:18:24.752Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 66,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 66
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1918197470
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.27.12"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-67",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.27.13",
+   "createdAt": "2026-12-05T03:18:24.753Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 67,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 882
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 67
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1548956961
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.27.13"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "foJZAcumfo7Fbgitpyp7Z",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "tovah",
+   "createdAt": "2026-12-05T03:18:24.753Z",
+   "metadata": {
+    "round": 2,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 68,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 68
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1373636150
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/22/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/23"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-69",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.754Z",
+   "metadata": {
+    "round": 2
+   },
+   "index": 69,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 69
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1803079991
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-70",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.26.14",
+   "createdAt": "2026-12-05T03:18:24.755Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 4,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 70,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 70
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -771790290
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.26.14"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-71",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.27.14",
+   "createdAt": "2026-12-05T03:18:24.756Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 3,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 71,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 71
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1135037382
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.27.14"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 4
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-72",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.22.14",
+   "createdAt": "2026-12-05T03:18:24.757Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 2,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 72,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 72
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 846692022
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.22.14"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-73",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.27.11",
+   "createdAt": "2026-12-05T03:18:24.758Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 73,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 73
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1861176158
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.27.11"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-74",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.25.13",
+   "createdAt": "2026-12-05T03:18:24.759Z",
+   "metadata": {
+    "round": 2,
+    "cost": 1,
+    "pointsLeft": 0,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 74,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 917
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 74
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 953424648
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.25.13"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "0VmWRtze9fnXJg6AA2h4a",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "dana",
+   "createdAt": "2026-12-05T03:18:24.759Z",
+   "metadata": {
+    "round": 2,
+    "pointsLeft": 0,
+    "triggersMet": []
+   },
+   "index": 75,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 952
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 75
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1084680046
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/23/end"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "pointsLeft": 0
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "0Djeimuj2lI6JS9hk1jZP",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "ScoreMines",
+   "createdAt": "2026-12-05T03:18:24.759Z",
+   "metadata": {
+    "round": 2,
+    "scores": [
+     {
+      "position": 0,
+      "playerId": "dana",
+      "districtId": "cripple-creek",
+      "claimNumber": 2,
+      "vp": 0
+     },
+     {
+      "position": 1,
+      "playerId": "rhys",
+      "districtId": "crested-butte",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 2,
+      "playerId": "ann",
+      "districtId": "ouray",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 3,
+      "playerId": "tovah",
+      "districtId": "ouray",
+      "claimNumber": 2,
+      "vp": 0
+     },
+     {
+      "position": 4,
+      "playerId": "dana",
+      "districtId": "ouray",
+      "claimNumber": 3,
+      "vp": 0
+     },
+     {
+      "position": 5,
+      "playerId": "rhys",
+      "districtId": "aspen",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 6,
+      "playerId": "ann",
+      "districtId": "cripple-creek",
+      "claimNumber": 3,
+      "vp": 0
+     },
+     {
+      "position": 7,
+      "playerId": "tovah",
+      "districtId": "leadville",
+      "claimNumber": 3,
+      "vp": 0
+     },
+     {
+      "position": 8,
+      "playerId": "dana",
+      "districtId": "lake-city",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 9,
+      "playerId": "rhys",
+      "districtId": "crested-butte",
+      "claimNumber": 2,
+      "vp": 0
+     },
+     {
+      "position": 10,
+      "playerId": "ann",
+      "districtId": "silverton",
+      "claimNumber": 1,
+      "vp": 0
+     },
+     {
+      "position": 11,
+      "playerId": "tovah",
+      "districtId": "cripple-creek",
+      "claimNumber": 4,
+      "vp": 0
+     }
+    ]
+   },
+   "index": 76,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 987
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 76
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -110865610
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "BosqzOjaYhldGAqtgrCkt",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "CloseMines",
+   "createdAt": "2026-12-05T03:18:24.760Z",
+   "metadata": {
+    "round": 2,
+    "closed": [
+     {
+      "position": 0,
+      "mineId": "wFN0HgvMy43YGK6bacMbT",
+      "districtId": "cripple-creek",
+      "claimNumber": 2,
+      "playerId": "dana",
+      "scored": false
+     },
+     {
+      "position": 1,
+      "mineId": "pfkzxSPnInCmLcy625Dfj",
+      "districtId": "crested-butte",
+      "claimNumber": 1,
+      "playerId": "rhys",
+      "scored": false
+     },
+     {
+      "position": 2,
+      "mineId": "WLrSPQil8tjeAeWL075yK",
+      "districtId": "ouray",
+      "claimNumber": 1,
+      "playerId": "ann",
+      "scored": false
+     },
+     {
+      "position": 3,
+      "mineId": "W8nkFviujYeOdOTs8Lo3y",
+      "districtId": "ouray",
+      "claimNumber": 2,
+      "playerId": "tovah",
+      "scored": false
+     }
+    ],
+    "replacementOrder": [
+     {
+      "playerId": "dana",
+      "position": 8
+     },
+     {
+      "playerId": "rhys",
+      "position": 9
+     },
+     {
+      "playerId": "ann",
+      "position": 10
+     },
+     {
+      "playerId": "tovah",
+      "position": 11
+     }
+    ]
+   },
+   "index": 77,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 77
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1842138869
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "EndingRound"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/24"
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/0",
+     "value": {
+      "mineId": "wFN0HgvMy43YGK6bacMbT",
+      "districtId": "cripple-creek",
+      "claimNumber": 2,
+      "playerId": "dana",
+      "scored": false
+     }
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/1",
+     "value": {
+      "mineId": "pfkzxSPnInCmLcy625Dfj",
+      "districtId": "crested-butte",
+      "claimNumber": 1,
+      "playerId": "rhys",
+      "scored": false
+     }
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/2",
+     "value": {
+      "mineId": "WLrSPQil8tjeAeWL075yK",
+      "districtId": "ouray",
+      "claimNumber": 1,
+      "playerId": "ann",
+      "scored": false
+     }
+    },
+    {
+     "op": "add",
+     "path": "/mineTrack/3",
+     "value": {
+      "mineId": "W8nkFviujYeOdOTs8Lo3y",
+      "districtId": "ouray",
+      "claimNumber": 2,
+      "playerId": "tovah",
+      "scored": false
+     }
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/15"
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/14"
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/13"
+    },
+    {
+     "op": "remove",
+     "path": "/mineTrack/12"
+    },
+    {
+     "op": "replace",
+     "path": "/replacementOrder",
+     "value": []
+    },
+    {
+     "op": "replace",
+     "path": "/discards",
+     "value": {
+      "leadville": 2,
+      "telluride": 1,
+      "cripple-creek": 1
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-78",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceClaim",
+   "districtId": "silverton",
+   "createdAt": "2026-12-05T03:18:24.761Z",
+   "metadata": {
+    "round": 2,
+    "position": 8,
+    "claimNumber": 2
+   },
+   "index": 78,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 1022
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 78
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 454401328
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/holdings/silverton",
+     "value": 3
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/24/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/25"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/8",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-79",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PlaceClaim",
+   "districtId": "lake-city",
+   "createdAt": "2026-12-05T03:18:24.762Z",
+   "metadata": {
+    "round": 2,
+    "position": 9,
+    "claimNumber": 2
+   },
+   "index": 79,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 1057
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 79
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1289226719
+    },
+    {
+     "op": "add",
+     "path": "/players/1/holdings/lake-city",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/25/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/26"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/9",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-80",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceClaim",
+   "districtId": "silverton",
+   "createdAt": "2026-12-05T03:18:24.763Z",
+   "metadata": {
+    "round": 2,
+    "position": 10,
+    "claimNumber": 3
+   },
+   "index": 80,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 1092
+    },
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 80
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2071682155
+    },
+    {
+     "op": "add",
+     "path": "/players/2/holdings/silverton",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/26/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/27"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/10",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-81",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceClaim",
+   "districtId": "ouray",
+   "createdAt": "2026-12-05T03:18:24.764Z",
+   "metadata": {
+    "round": 2,
+    "position": 11,
+    "claimNumber": 4
+   },
+   "index": 81,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 1127
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 81
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -922699070
+    },
+    {
+     "op": "add",
+     "path": "/players/3/holdings/ouray",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/27/end"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/mineTrack/11",
+     "value": null
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "2LBVVibriepTGAfZnfPA4",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "system",
+   "type": "EndRound",
+   "createdAt": "2026-12-05T03:18:24.764Z",
+   "metadata": {
+    "round": 2,
+    "firstPlayerId": "ann"
+   },
+   "index": 82,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 82
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 468019585
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ReplacingMines"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/28"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnOrder",
+     "value": [
+      "rhys",
+      "ann",
+      "tovah",
+      "dana"
+     ]
+    },
+    {
+     "op": "remove",
+     "path": "/roundManager/series/1/end"
+    },
+    {
+     "op": "remove",
+     "path": "/roundManager/series/2"
+    },
+    {
+     "op": "replace",
+     "path": "/replacementOrder",
+     "value": [
+      {
+       "playerId": "dana",
+       "position": 8
+      },
+      {
+       "playerId": "rhys",
+       "position": 9
+      },
+      {
+       "playerId": "ann",
+       "position": 10
+      },
+      {
+       "playerId": "tovah",
+       "position": 11
+      }
+     ]
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-83",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "Build",
+   "createdAt": "2026-12-05T03:18:24.766Z",
+   "metadata": {
+    "round": 3
+   },
+   "index": 83,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 83
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 130339235
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  },
+  {
+   "id": "a-84",
+   "gameId": "2tAzH2UMtxk4e4rlSb9QW",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "railroadId": "railroad.yellow",
+   "hexId": "hex.21.14",
+   "createdAt": "2026-12-05T03:18:24.767Z",
+   "metadata": {
+    "round": 3,
+    "cost": 4,
+    "pointsLeft": 1,
+    "bigBonusPayees": [],
+    "takeoverOffered": false
+   },
+   "index": 84,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 84
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1572468620
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.21.14"
+    },
+    {
+     "op": "replace",
+     "path": "/building/pointsLeft",
+     "value": 5
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "2tAzH2UMtxk4e4rlSb9QW"
+    }
+   ]
+  }
+ ]
+}
