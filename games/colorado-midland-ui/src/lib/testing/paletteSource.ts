@@ -1,5 +1,7 @@
 import appCss from '../../app.css?raw'
 
+export { appCss }
+
 /** The title's palette: every `--cm-*` token `src/app.css` declares on `:root`, by name. */
 export function declaredTokens(): Map<string, string> {
     const block = /^:root \{([^}]*)\}/m.exec(appCss)

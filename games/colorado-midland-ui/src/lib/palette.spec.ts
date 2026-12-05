@@ -8,7 +8,14 @@ import {
     contrast,
     type NamedColour
 } from '$lib/testing/colourMetrics.js'
-import { declaredTokens, token } from '$lib/testing/paletteSource.js'
+import { appCss, declaredTokens, token } from '$lib/testing/paletteSource.js'
+
+// Every component's source, to find a class that would change with the site's theme.
+const components = import.meta.glob<string>('./components/**/*.svelte', {
+    query: '?raw',
+    eager: true,
+    import: 'default'
+})
 
 const SEAT_COLORS = [Color.Orange, Color.Gray, Color.Pink, Color.Black, Color.White] as const
 
@@ -119,6 +126,17 @@ describe('the palette', () => {
         expect(low).toEqual([])
     })
 
+    // The site's dark theme changes the page round the table, not the table: like a printed board
+    // it keeps one look, so its contrast holds in both.
+    it('keeps one look in the site’s light and dark themes: no rule for the dark theme, every colour a token of the title root', () => {
+        const rules = appCss.replace(/@custom-variant dark[^;]*;/, '')
+        expect(rules).not.toMatch(/\.dark\b|prefers-color-scheme/)
+        expect(Object.entries(components).filter(([, source]) => /\bdark:/.test(source))).toEqual(
+            []
+        )
+        expect(declaredTokens().size).toBeGreaterThan(40)
+    })
+
     it('reads an inactive control at least 3:1, the floor for disabled controls', () => {
         expect(contrast(token('cm-disabled'), token('cm-disabled-fill'))).toBeGreaterThanOrEqual(3)
     })
@@ -164,6 +182,26 @@ describe('pieces on the districts', () => {
                 ) < 3
         )
         expect(unseen).toEqual([])
+    })
+
+    // Each railroad's cube on each fill it may stand on. Where the cube's colour is near the fill's
+    // (Brown on Lake City, Red on Georgetown, Yellow on Crested Butte), the ring round it carries
+    // it: the pale halo on a dark fill, the ink edge on a light one.
+    it('reads every railroad cube on every district and terrain fill: its colour ΔE 20 from the fill, or a ring at least 3:1 against both', () => {
+        const fills = [...districtTokens, 'cm-normal', 'cm-difficult', 'cm-pass', 'cm-city']
+        const lost = railroadTokens.flatMap((cube) =>
+            fills.flatMap((fill) => {
+                const [cubeColour, fillColour] = [token(cube), token(fill)]
+                if (colourDifference(cubeColour, fillColour) >= 20) return []
+                const ringed = ['cm-halo', 'cm-ink'].some(
+                    (ring) =>
+                        contrast(token(ring), fillColour) >= 3 &&
+                        contrast(token(ring), cubeColour) >= 3
+                )
+                return ringed ? [] : [`${cube} on ${fill}`]
+            })
+        )
+        expect(lost).toEqual([])
     })
 
     it('tells the districts apart from each other', () => {

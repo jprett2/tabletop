@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CITIES, DISTRICTS } from '@tabletop/colorado-midland'
+import { mapTextWidth } from '$lib/fonts/mapMetrics.js'
 import { HEX_WIDTH } from './boardGeometry.js'
 import { BOARD_VIEW } from './pickFocus.js'
 import {
@@ -10,6 +11,8 @@ import {
     cubeFootprint,
     insideHex,
     LEGIBLE_NAME_PX,
+    NAME_SIZE,
+    hexWidthAt,
     nameBox,
     nameLegible,
     nameLines,
@@ -85,6 +88,18 @@ describe('names in a hex', () => {
                 for (const corner of rectCorners(nameBox(line))) {
                     expect(insideHex(corner, 1), name).toBe(true)
                 }
+            }
+        }
+    })
+
+    it('measure each line in the map face’s own advances, so a name is shrunk only when it runs past its room', () => {
+        for (const name of NAMES) {
+            for (const line of nameLines(name)) {
+                expect(line.width, line.text).toBeCloseTo(mapTextWidth(line.text, line.fontSize), 6)
+                // A line at the full size needs no shrinking; a shrunk one fills its room.
+                const room = hexWidthAt(line.y) - 6
+                if (line.fontSize < NAME_SIZE) expect(line.width, line.text).toBeCloseTo(room, 6)
+                else expect(line.width, line.text).toBeLessThanOrEqual(room)
             }
         }
     })

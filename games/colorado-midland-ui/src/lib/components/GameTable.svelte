@@ -3,6 +3,7 @@
     import type { Attachment } from 'svelte/attachments'
     import { MediaQuery } from 'svelte/reactivity'
     import {
+        CustomFont,
         DefaultTableLayout,
         DefaultTabs,
         GameChat,
@@ -33,6 +34,7 @@
     import PlayersPanel from './PlayersPanel.svelte'
     import RailroadCards from './RailroadCards.svelte'
     import StatusBlock from './StatusBlock.svelte'
+    import { FontFaces } from '$lib/fonts/fonts.js'
     import { SettledScale } from '$lib/utils/settledScale.svelte.js'
     import { railroadsPane } from '$lib/utils/tableLayout.svelte.js'
     import { BOARD_WIDTH } from '$lib/utils/boardGeometry.js'
@@ -205,6 +207,16 @@
         })
     }
 </script>
+
+{#each FontFaces as face (face.url)}
+    <CustomFont
+        fontFamily={face.family}
+        url={face.url}
+        format="woff2"
+        fontWeight={face.weight}
+        fontStyle={face.style}
+    />
+{/each}
 
 <div class="cm-table" data-testid="colorado-midland-table">
     <MotionLayer />

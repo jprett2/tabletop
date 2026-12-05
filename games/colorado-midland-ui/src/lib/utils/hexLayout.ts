@@ -1,4 +1,5 @@
 import type { Point } from '@tabletop/common'
+import { mapTextWidth } from '$lib/fonts/mapMetrics.js'
 import { HEX_HALF_HEIGHT, HEX_RADIUS, type BoardRect } from './boardGeometry.js'
 
 // Where things sit inside a hex, in map units from its centre.
@@ -64,9 +65,9 @@ export const COST_TAG = { x: 10, y: -16, size: 12, fontSize: 9 }
 // A city or district name in one or two lines at the hex's foot, condensed, shrunk to fit.
 export type NameLine = { text: string; x: number; y: number; fontSize: number; width: number }
 
-// The rough advance of the condensed bold face, as a share of its size.
-export const CHAR_WIDTH = 0.52
-const NAME_SIZE = 8.5
+// A name's full size; a line wider than its room at this size is shrunk to fit, measured in the
+// map face's own advances (mapMetrics.ts).
+export const NAME_SIZE = 8.5
 const NAME_BASELINES = { one: [18], two: [15, 22.5] }
 
 // How wide a hex is at a height from its centre.
@@ -82,8 +83,8 @@ export function nameLines(name: string): NameLine[] {
         const y = baselines[index]
         // The line's room: the hex's width at its baseline, less a margin each side.
         const room = hexWidthAt(y) - 6
-        const fontSize = Math.min(NAME_SIZE, room / (text.length * CHAR_WIDTH))
-        return { text, x: 0, y, fontSize, width: text.length * CHAR_WIDTH * fontSize }
+        const fontSize = Math.min(NAME_SIZE, room / mapTextWidth(text, 1))
+        return { text, x: 0, y, fontSize, width: mapTextWidth(text, fontSize) }
     })
 }
 
