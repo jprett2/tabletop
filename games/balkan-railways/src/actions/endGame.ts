@@ -4,10 +4,13 @@ import { Compile } from 'typebox/compile'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
 import { AwardResult, RankedPlayer } from '../rules/scoring.js'
+import { RoundNumber } from './round.js'
 
 // The end panel's record: each award with its figure and winners, and the final ranking.
 export type EndGameMetadata = Type.Static<typeof EndGameMetadata>
 export const EndGameMetadata = Type.Object({
+    // The round the last turn was taken in, which this action closes.
+    round: RoundNumber,
     awards: Type.Array(AwardResult),
     ranking: Type.Array(RankedPlayer),
     winningPlayerIds: Type.Array(Type.String())
@@ -41,12 +44,11 @@ export class HydratedEndGame extends HydratableAction<typeof EndGame> implements
     }
 
     apply(state: HydratedBalkanRailwaysGameState, _context?: MachineContext) {
-        if (state.roundManager.currentRound) {
-            state.roundManager.endRound(state.actionCount)
-        }
+        const round = state.currentRoundNumber()
+        state.roundManager.endRound(state.actionCount)
         const { awards, ranking, winningPlayerIds } = state.score()
         state.winningPlayerIds = winningPlayerIds
         state.result = winningPlayerIds.length > 1 ? GameResult.Draw : GameResult.Win
-        this.metadata = { awards, ranking, winningPlayerIds }
+        this.metadata = { round, awards, ranking, winningPlayerIds }
     }
 }

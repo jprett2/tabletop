@@ -56,8 +56,9 @@ describe('the end of a turn (rules-interpretations.md, End of a turn)', () => {
             ActionType.CollectIncome,
             ActionType.PayInterest
         ])
-        expect(processed.find(isCollectIncome)?.metadata).toEqual({ amount: 9 })
+        expect(processed.find(isCollectIncome)?.metadata).toEqual({ round: 1, amount: 9 })
         expect(processed.find(isPayInterest)?.metadata).toEqual({
+            round: 1,
             interest: 2,
             loansTaken: 0,
             paid: 2,
@@ -69,6 +70,7 @@ describe('the end of a turn (rules-interpretations.md, End of a turn)', () => {
     it('takes a loan for interest the cash cannot pay, the loan raising the interest', () => {
         const { after, processed } = buildNothing(building({ dana: { cash: 3, loans: 6 } }))
         expect(processed.find(isPayInterest)?.metadata).toEqual({
+            round: 1,
             interest: 8,
             loansTaken: 1,
             paid: 8,
@@ -155,6 +157,7 @@ describe('removal (rules-interpretations.md, Removal)', () => {
     it('removes a player at 16 loans who cannot pay their interest: they pay what they have', () => {
         const { after, processed } = buildNothing(building({ dana: { income: 5, loans: 16 } }))
         expect(processed.find(isPayInterest)?.metadata).toEqual({
+            round: 1,
             interest: 25,
             loansTaken: 0,
             paid: 5,

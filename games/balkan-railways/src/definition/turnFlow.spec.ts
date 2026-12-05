@@ -5,7 +5,10 @@ import { isBuildTrack } from '../actions/buildTrack.js'
 import { isBuyNothing } from '../actions/buyNothing.js'
 import { isChooseAction } from '../actions/chooseAction.js'
 import { isChooseOrientExpressRoute } from '../actions/chooseOrientExpressRoute.js'
+import { isCollectIncome } from '../actions/collectIncome.js'
+import { isEndTurn } from '../actions/endTurn.js'
 import { isKeepLoans } from '../actions/keepLoans.js'
+import { isPayInterest } from '../actions/payInterest.js'
 import { isPayOffLoan } from '../actions/payOffLoan.js'
 import { isPurchaseInterest } from '../actions/purchaseInterest.js'
 import { ActionSpace } from '../data/actionSpaces.js'
@@ -32,8 +35,11 @@ type Move =
     | { type: ActionType.BuildTrack; hexes: HexId[] }
     | { type: ActionType.PurchaseInterest; cardId: string }
 
-// The round a user action records, read through its own type.
+// The round an action records, read through its own type.
 function roundOf(action: GameAction): number | undefined {
+    if (isCollectIncome(action) || isPayInterest(action) || isEndTurn(action)) {
+        return action.metadata?.round
+    }
     if (
         isChooseAction(action) ||
         isBuildNothing(action) ||
@@ -170,6 +176,32 @@ describe('turn order and rounds (rules-interpretations.md, Turn order)', () => {
             ['dana', 3],
             ['dana', 3]
         ])
+    })
+
+    it('records in every system action of a turn the round that turn was taken in', () => {
+        const table = seatedTable(3)
+        for (let turn = 0; turn < 7; turn++) {
+            const { lastAction } = table.state.getPlayerState(table.state.turnPlayerId())
+            table.turn(
+                lastAction === ActionSpace.Purchase ? ActionSpace.Start : ActionSpace.Purchase
+            )
+        }
+        const system = table.history.filter((action) => action.source !== ActionSource.User)
+        expect(system.map((action) => [action.type, action.playerId, roundOf(action)])).toEqual(
+            [
+                ['dana', 1],
+                ['rhys', 1],
+                ['ann', 1],
+                ['dana', 2],
+                ['rhys', 2],
+                ['ann', 2],
+                ['dana', 3]
+            ].flatMap(([playerId, round]) =>
+                [ActionType.CollectIncome, ActionType.PayInterest, ActionType.EndTurn].map(
+                    (type) => [type, playerId, round]
+                )
+            )
+        )
     })
 
     it('skips a removed player, and the round turns at the next player still in the game', () => {

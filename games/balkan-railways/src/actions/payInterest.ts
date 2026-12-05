@@ -5,9 +5,11 @@ import { RULE_TABLES } from '../data/ruleTables.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
 import { interestPayment } from '../rules/money.js'
+import { RoundNumber } from './round.js'
 
 export type PayInterestMetadata = Type.Static<typeof PayInterestMetadata>
 export const PayInterestMetadata = Type.Object({
+    round: RoundNumber,
     interest: Type.Integer({ minimum: 0 }),
     loansTaken: Type.Integer({ minimum: 0 }),
     paid: Type.Integer({ minimum: 0 }),
@@ -51,6 +53,6 @@ export class HydratedPayInterest
         const payment = interestPayment(player.cash, player.loans)
         player.loans += payment.loansTaken
         player.cash += payment.loansTaken * RULE_TABLES.loanAmount - payment.paid
-        this.metadata = payment
+        this.metadata = { round: state.currentRoundNumber(), ...payment }
     }
 }

@@ -5,9 +5,11 @@ import { RULE_TABLES } from '../data/ruleTables.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
 import { isRemoved } from '../rules/money.js'
+import { RoundNumber } from './round.js'
 
 export type EndTurnMetadata = Type.Static<typeof EndTurnMetadata>
 export const EndTurnMetadata = Type.Object({
+    round: RoundNumber,
     buildLimit: Type.Integer({ minimum: 0 }),
     buildLimitRaised: Type.Boolean(),
     // The turn player went out of the game.
@@ -58,6 +60,7 @@ export class HydratedEndTurn extends HydratableAction<typeof EndTurn> implements
         state.builtThisTurn = false
         player.paidOffThisTurn = false
         this.metadata = {
+            round: state.currentRoundNumber(),
             buildLimit: state.buildLimit,
             buildLimitRaised,
             removed,

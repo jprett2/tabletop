@@ -125,7 +125,7 @@ describe('the Orient Express Bonus (rules-interpretations.md, Orient Express)', 
 
     it('counts the picker’s own gain in this turn’s income', () => {
         const { processed } = pick(soloJoin(), [{ playerId: 'dana', hexId: BK.trieste }])
-        expect(processed.find(isCollectIncome)?.metadata).toEqual({ amount: 7 + 5 })
+        expect(processed.find(isCollectIncome)?.metadata).toEqual({ round: 1, amount: 7 + 5 })
     })
 
     it('still lets the picker pay off one loan that turn', () => {

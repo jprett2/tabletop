@@ -87,6 +87,19 @@ describe('the end of the game (rules-interpretations.md, End of the game, Awards
         ).toThrow()
     })
 
+    it('records the round the game ended in, from the round manager', () => {
+        const track = cubesInFirstHexes('dana', 28)
+        const start = building({}, { track })
+        const round = start.currentRoundNumber()
+        const { processed } = runAction(start, {
+            type: ActionType.BuildTrack,
+            playerId: 'dana',
+            hexes: [BK.approach]
+        })
+        expect(endGameOf(processed).round).toBe(round)
+        expect(endTurnOf(processed).round).toBe(round)
+    })
+
     it('counts the supply of a removed player in the end check', () => {
         const { processed } = buildNothing(TOVAH_OUT_AND_EMPTY)
         expect(endTurnOf(processed)).toMatchObject({ removed: false, gameEnds: true })

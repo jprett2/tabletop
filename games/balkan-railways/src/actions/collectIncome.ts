@@ -3,9 +3,11 @@ import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
+import { RoundNumber } from './round.js'
 
 export type CollectIncomeMetadata = Type.Static<typeof CollectIncomeMetadata>
 export const CollectIncomeMetadata = Type.Object({
+    round: RoundNumber,
     amount: Type.Integer({ minimum: 0 })
 })
 
@@ -44,6 +46,6 @@ export class HydratedCollectIncome
     apply(state: HydratedBalkanRailwaysGameState, _context?: MachineContext) {
         const player = state.getPlayerState(this.playerId)
         player.cash += player.income
-        this.metadata = { amount: player.income }
+        this.metadata = { round: state.currentRoundNumber(), amount: player.income }
     }
 }
