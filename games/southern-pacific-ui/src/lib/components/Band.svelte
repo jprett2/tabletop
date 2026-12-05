@@ -1,8 +1,11 @@
 <script lang="ts">
+    import type { Snippet } from 'svelte'
     import type { BandView } from '$lib/model/session.svelte.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
 
-    let { band }: { band: BandView } = $props()
+    // On a phone a step may give the band a second line in place of its aside (an auction's
+    // tokens).
+    let { band, phoneLine = undefined }: { band: BandView; phoneLine?: Snippet } = $props()
 
     const style = $derived(band.railroadId ? RAILROAD_STYLE[band.railroadId] : undefined)
 </script>
@@ -15,7 +18,10 @@
 >
     <span class="title">{band.title}</span>
     {#if band.aside}
-        <span class="aside">{band.aside}</span>
+        <span class="aside" class:desktop-only={phoneLine !== undefined}>{band.aside}</span>
+    {/if}
+    {#if phoneLine}
+        <span class="phone-line">{@render phoneLine()}</span>
     {/if}
 </div>
 
@@ -46,7 +52,20 @@
         white-space: nowrap;
     }
 
+    .phone-line {
+        display: none;
+    }
+
     @media (width < 40rem) {
+        .phone-line {
+            display: flex;
+            width: 100%;
+        }
+
+        .desktop-only {
+            display: none;
+        }
+
         .band {
             flex-wrap: wrap;
             row-gap: 2px;

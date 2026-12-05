@@ -95,6 +95,19 @@ export type AuctionView = {
     smallestBid: number
 }
 
+// A seat in the auction under way, in bidding order: its last bid, or a pass; whether it is the
+// seat to bid, and whether its bid is the high bid.
+export type AuctionToken = {
+    playerId: string
+    bid: number | undefined
+    passed: boolean
+    toBid: boolean
+    high: boolean
+}
+
+// The share on the block, for its certificate.
+export type AuctionShare = { railroadId: RailroadId; president: boolean }
+
 // A Buy ring pressed: the link, both railroads, and the prices the buyer may offer.
 export type PurchaseView = {
     linkId: string
@@ -472,6 +485,32 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
             smallestBid: state.smallestBid()
         }
     })
+
+    // Every seat in the auction in bidding order: open bidding runs clockwise from the opener, and a
+    // Bull Market share goes once around from the offerer's left, the offerer last.
+    auctionTokens: AuctionToken[] = $derived.by(() => {
+        const auction = this.gameState.auction
+        const view = this.auction
+        if (!auction || !view) {
+            return []
+        }
+        return auction.bidding.participants.map((participant) => ({
+            playerId: participant.playerId,
+            bid: participant.bid,
+            passed: participant.passed,
+            toBid: participant.playerId === view.currentBidderId,
+            high: participant.playerId === view.high?.playerId
+        }))
+    })
+
+    auctionShare: AuctionShare | undefined = $derived(
+        this.auction
+            ? {
+                  railroadId: this.auction.railroadId,
+                  president: this.auction.kind === AuctionKind.InitialAuction
+              }
+            : undefined
+    )
 
     bidding = $derived(
         this.myStep &&

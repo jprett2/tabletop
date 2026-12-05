@@ -8,7 +8,7 @@
 </script>
 
 <!-- The six railroads in Railroad Order: the one operating or on the block has a dark edge, one
-     the player may pick a gold edge. -->
+     the player may pick a gold edge, and a press on it offers that railroad's share. -->
 <div class="railroads" class:pane class:grid>
     {#each gameSession.railroadCards as card (card.railroadId)}
         <RailroadCard
@@ -16,6 +16,7 @@
             {pane}
             active={card.railroadId === gameSession.activeRailroadId}
             selectable={gameSession.selectableRailroadIds.includes(card.railroadId)}
+            onpick={() => gameSession.offerBullShare(card.railroadId)}
         />
     {/each}
 </div>

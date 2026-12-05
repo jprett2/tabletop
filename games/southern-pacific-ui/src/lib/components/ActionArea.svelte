@@ -1,7 +1,8 @@
 <script lang="ts">
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import AuctionRow from './AuctionRow.svelte'
+    import AuctionTokens from './AuctionTokens.svelte'
     import Band from './Band.svelte'
-    import BidRow from './BidRow.svelte'
     import BuildRow from './BuildRow.svelte'
     import BullMarketOfferRow from './BullMarketOfferRow.svelte'
     import DividendsRow from './DividendsRow.svelte'
@@ -15,15 +16,21 @@
     const ended = $derived(
         gameSession.gameState.result !== undefined || gameSession.gameCall !== undefined
     )
+    const inAuction = $derived(
+        !gameSession.isViewingHistory && !ended && gameSession.auctionTokens.length > 0
+    )
 </script>
 
 <!-- One band and one row of choices, the same box at every step. -->
 <section class="action-area" aria-label="Action">
-    <Band band={gameSession.band} />
+    {#snippet tokens()}
+        <AuctionTokens tokens={gameSession.auctionTokens} compact />
+    {/snippet}
+    <Band band={gameSession.band} phoneLine={inAuction ? tokens : undefined} />
     <div class="row">
         {#if !gameSession.isViewingHistory && !ended}
-            {#if gameSession.bidRange}
-                <BidRow range={gameSession.bidRange} />
+            {#if gameSession.auctionShare}
+                <AuctionRow share={gameSession.auctionShare} />
             {:else if gameSession.offeringBullShare}
                 <BullMarketOfferRow />
             {:else if gameSession.buildingFree}

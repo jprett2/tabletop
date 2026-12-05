@@ -1,6 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-
-const SEATS = ['Dana', 'Rhys', 'Ann', 'Tovah', 'Imre']
+import { actionBox, band, startHotseat } from './harness.js'
 
 // The free first link each railroad takes where it may, so the first railroad to operate has
 // links to buy from railroads with other Presidents.
@@ -12,21 +11,6 @@ const FREE_LINKS = [
     'fort-smith~tulsa',
     'galveston~houston'
 ]
-
-async function startHotseat(page: Page, seats: number) {
-    await page.goto('/')
-    await page.getByRole('button', { name: 'New game', exact: true }).click()
-    await page.getByPlaceholder('choose a name for your game').fill('Southern Pacific')
-    await page.getByRole('button', { name: String(seats), exact: true }).click()
-    const names = page.getByPlaceholder('player name')
-    await expect(names).toHaveCount(seats)
-    for (let i = 1; i < seats; i++) await names.nth(i).fill(SEATS[i])
-    await page.getByRole('button', { name: 'Create Game', exact: true }).click()
-    await expect(page.getByTestId('sp-table')).toBeVisible({ timeout: 20_000 })
-}
-
-const actionBox = (scope: Page | Locator) => scope.getByRole('region', { name: 'Action' }).last()
-const band = (scope: Page | Locator) => actionBox(scope).locator('.band .title')
 
 // What changes with every action of the initial auctions: the seat to act (the harness names it)
 // and the step's band.

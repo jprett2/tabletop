@@ -403,6 +403,95 @@ describe('the Bull Market offers', () => {
     })
 })
 
+// Rhys holds the card and has offered an SLSF share: the bidding goes once around from his left.
+function bullAuction(): PlayedTable {
+    return act(offeringBullShares('Rhys', 'Rhys'), {
+        type: ActionType.OfferBullShare,
+        railroadId: RailroadId.SLSF
+    })
+}
+
+describe('the auction panel', () => {
+    it('shows each bidder as a token in bidding order from the opener: the seat to bid, the high bid, a passed seat and a seat yet to bid', async () => {
+        let table = startTable(4)
+        table = act(table, { type: ActionType.PlaceBid, amount: 3 })
+        table = act(table, { type: ActionType.PlaceBid, amount: 4 })
+        table = act(table, { type: ActionType.PassBid })
+        const session = await openSessionOn(table)
+        expect(session.auctionTokens).toEqual([
+            { playerId: 'dana', bid: 3, passed: false, toBid: false, high: false },
+            { playerId: 'rhys', bid: 4, passed: false, toBid: false, high: true },
+            { playerId: 'ann', bid: undefined, passed: true, toBid: false, high: false },
+            { playerId: 'tovah', bid: undefined, passed: false, toBid: true, high: false }
+        ])
+    })
+
+    it('goes once around a Bull Market share from the offerer’s left, the offerer last', async () => {
+        let table = bullAuction()
+        let session = await openSessionOn(table)
+        expect(session.auctionTokens.map((token) => token.playerId)).toEqual([
+            'ann',
+            'tovah',
+            'dana',
+            'rhys'
+        ])
+        expect(session.auctionTokens[0]).toMatchObject({ toBid: true })
+        table = act(table, { type: ActionType.PlaceBid, amount: 2 })
+        table = act(table, { type: ActionType.PlaceBid, amount: 4 })
+        disposeSessions()
+        session = await openSessionOn(table)
+        expect(session.auctionTokens).toEqual([
+            { playerId: 'ann', bid: 2, passed: false, toBid: false, high: false },
+            { playerId: 'tovah', bid: 4, passed: false, toBid: false, high: true },
+            { playerId: 'dana', bid: undefined, passed: false, toBid: true, high: false },
+            { playerId: 'rhys', bid: undefined, passed: false, toBid: false, high: false }
+        ])
+        expect(session.band).toEqual({
+            title: 'Bull Market · SLSF share',
+            aside: 'Offered by Rhys · once around'
+        })
+    })
+
+    it('offers the opener no Pass before the first bid, and Pass to the next seat once a bid stands', async () => {
+        let table = startTable(4)
+        let session = await openSessionOn(table)
+        expect(session.myPlayerId).toBe('dana')
+        expect(session.bidding).toBe(true)
+        expect(session.mayPass).toBe(false)
+        table = act(table, { type: ActionType.PlaceBid, amount: 0 })
+        disposeSessions()
+        session = await openSessionOn(table)
+        expect(session.myPlayerId).toBe('rhys')
+        expect(session.mayPass).toBe(true)
+    })
+
+    it('offers Pass to every seat in a Bull Market auction, the offerer included', async () => {
+        let table = bullAuction()
+        for (const seat of ['ann', 'tovah', 'dana', 'rhys']) {
+            const session = await openSessionOn(table)
+            expect(session.myPlayerId).toBe(seat)
+            expect(session.mayPass).toBe(true)
+            disposeSessions()
+            table = act(table, { type: ActionType.PassBid })
+        }
+        expect(table.state.machineState).not.toBe(MachineState.BullMarketAuction)
+    })
+
+    it('shows the President’s share in an initial auction and one share in every other', async () => {
+        const initial = await openSessionOn(startTable(4))
+        expect(initial.auctionShare).toEqual({ railroadId: RailroadId.SP, president: true })
+        disposeSessions()
+        const bull = await openSessionOn(bullAuction())
+        expect(bull.auctionShare).toEqual({ railroadId: RailroadId.SLSF, president: false })
+    })
+
+    it('shows no tokens and no share outside an auction', async () => {
+        const session = await openSessionOn(firstRound())
+        expect(session.auctionTokens).toEqual([])
+        expect(session.auctionShare).toBeUndefined()
+    })
+})
+
 describe('the map', () => {
     it('shows each city’s value now: $3 reached by one railroad, $2 by two, nothing by none', async () => {
         const session = await openSessionOn(mktBuilding())

@@ -10,8 +10,15 @@
         card,
         active,
         selectable,
-        pane = false
-    }: { card: RailroadCardView; active: boolean; selectable: boolean; pane?: boolean } = $props()
+        pane = false,
+        onpick = undefined
+    }: {
+        card: RailroadCardView
+        active: boolean
+        selectable: boolean
+        pane?: boolean
+        onpick?: () => void
+    } = $props()
 
     const gameSession = getGameSession()
 
@@ -22,7 +29,8 @@
     )
 </script>
 
-<!-- A railroad: its band, its figures, and one circle per share. -->
+<!-- A railroad: its band, its figures, and one circle per share. A card the player may pick is
+     edged in gold and takes a press over its whole face. -->
 <article class="card" class:active class:selectable aria-label={railroad.name}>
     <header class="band" style:background={style.fill} style:color={style.text}>
         <span class="short">{railroad.shortName}</span>
@@ -59,10 +67,20 @@
             <span class="sold" aria-hidden="true">All sold</span>
         {/if}
     </div>
+    {#if selectable && onpick}
+        <button
+            type="button"
+            class="pick"
+            aria-label="Offer {railroad.shortName}"
+            disabled={!gameSession.canAct}
+            onclick={onpick}
+        ></button>
+    {/if}
 </article>
 
 <style>
     .card {
+        position: relative;
         display: flex;
         flex: none;
         flex-direction: column;
@@ -78,6 +96,19 @@
 
     .card.selectable {
         border: 3px solid var(--sp-gold);
+    }
+
+    .pick {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .pick:focus-visible {
+        outline: 2px solid var(--sp-ink);
+        outline-offset: -5px;
     }
 
     .band {
