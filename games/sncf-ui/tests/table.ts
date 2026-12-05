@@ -102,6 +102,22 @@ export async function openScenario(page: Page, name: string) {
     await settle(page)
 }
 
+// The colour a palette token resolves to inside the title, written as computed styles write it
+// ("rgb(…)"), so a spec can compare an element's computed colour with the token it should use.
+export function tokenColour(page: Page, token: string) {
+    return table(page).evaluate((root, name) => {
+        if (getComputedStyle(root).getPropertyValue(name).trim() === '') {
+            throw new Error(`no colour token ${name}`)
+        }
+        const probe = document.createElement('span')
+        probe.style.color = `var(${name})`
+        root.append(probe)
+        const colour = getComputedStyle(probe).color
+        probe.remove()
+        return colour
+    }, token)
+}
+
 // Presses a control as a player would: scrolled into view, whole on screen, then clicked.
 export async function press(page: Page, target: Locator) {
     await target.scrollIntoViewIfNeeded()

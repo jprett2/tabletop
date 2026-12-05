@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { createGame, failOnPageErrors, session, settle, table } from './table.js'
+import { createGame, failOnPageErrors, session, settle, table, tokenColour } from './table.js'
 
 failOnPageErrors()
 
@@ -22,6 +22,19 @@ async function rowLabels(page: Page) {
     )
 }
 
+// Each row's edge: gold on the rows the player may build, and on no other.
+async function expectGoldOnBuildable(page: Page) {
+    const gold = await tokenColour(page, '--sn-gold')
+    const labels = await rowLabels(page)
+    const buildable = await session(page, (s) => s.railroadRows.map((row) => row.buildable))
+    for (const [index, label] of labels.entries()) {
+        const row = panel(page).getByLabel(label, { exact: true })
+        if (buildable[index]) await expect(row).toHaveCSS('border-color', gold)
+        else await expect(row).not.toHaveCSS('border-color', gold)
+    }
+    return buildable
+}
+
 test.describe('the Railroads panel and the points track', () => {
     test('show every railroad’s points, box and track, the buildable ones gold, and follow every action, another seat’s trade included', async ({
         page
@@ -34,6 +47,9 @@ test.describe('the Railroads panel and the points track', () => {
         }
         const buildable = await session(page, (s) => s.buildChoices.length)
         await expect(panel(page).getByRole('button')).toHaveCount(buildable)
+        // At the start every railroad may build, so its row is gold; once a build is chosen none
+        // may, and the same rows lose the gold.
+        expect(await expectGoldOnBuildable(page)).toContain(true)
         await expect(strip(page).locator('li.cell')).toHaveCount(31)
         await expect(strip(page).locator('.cube')).toHaveCount(6)
 
@@ -41,6 +57,7 @@ test.describe('the Railroads panel and the points track', () => {
         await page.evaluate(() => window.snSession.chooseBuild(window.snSession.buildChoices[0]))
         await settle(page)
         await expect(panel(page).getByRole('button')).toHaveCount(0)
+        expect(await expectGoldOnBuildable(page)).not.toContain(true)
         await page.evaluate(() => window.snSession.buildTrack(window.snSession.legalHexes[0]))
         await settle(page)
         if (await page.evaluate(() => window.snSession.building)) {

@@ -8,7 +8,8 @@ import {
     map,
     press,
     session,
-    table
+    table,
+    tokenColour
 } from './table.js'
 
 failOnPageErrors()
@@ -68,6 +69,13 @@ test.describe('the action panel', () => {
         await createGame(page)
         const [railroadId] = await session(page, (s) => [...s.buildChoices])
         const name = NAMES[railroadId]
+        const plain = await tokenColour(page, '--sn-band')
+        const colour = await tokenColour(
+            page,
+            `--sn-railroad-${railroadId.replace('railroad.', '')}`
+        )
+        expect(colour).not.toBe(plain)
+        await expect(band(page)).toHaveCSS('background-color', plain)
         await press(
             page,
             actionArea(page)
@@ -75,6 +83,7 @@ test.describe('the action panel', () => {
                 .getByRole('button', { name, exact: true })
         )
         await expect(band(page)).toHaveText(`${name} · Place track (5 left)`)
+        await expect(band(page)).toHaveCSS('background-color', colour)
         await expect(actionArea(page).getByText('Pick a ringed hex')).toBeVisible()
         await expect(actionArea(page).getByRole('button', { name: 'End build' })).toHaveCount(0)
         await expect(undo(page)).toBeVisible()
@@ -82,6 +91,7 @@ test.describe('the action panel', () => {
         await pressFirstRing(page)
         expect(await session(page, (s) => s.building)).toBe(true)
         await expect(band(page)).toContainText(`${name} · Place track (4 left)`)
+        await expect(band(page)).toHaveCSS('background-color', colour)
         await expect(actionArea(page).getByRole('button', { name: 'End build' })).toBeVisible()
         await expect(map(page).locator('polygon.last-track')).toHaveCount(1)
 
