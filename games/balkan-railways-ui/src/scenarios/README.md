@@ -6,7 +6,7 @@ The dev harness lists the JSON files in this folder under **Scenarios** (see [ha
 cd games/balkan-railways-ui && pnpm exec vitest run --config vitest.scenarios.config.ts
 ```
 
-`src/lib/model/scenarioFiles.spec.ts` checks each against the state validator, takes it back to its first action (the start the engine deals for that game and seed) and plays the players' actions again through the engine, which must reach the same position; a position changed by hand is refused. `tests/scenarios.spec.ts` opens each in the harness. Vitest keeps transformed specs in `node_modules/.vitest-cache` by their content, so after adding, renaming or removing a file here, clear that folder before running the spec, or it may still list the old files.
+`src/lib/model/scenarioFiles.spec.ts` checks each against the state validator, takes it back to its first action (the start the engine deals for that game and seed) and plays the players' actions again through the engine, which must reach the same position; a position changed by hand is refused. `tests/scenarios.spec.ts` opens each in the harness. Vitest keeps transformed specs in the repository root's `node_modules/.vitest-cache` by their content, so after adding, renaming or removing a file here, clear that folder before running the spec, or it may still list the old files.
 
 | Scenario                        | Position                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |

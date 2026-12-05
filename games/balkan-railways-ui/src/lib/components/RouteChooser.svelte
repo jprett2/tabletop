@@ -20,8 +20,10 @@
         const document = group.ownerDocument
         const opener = document.activeElement
         const hexId = gameSession.routeChoice?.hexId
-        buttonsOf(group)[0]?.focus()
+        // The popover opens once the floater has placed it, a frame later; focus moves in then.
+        const frame = requestAnimationFrame(() => buttonsOf(group)[0]?.focus())
         return () => {
+            cancelAnimationFrame(frame)
             const hex = hexId ? document.querySelector(`[data-route-hex="${hexId}"]`) : null
             const back = hex ?? (opener?.isConnected ? opener : null)
             if (back instanceof SVGElement || back instanceof HTMLElement) {

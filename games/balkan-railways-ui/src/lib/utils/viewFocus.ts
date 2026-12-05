@@ -6,8 +6,9 @@ export type ViewSize = { width: number; height: number }
 
 // How the map's wrapper shows the board: its largest zoom, and the narrowest hex the view rests
 // at. A frame whose whole-board fit draws hexes narrower than that (a phone) rests at the board's
-// full height or that width, whichever is larger, and pans.
-export const BOARD_VIEW = { maxScale: 3, minRestHexPx: 37 }
+// full height or that width, whichever is larger, and pans. The floor is 37 px; resting half a
+// pixel above it keeps every hex at 37 px or more once the wrapper has rounded its scale.
+export const BOARD_VIEW = { maxScale: 3, minRestHexPx: 37.5 }
 
 // The ground runs this far past what the frame can show at its smallest zoom.
 const GROUND_SPARE = 8

@@ -35,6 +35,22 @@ const SEEDS: Readonly<Record<number, readonly number[]>> = {
     5: [2, 10, 14]
 }
 
+// Each seeded game's winners and final victory points, so a change in how a game plays or scores
+// shows up here. They move with the seeds.
+const RESULTS: Readonly<
+    Record<string, { winners: readonly string[]; points: Readonly<Record<string, number>> }>
+> = {
+    '3/3': { winners: ['dana'], points: { dana: 6, rhys: 3, ann: 0 } },
+    '3/5': { winners: ['rhys'], points: { rhys: 7, ann: 0, dana: 0 } },
+    '3/7': { winners: ['rhys'], points: { rhys: 3, ann: 2, dana: 0 } },
+    '4/1': { winners: ['tovah'], points: { tovah: 4, ann: 2, dana: 1, rhys: 0 } },
+    '4/3': { winners: ['tovah'], points: { tovah: 3, rhys: 2, dana: 1, ann: 0 } },
+    '4/9': { winners: ['tovah'], points: { tovah: 3, rhys: 2, ann: 2, dana: 1 } },
+    '5/2': { winners: ['ann'], points: { ann: 4, tovah: 1, dana: 1, imre: 0, rhys: 0 } },
+    '5/10': { winners: ['ann'], points: { ann: 4, rhys: 3, dana: 1, imre: 0, tovah: 0 } },
+    '5/14': { winners: ['imre'], points: { imre: 8, rhys: 1, tovah: 1, ann: 0, dana: 0 } }
+}
+
 const played = new Map<string, RandomTable>()
 
 // Each seeded game is played once and shared by the specs that read it.
@@ -144,6 +160,22 @@ describe.each(GAMES)(
                 )
                 expect(emptiedSupply(finished) || remaining.length < 2).toBe(true)
                 expect(table.processed.at(-1)?.type).toBe(ActionType.EndGame)
+            },
+            WHOLE_GAME_TIMEOUT_MS
+        )
+
+        it(
+            'ends with the winners and final victory points pinned for its seed',
+            () => {
+                const endGame = playedGame(count, seed).processed.find(isEndGame)
+                assertExists(endGame?.metadata, 'EndGame records the scoring')
+                const { ranking, winningPlayerIds } = endGame.metadata
+                expect({
+                    winners: winningPlayerIds,
+                    points: Object.fromEntries(
+                        ranking.map((place) => [place.playerId, place.victoryPoints])
+                    )
+                }).toEqual(RESULTS[`${count}/${seed}`])
             },
             WHOLE_GAME_TIMEOUT_MS
         )
