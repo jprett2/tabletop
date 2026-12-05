@@ -1,0 +1,1015 @@
+{
+ "game": {
+  "id": "l4AFXW3BLMIkO7rHlQ8D6",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "balkan-railways",
+  "deleted": false,
+  "name": "Shared city",
+  "ownerId": "dana",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {},
+  "hotseat": false,
+  "winningPlayerIds": [],
+  "seed": 11,
+  "activePlayerIds": [
+   "tovah"
+  ],
+  "createdAt": "2026-12-05T23:19:36.101Z",
+  "storage": "remote",
+  "parentId": "balkan-railways-test",
+  "category": "standard",
+  "updatedAt": "2026-12-05T23:19:36.101Z",
+  "startedAt": "2026-12-05T23:19:36.101Z",
+  "progress": {
+   "fraction": 0.138,
+   "label": "4 of 29 cubes placed"
+  },
+  "lastActionAt": "2026-12-05T23:19:36.100Z",
+  "lastActionPlayerId": "rhys"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "eNU8B8WzPxnoO6qw92T9k",
+  "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+  "seed": 3758006212,
+  "prng": {
+   "seed": 3758006212,
+   "invocations": 322
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "cf17c8e67e84c50e2c8b94e2c4a8f79e8287f32f4afb8767af180b666499b0a1",
+   "invocations": 0
+  },
+  "masterSeed": "00000000000000000000000000000001",
+  "activePlayerIds": [
+   "tovah"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 15,
+  "actionChecksum": -790278722,
+  "players": [
+   {
+    "playerId": "ann",
+    "color": "brown",
+    "cash": 0,
+    "loans": 0,
+    "income": 0,
+    "incomeMarkers": 1,
+    "lastAction": "merge",
+    "paidOffThisTurn": false
+   },
+   {
+    "playerId": "dana",
+    "color": "gray",
+    "cash": 5,
+    "loans": 2,
+    "income": 4,
+    "incomeMarkers": 1,
+    "lastAction": "start",
+    "paidOffThisTurn": false
+   },
+   {
+    "playerId": "rhys",
+    "color": "green",
+    "cash": 2,
+    "loans": 5,
+    "income": 4,
+    "incomeMarkers": 1,
+    "lastAction": "start",
+    "paidOffThisTurn": false
+   },
+   {
+    "playerId": "tovah",
+    "color": "orange",
+    "cash": 0,
+    "loans": 0,
+    "income": 0,
+    "incomeMarkers": 1,
+    "lastAction": "expand",
+    "paidOffThisTurn": false
+   }
+  ],
+  "machineState": "ChoosingAction",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 0,
+     "end": 5
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 5,
+     "end": 10
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 10,
+     "end": 15
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 15
+    }
+   ],
+   "turnOrder": [
+    "ann",
+    "dana",
+    "rhys",
+    "tovah"
+   ],
+   "turnCounts": {
+    "dana": 1,
+    "rhys": 1,
+    "ann": 1,
+    "tovah": 0
+   }
+  },
+  "balkanRailwaysRevision": 1,
+  "roundManager": {
+   "series": [
+    {
+     "type": "round",
+     "start": 0,
+     "number": 1
+    }
+   ]
+  },
+  "track": [
+   {
+    "hexId": "hex.3-1",
+    "playerId": "dana",
+    "order": 1
+   },
+   {
+    "hexId": "hex.4-2",
+    "playerId": "dana",
+    "order": 2
+   },
+   {
+    "hexId": "hex.5-3",
+    "playerId": "rhys",
+    "order": 3
+   },
+   {
+    "hexId": "hex.4-4",
+    "playerId": "rhys",
+    "order": 4
+   },
+   {
+    "hexId": "hex.6-4",
+    "playerId": "rhys",
+    "order": 5
+   },
+   {
+    "hexId": "hex.4-2",
+    "playerId": "rhys",
+    "order": 6
+   }
+  ],
+  "buildLimit": 5,
+  "builtThisTurn": false,
+  "cards": {},
+  "out": []
+ },
+ "actions": [
+  {
+   "id": "a0",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "user",
+   "type": "ChooseAction",
+   "playerId": "ann",
+   "space": "merge",
+   "createdAt": "2026-12-05T23:19:36.084Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 0,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/lastAction",
+     "value": "expand"
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "a1",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "user",
+   "type": "BuildNothing",
+   "playerId": "ann",
+   "createdAt": "2026-12-05T23:19:36.085Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 1,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -110999630
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "BhnTLRHqv1Dmy7d9GsEIn",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "CollectIncome",
+   "playerId": "ann",
+   "createdAt": "2026-12-05T23:19:36.085Z",
+   "metadata": {
+    "round": 1,
+    "amount": 0
+   },
+   "index": 2,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 42
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 133782140
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "CollectingIncome"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "vOc25Ta8JJ88E4grBkT90",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "PayInterest",
+   "playerId": "ann",
+   "createdAt": "2026-12-05T23:19:36.085Z",
+   "metadata": {
+    "round": 1,
+    "interest": 0,
+    "loansTaken": 0,
+    "paid": 0,
+    "unpaid": 0
+   },
+   "index": 3,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 77
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1940539627
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "PayingInterest"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "7qnTbC0IpaeLUXailVsGT",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "EndTurn",
+   "playerId": "ann",
+   "createdAt": "2026-12-05T23:19:36.085Z",
+   "metadata": {
+    "round": 1,
+    "buildLimit": 3,
+    "buildLimitRaised": false,
+    "removed": false,
+    "gameEnds": false
+   },
+   "index": 4,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1593312432
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "EndingTurn"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "user",
+   "type": "ChooseAction",
+   "playerId": "dana",
+   "space": "start",
+   "createdAt": "2026-12-05T23:19:36.085Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 5,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 5
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -280219577
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/lastAction",
+     "value": "expand"
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "a6",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexes": [
+    "hex.3-1",
+    "hex.4-2"
+   ],
+   "createdAt": "2026-12-05T23:19:36.092Z",
+   "metadata": {
+    "round": 1,
+    "action": "start",
+    "price": 7,
+    "loansTaken": 2,
+    "income": {
+     "hexes": [
+      {
+       "hexId": "hex.3-1",
+       "amount": 1
+      },
+      {
+       "hexId": "hex.4-2",
+       "amount": 3
+      }
+     ],
+     "mergeBonus": 0,
+     "cards": []
+    },
+    "incomeGained": 4,
+    "incomeMarkersTaken": 0,
+    "cardsVoided": [],
+    "joinsOrientExpress": false
+   },
+   "index": 6,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 112
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 73733040
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/cash",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/loans",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/income",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "replace",
+     "path": "/track",
+     "value": []
+    },
+    {
+     "op": "replace",
+     "path": "/builtThisTurn",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "JWyP8Gg2gNlbgZJV2ULS3",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "CollectIncome",
+   "playerId": "dana",
+   "createdAt": "2026-12-05T23:19:36.092Z",
+   "metadata": {
+    "round": 1,
+    "amount": 4
+   },
+   "index": 7,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 147
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -200774631
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/cash",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "CollectingIncome"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "iUOnm9a0yCiKzxwKFpsa0",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "PayInterest",
+   "playerId": "dana",
+   "createdAt": "2026-12-05T23:19:36.092Z",
+   "metadata": {
+    "round": 1,
+    "interest": 2,
+    "loansTaken": 0,
+    "paid": 2,
+    "unpaid": 0
+   },
+   "index": 8,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 182
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -572583666
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/cash",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "PayingInterest"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "SCUhbXGR8MNQaLCGCvPKx",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "EndTurn",
+   "playerId": "dana",
+   "createdAt": "2026-12-05T23:19:36.092Z",
+   "metadata": {
+    "round": 1,
+    "buildLimit": 4,
+    "buildLimitRaised": true,
+    "removed": false,
+    "gameEnds": false
+   },
+   "index": 9,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 256812079
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "EndingTurn"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/buildLimit",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/builtThisTurn",
+     "value": true
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "user",
+   "type": "ChooseAction",
+   "playerId": "rhys",
+   "space": "start",
+   "createdAt": "2026-12-05T23:19:36.092Z",
+   "metadata": {
+    "round": 1
+   },
+   "index": 10,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2084666399
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/lastAction",
+     "value": "expand"
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "rhys",
+   "hexes": [
+    "hex.5-3",
+    "hex.4-4",
+    "hex.6-4",
+    "hex.4-2"
+   ],
+   "createdAt": "2026-12-05T23:19:36.100Z",
+   "metadata": {
+    "round": 1,
+    "action": "start",
+    "price": 22,
+    "loansTaken": 5,
+    "income": {
+     "hexes": [
+      {
+       "hexId": "hex.5-3",
+       "amount": 2
+      },
+      {
+       "hexId": "hex.4-2",
+       "amount": 2
+      }
+     ],
+     "mergeBonus": 0,
+     "cards": []
+    },
+    "incomeGained": 4,
+    "incomeMarkersTaken": 0,
+    "cardsVoided": [],
+    "joinsOrientExpress": false
+   },
+   "index": 11,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 217
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 11
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1849095574
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/cash",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/loans",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/income",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/track/5"
+    },
+    {
+     "op": "remove",
+     "path": "/track/4"
+    },
+    {
+     "op": "remove",
+     "path": "/track/3"
+    },
+    {
+     "op": "remove",
+     "path": "/track/2"
+    },
+    {
+     "op": "replace",
+     "path": "/builtThisTurn",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "vfg7MEA7d8jVbX32uisJA",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "CollectIncome",
+   "playerId": "rhys",
+   "createdAt": "2026-12-05T23:19:36.100Z",
+   "metadata": {
+    "round": 1,
+    "amount": 4
+   },
+   "index": 12,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 252
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1647648471
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/cash",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "CollectingIncome"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "zmr1ys3LtBccaUtt3a3jp",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "PayInterest",
+   "playerId": "rhys",
+   "createdAt": "2026-12-05T23:19:36.100Z",
+   "metadata": {
+    "round": 1,
+    "interest": 5,
+    "loansTaken": 0,
+    "paid": 5,
+    "unpaid": 0
+   },
+   "index": 13,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 287
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 13
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1791102135
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/cash",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "PayingInterest"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  },
+  {
+   "id": "Mwc56x9RhIRfQXn4b5G2T",
+   "gameId": "l4AFXW3BLMIkO7rHlQ8D6",
+   "source": "system",
+   "type": "EndTurn",
+   "playerId": "rhys",
+   "createdAt": "2026-12-05T23:19:36.100Z",
+   "metadata": {
+    "round": 1,
+    "buildLimit": 5,
+    "buildLimitRaised": true,
+    "removed": false,
+    "gameEnds": false
+   },
+   "index": 14,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 14
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1560829193
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "EndingTurn"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/buildLimit",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/builtThisTurn",
+     "value": true
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "l4AFXW3BLMIkO7rHlQ8D6"
+    }
+   ]
+  }
+ ]
+}

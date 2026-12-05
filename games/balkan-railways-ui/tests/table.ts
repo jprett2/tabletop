@@ -92,6 +92,16 @@ export async function createGame(
     await settle(page)
 }
 
+// Opens one of the harness's scenarios by the name it is listed under, in hotseat.
+export async function openScenario(page: Page, name: string) {
+    await exposeSession(page)
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'Scenarios' }).click()
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(map(page)).toBeVisible({ timeout: 30_000 })
+    await settle(page)
+}
+
 // Presses a control as a player would: scrolled into view, whole on screen, then clicked.
 export async function press(page: Page, target: Locator) {
     await target.scrollIntoViewIfNeeded()
