@@ -1,24 +1,35 @@
 <script lang="ts">
     import { railroadDefinition, type RailroadId } from '@tabletop/southern-pacific'
+    import { CERTIFICATE_KEY } from '$lib/animators/motion.svelte.js'
+    import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
 
-    let { railroadId, president }: { railroadId: RailroadId; president: boolean } = $props()
+    // `flying`: the copy the motion layer slides to a won share's buyer, at every width.
+    let {
+        railroadId,
+        president,
+        flying = false
+    }: { railroadId: RailroadId; president: boolean; flying?: boolean } = $props()
+
+    const gameSession = getGameSession()
 
     const fullName = $derived(railroadDefinition(railroadId).name)
     const name = $derived(fullName.toUpperCase())
     const colour = $derived(RAILROAD_STYLE[railroadId].fill)
     // The full name fits the arc: the longer the name, the smaller its letters.
     const nameSize = $derived(Math.min(8.4, 112 / name.length).toFixed(1))
-    const arcId = $derived(`sp-certificate-arc-${railroadId}`)
+    const arcId = $derived(`sp-certificate-arc-${railroadId}${flying ? '-flying' : ''}`)
 </script>
 
 <!-- The share on the block, drawn: a lathe border in the railroad's colour, its name on an arc, a
      4-4-0, the kind of share and a seal. Only the colour and the words change per railroad. -->
 <svg
     class="certificate"
+    class:flying
     viewBox="0 0 118 70"
     role="img"
     aria-label="{fullName} {president ? 'President’s share' : 'share'}"
+    {@attach !flying && gameSession.motion.target(CERTIFICATE_KEY)}
 >
     <rect
         x="1"
@@ -103,7 +114,7 @@
     }
 
     @media (width < 40rem) {
-        .certificate {
+        .certificate:not(.flying) {
             display: none;
         }
     }

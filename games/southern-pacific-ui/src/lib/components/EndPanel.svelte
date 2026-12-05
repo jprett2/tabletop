@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { endCashKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import SeatChip from './SeatChip.svelte'
 
@@ -13,7 +14,9 @@
             <span class="place">{seat.place}</span>
             <SeatChip playerId={seat.playerId} size={24} />
             <span class="name">{gameSession.getPlayerName(seat.playerId)}</span>
-            <span class="cash">${seat.cash}</span>
+            <span class="cash"
+                >${gameSession.motion.shown(endCashKey(seat.playerId), seat.cash)}</span
+            >
         </li>
     {/each}
 </ol>

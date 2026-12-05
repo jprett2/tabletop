@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { bullCardKey, cashKey, playerCardKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { railroadShortName } from '$lib/utils/mapNames.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
@@ -16,16 +17,23 @@
             class="player"
             class:to-act={card.toAct}
             style:--seat={gameSession.colors.getPlayerUiColor(card.playerId)}
+            {@attach gameSession.motion.target(playerCardKey(card.playerId))}
         >
             <div class="head">
                 <span class="name">{gameSession.getPlayerName(card.playerId)}</span>
                 {#if card.holdsCard}
-                    <BullMarketCardMark width={18} />
+                    <span
+                        class="card-mark"
+                        {@attach gameSession.motion.target(bullCardKey(card.playerId))}
+                        ><BullMarketCardMark width={18} /></span
+                    >
                 {/if}
                 {#if card.toAct}
                     <span class="to-act-label">to act</span>
                 {/if}
-                <span class="cash">${card.cash}</span>
+                <span class="cash" {@attach gameSession.motion.target(cashKey(card.playerId))}
+                    >${gameSession.motion.shown(cashKey(card.playerId), card.cash)}</span
+                >
             </div>
             {#if card.holdings.length > 0}
                 <div class="pills">

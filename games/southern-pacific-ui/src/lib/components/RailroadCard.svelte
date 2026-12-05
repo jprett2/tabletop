@@ -1,5 +1,6 @@
 <script lang="ts">
     import { railroadDefinition } from '@tabletop/southern-pacific'
+    import { incomeKey, presidentKey, railroadCardKey } from '$lib/animators/motion.svelte.js'
     import type { RailroadCardView } from '$lib/model/session.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
@@ -31,7 +32,13 @@
 
 <!-- A railroad: its band, its figures, and one circle per share. A card the player may pick is
      edged in gold and takes a press over its whole face. -->
-<article class="card" class:active class:selectable aria-label={railroad.name}>
+<article
+    class="card"
+    class:active
+    class:selectable
+    aria-label={railroad.name}
+    {@attach gameSession.motion.target(railroadCardKey(card.railroadId))}
+>
     <header class="band" style:background={style.fill} style:color={style.text}>
         <span class="short">{railroad.shortName}</span>
         {#if !pane}
@@ -39,15 +46,27 @@
         {/if}
         <span class="president">
             {#if card.presidentId}
-                President <SeatChip playerId={card.presidentId} size={18} />
+                President
+                <span
+                    class="president-mark"
+                    {@attach gameSession.motion.target(presidentKey(card.railroadId))}
+                    ><SeatChip playerId={card.presidentId} size={18} /></span
+                >
             {:else}
-                No President
+                <span
+                    class="president-mark"
+                    {@attach gameSession.motion.target(presidentKey(card.railroadId))}
+                    >No President</span
+                >
             {/if}
         </span>
     </header>
     <div class="line">
         <span>Treasury <b>${card.treasury}</b></span>
-        <span>Income <b>${card.income}</b></span>
+        <span
+            >Income <b>${gameSession.motion.shown(incomeKey(card.railroadId), card.income)}</b
+            ></span
+        >
         <span>Cubes left <b>{card.cubesLeft}</b></span>
     </div>
     <div class="line shares" role="img" aria-label={shareLine}>
@@ -133,6 +152,12 @@
         font-weight: 500;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    /* The President's chip swaps in about its own middle (Animation plan). */
+    .president-mark {
+        display: inline-flex;
+        transform-origin: center;
     }
 
     .president {

@@ -1,5 +1,9 @@
 import { assertExists } from '@tabletop/common'
-import { GameSession, undoableStagedSelection } from '@tabletop/frontend-components'
+import {
+    GameSession,
+    undoableStagedSelection,
+    type PresentedTransition
+} from '@tabletop/frontend-components'
 import {
     AcceptOffer,
     AuctionKind,
@@ -30,7 +34,6 @@ import {
     TRACK_CUBES_PER_RAILROAD,
     WithdrawOffer,
     awaitedPresidentId,
-    cityValue,
     pendingSaleTerms,
     richestPlayerIds,
     sellerRailroadId,
@@ -38,10 +41,14 @@ import {
     type RailroadId,
     type SpGameState
 } from '@tabletop/southern-pacific'
+import { TableMotion } from '$lib/animators/motion.svelte.js'
+import { cityValueIn } from '$lib/animators/plan.js'
+import { tableAnimator } from '$lib/animators/tableAnimator.js'
 import { withinRange, type AmountRange } from '$lib/utils/amounts.js'
 import type { PlacedRing, Ring } from '$lib/utils/boardLayout.js'
 import { tiebreakLine } from '$lib/utils/describeAction.js'
 import { pickLayout, type MapLabel, type PickLayout } from '$lib/utils/mapLabels.js'
+import { rankingOf, type RankedSeat } from '$lib/utils/ranking.js'
 import { linkName, railroadShortName } from '$lib/utils/mapNames.js'
 import {
     holdingsInSeatOrder,
@@ -119,8 +126,7 @@ export type PlayerCardView = {
     toAct: boolean
 }
 
-// A seat in the final ranking, by cash, the winner first.
-export type RankedSeat = { playerId: string; cash: number; place: number; winner: boolean }
+export type { RankedSeat } from '$lib/utils/ranking.js'
 
 export type HighBid = { playerId: string; amount: number }
 
@@ -205,6 +211,13 @@ const BULL_MARKET_STATES: readonly MachineState[] = [
 export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState> {
     private purchaseSelection: PurchaseSelection = $state({})
 
+    // The live game's action count, which a newer state moves on while a change plays.
+    private liveActionCount: number = $derived(this.actionTarget.state.actionCount)
+
+    // Contract, Animation plan: the table's motion, played by one state-change animator added
+    // once for the session's life; it moves nothing while no table is drawn.
+    readonly motion = new TableMotion(() => this.liveActionCount)
+
     constructor(options: SessionOptions) {
         super(options)
         this.localSelections.register(
@@ -214,6 +227,12 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
                 (selection) => (this.purchaseSelection = selection)
             )
         )
+        this.addGameStateChangeListener(tableAnimator(this.motion))
+    }
+
+    // A new state draws everything the motion showed ahead of it.
+    override beforeNewState(_transition: PresentedTransition) {
+        this.motion.settle()
     }
 
     myPlayerId = $derived(this.myPlayer?.id)
@@ -539,18 +558,26 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
 
     // Every seat in the auction in bidding order: open bidding runs clockwise from the opener, and a
     // Bull Market share goes once around from the offerer's left, the offerer last.
+    // While a bid or pass plays ahead of the state, the tokens show it (Animation plan).
     auctionTokens: AuctionToken[] = $derived.by(() => {
-        const auction = this.gameState.auction
-        const view = this.auction
-        if (!auction || !view) {
+        const state = this.motion.auctionState(this.gameState)
+        const auction = state.auction
+        if (!auction) {
             return []
         }
+        const highBid = auction.bidding.highBid
+        const highBidderId =
+            highBid === undefined
+                ? undefined
+                : auction.bidding.participants.find((participant) => participant.bid === highBid)
+                      ?.playerId
+        const currentBidderId = state.currentBidderId()
         return auction.bidding.participants.map((participant) => ({
             playerId: participant.playerId,
             bid: participant.bid,
             passed: participant.passed,
-            toBid: participant.playerId === view.currentBidderId,
-            high: participant.playerId === view.high?.playerId
+            toBid: participant.playerId === currentBidderId,
+            high: participant.playerId === highBidderId
         }))
     })
 
@@ -631,19 +658,18 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
     )
 
     // What each city pays each railroad reaching it now, from how many reach it; 0 for none.
+    // Both follow the change under way while it plays ahead of the state (Animation plan).
     cityValues: ReadonlyMap<string, number> = $derived.by(() => {
-        const state = this.gameState
-        const reaches = RAILROAD_ORDER.map((railroadId) => state.reach(railroadId))
-        return new Map(
-            state.map.cities.map((city) => [
-                city.id,
-                cityValue(reaches.filter((reach) => reach.has(city.id)).length)
-            ])
-        )
+        const state = this.motion.mapState(this.gameState)
+        return new Map(state.map.cities.map((city) => [city.id, cityValueIn(state, city.id)]))
     })
 
     linkOwners: ReadonlyMap<string, RailroadId> = $derived(
-        new Map(this.gameState.links.map((built) => [built.linkId, built.railroadId]))
+        new Map(
+            this.motion
+                .mapState(this.gameState)
+                .links.map((built) => [built.linkId, built.railroadId])
+        )
     )
 
     // The railroads in order for the status block: the one operating or in its initial auction
@@ -687,42 +713,25 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
         })
     })
 
+    // The finished game, shown ahead of the state while its end plays (Animation plan).
+    private endState: HydratedSpGameState = $derived(this.motion.endState(this.gameState))
+
     private winnerId: string | undefined = $derived(
-        this.gameState.result ? this.gameState.winningPlayerIds[0] : undefined
+        this.endState.result ? this.endState.winningPlayerIds[0] : undefined
     )
 
     // Every seat by cash once the game is over, most first; the winner leads a tie.
-    ranking: RankedSeat[] = $derived.by(() => {
-        const winnerId = this.winnerId
-        if (!winnerId) {
-            return []
-        }
-        const state = this.gameState
-        const seats = state.turnManager.turnOrder.map((playerId) => ({
-            playerId,
-            cash: state.getPlayerState(playerId).cash
-        }))
-        return seats
-            .toSorted(
-                (a, b) =>
-                    b.cash - a.cash ||
-                    Number(b.playerId === winnerId) - Number(a.playerId === winnerId)
-            )
-            .map((seat, index) => ({
-                ...seat,
-                place: index + 1,
-                winner: seat.playerId === winnerId
-            }))
-    })
+    ranking: RankedSeat[] = $derived(rankingOf(this.endState))
 
     // One plain line when the most cash was tied: who won the tie, on what, and by what.
     tiebreak: string | undefined = $derived.by(() => {
         const winnerId = this.winnerId
-        if (!winnerId || richestPlayerIds(this.gameState).length < 2) {
+        const state = this.endState
+        if (!winnerId || richestPlayerIds(state).length < 2) {
             return undefined
         }
-        const cash = this.gameState.getPlayerState(winnerId).cash
-        const holdsCard = winnerId === this.gameState.bullMarketHolderId
+        const cash = state.getPlayerState(winnerId).cash
+        const holdsCard = winnerId === state.bullMarketHolderId
         return tiebreakLine(this.getPlayerName(winnerId), cash, holdsCard)
     })
 
@@ -763,7 +772,7 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
         }
     })
 
-    band: BandView = $derived.by(() => this.bandFor(this.gameState))
+    band: BandView = $derived.by(() => this.bandFor(this.endState))
 
     private bandFor(state: HydratedSpGameState): BandView {
         const auction = this.auction

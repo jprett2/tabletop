@@ -12,6 +12,7 @@
     } from '@tabletop/frontend-components'
     import { assert } from '@tabletop/common'
     import type { HydratedSpGameState, SpGameState } from '@tabletop/southern-pacific'
+    import { ACTION_ROW_KEY, BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
     import { SpGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BOARD, type Rect } from '$lib/utils/boardLayout.js'
@@ -28,6 +29,7 @@
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
     import Header from './Header.svelte'
+    import MotionLayer from './MotionLayer.svelte'
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import RailroadsPanel from './RailroadsPanel.svelte'
@@ -167,12 +169,13 @@
 
 {#snippet turnControls()}
     <Header />
-    <div class="action-box">
+    <div class="action-box" {@attach session.motion.target(ACTION_ROW_KEY)}>
         <ActionArea />
     </div>
 {/snippet}
 
 <div class="sp-table" data-testid="sp-table">
+    <MotionLayer />
     <!-- On a phone the railroads' pane peeks in beside the game column like the sidebar: each
          peeks 5 vw, so the game column keeps 90 vw, and one swipe turns one page. -->
     <DefaultTableLayout
@@ -229,7 +232,11 @@
             <div class="table-column">
                 {@render turnControls()}
                 <div class="play" class:stacked={wideTable.current && !cardsBeside.current}>
-                    <div class="board-frame" {@attach followPicks}>
+                    <div
+                        class="board-frame"
+                        {@attach followPicks}
+                        {@attach session.motion.target(BOARD_FRAME_KEY)}
+                    >
                         <ScalingWrapper
                             bind:this={wrapper}
                             justify="center"

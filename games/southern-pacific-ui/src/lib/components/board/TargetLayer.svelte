@@ -87,7 +87,7 @@
             <LinkLine {linkId} owner={gameSession.linkOwners.get(linkId)} />
         {/each}
         {#each emphasised as linkId (linkId)}
-            <LinkBox {linkId} owner={gameSession.linkOwners.get(linkId)} />
+            <LinkBox {linkId} owner={gameSession.linkOwners.get(linkId)} redrawn />
         {/each}
         {#each emphasisedEnds as cityId (cityId)}
             {@const label = labels.get(cityId)}
@@ -96,6 +96,7 @@
                     {label}
                     value={gameSession.cityValues.get(cityId) ?? 0}
                     home={HOME_RAILROADS.get(cityId)}
+                    redrawn
                 />
             {/if}
         {/each}

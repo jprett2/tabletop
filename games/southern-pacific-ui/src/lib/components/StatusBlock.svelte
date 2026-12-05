@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { bullCardKey, cashKey, statusSeatKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { railroadShortName } from '$lib/utils/mapNames.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
@@ -37,14 +38,24 @@
     <div class="seats">
         {#each gameSession.seatCash as seat (seat.playerId)}
             <span class="seat">
-                <SeatChip
-                    playerId={seat.playerId}
-                    ring={seat.playerId === gameSession.actingPlayerId ? 'ink' : 'none'}
-                />
+                <span
+                    class="chip-slot"
+                    {@attach gameSession.motion.target(statusSeatKey(seat.playerId))}
+                    ><SeatChip
+                        playerId={seat.playerId}
+                        ring={seat.playerId === gameSession.actingPlayerId ? 'ink' : 'none'}
+                    /></span
+                >
                 {#if seat.playerId === holderId}
-                    <span class="card-mark"><BullMarketCardMark width={14} /></span>
+                    <span
+                        class="card-mark"
+                        {@attach gameSession.motion.target(bullCardKey(seat.playerId))}
+                        ><BullMarketCardMark width={14} /></span
+                    >
                 {/if}
-                <span class="cash">${seat.cash}</span>
+                <span class="cash" {@attach gameSession.motion.target(cashKey(seat.playerId))}
+                    >${gameSession.motion.shown(cashKey(seat.playerId), seat.cash)}</span
+                >
             </span>
         {/each}
     </div>
@@ -123,6 +134,10 @@
         flex-direction: column;
         gap: 1px;
         align-items: center;
+    }
+
+    .chip-slot {
+        display: flex;
     }
 
     .card-mark {

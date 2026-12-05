@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { tokenChipKey, tokenKey } from '$lib/animators/motion.svelte.js'
     import type { AuctionToken } from '$lib/model/session.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import SeatChip from './SeatChip.svelte'
@@ -26,8 +27,13 @@
             class:passed={token.passed}
             class:high={token.high}
             aria-label="{gameSession.getPlayerName(token.playerId)} {bidText(token)}"
+            {@attach gameSession.motion.target(tokenKey(token.playerId))}
         >
-            <SeatChip playerId={token.playerId} size={compact ? 24 : 28} />
+            <span
+                class="chip-slot"
+                {@attach gameSession.motion.target(tokenChipKey(token.playerId))}
+                ><SeatChip playerId={token.playerId} size={compact ? 24 : 28} /></span
+            >
             <span class="text" aria-hidden="true">
                 {#if !compact}
                     <span class="name">{gameSession.getPlayerName(token.playerId)}</span>
@@ -82,6 +88,10 @@
         box-shadow:
             0 0 0 2px var(--sp-panel),
             0 0 0 4.5px var(--sp-gold);
+    }
+
+    .chip-slot {
+        display: flex;
     }
 
     .passed :global(.chip) {
