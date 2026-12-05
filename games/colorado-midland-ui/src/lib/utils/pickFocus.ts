@@ -15,7 +15,15 @@ type BoardPoint = { x: number; y: number }
 // How the map's wrapper shows the board: no strip kept clear at the top (the zoom controls sit
 // over the ground at the board's empty corner), its largest zoom, the largest scale it rests at
 // with the whole map fitted, and the fit below which it rests at a cover fit instead (a phone).
-export const BOARD_VIEW = { insetTop: 0, maxScale: 3, maxFitScale: 1.2, coverBelowScale: 0.35 }
+// A phone's cover fit draws hexes far under the floor, so the table rests a phone at least this
+// wide a hex instead, centred on the board, and the map pans.
+export const BOARD_VIEW = {
+    insetTop: 0,
+    maxScale: 3,
+    maxFitScale: 1.2,
+    coverBelowScale: 0.35,
+    minRestHexPx: 37
+}
 
 // The zoom to a step's picks: a hex at most this wide on screen; on a phone at least this wide;
 // and on a desktop frame no move unless it draws hexes this many times as wide as at rest.
@@ -38,13 +46,24 @@ export function restsAtCover(view: ViewSize): boolean {
     return Math.min(containScale(BOARD, view), BOARD_VIEW.maxFitScale) < BOARD_VIEW.coverBelowScale
 }
 
-// The scale the wrapper rests this view at: the whole map fitted, or a cover fit on a phone.
+// The scale the map rests this view at: the whole map fitted, or on a phone the cover fit or
+// the resting floor, whichever is larger.
 export function restingScale(view: ViewSize): number {
     const cap = Math.min(BOARD_VIEW.maxFitScale, BOARD_VIEW.maxScale)
     if (!restsAtCover(view)) {
         return Math.min(containScale(BOARD, view), cap)
     }
-    return Math.min(Math.max(view.width / BOARD.width, view.height / BOARD.height), cap)
+    const cover = Math.max(view.width / BOARD.width, view.height / BOARD.height)
+    return Math.min(Math.max(cover, BOARD_VIEW.minRestHexPx / HEX_WIDTH), cap)
+}
+
+// Where the table rests a phone: the board's centre at the resting scale, a focus the wrapper
+// keeps through resizes. A desktop frame rests at the wrapper's own fit, so none.
+export function restingFocus(view: ViewSize): FocusRequest | undefined {
+    if (!restsAtCover(view)) {
+        return undefined
+    }
+    return { rect: unitRectAt(centreOf(BOARD)), maxScale: restingScale(view) }
 }
 
 // The part of the board a view at rest shows: the board centred, at the resting scale. Known

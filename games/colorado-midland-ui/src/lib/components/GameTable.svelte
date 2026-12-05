@@ -32,6 +32,7 @@
         PickZoom,
         pickFocus,
         picksInView,
+        restingFocus,
         restingShown,
         type BoardRect,
         type ViewSize
@@ -106,14 +107,45 @@
         pickZoom.moveByHand()
     }
 
-    function rememberView(view: ScalingWrapper): () => void {
+    // Puts the map at its rest: the whole map fitted on a desktop frame, and on a phone the board's
+    // centre at the resting floor (pickFocus.ts has the rule).
+    function rest(view: ScalingWrapper, frame: HTMLElement, animate: boolean) {
+        const focus = restingFocus(viewOf(frame))
+        if (focus) {
+            view.focusRect(focus.rect, { maxScale: focus.maxScale, padding: 0, animate })
+        } else {
+            view.fitToContent({ animate })
+        }
+        resting = true
+    }
+
+    function rememberView(view: ScalingWrapper, frame: HTMLElement): () => void {
         if (!resting) {
             return view.captureView()
         }
-        return () => {
-            view.fitToContent()
-            resting = true
+        return () => rest(view, frame, true)
+    }
+
+    // While the map rests, a frame of a new size rests it again, from the first size measured on:
+    // a phone's rest is a focus, which the wrapper would otherwise keep at any size.
+    const restOnResize: Attachment<HTMLElement> = (frame) => {
+        const view = wrapper
+        if (!view) {
+            return
         }
+        let size = ''
+        const observer = new ResizeObserver(() => {
+            const next = `${frame.clientWidth}x${frame.clientHeight}`
+            if (next === size || frame.clientWidth <= 0 || frame.clientHeight <= 0) {
+                return
+            }
+            size = next
+            if (resting) {
+                rest(view, frame, false)
+            }
+        })
+        observer.observe(frame)
+        return () => observer.disconnect()
     }
 
     // The map follows a step's picks (building track, starting a railroad): it zooms to the first
@@ -142,7 +174,7 @@
                 return
             }
             if (move.kind === 'fit' && move.remember) {
-                restoreView = rememberView(view)
+                restoreView = rememberView(view, frame)
             }
             if (move.kind === 'keep-in-view' && picksInView(move.picks, shown)) {
                 return
@@ -207,7 +239,7 @@
                     </div>
                 </div>
                 <div class="main">
-                    <div class="board-frame" {@attach followPicks}>
+                    <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
                         <ScalingWrapper
                             bind:this={wrapper}
                             justify="center"

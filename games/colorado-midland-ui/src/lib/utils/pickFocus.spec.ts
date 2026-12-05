@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { coloradoBoard, type HexId } from '@tabletop/colorado-midland'
 import { BOARD_HEIGHT, BOARD_WIDTH, HEX_WIDTH, hexCenter } from './boardGeometry.js'
 import {
+    BOARD_VIEW,
     PICK_ZOOM,
     PickStep,
     PickZoom,
     pickFocus,
     picksInView,
+    restingFocus,
     restingScale,
+    restingShown,
     restsAtCover,
     zoomRect,
     type BoardRect
@@ -52,6 +55,26 @@ describe('the resting fit', () => {
         expect(restsAtCover(DESKTOP)).toBe(false)
         expect(restsAtCover(PHONE)).toBe(true)
     })
+
+    it('rests a phone at least 37 px a hex, centred on the board, so the map pans', () => {
+        expect(restingScale(PHONE) * HEX_WIDTH).toBeGreaterThanOrEqual(BOARD_VIEW.minRestHexPx)
+        const request = restingFocus(PHONE)
+        expect(request).toBeDefined()
+        if (!request) return
+        expect(shownScale(request, PHONE)).toBeCloseTo(restingScale(PHONE))
+        expect(request.rect.x + request.rect.width / 2).toBeCloseTo(BOARD_WIDTH / 2)
+        expect(request.rect.y + request.rect.height / 2).toBeCloseTo(BOARD_HEIGHT / 2)
+        const shown = restingShown(PHONE)
+        expect(shown.width).toBeLessThan(BOARD_WIDTH)
+        expect(shown.height).toBeLessThan(BOARD_HEIGHT)
+    })
+
+    it('leaves a desktop frame’s rest to the wrapper’s fit', () => {
+        expect(restingFocus(DESKTOP)).toBeUndefined()
+        expect(restingScale(DESKTOP)).toBeCloseTo(
+            Math.min(DESKTOP.width / BOARD_WIDTH, DESKTOP.height / BOARD_HEIGHT)
+        )
+    })
 })
 
 describe('the zoom to picks', () => {
@@ -67,7 +90,7 @@ describe('the zoom to picks', () => {
 
     it('shows a phone’s picks at least 37 px a hex', () => {
         const rest = restingScale(PHONE)
-        expect(rest * HEX_WIDTH).toBeLessThan(PICK_ZOOM.minHexPx)
+        expect(rest * HEX_WIDTH).toBeGreaterThanOrEqual(PICK_ZOOM.minHexPx)
         for (const picks of [CLUSTER, SPREAD]) {
             const request = pickFocus(picks, PHONE, shownAt(hexCenter(denver), rest))
             expect(request).toBeDefined()
