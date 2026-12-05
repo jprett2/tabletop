@@ -10,6 +10,7 @@ import * as Value from 'typebox/value'
 import { describe, expect, it } from 'vitest'
 import { AwardShare } from '../actions/awardShare.js'
 import { CancelCharter } from '../actions/cancelCharter.js'
+import { EndGame } from '../actions/endGame.js'
 import { PayDividends } from '../actions/payDividends.js'
 import { ActionType } from './actions.js'
 import { GulfMobileOhioApiActions } from './apiActions.js'
@@ -21,7 +22,8 @@ import { MachineState } from './states.js'
 const SYSTEM_ACTIONS: Record<string, Type.TSchema> = {
     [ActionType.AwardShare]: AwardShare,
     [ActionType.CancelCharter]: CancelCharter,
-    [ActionType.PayDividends]: PayDividends
+    [ActionType.PayDividends]: PayDividends,
+    [ActionType.EndGame]: EndGame
 }
 
 function isGameAction(value: unknown): value is GameAction {

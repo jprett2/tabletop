@@ -69,6 +69,10 @@ export class BuildingStateHandler implements MachineStateHandler<
         if (context.gameState.saleMarker === DIVIDEND_SPACE) {
             return MachineState.PayingDividends
         }
-        return endActionTurn(context.gameState, { passed: false })
+        assertExists(action.metadata, 'A finished build records its kind')
+        return endActionTurn(
+            context.gameState,
+            action.metadata.kind === 'charter' ? 'charter-completed' : 'completed'
+        )
     }
 }

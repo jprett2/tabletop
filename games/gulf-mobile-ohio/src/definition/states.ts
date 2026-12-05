@@ -5,5 +5,6 @@ export enum MachineState {
     ChoosingHome = 'ChoosingHome',
     Building = 'Building',
     PayingDividends = 'PayingDividends',
+    EndingGame = 'EndingGame',
     Ended = 'Ended'
 }

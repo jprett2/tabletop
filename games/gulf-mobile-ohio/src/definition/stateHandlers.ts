@@ -6,6 +6,7 @@ import { ChoosingActionStateHandler } from '../stateHandlers/choosingAction.js'
 import { ChoosingColourStateHandler } from '../stateHandlers/choosingColour.js'
 import { ChoosingHomeStateHandler } from '../stateHandlers/choosingHome.js'
 import { EndedStateHandler } from '../stateHandlers/ended.js'
+import { EndingGameStateHandler } from '../stateHandlers/endingGame.js'
 import { PayingDividendsStateHandler } from '../stateHandlers/payingDividends.js'
 import { MachineState } from './states.js'
 
@@ -19,5 +20,6 @@ export const GulfMobileOhioStateHandlers: Record<
     [MachineState.ChoosingHome]: new ChoosingHomeStateHandler(),
     [MachineState.Building]: new BuildingStateHandler(),
     [MachineState.PayingDividends]: new PayingDividendsStateHandler(),
+    [MachineState.EndingGame]: new EndingGameStateHandler(),
     [MachineState.Ended]: new EndedStateHandler()
 }

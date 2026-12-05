@@ -65,7 +65,7 @@ export class ChoosingHomeStateHandler implements MachineStateHandler<
         context: MachineContext<HydratedGulfMobileOhioGameState>
     ): MachineState {
         if (action instanceof HydratedCancelCharter) {
-            return endActionTurn(context.gameState, { passed: true })
+            return endActionTurn(context.gameState, 'passed')
         }
         return MachineState.Building
     }

@@ -70,7 +70,7 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         context: MachineContext<HydratedGulfMobileOhioGameState>
     ): MachineState {
         if (action instanceof HydratedPass) {
-            return endActionTurn(context.gameState, { passed: true })
+            return endActionTurn(context.gameState, 'passed')
         }
         if (action instanceof HydratedPresidentialExpansion) {
             return MachineState.Building

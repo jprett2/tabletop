@@ -33,6 +33,6 @@ export class PayingDividendsStateHandler implements MachineStateHandler<
         _action: HydratedPayDividends,
         context: MachineContext<HydratedGulfMobileOhioGameState>
     ): MachineState {
-        return endActionTurn(context.gameState, { passed: false })
+        return endActionTurn(context.gameState, 'completed')
     }
 }

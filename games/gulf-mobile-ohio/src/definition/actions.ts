@@ -11,5 +11,6 @@ export enum ActionType {
     CancelCharter = 'CancelCharter',
     PlaceCube = 'PlaceCube',
     FinishBuild = 'FinishBuild',
-    PayDividends = 'PayDividends'
+    PayDividends = 'PayDividends',
+    EndGame = 'EndGame'
 }
