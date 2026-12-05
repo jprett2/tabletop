@@ -1,10 +1,9 @@
 <script lang="ts">
     import { BALKAN_MAP } from '@tabletop/balkan-railways'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
-    import { hexCenter } from '$lib/utils/boardGeometry.js'
-    import { CUBE_SIZE, STAGED_OUTLINE, lineWidth, nameLines } from '$lib/utils/hexLayout.js'
-    import { nameHalo, nameInk } from '$lib/utils/hexStyle.js'
+    import { CUBE_SIZE, STAGED_OUTLINE } from '$lib/utils/hexLayout.js'
     import { placeCubes, railwayLinks } from '$lib/utils/trackDrawing.js'
+    import HexName from './HexName.svelte'
 
     const gameSession = getGameSession()
 
@@ -15,17 +14,7 @@
     // is drawn with its hatch.
     const NAMES = BALKAN_MAP.hexes.flatMap((hex) => {
         const name = BALKAN_MAP.nameOf(hex.id)
-        return name && hex.kind !== 'istanbul'
-            ? [
-                  {
-                      hexId: hex.id,
-                      center: hexCenter(hex.id),
-                      lines: nameLines(name),
-                      ink: nameInk(hex.kind),
-                      halo: nameHalo(hex.kind)
-                  }
-              ]
-            : []
+        return name && hex.kind !== 'istanbul' ? [{ hexId: hex.id, name }] : []
     })
 </script>
 
@@ -50,21 +39,9 @@
         ></line>
     {/each}
 </g>
-<g class="names" aria-hidden="true">
+<g class="names">
     {#each NAMES as name (name.hexId)}
-        <g transform="translate({name.center.x} {name.center.y})">
-            {#each name.lines as line (line.text)}
-                <text
-                    class="name"
-                    y={line.baseline}
-                    font-size={line.size}
-                    fill={name.ink}
-                    stroke={name.halo}
-                    textLength={lineWidth(line)}
-                    lengthAdjust="spacingAndGlyphs">{line.text}</text
-                >
-            {/each}
-        </g>
+        <HexName hexId={name.hexId} name={name.name} />
     {/each}
 </g>
 <g class="cubes">
@@ -99,14 +76,3 @@
         {/if}
     {/each}
 </g>
-
-<style>
-    .name {
-        font-family: var(--br-font-map);
-        font-weight: 700;
-        text-anchor: middle;
-        paint-order: stroke;
-        stroke-width: 3px;
-        stroke-linejoin: round;
-    }
-</style>

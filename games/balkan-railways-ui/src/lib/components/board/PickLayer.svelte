@@ -5,13 +5,21 @@
     import { tagBox } from '$lib/utils/hexLayout.js'
     import { KIND_WORD } from '$lib/utils/hexStyle.js'
     import { money } from '$lib/utils/wording.js'
+    import HexName from './HexName.svelte'
 
     const gameSession = getGameSession()
 
     const picks = $derived(
         gameSession.boardPicks.map((pick) => {
             const figure = money(pick.figure)
-            return { ...pick, center: hexCenter(pick.hexId), figure, tag: tagBox(figure.length) }
+            const name = BALKAN_MAP.nameOf(pick.hexId)
+            return {
+                ...pick,
+                name,
+                center: hexCenter(pick.hexId),
+                figure,
+                tag: tagBox(figure.length)
+            }
         })
     )
 
@@ -71,6 +79,10 @@
                 stroke-width="1"
                 pointer-events="none"
             ></polygon>
+            {#if pick.name}
+                <!-- The name again over the ring, so the ring never cuts it. -->
+                <HexName hexId={pick.hexId} name={pick.name} />
+            {/if}
             <g transform="translate({pick.center.x} {pick.center.y})" pointer-events="none">
                 <rect
                     x={pick.tag.x}
