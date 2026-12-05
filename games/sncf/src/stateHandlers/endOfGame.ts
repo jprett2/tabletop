@@ -1,18 +1,20 @@
 import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
+import { EndGame, HydratedEndGame } from '../actions/endGame.js'
 import type { ActionType } from '../definition/actions.js'
-import type { MachineState } from '../definition/states.js'
+import { MachineState } from '../definition/states.js'
 import type { HydratedSncfGameState } from '../model/gameState.js'
 
-// End of the game: the game is over and offers nothing more.
+// End of the Game: the turn that left an end condition holding is over; the system scores every
+// seat, and then the game offers nothing more.
 export class EndOfGameStateHandler implements MachineStateHandler<
-    HydratedAction,
+    HydratedEndGame,
     HydratedSncfGameState
 > {
     isValidAction(
-        _action: HydratedAction,
-        _context: MachineContext<HydratedSncfGameState>
-    ): boolean {
-        return false
+        action: HydratedAction,
+        context: MachineContext<HydratedSncfGameState>
+    ): action is HydratedEndGame {
+        return action instanceof HydratedEndGame && HydratedEndGame.canEnd(context.gameState)
     }
 
     validActionsForPlayer(
@@ -23,13 +25,17 @@ export class EndOfGameStateHandler implements MachineStateHandler<
     }
 
     enter(context: MachineContext<HydratedSncfGameState>) {
-        context.gameState.activePlayerIds = []
+        const state = context.gameState
+        state.activePlayerIds = []
+        if (HydratedEndGame.canEnd(state)) {
+            context.addSystemAction(EndGame, { revealsInfo: true })
+        }
     }
 
     onAction(
-        _action: HydratedAction,
+        _action: HydratedEndGame,
         _context: MachineContext<HydratedSncfGameState>
     ): MachineState {
-        throw Error('The game is over')
+        return MachineState.EndOfGame
     }
 }
