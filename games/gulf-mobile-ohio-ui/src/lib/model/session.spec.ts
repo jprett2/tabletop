@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { GulfMobileOhioGameSession } from './session.svelte.js'
 import {
     ActionType,
+    MachineState,
+    auctionableCommonIds,
     buildLimits,
+    charterableRailroadIds,
     legalPlacements,
     railroadsIn,
     type HexId
@@ -20,6 +23,7 @@ import {
     useLargeBoard,
     type PlayedTable
 } from '$lib/testing/sessionHarness.js'
+import { tableWhere } from '$lib/testing/scriptedPlay.js'
 
 useLargeBoard()
 
@@ -92,5 +96,134 @@ describe('the board’s picks', () => {
         expect(session.railroadTagOf(hexId)).toEqual([{ railroadId: 'south-sc', text: 'A' }])
         const empty = hydrated(table).board.hexes.find((hex) => hex.id !== hexId)
         expect(empty && session.railroadTagOf(empty.id)).toEqual([])
+    })
+})
+
+// A turn after the first, its player choosing among the actions on offer.
+function laterActionChoice(): PlayedTable {
+    return tableWhere(
+        (table) =>
+            table.state.machineState === MachineState.ChoosingAction &&
+            !table.state.firstCharterForced &&
+            auctionableCommonIds(hydrated(table)).length > 0
+    )
+}
+
+describe('the action choice', () => {
+    it('offers the game’s forced first charter alone, as one button that charters it', async () => {
+        const session = await openSessionOn(startTable())
+        expect(session.choosingAction).toBe(true)
+        expect(session.forcedRailroadId).toBe('south-sc')
+        expect(session.actionChoices).toBeUndefined()
+        expect(session.pickableRailroadIds).toEqual(['south-sc'])
+        await session.chooseRailroad('south-sc')
+        await settled(session)
+        expect(session.gameState.machineState).toBe(MachineState.Bidding)
+        expect(session.gameState.auction).toMatchObject({
+            railroadId: 'south-sc',
+            share: 'charter'
+        })
+    })
+
+    it('offers the four actions, only those on offer pressable, Pass among them', async () => {
+        const table = laterActionChoice()
+        const session = await openSessionOn(table)
+        const valid = session.validActionTypes
+        expect(session.forcedRailroadId).toBeUndefined()
+        expect(session.actionChoices).toEqual({
+            charter: valid.includes(ActionType.CharterRailroad),
+            common: valid.includes(ActionType.AuctionCommon),
+            presidential: valid.includes(ActionType.PresidentialExpansion),
+            pass: true
+        })
+        expect(session.actionChoices?.common).toBe(true)
+    })
+
+    it('stages an action on its first press and offers its railroads, which Undo takes back', async () => {
+        const table = laterActionChoice()
+        const session = await openSessionOn(table)
+        expect(session.undoShown).toBe(false)
+        session.chooseAction('common')
+        flushSync()
+        expect(session.stagedAction).toBe('common')
+        expect(session.pickableRailroadIds).toEqual(auctionableCommonIds(hydrated(table)))
+        expect(session.undoShown).toBe(true)
+        await session.undo()
+        flushSync()
+        expect(session.stagedAction).toBeUndefined()
+        expect(session.pickableRailroadIds).toEqual([])
+        expect(session.undoShown).toBe(false)
+    })
+
+    it('sends the railroad chosen with the action staged', async () => {
+        const table = laterActionChoice()
+        const session = await openSessionOn(table)
+        const [railroadId] = auctionableCommonIds(hydrated(table))
+        session.chooseAction('common')
+        flushSync()
+        await session.chooseRailroad(railroadId)
+        await settled(session)
+        expect(session.gameState.auction).toMatchObject({ railroadId, share: 'common' })
+    })
+
+    it('refuses an action not on offer, and a railroad its action does not offer', async () => {
+        const table = laterActionChoice()
+        const session = await openSessionOn(table)
+        const charterable = charterableRailroadIds(hydrated(table))
+        const notCharterable = hydrated(table).board.railroads.find(
+            (railroad) => !charterable.includes(railroad.id)
+        )
+        session.chooseAction('charter')
+        flushSync()
+        if (notCharterable) {
+            await session.chooseRailroad(notCharterable.id)
+            await settled(session)
+            expect(session.gameState.machineState).toBe(MachineState.ChoosingAction)
+        }
+        expect(session.stagedAction).toBe(charterable.length > 0 ? 'charter' : undefined)
+    })
+
+    it('passes at once, and the next seat is on the clock', async () => {
+        const table = laterActionChoice()
+        const session = await openSessionOn(table)
+        const before = session.actingPlayerId
+        await session.pass()
+        await settled(session)
+        expect(session.actingPlayerId).not.toBe(before)
+        expect(session.waitingLine).toBe(
+            `${session.getPlayerName(session.actingPlayerId ?? '')} to act`
+        )
+    })
+
+    it('sends nothing more, and stages nothing, until the save lands', async () => {
+        const table = laterActionChoice()
+        const { session, release } = await openSessionHoldingSaves(table)
+        const passing = session.pass()
+        flushSync()
+        expect(session.busy).toBe(true)
+        expect(session.canAct).toBe(false)
+        expect(session.choosingAction).toBe(true)
+        session.chooseAction('common')
+        flushSync()
+        expect(session.stagedAction).toBeUndefined()
+        release()
+        await passing
+        await settled(session)
+        expect(session.gameState.consecutivePasses).toBe(table.state.consecutivePasses + 1)
+    })
+})
+
+describe('Undo', () => {
+    it('hides during an auction and shows once a cube of the player’s build is placed', async () => {
+        const auction = actAll(startTable(), [
+            { type: ActionType.CharterRailroad, railroadId: 'south-sc' },
+            { type: ActionType.PlaceBid, amount: 9 }
+        ])
+        expect((await openSessionOn(auction)).undoShown).toBe(false)
+        const build = firstCharterBuild()
+        expect((await openSessionOn(build)).undoShown).toBe(false)
+        const [hexId] = legalNow(build)
+        const placed = act(build, { type: ActionType.PlaceCube, hexId })
+        expect((await openSessionOn(placed)).undoShown).toBe(true)
     })
 })

@@ -16,7 +16,9 @@
     } from '@tabletop/gulf-mobile-ohio'
     import { GulfMobileOhioGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
+    import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
+    import Header from './Header.svelte'
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import {
@@ -193,7 +195,11 @@
 </script>
 
 {#snippet turnControls()}
-    <!-- The turn header and the action box: the table's controls. -->
+    <!-- The turn header, then the action box at full width: one band and one row. -->
+    <Header />
+    <div class="action-area">
+        <ActionArea />
+    </div>
 {/snippet}
 
 <div class="gmo-table" data-testid="gulf-mobile-ohio-table">
@@ -262,6 +268,13 @@
 
     .controls {
         flex: none;
+    }
+
+    .action-area {
+        overflow: hidden;
+        border: 1.5px solid var(--gmo-ink);
+        border-radius: 10px;
+        background: var(--gmo-panel);
     }
 
     /* In full screen the turn controls sit above the map. */

@@ -1,10 +1,19 @@
-import { GameSession } from '@tabletop/frontend-components'
+import { GameSession, undoableStagedSelection } from '@tabletop/frontend-components'
 import {
+    ActionType,
+    AuctionCommon,
     CUBE_COST,
+    CharterRailroad,
     MachineState,
+    Pass,
     PlaceCube,
+    PresidentialExpansion,
+    auctionableCommonIds,
     buildLimits,
+    charterableRailroadIds,
+    isEndGame,
     legalPlacements,
+    presidentialRailroadIds,
     railroadsIn,
     type BoardMap,
     type GulfMobileOhioGameState,
@@ -14,6 +23,11 @@ import {
 } from '@tabletop/gulf-mobile-ohio'
 import { boardGeometry, type BoardGeometry } from '$lib/utils/boardGeometry.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
+import { TurnStageOrder, stageAction, type StagedAction, type TurnSelection } from './selection.js'
+
+type SessionOptions = ConstructorParameters<
+    typeof GameSession<GulfMobileOhioGameState, HydratedGulfMobileOhioGameState>
+>[0]
 
 // A build pick's tag: what a cube costs, the figure alone.
 const CUBE_COST_TAG = `$${CUBE_COST}`
@@ -24,10 +38,38 @@ export type BoardPick = { hexId: HexId; tag: string | undefined }
 // A railroad in a hex, as the tag a hover or long press shows names it.
 export type RailroadTagEntry = { railroadId: RailroadId; text: string }
 
+// The four actions of a turn, each with whether it may be chosen now.
+export type ActionChoices = {
+    charter: boolean
+    common: boolean
+    presidential: boolean
+    pass: boolean
+}
+
+// The actions a player may undo in their own turn: a colour or home chosen, or a cube placed.
+const UNDOABLE_IN_TURN: readonly string[] = [
+    ActionType.ChooseColour,
+    ActionType.ChooseHome,
+    ActionType.PlaceCube
+]
+
 export class GulfMobileOhioGameSession extends GameSession<
     GulfMobileOhioGameState,
     HydratedGulfMobileOhioGameState
 > {
+    private turnSelection: TurnSelection = $state({})
+
+    constructor(options: SessionOptions) {
+        super(options)
+        this.localSelections.register(
+            undoableStagedSelection(
+                TurnStageOrder,
+                () => this.turnSelection,
+                (selection) => (this.turnSelection = selection)
+            )
+        )
+    }
+
     // The board the game plays: its map's, drawn from its own data.
     board: BoardMap = $derived(this.gameState.board)
     geometry: BoardGeometry = $derived(boardGeometry(this.board))
@@ -51,7 +93,137 @@ export class GulfMobileOhioGameSession extends GameSession<
         return this.myStep && states.includes(this.gameState.machineState)
     }
 
+    // The seat on the clock: the bidder in an auction, the builder in a build, else the turn's
+    // player.
+    actingPlayerId: string | undefined = $derived(
+        this.gameState.activePlayerIds[0] ?? this.gameState.turnManager.currentTurn()?.playerId
+    )
+
+    choosingAction = $derived(this.actingIn(MachineState.ChoosingAction))
     building = $derived(this.actingIn(MachineState.Building))
+
+    // Undo shows only when the player has something to undo this turn: an action pressed but not
+    // yet sent, a colour or home chosen, or a cube placed. It is hidden while choosing an action,
+    // during an auction, on others' turns and at the end.
+    undoShown = $derived(
+        this.myStep &&
+            (this.hasLocalSelection ||
+                (this.undoableAction !== undefined &&
+                    this.undoableAction.playerId === this.myPlayerId &&
+                    UNDOABLE_IN_TURN.includes(this.undoableAction.type) &&
+                    [MachineState.ChoosingHome, MachineState.Building].includes(
+                        this.gameState.machineState
+                    )))
+    )
+
+    // The railroad the map forces the game's first action to charter, while it is.
+    forcedRailroadId: RailroadId | undefined = $derived.by(() => {
+        if (!this.choosingAction || !this.gameState.firstCharterForced) {
+            return undefined
+        }
+        const [railroadId] = charterableRailroadIds(this.gameState)
+        return this.validActionTypes.includes(ActionType.Pass) ? undefined : railroadId
+    })
+
+    // The four actions of a turn, each with whether the engine offers it now; none while the first
+    // action is forced.
+    actionChoices: ActionChoices | undefined = $derived.by(() => {
+        if (!this.choosingAction || this.forcedRailroadId !== undefined) {
+            return undefined
+        }
+        const valid = this.validActionTypes
+        return {
+            charter: valid.includes(ActionType.CharterRailroad),
+            common: valid.includes(ActionType.AuctionCommon),
+            presidential: valid.includes(ActionType.PresidentialExpansion),
+            pass: valid.includes(ActionType.Pass)
+        }
+    })
+
+    // The action staged by its first press, waiting for its railroad.
+    stagedAction: StagedAction | undefined = $derived(
+        this.choosingAction ? this.turnSelection.action?.value : undefined
+    )
+
+    chooseAction(action: StagedAction) {
+        if (this.canAct && this.actionChoices?.[action]) {
+            this.turnSelection = stageAction(this.turnSelection, action)
+        }
+    }
+
+    async pass() {
+        if (this.canAct && this.actionChoices?.pass) {
+            await this.applyAction(this.createPlayerAction(Pass, {}))
+        }
+    }
+
+    // The railroads the staged action may take, in the map's order.
+    private railroadsFor(action: StagedAction, playerId: string): RailroadId[] {
+        switch (action) {
+            case 'charter':
+                return charterableRailroadIds(this.gameState)
+            case 'common':
+                return auctionableCommonIds(this.gameState)
+            case 'presidential':
+                return presidentialRailroadIds(this.gameState, playerId)
+        }
+    }
+
+    // The railroads the player may press now: the forced one, or those the staged action offers.
+    pickableRailroadIds: RailroadId[] = $derived.by(() => {
+        const playerId = this.myPlayerId
+        if (this.forcedRailroadId !== undefined) {
+            return [this.forcedRailroadId]
+        }
+        if (this.stagedAction === undefined || playerId === undefined) {
+            return []
+        }
+        return this.railroadsFor(this.stagedAction, playerId)
+    })
+
+    async chooseRailroad(railroadId: RailroadId) {
+        if (!this.canAct || !this.pickableRailroadIds.includes(railroadId)) {
+            return
+        }
+        const action = this.forcedRailroadId === undefined ? this.stagedAction : 'charter'
+        switch (action) {
+            case 'charter':
+                await this.applyAction(this.createPlayerAction(CharterRailroad, { railroadId }))
+                return
+            case 'common':
+                await this.applyAction(this.createPlayerAction(AuctionCommon, { railroadId }))
+                return
+            case 'presidential':
+                await this.applyAction(
+                    this.createPlayerAction(PresidentialExpansion, { railroadId })
+                )
+                return
+        }
+    }
+
+    // Who the table waits for: "Rhys to act".
+    waitingLine: string = $derived(
+        this.actingPlayerId ? `${this.getPlayerName(this.actingPlayerId)} to act` : ''
+    )
+
+    // Once the game has ended: its winners and the turn it ended after, from its end's record.
+    gameEnd: { winnerIds: string[]; turn: number } | undefined = $derived.by(() => {
+        const endGame = this.actions.findLast(isEndGame)
+        if (this.gameState.result === undefined || !endGame?.metadata) {
+            return undefined
+        }
+        return { winnerIds: endGame.metadata.winningPlayerIds, turn: endGame.metadata.turn }
+    })
+
+    // "Tovah wins", or "Tovah and Imre share the win".
+    winnerLine: string = $derived.by(() => {
+        const names = (this.gameEnd?.winnerIds ?? []).map((playerId) =>
+            this.getPlayerName(playerId)
+        )
+        if (names.length === 0) return ''
+        if (names.length === 1) return `${names[0]} wins`
+        return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} share the win`
+    })
 
     // Where a cube may go now, each ring tagged with its cost; none while a save is in flight.
     private buildPicks: BoardPick[] = $derived.by(() => {

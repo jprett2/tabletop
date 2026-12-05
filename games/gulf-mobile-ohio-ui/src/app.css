@@ -93,6 +93,71 @@
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";
 @source "./**/*.{html,js,svelte,ts}";
 
+/* The action box's buttons, shared by its panels. Solid: plain, or filled in a railroad colour
+   (`--fill`, `--on-fill`). Gold marks what the player may choose; a choice the turn may not take
+   is greyed with no reason given. */
+.gmo-btn {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 3px 12px;
+    border: 1.6px solid var(--gmo-ink);
+    border-radius: 7px;
+    background: var(--gmo-panel);
+    color: var(--gmo-ink);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gmo-btn.fill {
+    border-color: var(--fill);
+    background: var(--fill);
+    color: var(--on-fill);
+}
+
+.gmo-btn.dark {
+    border-color: var(--gmo-ink);
+    background: var(--gmo-ink);
+    color: var(--gmo-panel);
+}
+
+.gmo-btn.pick {
+    border: 2.5px solid var(--gmo-gold);
+    box-shadow: 0 0 0 2px var(--gmo-gold-fill) inset;
+}
+
+.gmo-btn.fill.pick {
+    box-shadow: 0 0 0 1.5px var(--gmo-gold-fill) inset;
+}
+
+.gmo-btn:disabled {
+    cursor: default;
+}
+
+.gmo-btn:disabled:not(.pick):not(.fill),
+.gmo-btn.off {
+    border-color: var(--gmo-disabled-line);
+    background: var(--gmo-disabled-fill);
+    color: var(--gmo-disabled);
+    box-shadow: none;
+}
+
+.gmo-hint {
+    color: var(--gmo-muted);
+    font-style: italic;
+}
+
+@media (width < 40rem) {
+    .gmo-btn {
+        min-height: 36px;
+        padding: 3px 9px;
+        font-size: 13.5px;
+    }
+}
+
 @layer base {
     /* disable chrome cancel button */
     input[type='search']::-webkit-search-cancel-button {
