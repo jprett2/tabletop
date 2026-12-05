@@ -9,7 +9,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Mountains.** $2 a cube, and only one railway in the hex. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
 - **Trieste.** No cube limit. A cube there costs $1 more if the hex holds any cube, once however many it holds. Every railway reaching it gains $1. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
 - **Major Capitals.** Two cubes at most, like any hex, and both railways gain $5. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
-- **Istanbul Approaches.** Each holds two cubes, and a player may hold a cube in only one of the three. Every railway reaching one gains $7, the second in the hex included. (`src/data/hexKinds.spec.ts`)
+- **Istanbul Approaches.** Each holds two cubes, and a player may hold a cube in only one of the three. Every railway reaching one gains $7, the second in the hex included. (`src/data/hexKinds.spec.ts`, `src/rules/approach.spec.ts`)
 - **City awards.** Only Towns, Minor Cities and Major Cities count for their awards; Major Capitals, Trieste and the Approaches count for none. (`src/data/hexKinds.spec.ts`)
 
 ## Setup
@@ -30,7 +30,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 ## Building
 
 - **Start.** The new cubes form one connected group that reaches at least two urban hexes, and none of them sits next to one of the player's cubes. (`src/rules/build.spec.ts`)
-- **Starting in an Istanbul Approach.** A cube enters an Approach only by a Start that places that single cube. It costs nothing, needs no second urban hex, and may sit next to the player's own railway, which it then joins. No other build places a cube in an Approach, and a Start that begins elsewhere may not end in one. It still takes a supply cube. (`src/rules/build.spec.ts`, `src/rules/price.spec.ts`)
+- **Starting in an Istanbul Approach.** A cube enters an Approach only by a Start that places that single cube. It costs nothing, needs no second urban hex, and may sit next to the player's own railway, which it then joins; if it touches two or more of their railways, they all become one, and as it is a Start it earns no merge bonus. No other build places a cube in an Approach, and a Start that begins elsewhere may not end in one. It still takes a supply cube and counts as one cube built, so the build limit rises after that turn. (`src/rules/build.spec.ts`, `src/rules/price.spec.ts`, `src/rules/approach.spec.ts`)
 - **Expand.** The new cubes join one of the player's railways, reach at least one urban hex, and touch none of their other railways; touching another would be a Merge. (`src/rules/build.spec.ts`)
 - **Merge.** The new cubes join two or more of the player's railways into one. No urban hex is needed. A Merge adds $1 to income once, however many railways it joins, on top of any urban hexes it reaches. (`src/rules/build.spec.ts`, `src/rules/income.spec.ts`)
 - **Cubes join up.** Every cube placed in one build is connected, through the player's cubes, to the railway it starts, extends or merges. (`src/rules/build.spec.ts`)

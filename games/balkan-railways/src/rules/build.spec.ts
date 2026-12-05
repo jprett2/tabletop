@@ -39,7 +39,8 @@ describe('Start (rules-interpretations.md, Start)', () => {
         expect(judgeBuild(dana(), Start, [FX.alba, FX.plainAlbaBrena, FX.brena])).toEqual({
             legal: true,
             price: 12,
-            loansNeeded: 3
+            loansNeeded: 3,
+            cubesBuilt: 3
         })
     })
 
@@ -63,7 +64,8 @@ describe('Start (rules-interpretations.md, Start)', () => {
         expect(judgeBuild(dana({ track }), Start, [FX.alba, FX.plainAlbaBrena, FX.brena])).toEqual({
             legal: true,
             price: 14,
-            loansNeeded: 3
+            loansNeeded: 3,
+            cubesBuilt: 3
         })
     })
 })
@@ -73,7 +75,8 @@ describe('starting in an Istanbul Approach (rules-interpretations.md, Starting i
         expect(judgeBuild(dana(), Start, [FX.approachWest])).toEqual({
             legal: true,
             price: 0,
-            loansNeeded: 0
+            loansNeeded: 0,
+            cubesBuilt: 1
         })
     })
 
@@ -112,7 +115,8 @@ describe('Expand (rules-interpretations.md, Expand)', () => {
         expect(judgeBuild(dana({ track: alba }), Expand, [FX.plainAlbaBrena, FX.brena])).toEqual({
             legal: true,
             price: 7,
-            loansNeeded: 2
+            loansNeeded: 2,
+            cubesBuilt: 2
         })
     })
 
@@ -146,7 +150,8 @@ describe('Merge (rules-interpretations.md, Merge)', () => {
         expect(judgeBuild(dana({ track: twoRailways }), Merge, [FX.plainAlbaBrena])).toEqual({
             legal: true,
             price: 3,
-            loansNeeded: 1
+            loansNeeded: 1,
+            cubesBuilt: 1
         })
     })
 
@@ -221,7 +226,8 @@ describe('refusals for any build', () => {
         expect(judgeBuild(dana({ loans: 13 }), Start, hexIds)).toEqual({
             legal: true,
             price: 12,
-            loansNeeded: 3
+            loansNeeded: 3,
+            cubesBuilt: 3
         })
         expect(judgeBuild(dana({ loans: 14, cash: 5 }), Start, hexIds).legal).toBe(true)
     })

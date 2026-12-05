@@ -25,8 +25,10 @@ export type BuildRefusal =
     | 'no-new-urban'
     | 'over-loan-limit'
 
+// Every cube counts as built, a free Approach cube included, so the build limit moves after it.
 export type BuildVerdict =
-    { legal: true; price: number; loansNeeded: number } | { legal: false; reason: BuildRefusal }
+    | { legal: true; price: number; loansNeeded: number; cubesBuilt: number }
+    | { legal: false; reason: BuildRefusal }
 
 // What the build test reads: the board, the cubes on it, the build limit, and the builder's
 // supply and money.
@@ -77,7 +79,7 @@ export function judgeBuild(
     if (situation.loans + loans > RULE_TABLES.maxLoans) {
         return { legal: false, reason: 'over-loan-limit' }
     }
-    return { legal: true, price, loansNeeded: loans }
+    return { legal: true, price, loansNeeded: loans, cubesBuilt: hexIds.length }
 }
 
 // The action a staged set's shape matches: a Start touches none of the player's railways, an
