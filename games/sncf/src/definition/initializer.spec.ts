@@ -33,7 +33,7 @@ describe('SncfGameInitializer (Setup)', () => {
         expect(state.machineState).toBe(MachineState.ChoosingAction)
     })
 
-    it('deals up to five seats colours apart from the railroads, and green to a sixth', () => {
+    it('deals up to five seats colours apart from the railroads, and green only to a sixth (the six-player exception)', () => {
         const railroadColours = RAILROADS.map((railroad) => railroad.colour)
         for (const playerCount of [3, 4, 5]) {
             const colours = freshState(playerCount).players.map((player) => player.color)

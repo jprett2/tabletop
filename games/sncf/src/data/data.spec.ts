@@ -139,7 +139,7 @@ describe('turn limits (Build Railroad Track, Stock Limit)', () => {
 })
 
 describe('seat colours', () => {
-    it('keeps the first five seats apart from the railroad colours, and gives a sixth green', () => {
+    it('keeps the first five seats apart from the railroad colours, and gives green only to a sixth seat (the six-player exception)', () => {
         const railroadColours = RAILROADS.map((railroad) => railroad.colour)
         expect(RAILROAD_FREE_SEAT_COLORS).toHaveLength(5)
         expect(RAILROAD_FREE_SEAT_COLORS.some((color) => railroadColours.includes(color))).toBe(

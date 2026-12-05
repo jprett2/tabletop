@@ -1,8 +1,6 @@
 import { Color } from '@tabletop/common'
 
-// Five seat colours stand apart from the six railroad colours, so a seat is never read as a
-// railroad. A sixth seat takes green, which the UI's seat palette draws in a hue apart from the
-// green railroad's cubes; seats are dealt the other five first.
+// Seats are dealt these five colours first, so a seat is never read as one of the six railroads.
 export const RAILROAD_FREE_SEAT_COLORS = [
     Color.Orange,
     Color.Pink,
@@ -11,6 +9,9 @@ export const RAILROAD_FREE_SEAT_COLORS = [
     Color.White
 ]
 
+// The six-player exception: the platform offers only five seat colours apart from the six
+// railroad colours, so the sixth seat is green. Green appears only in six-player games, and the UI
+// draws that seat in a mint hue well apart from the green railroad.
 export const SIXTH_SEAT_COLOR = Color.Green
 
 export const SncfColors = [...RAILROAD_FREE_SEAT_COLORS, SIXTH_SEAT_COLOR]
