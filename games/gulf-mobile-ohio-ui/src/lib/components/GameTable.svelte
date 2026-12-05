@@ -21,6 +21,8 @@
     import Header from './Header.svelte'
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
+    import RailroadCards from './RailroadCards.svelte'
+    import { TableLayout } from '$lib/utils/phoneLayout.svelte.js'
     import {
         BOARD_VIEW,
         COVER_BELOW_SCALE,
@@ -47,6 +49,9 @@
     setGameSession(session)
 
     let wrapper = $state<ScalingWrapper>()
+
+    // Which panes show, by the window's width only.
+    const layout = new TableLayout()
 
     // The zoom and full-screen controls sit at the map's top left, and at its foot on a phone.
     const phone = new MediaQuery('(width < 40rem)')
@@ -204,7 +209,16 @@
 
 <div class="gmo-table" data-testid="gulf-mobile-ohio-table">
     <!-- On a phone the sidebar peeks 5 vw beside the game column, which keeps 90 vw. -->
-    <DefaultTableLayout phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}>
+    <!-- From 1600 px the railroad cards take the platform's right pane. -->
+    <DefaultTableLayout
+        showEndSidebar={layout.railroadsInPane}
+        phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}
+    >
+        {#snippet endContent()}
+            <div class="end-pane">
+                <RailroadCards pane />
+            </div>
+        {/snippet}
         {#snippet sideContent()}
             <DefaultSideContent>
                 {#snippet playersPanel()}
@@ -220,31 +234,38 @@
                 <div class="controls">
                     {@render turnControls()}
                 </div>
-                <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
-                    <ScalingWrapper
-                        bind:this={wrapper}
-                        justify="center"
-                        controls={phone.current ? 'bottom-left' : 'top-left'}
-                        insetTop={phone.current ? 0 : BOARD_VIEW.insetTop}
-                        maxScale={BOARD_VIEW.maxScale}
-                        maxFitScale={BOARD_VIEW.maxFitScale}
-                        coverBelowScale={COVER_BELOW_SCALE}
-                        renderAtViewScale
-                        expandable
-                        onManualViewChange={movedByHand}
-                    >
-                        <Board />
-                        {#snippet toolbar()}
-                            <div {@attach watchExpansion}>
-                                {#if expanded}
-                                    <div class="full-screen-controls">
-                                        {@render turnControls()}
-                                    </div>
-                                {/if}
-                            </div>
-                        {/snippet}
-                    </ScalingWrapper>
+                <div class="main">
+                    <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
+                        <ScalingWrapper
+                            bind:this={wrapper}
+                            justify="center"
+                            controls={phone.current ? 'bottom-left' : 'top-left'}
+                            insetTop={phone.current ? 0 : BOARD_VIEW.insetTop}
+                            maxScale={BOARD_VIEW.maxScale}
+                            maxFitScale={BOARD_VIEW.maxFitScale}
+                            coverBelowScale={COVER_BELOW_SCALE}
+                            renderAtViewScale
+                            expandable
+                            onManualViewChange={movedByHand}
+                        >
+                            <Board />
+                            {#snippet toolbar()}
+                                <div {@attach watchExpansion}>
+                                    {#if expanded}
+                                        <div class="full-screen-controls">
+                                            {@render turnControls()}
+                                        </div>
+                                    {/if}
+                                </div>
+                            {/snippet}
+                        </ScalingWrapper>
+                    </div>
                 </div>
+                {#if !layout.railroadsInPane}
+                    <div class="cards-row">
+                        <RailroadCards />
+                    </div>
+                {/if}
             </div>
         {/snippet}
     </DefaultTableLayout>
@@ -263,7 +284,7 @@
         flex-direction: column;
         height: 100%;
         min-height: 0;
-        padding: 0 8px 8px;
+        padding: 0 8px 6px;
     }
 
     .controls {
@@ -283,13 +304,35 @@
         background: var(--gmo-table);
     }
 
+    /* The map takes the height the railroad cards under it leave. */
+    .main {
+        display: flex;
+        flex: 1;
+        gap: 10px;
+        min-height: 0;
+        margin-top: 6px;
+    }
+
+    .cards-row {
+        flex: none;
+        margin-top: 6px;
+    }
+
+    /* The railroads' own pane scrolls on its own. */
+    .end-pane {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
     /* A plain clipped area with rounded corners; the ground fills it to its edges. */
     .board-frame {
         position: relative;
         flex: 1;
         min-width: 0;
         min-height: 0;
-        margin-top: 8px;
         overflow: hidden;
         border-radius: var(--gmo-radius);
         background: var(--gmo-ground);
@@ -302,9 +345,19 @@
             padding: 0 6px 8px;
         }
 
+        .main {
+            flex: none;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
         .board-frame {
             flex: none;
             height: 572px;
+        }
+
+        .cards-row {
             margin-top: 6px;
         }
     }

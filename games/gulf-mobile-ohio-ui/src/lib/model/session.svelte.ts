@@ -39,6 +39,7 @@ import {
 } from '@tabletop/gulf-mobile-ohio'
 import { boardGeometry, type BoardGeometry } from '$lib/utils/boardGeometry.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
+import { railroadCards, type RailroadCardView } from '$lib/utils/railroadCards.js'
 import { TurnStageOrder, stageAction, type StagedAction, type TurnSelection } from './selection.js'
 
 type SessionOptions = ConstructorParameters<
@@ -223,6 +224,20 @@ export class GulfMobileOhioGameSession extends GameSession<
         }
         return this.railroadsFor(this.stagedAction, playerId)
     })
+
+    // The railroad in play: the share up for auction, or the railroad being chartered or built.
+    railroadInPlayId: RailroadId | undefined = $derived(
+        this.gameState.auction?.railroadId ?? this.gameState.building?.railroadId
+    )
+
+    // Every railroad's card, the railroads the player may press now gold-edged (none while a move
+    // saves) and the railroad in play edged in ink.
+    railroadCards: RailroadCardView[] = $derived(
+        railroadCards(this.gameState, {
+            pickableIds: this.canAct ? this.pickableRailroadIds : [],
+            inPlayId: this.railroadInPlayId
+        })
+    )
 
     async chooseRailroad(railroadId: RailroadId) {
         if (!this.canAct || !this.pickableRailroadIds.includes(railroadId)) {

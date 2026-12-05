@@ -55,6 +55,7 @@ const NON_PLAYER: NamedColour[] = named(
     'gmo-gold',
     'gmo-gold-fill',
     'gmo-panel',
+    'gmo-panel-quiet',
     'gmo-table',
     'gmo-band'
 )
@@ -115,7 +116,9 @@ describe('the palette', () => {
             ['gmo-disc', 'gmo-ink'],
             ['gmo-gold-fill', 'gmo-ink'],
             ['gmo-panel', 'gmo-ink'],
-            ['gmo-panel', 'gmo-muted']
+            ['gmo-panel', 'gmo-muted'],
+            ['gmo-panel-quiet', 'gmo-ink'],
+            ['gmo-panel-quiet', 'gmo-muted']
         ]
         for (const [fill, text] of pairs) {
             expect(contrast(token(fill), token(text)), `${text} on ${fill}`).toBeGreaterThanOrEqual(
