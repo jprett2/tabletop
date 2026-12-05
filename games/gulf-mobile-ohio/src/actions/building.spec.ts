@@ -65,6 +65,7 @@ describe('a build, one cube per action (rules-interpretations: One cube per acti
             turn: 1,
             railroadId: 'south-sc',
             cost: 3,
+            paidFrom: 'treasury',
             vp: { city: 1, colours: [], charterBonus: 0 },
             madeAvailable: []
         })
@@ -154,6 +155,7 @@ describe('a build, one cube per action (rules-interpretations: One cube per acti
             turn: 1,
             railroadId: 'south-mc',
             cost: 3,
+            paidFrom: 'treasury',
             vp: { city: 2, colours: [], charterBonus: 2 },
             madeAvailable: ['south-mw', 'south-wp']
         })

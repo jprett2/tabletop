@@ -31,3 +31,19 @@ export function homeOptions(
             }).legal
     )
 }
+
+// Charter a Railroad: a starting railroad, its colour set, builds at once from its printed home city
+// when that city is a home it may build from; any other railroad, or a starting one that cannot
+// build, goes on to the choice of its home city (rules-interpretations: Home city).
+export function derivedHome(
+    board: BoardMap,
+    position: BoardPosition,
+    railroadId: RailroadId,
+    treasury: number
+): CityId | undefined {
+    if (!board.railroad(railroadId).starting) {
+        return undefined
+    }
+    const [cityId] = homeOptions(board, position, railroadId, treasury)
+    return cityId
+}

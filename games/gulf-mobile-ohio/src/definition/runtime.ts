@@ -9,6 +9,7 @@ import { GulfMobileOhioColors } from './colors.js'
 import { GulfMobileOhioGameExploration } from './exploration.js'
 import { GulfMobileOhioHydrator } from './hydrator.js'
 import { GulfMobileOhioGameInitializer } from './initializer.js'
+import { GulfMobileOhioProgression } from './progression.js'
 import { GulfMobileOhioScoring } from './scoring.js'
 import { GulfMobileOhioStateHandlers } from './stateHandlers.js'
 
@@ -26,5 +27,6 @@ export const GulfMobileOhioRuntime = {
     playerColors: GulfMobileOhioColors,
     // Victory points, the only value the end of game ranks by; ties share the win.
     scoring: new GulfMobileOhioScoring(),
+    progression: new GulfMobileOhioProgression(),
     stateLogger: new DefaultStateLogger()
 } satisfies GameRuntime<GulfMobileOhioGameState, HydratedGulfMobileOhioGameState>

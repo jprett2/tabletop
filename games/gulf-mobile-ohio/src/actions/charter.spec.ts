@@ -65,7 +65,7 @@ describe('a charter’s colour (rules-interpretations: Colour and its cube)', ()
             ActionType.AwardShare,
             ActionType.ChooseColour
         ])
-        expect(metadataOf(last.processed[2])).toEqual({ turn: 1 })
+        expect(metadataOf(last.processed[2])).toEqual({ turn: 1, homeCityId: 'south-charleston' })
         const state = afterAll(runs)
         expect(state.railroads['south-sc']).toEqual({ status: 'chartered', colour: 'green' })
         expect(cubesLeft(state, 'green')).toBe(31)

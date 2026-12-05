@@ -9,7 +9,7 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
 import { treasuryOf } from '../rules/build.js'
-import { homeOptions, leadingColours } from '../rules/charter.js'
+import { derivedHome, leadingColours } from '../rules/charter.js'
 
 // Charter a Railroad: the new railroad takes its colour, set by the game when one colour leads and
 // chosen by the President among the tied colours otherwise; then a starting railroad builds from
@@ -53,10 +53,7 @@ export class ChoosingColourStateHandler implements MachineStateHandler<
         const state = context.gameState
         const building = state.building
         assertExists(building, 'No charter is in progress')
-        const { railroadId } = building
-        const startsAtHome =
-            state.board.railroad(railroadId).starting &&
-            homeOptions(state.board, state, railroadId, treasuryOf(building)).length > 0
-        return startsAtHome ? MachineState.Building : MachineState.ChoosingHome
+        const home = derivedHome(state.board, state, building.railroadId, treasuryOf(building))
+        return home === undefined ? MachineState.ChoosingHome : MachineState.Building
     }
 }

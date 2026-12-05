@@ -31,6 +31,8 @@ export const PlaceCubeMetadata = Type.Object({
     turn: ActionTurn,
     railroadId: RailroadId,
     cost: Type.Integer({ minimum: 0 }),
+    // Who paid the cost: the build's treasury, or the President's own cash.
+    paidFrom: Type.Enum(['treasury', 'cash']),
     vp: CubeVpRecord,
     // The railroads the cube made available, in the map's order.
     madeAvailable: Type.Array(RailroadId)
@@ -101,7 +103,8 @@ export class HydratedPlaceCube extends HydratableAction<typeof PlaceCube> implem
         const vp = cubeVp(state.board, state, railroadId, this.hexId, {
             charter: building.kind === 'charter'
         })
-        if (building.kind === 'presidential') {
+        const paidFrom = building.kind === 'presidential' ? 'cash' : 'treasury'
+        if (paidFrom === 'cash') {
             state.getPlayerState(building.playerId).cash -= CUBE_COST
         } else {
             building.treasury = treasuryOf(building) - CUBE_COST
@@ -115,6 +118,7 @@ export class HydratedPlaceCube extends HydratableAction<typeof PlaceCube> implem
             turn: turnNumber(state),
             railroadId,
             cost: CUBE_COST,
+            paidFrom,
             vp,
             madeAvailable
         }

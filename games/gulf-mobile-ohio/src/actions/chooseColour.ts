@@ -2,9 +2,11 @@ import { GameAction, HydratableAction, MachineContext, assertExists } from '@tab
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { RailroadColour } from '../data/colours.js'
+import { CityId } from '../data/ids.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
-import { leadingColours } from '../rules/charter.js'
+import { treasuryOf } from '../rules/build.js'
+import { derivedHome, leadingColours } from '../rules/charter.js'
 import { ActionTurn, turnNumber } from '../rules/turns.js'
 
 export type ChooseColourRefusal =
@@ -14,7 +16,10 @@ export type ChooseColourVerdict = { legal: true } | { legal: false; reason: Choo
 
 export type ChooseColourMetadata = Type.Static<typeof ChooseColourMetadata>
 export const ChooseColourMetadata = Type.Object({
-    turn: ActionTurn
+    turn: ActionTurn,
+    // A starting railroad's printed home city, when it builds from there at once; a home chosen or
+    // set later is named by its own action.
+    homeCityId: Type.Optional(CityId)
 })
 
 export type ChooseColour = Type.Static<typeof ChooseColour>
@@ -70,14 +75,21 @@ export class HydratedChooseColour
     }
 
     // The railroad keeps the colour all game, and the cube put on its Charter share counts against
-    // the colour's supply from now on (rules-interpretations: Supply counts the Charter cube).
+    // the colour's supply from now on (rules-interpretations: Supply counts the Charter cube). The
+    // record names a starting railroad's printed home when it builds from there at once.
     apply(state: HydratedGulfMobileOhioGameState, _context?: MachineContext) {
         const verdict = this.verdict(state)
         if (!verdict.legal) {
             throw new Error(`${this.playerId} cannot choose ${this.colour}: ${verdict.reason}`)
         }
-        assertExists(state.building, 'No charter is in progress')
-        state.railroads[state.building.railroadId] = { status: 'chartered', colour: this.colour }
-        this.metadata = { turn: turnNumber(state) }
+        const building = state.building
+        assertExists(building, 'No charter is in progress')
+        const { railroadId } = building
+        state.railroads[railroadId] = { status: 'chartered', colour: this.colour }
+        const homeCityId = derivedHome(state.board, state, railroadId, treasuryOf(building))
+        this.metadata = {
+            turn: turnNumber(state),
+            ...(homeCityId === undefined ? {} : { homeCityId })
+        }
     }
 }
