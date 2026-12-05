@@ -10,7 +10,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Trieste.** No cube limit. A cube there costs $1 more if the hex holds any cube, once however many it holds. Every railway reaching it gains $1. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
 - **Major Capitals.** Two cubes at most, like any hex, and both railways gain $5. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
 - **Istanbul Approaches.** Each holds two cubes, and a player may hold a cube in only one of the three. Every railway reaching one gains $7, the second in the hex included. (`src/data/hexKinds.spec.ts`, `src/rules/approach.spec.ts`)
-- **City awards.** Only Towns, Minor Cities and Major Cities count for their awards; Major Capitals, Trieste and the Approaches count for none. (`src/data/hexKinds.spec.ts`)
+- **City awards.** Only Towns, Minor Cities and Major Cities count for their awards; Major Capitals, Trieste and the Approaches count for none. Each railway counts its own hexes of each kind. (`src/data/hexKinds.spec.ts`, `src/rules/railwayCounts.spec.ts`)
 
 ## Setup
 
@@ -65,3 +65,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **The loan ceiling.** No player takes a 17th loan, so a build that would need one is refused. A player at 16 loans who still cannot pay their interest pays all they have. (`src/rules/money.spec.ts`, `src/rules/build.spec.ts`)
 - **Paying off.** After interest, a player with a loan and $6 may pay $6 to clear one loan, once a turn, from cash. A player at 16 loans recovers to 15 this way. (`src/rules/money.spec.ts`, `src/actions/endOfTurn.spec.ts`)
 - **Removal.** At the end of their turn, a player at 16 loans with income below $26 is out: they take no more turns, and their track stays on the board. A player at 16 loans who cannot pay their interest has income below $26, so they are out too. (`src/rules/money.spec.ts`, `src/actions/endOfTurn.spec.ts`)
+
+## Scoring
+
+- **Longest run.** A railway's run is the most cubes on one path through its adjacent hexes, each cube once: a branch is left out and a loop is gone round once. Each railway is measured on its own, so two of one player's railways may tie. (`src/rules/railwayCounts.spec.ts`)
