@@ -106,6 +106,7 @@ describe('the Orient Express Bonus (rules-interpretations.md, Orient Express)', 
             ]
         })
         expect(metadataOf(processed)).toEqual({
+            round: 1,
             gains: [
                 { playerId: 'rhys', railways: 1, incomeGained: 5, incomeMarkersTaken: 0 },
                 { playerId: 'dana', railways: 1, incomeGained: 5, incomeMarkersTaken: 0 }

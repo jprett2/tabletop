@@ -5,6 +5,7 @@ import { RULE_TABLES } from '../data/ruleTables.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
 import { canPayOff } from '../rules/money.js'
+import { RoundMetadata } from './round.js'
 
 export type PayOffLoan = Type.Static<typeof PayOffLoan>
 export const PayOffLoan = Type.Evaluate(
@@ -12,7 +13,8 @@ export const PayOffLoan = Type.Evaluate(
         Type.Omit(GameAction, ['playerId']),
         Type.Object({
             type: Type.Literal(ActionType.PayOffLoan),
-            playerId: Type.String()
+            playerId: Type.String(),
+            metadata: Type.Optional(RoundMetadata)
         })
     ])
 )
@@ -27,6 +29,7 @@ export function isPayOffLoan(action?: GameAction): action is PayOffLoan {
 export class HydratedPayOffLoan extends HydratableAction<typeof PayOffLoan> implements PayOffLoan {
     declare type: ActionType.PayOffLoan
     declare playerId: string
+    declare metadata?: RoundMetadata
 
     constructor(data: PayOffLoan) {
         super(data, PayOffLoanValidator)
@@ -38,5 +41,6 @@ export class HydratedPayOffLoan extends HydratableAction<typeof PayOffLoan> impl
         player.cash -= RULE_TABLES.payOffPrice
         player.loans -= 1
         player.paidOffThisTurn = true
+        this.metadata = { round: state.currentRoundNumber() }
     }
 }

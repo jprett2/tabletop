@@ -56,6 +56,7 @@ describe('building track (rules-interpretations.md, Building a set)', () => {
         expect(after.getPlayerState('dana')).toMatchObject({ cash: 3, loans: 3, income: 9 })
         expect(after.builtThisTurn).toBe(true)
         expect(metadataOf(processed[0])).toEqual({
+            round: 1,
             action: Start,
             price: 12,
             loansTaken: 3,

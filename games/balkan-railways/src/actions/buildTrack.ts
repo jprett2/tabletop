@@ -11,9 +11,11 @@ import { buildSituation, judgeBuild } from '../rules/build.js'
 import { cardsVoided } from '../rules/businessInterests.js'
 import { BuildIncome, buildIncome, incomeGained } from '../rules/income.js'
 import { routeExists } from '../rules/orientExpress.js'
+import { RoundNumber } from './round.js'
 
 export type BuildTrackMetadata = Type.Static<typeof BuildTrackMetadata>
 export const BuildTrackMetadata = Type.Object({
+    round: RoundNumber,
     action: ActionSpaceSchema,
     price: Type.Integer({ minimum: 0 }),
     loansTaken: Type.Integer({ minimum: 0 }),
@@ -82,6 +84,7 @@ export class HydratedBuildTrack extends HydratableAction<typeof BuildTrack> impl
         const raise = state.raiseIncome(this.playerId, incomeGained(income))
         state.builtThisTurn = verdict.cubesBuilt > 0
         this.metadata = {
+            round: state.currentRoundNumber(),
             action,
             price: verdict.price,
             loansTaken,

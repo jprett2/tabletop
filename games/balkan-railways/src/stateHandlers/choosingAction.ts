@@ -32,15 +32,9 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
             : []
     }
 
-    // Turns pass to the next player still in the game (rules-interpretations.md, Removal).
+    // Setup opens the first turn and the end of each turn opens the next.
     enter(context: MachineContext<HydratedBalkanRailwaysGameState>) {
         const state = context.gameState
-        if (!state.turnManager.currentTurn()) {
-            state.turnManager.startNextTurn(
-                state.actionCount,
-                (playerId) => !state.out.includes(playerId)
-            )
-        }
         state.activePlayerIds = [state.turnPlayerId()]
     }
 

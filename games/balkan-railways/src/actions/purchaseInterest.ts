@@ -7,9 +7,11 @@ import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
 import { businessInterest, purchaseRefusal } from '../rules/businessInterests.js'
 import { hasCubeIn } from '../rules/railways.js'
+import { RoundNumber } from './round.js'
 
 export type PurchaseInterestMetadata = Type.Static<typeof PurchaseInterestMetadata>
 export const PurchaseInterestMetadata = Type.Object({
+    round: RoundNumber,
     price: Type.Integer({ minimum: 0 }),
     loansTaken: Type.Integer({ minimum: 0 }),
     // The buyer already had a cube in the card's hex, so it paid at once.
@@ -62,6 +64,7 @@ export class HydratedPurchaseInterest
         state.cards[this.cardId] = { playerId: this.playerId, faceUp: !redeemed }
         const raise = state.raiseIncome(this.playerId, redeemed ? card.value : 0)
         this.metadata = {
+            round: state.currentRoundNumber(),
             price: card.value,
             loansTaken,
             redeemed,

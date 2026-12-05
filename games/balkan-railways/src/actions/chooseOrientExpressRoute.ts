@@ -10,6 +10,7 @@ import {
 } from '../model/gameState.js'
 import { loansAfterForgiving } from '../rules/money.js'
 import { railwayAt, routePayout, routeRefusal } from '../rules/orientExpress.js'
+import { RoundNumber } from './round.js'
 
 export type OrientExpressGain = Type.Static<typeof OrientExpressGain>
 export const OrientExpressGain = Type.Object({
@@ -22,6 +23,7 @@ export const OrientExpressGain = Type.Object({
 
 export type ChooseOrientExpressRouteMetadata = Type.Static<typeof ChooseOrientExpressRouteMetadata>
 export const ChooseOrientExpressRouteMetadata = Type.Object({
+    round: RoundNumber,
     gains: Type.Array(OrientExpressGain),
     loanForgiven: Type.Boolean()
 })
@@ -83,7 +85,11 @@ export class HydratedChooseOrientExpressRoute
         const loansBefore = picker.loans
         picker.loans = loansAfterForgiving(loansBefore)
         state.orientExpress = { playerId: this.playerId, route }
-        this.metadata = { gains, loanForgiven: picker.loans < loansBefore }
+        this.metadata = {
+            round: state.currentRoundNumber(),
+            gains,
+            loanForgiven: picker.loans < loansBefore
+        }
     }
 
     private railwayNamed(state: HydratedBalkanRailwaysGameState, ref: RailwayRef): Railway {

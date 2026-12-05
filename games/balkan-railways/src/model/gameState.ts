@@ -158,6 +158,13 @@ export class HydratedBalkanRailwaysGameState
         return turn.playerId
     }
 
+    // The round in progress, from the round manager.
+    currentRoundNumber(): number {
+        const round = this.roundManager.currentRound
+        assertExists(round, 'No round is in progress')
+        return round.number
+    }
+
     // The player's cubes not on the board or a track.
     supplyOf(playerId: string): number {
         return supplyOf(this.track, this.getPlayerState(playerId))

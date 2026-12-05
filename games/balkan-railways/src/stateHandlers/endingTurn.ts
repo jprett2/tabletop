@@ -3,6 +3,7 @@ import { EndTurn, HydratedEndTurn, isEndTurn } from '../actions/endTurn.js'
 import type { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
+import { passTurn } from './flow.js'
 
 export class EndingTurnStateHandler implements MachineStateHandler<
     HydratedEndTurn,
@@ -32,7 +33,11 @@ export class EndingTurnStateHandler implements MachineStateHandler<
         context: MachineContext<HydratedBalkanRailwaysGameState>
     ): MachineState {
         const state = context.gameState
-        state.turnManager.endTurn(state.actionCount)
-        return action.metadata?.gameEnds ? MachineState.EndingGame : MachineState.ChoosingAction
+        if (action.metadata?.gameEnds) {
+            state.turnManager.endTurn(state.actionCount)
+            return MachineState.EndingGame
+        }
+        passTurn(state)
+        return MachineState.ChoosingAction
     }
 }

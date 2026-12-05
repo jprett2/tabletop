@@ -3,6 +3,7 @@ import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
+import { RoundMetadata } from './round.js'
 
 export type KeepLoans = Type.Static<typeof KeepLoans>
 export const KeepLoans = Type.Evaluate(
@@ -10,7 +11,8 @@ export const KeepLoans = Type.Evaluate(
         Type.Omit(GameAction, ['playerId']),
         Type.Object({
             type: Type.Literal(ActionType.KeepLoans),
-            playerId: Type.String()
+            playerId: Type.String(),
+            metadata: Type.Optional(RoundMetadata)
         })
     ])
 )
@@ -25,10 +27,13 @@ export function isKeepLoans(action?: GameAction): action is KeepLoans {
 export class HydratedKeepLoans extends HydratableAction<typeof KeepLoans> implements KeepLoans {
     declare type: ActionType.KeepLoans
     declare playerId: string
+    declare metadata?: RoundMetadata
 
     constructor(data: KeepLoans) {
         super(data, KeepLoansValidator)
     }
 
-    apply(_state: HydratedBalkanRailwaysGameState, _context?: MachineContext) {}
+    apply(state: HydratedBalkanRailwaysGameState, _context?: MachineContext) {
+        this.metadata = { round: state.currentRoundNumber() }
+    }
 }

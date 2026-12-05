@@ -4,6 +4,7 @@ import { Compile } from 'typebox/compile'
 import { ACTION_SPACES, ActionSpace, ActionSpaceSchema } from '../data/actionSpaces.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedBalkanRailwaysGameState } from '../model/gameState.js'
+import { RoundMetadata } from './round.js'
 
 export type ChooseAction = Type.Static<typeof ChooseAction>
 export const ChooseAction = Type.Evaluate(
@@ -12,7 +13,8 @@ export const ChooseAction = Type.Evaluate(
         Type.Object({
             type: Type.Literal(ActionType.ChooseAction),
             playerId: Type.String(),
-            space: ActionSpaceSchema
+            space: ActionSpaceSchema,
+            metadata: Type.Optional(RoundMetadata)
         })
     ])
 )
@@ -30,6 +32,7 @@ export class HydratedChooseAction
     declare type: ActionType.ChooseAction
     declare playerId: string
     declare space: ActionSpace
+    declare metadata?: RoundMetadata
 
     constructor(data: ChooseAction) {
         super(data, ChooseActionValidator)
@@ -41,6 +44,7 @@ export class HydratedChooseAction
             `${this.playerId} may not choose ${this.space}`
         )
         state.getPlayerState(this.playerId).lastAction = this.space
+        this.metadata = { round: state.currentRoundNumber() }
     }
 
     // Any box but the one holding the player's locomotive (rules-interpretations.md, Choosing an

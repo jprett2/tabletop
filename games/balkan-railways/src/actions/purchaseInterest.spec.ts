@@ -47,6 +47,7 @@ describe('buying a Business Interest (rules-interpretations.md, Business Interes
         expect(after.cards[RIJEKA_CARD]).toEqual({ playerId: 'dana', faceUp: true })
         expect(after.getPlayerState('dana')).toMatchObject({ cash: 2, loans: 1, income: 0 })
         expect(metadataOf(processed[0])).toEqual({
+            round: 1,
             price: 3,
             loansTaken: 1,
             redeemed: false,
