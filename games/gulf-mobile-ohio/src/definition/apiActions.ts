@@ -1,5 +1,7 @@
 import type * as Type from 'typebox'
 import { CharterRailroad } from '../actions/charterRailroad.js'
+import { ChooseColour } from '../actions/chooseColour.js'
+import { ChooseHome } from '../actions/chooseHome.js'
 import { DropOut } from '../actions/dropOut.js'
 import { Pass } from '../actions/pass.js'
 import { PlaceBid } from '../actions/placeBid.js'
@@ -11,5 +13,7 @@ export const GulfMobileOhioApiActions: Record<string, Type.TSchema> = {
     [ActionType.CharterRailroad]: CharterRailroad,
     [ActionType.Pass]: Pass,
     [ActionType.PlaceBid]: PlaceBid,
-    [ActionType.DropOut]: DropOut
+    [ActionType.DropOut]: DropOut,
+    [ActionType.ChooseColour]: ChooseColour,
+    [ActionType.ChooseHome]: ChooseHome
 }

@@ -14,7 +14,7 @@ import {
 import { boardMap } from '../data/boardMaps.js'
 import { MAP_RULES } from '../data/maps.js'
 import { isPlayerCount, STARTING_CASH } from '../data/playerCounts.js'
-import { initialRailroads, initialShares } from '../rules/setup.js'
+import { drawExtraStarter, initialRailroads, initialShares } from '../rules/setup.js'
 import {
     CURRENT_GULF_MOBILE_OHIO_REVISION,
     HydratedGulfMobileOhioGameState,
@@ -64,6 +64,7 @@ export class GulfMobileOhioGameInitializer
         const mapId = mapFromConfig(game.config)
         const board = boardMap(mapId)
         const rules = MAP_RULES[mapId]
+        const extraStarterId = drawExtraStarter(board, rules, this.protectedRandom(state))
         const gulfMobileOhioGameState: GulfMobileOhioGameState = Object.assign(state, {
             players: orderedPlayers,
             machineState: MachineState.ChoosingAction,
@@ -71,11 +72,12 @@ export class GulfMobileOhioGameInitializer
             gulfMobileOhioRevision: CURRENT_GULF_MOBILE_OHIO_REVISION,
             mapId,
             track: {},
-            railroads: initialRailroads(board, rules, this.protectedRandom(state)),
+            railroads: initialRailroads(board, extraStarterId),
             shares: initialShares(board),
             saleMarker: 0,
             consecutivePasses: 0,
-            firstCharterForced: rules.forcedFirstCharter !== undefined
+            firstCharterForced: rules.forcedFirstCharter !== undefined,
+            ...(extraStarterId === undefined ? {} : { extraStarterId })
         })
 
         const hydrated = new HydratedGulfMobileOhioGameState(gulfMobileOhioGameState)

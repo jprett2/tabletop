@@ -1,4 +1,4 @@
-import { ActionSource, createAction } from '@tabletop/common'
+import { ActionSource, assertExists, createAction, type GameAction } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
@@ -10,6 +10,7 @@ import {
     stateAt,
     typesOf,
     validActions,
+    type ActionRun,
     type StateRecipe
 } from '../testing/fixtures.js'
 import { DropOut, HydratedDropOut } from './dropOut.js'
@@ -26,6 +27,15 @@ const placeBid = (playerId: string, amount: number) =>
     new HydratedPlaceBid(createAction(PlaceBid, { playerId, amount, source: ActionSource.User }))
 const dropOutAction = (playerId: string) =>
     new HydratedDropOut(createAction(DropOut, { playerId, source: ActionSource.User }))
+
+// The share's award, the game's own action once one bidder is left.
+function awardIn(runs: readonly ActionRun[]): GameAction {
+    const award = runs
+        .flatMap((run) => run.processed)
+        .find((action) => action.type === ActionType.AwardShare)
+    assertExists(award, 'The share was awarded')
+    return award
+}
 
 // Dana, Rhys, Ann and Tovah, $30 each, Dana's turn: South Carolina's Charter share is up.
 function charterAuction(recipe: StateRecipe = {}) {
@@ -55,19 +65,15 @@ describe('an auction (rules-interpretations: Auction order)', () => {
             dropOut('ann'),
             dropOut('tovah')
         ])
-        const last = runs.at(-1)
-        expect(last && typesOf(last)).toEqual([ActionType.DropOut, ActionType.AwardShare])
-        const state = afterAll(runs)
-        expect(state.shares['south-sc']?.charterHolderId).toBe('dana')
-        expect(state.getPlayerState('dana').cash).toBe(30)
-        expect(state.building).toEqual({
-            kind: 'charter',
-            playerId: 'dana',
+        const award = awardIn(runs)
+        expect(award.playerId).toBe('dana')
+        expect(metadataOf(award)).toEqual({
+            turn: 1,
             railroadId: 'south-sc',
-            treasury: 0,
-            cubesPlaced: 0
+            share: 'charter',
+            price: 0
         })
-        expect(state.auction).toBeUndefined()
+        expect(afterAll(runs).auction).toBeUndefined()
     })
 
     it('runs clockwise from the opener, each raise at least $1 over the high bid', () => {
@@ -85,39 +91,40 @@ describe('an auction (rules-interpretations: Auction order)', () => {
 
     it('makes a drop-out final: the player is never asked again in that auction', () => {
         const runs = runActions(charterAuction(), [
-            bid('dana', 1),
+            bid('dana', 6),
             dropOut('rhys'),
-            bid('ann', 2),
+            bid('ann', 7),
             dropOut('tovah'),
-            bid('dana', 3)
+            bid('dana', 8)
         ])
         const state = afterAll(runs)
         expect(state.activePlayerIds).toEqual(['ann'])
         const won = afterAll(runActions(state, [dropOut('ann')]))
         expect(won.shares['south-sc']?.charterHolderId).toBe('dana')
-        expect(won.getPlayerState('dana').cash).toBe(27)
+        expect(won.getPlayerState('dana').cash).toBe(22)
     })
 
     it('awards the share to the last one in, who pays the bid as the money for this build', () => {
         const runs = runActions(charterAuction(), [
-            bid('dana', 2),
-            bid('rhys', 5),
+            bid('dana', 6),
+            bid('rhys', 9),
             dropOut('ann'),
             dropOut('tovah'),
             dropOut('dana')
         ])
-        const last = runs.at(-1)
-        expect(metadataOf(last?.processed.at(-1))).toEqual({
+        const award = awardIn(runs)
+        expect(award.playerId).toBe('rhys')
+        expect(metadataOf(award)).toEqual({
             turn: 1,
             railroadId: 'south-sc',
             share: 'charter',
-            price: 5
+            price: 9
         })
         const state = afterAll(runs)
-        expect(state.getPlayerState('rhys').cash).toBe(25)
+        expect(state.shares['south-sc']?.charterHolderId).toBe('rhys')
+        expect(state.getPlayerState('rhys').cash).toBe(21)
         expect(state.getPlayerState('dana').cash).toBe(30)
-        expect(state.building).toMatchObject({ playerId: 'rhys', treasury: 5 })
-        expect(state.machineState).toBe(MachineState.ChoosingColour)
+        expect(state.building).toMatchObject({ kind: 'charter', playerId: 'rhys', treasury: 9 })
     })
 
     it('keeps the turn with the player who put the share up, whoever bids', () => {
@@ -166,7 +173,7 @@ describe('bids and cash (rules-interpretations: Bid limit)', () => {
             charterAuction({ cash: { rhys: 8, ann: 3, tovah: 8 } }),
             bid('dana', 8)
         )
-        expect(typesOf(run)).toEqual([ActionType.PlaceBid, ActionType.AwardShare])
+        expect(typesOf(run).slice(0, 2)).toEqual([ActionType.PlaceBid, ActionType.AwardShare])
         expect(metadataOf(run.processed[0])).toEqual({
             turn: 1,
             withdrawnPlayerIds: ['rhys', 'ann', 'tovah']

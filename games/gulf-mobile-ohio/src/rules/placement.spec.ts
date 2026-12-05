@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CityId } from '../data/ids.js'
+import type { BoardPosition } from '../model/gameState.js'
 import { FIXTURE_BOARD, fixtureHexId as hex } from '../testing/fixtureMap.js'
 import { boardPosition, chartered } from '../testing/fixtures.js'
 import {
@@ -133,7 +134,24 @@ describe('placement: the clauses in order, the first that fails named', () => {
         expect(placementTest(board, held, 'south-wp', city('south-montgomery'), open)).toEqual({
             legal: true
         })
-        expect(homeCandidates(board, held.track, 'south-wp')).toEqual(['south-montgomery'])
+        expect(homeCandidates(board, held, 'south-wp')).toEqual(['south-montgomery'])
+    })
+
+    it('5. lets a map’s random extra starter put its first cube in either start city, even an empty one (rules-interpretations: Home city)', () => {
+        const extra: BoardPosition = {
+            ...boardPosition({ 'south-wp': chartered('blue') }),
+            extraStarterId: 'south-wp'
+        }
+        expect(homeCandidates(board, extra, 'south-wp')).toEqual([
+            'south-atlanta',
+            'south-montgomery'
+        ])
+        expect(placementTest(board, extra, 'south-wp', city('south-montgomery'), open)).toEqual({
+            legal: true
+        })
+        expect(placementTest(board, extra, 'south-wp', city('south-atlanta'), open)).toEqual({
+            legal: true
+        })
     })
 
     it('5. puts the first cube in the home city the President chose', () => {
@@ -148,13 +166,16 @@ describe('placement: the clauses in order, the first that fails named', () => {
                 [city('south-atlanta')]: ['south-mc']
             }
         )
-        expect(homeCandidates(board, position.track, 'south-wp')).toEqual([
+        expect(homeCandidates(board, position, 'south-wp')).toEqual([
             'south-atlanta',
             'south-montgomery'
         ])
         expect(placementTest(board, position, 'south-wp', city('south-atlanta'), open)).toEqual({
             legal: false,
             reason: 'not-connected'
+        })
+        expect(placementTest(board, position, 'south-wp', city('south-montgomery'), open)).toEqual({
+            legal: true
         })
     })
 

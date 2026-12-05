@@ -126,7 +126,9 @@ export const GulfMobileOhioGameState = Type.Refine(
                     auction: Type.Optional(ShareAuction),
                     building: Type.Optional(Building),
                     // The game's first action must charter the map's forced railroad, until taken.
-                    firstCharterForced: Type.Boolean()
+                    firstCharterForced: Type.Boolean(),
+                    // The railroad a map's random draw added to the starting set at setup.
+                    extraStarterId: Type.Optional(RailroadId)
                 })
             ])
         ),
@@ -139,8 +141,9 @@ export const GulfMobileOhioGameState = Type.Refine(
 
 export const GulfMobileOhioGameStateValidator = Compile(GulfMobileOhioGameState)
 
-// What the rules on the board read: the track and the railroads' colours.
-export type BoardPosition = Pick<GulfMobileOhioGameState, 'track' | 'railroads'>
+// What the rules on the board read: the track, the railroads' colours, and which railroad, if any,
+// a random draw added to the starting set.
+export type BoardPosition = Pick<GulfMobileOhioGameState, 'track' | 'railroads' | 'extraStarterId'>
 
 export class HydratedGulfMobileOhioGameState
     extends HydratableGameState<typeof GulfMobileOhioGameState, HydratedGulfMobileOhioPlayerState>
@@ -167,6 +170,7 @@ export class HydratedGulfMobileOhioGameState
     declare auction?: ShareAuction
     declare building?: Building
     declare firstCharterForced: boolean
+    declare extraStarterId?: RailroadId
 
     // Not part of the state: the board the game is played on, its map's unless another is given.
     readonly #board: BoardMap

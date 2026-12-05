@@ -3,5 +3,8 @@ export enum ActionType {
     Pass = 'Pass',
     PlaceBid = 'PlaceBid',
     DropOut = 'DropOut',
-    AwardShare = 'AwardShare'
+    AwardShare = 'AwardShare',
+    ChooseColour = 'ChooseColour',
+    ChooseHome = 'ChooseHome',
+    CancelCharter = 'CancelCharter'
 }

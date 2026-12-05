@@ -2,7 +2,7 @@ import type { BoardMap } from '../data/boardMap.js'
 import { CUBE_COST } from '../data/building.js'
 import type { HexId } from '../data/hexes.js'
 import type { CityId, RailroadId } from '../data/ids.js'
-import type { BoardPosition, Track } from '../model/gameState.js'
+import type { BoardPosition } from '../model/gameState.js'
 import { cubesLeft } from './supply.js'
 import { citiesReached, colourOf, hasTrackIn, hexesOf, railroadsIn, trackWith } from './track.js'
 
@@ -65,15 +65,20 @@ export function hasLegalPlacement(
     )
 }
 
-// Where a railroad's first cube may go: a starting railroad's one home city; any other railroad's
+// Where a railroad's first cube may go: a starting railroad's one home city, and either start city
+// of a map's random extra starter, which starts as the starting set does; any other railroad's
 // start cities that already hold a cube (rules-interpretations: Home city).
-export function homeCandidates(board: BoardMap, track: Track, railroadId: RailroadId): CityId[] {
+export function homeCandidates(
+    board: BoardMap,
+    position: BoardPosition,
+    railroadId: RailroadId
+): CityId[] {
     const railroad = board.railroad(railroadId)
-    if (railroad.starting) {
+    if (railroad.starting || position.extraStarterId === railroadId) {
         return [...railroad.startCityIds]
     }
     return railroad.startCityIds.filter(
-        (cityId) => railroadsIn(track, board.cityHexId(cityId)).length > 0
+        (cityId) => railroadsIn(position.track, board.cityHexId(cityId)).length > 0
     )
 }
 
@@ -150,10 +155,11 @@ function sameColourInOrNextTo(
 // Connection by own track, Home city).
 function connectionRefusal(
     board: BoardMap,
-    { track, railroads }: BoardPosition,
+    position: BoardPosition,
     railroadId: RailroadId,
     hexId: HexId
 ): PlacementRefusal | undefined {
+    const { track, railroads } = position
     if (hexesOf(track, railroadId).length > 0) {
         const connected = board
             .adjacentHexIds(hexId)
@@ -165,7 +171,7 @@ function connectionRefusal(
     const chosenHome = railroad?.status === 'chartered' ? railroad.homeCityId : undefined
     const isHome =
         cityId !== undefined &&
-        homeCandidates(board, track, railroadId).includes(cityId) &&
+        homeCandidates(board, position, railroadId).includes(cityId) &&
         (chosenHome === undefined || chosenHome === cityId)
     return isHome ? undefined : 'not-connected'
 }

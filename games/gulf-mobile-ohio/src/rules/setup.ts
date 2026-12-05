@@ -9,18 +9,28 @@ export function extraStarterPool(board: BoardMap): RailroadId[] {
     return board.railroads.filter((railroad) => !railroad.starting).map((railroad) => railroad.id)
 }
 
-// Setup: the starting set is available, every other railroad not yet; a map that adds a random
-// starter draws one more from the rest (rules-interpretations: Maps and their starting railroads).
-export function initialRailroads(
+// Setup: a map that adds a random starter draws one railroad from the rest (rules-interpretations:
+// Maps and their starting railroads). Nothing is drawn on any other map.
+export function drawExtraStarter(
     board: BoardMap,
     rules: Pick<MapRules, 'extraRandomStarter'>,
     random: () => number
-): RailroadStates {
-    const extra = rules.extraRandomStarter ? drawExtraStarter(board, random) : undefined
+): RailroadId | undefined {
+    if (!rules.extraRandomStarter) {
+        return undefined
+    }
+    const pool = extraStarterPool(board)
+    return pool.length > 0 ? pool[Math.floor(random() * pool.length)] : undefined
+}
+
+// Setup: the starting set is available, with the random extra starter if one was drawn, and every
+// other railroad not yet.
+export function initialRailroads(board: BoardMap, extraStarterId?: RailroadId): RailroadStates {
     const railroads: RailroadStates = {}
     for (const railroad of board.railroads) {
         railroads[railroad.id] = {
-            status: railroad.starting || railroad.id === extra ? 'available' : 'unavailable'
+            status:
+                railroad.starting || railroad.id === extraStarterId ? 'available' : 'unavailable'
         }
     }
     return railroads
@@ -33,9 +43,4 @@ export function initialShares(board: BoardMap): ShareStates {
         shares[railroad.id] = { charterFlipped: false }
     }
     return shares
-}
-
-function drawExtraStarter(board: BoardMap, random: () => number): RailroadId | undefined {
-    const pool = extraStarterPool(board)
-    return pool.length > 0 ? pool[Math.floor(random() * pool.length)] : undefined
 }

@@ -95,6 +95,13 @@ describe('initialization', () => {
         expect(freshState(4, 'germany').firstCharterForced).toBe(false)
     })
 
+    it.each(MAP_IDS)(
+        'records no extra starter on %s while no railroad outside the starting set is listed (rules-interpretations: Maps and their starting railroads)',
+        (mapId) => {
+            expect(freshState(4, mapId)).not.toHaveProperty('extraStarterId')
+        }
+    )
+
     it('keeps the seat colours apart from the six railroad colours', () => {
         const railroadColours = ['green', 'yellow', 'red', 'blue', 'black', 'purple']
         for (const color of GulfMobileOhioRuntime.playerColors) {

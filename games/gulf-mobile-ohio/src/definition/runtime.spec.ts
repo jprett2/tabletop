@@ -3,13 +3,15 @@ import type * as Type from 'typebox'
 import * as Value from 'typebox/value'
 import { describe, expect, it } from 'vitest'
 import { AwardShare } from '../actions/awardShare.js'
+import { CancelCharter } from '../actions/cancelCharter.js'
 import { ActionType } from './actions.js'
 import { GulfMobileOhioApiActions } from './apiActions.js'
 import { GulfMobileOhioRuntime } from './runtime.js'
 
 // The game's own actions, taken in a cascade and never submitted by a player.
 const SYSTEM_ACTIONS: Record<string, Type.TSchema> = {
-    [ActionType.AwardShare]: AwardShare
+    [ActionType.AwardShare]: AwardShare,
+    [ActionType.CancelCharter]: CancelCharter
 }
 
 function isGameAction(value: unknown): value is GameAction {

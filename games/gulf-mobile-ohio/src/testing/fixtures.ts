@@ -122,6 +122,7 @@ export type StateRecipe = {
     consecutivePasses?: number
     // Not forced when absent: a recipe sets up a game already under way.
     firstCharterForced?: boolean
+    extraStarterId?: RailroadId
 }
 
 // A game under way on the fixture's board, as the recipe says, its turn player holding the only
@@ -152,6 +153,7 @@ export function stateAt(recipe: StateRecipe = {}): HydratedGulfMobileOhioGameSta
     state.saleMarker = recipe.saleMarker ?? 0
     state.consecutivePasses = recipe.consecutivePasses ?? 0
     state.firstCharterForced = recipe.firstCharterForced ?? false
+    state.extraStarterId = recipe.extraStarterId
     return hydrated(state.dehydrate())
 }
 

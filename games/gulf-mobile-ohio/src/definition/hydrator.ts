@@ -1,6 +1,9 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
 import { HydratedAwardShare, isAwardShare } from '../actions/awardShare.js'
+import { HydratedCancelCharter, isCancelCharter } from '../actions/cancelCharter.js'
 import { HydratedCharterRailroad, isCharterRailroad } from '../actions/charterRailroad.js'
+import { HydratedChooseColour, isChooseColour } from '../actions/chooseColour.js'
+import { HydratedChooseHome, isChooseHome } from '../actions/chooseHome.js'
 import { HydratedDropOut, isDropOut } from '../actions/dropOut.js'
 import { HydratedPass, isPass } from '../actions/pass.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
@@ -31,6 +34,12 @@ export class GulfMobileOhioHydrator implements GameHydrator<
                 return new HydratedDropOut(data)
             case isAwardShare(data):
                 return new HydratedAwardShare(data)
+            case isChooseColour(data):
+                return new HydratedChooseColour(data)
+            case isChooseHome(data):
+                return new HydratedChooseHome(data)
+            case isCancelCharter(data):
+                return new HydratedCancelCharter(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }
