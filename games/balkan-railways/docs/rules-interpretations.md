@@ -54,7 +54,9 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 ## Orient Express
 
 - **A route.** An ordered chain of different railways, of any players, from one with a cube in Trieste to one with a cube in an Istanbul Approach, each sharing a hex with the next: both have a cube in it. Cubes of different colours in adjacent hexes do not join. One railway running from Trieste to an Approach is a route on its own. Any route counts, not only the shortest. (`src/rules/orientExpress.spec.ts`)
-- **The payout.** Each railway on the route raises its owner's income by $5, so an owner with three railways on it gains $15. A route reads only the track, so the railway of a player who is out of the game may be on it. (`src/rules/orientExpress.spec.ts`)
+- **Once a game.** The bonus comes with the first build after which a route joins Trieste to an Istanbul Approach, and never again. The player who built it picks the route at once, before their income step. (`src/actions/chooseOrientExpressRoute.spec.ts`)
+- **The payout.** Each railway on the route raises its owner's income by $5 at once, so an owner with three railways on it gains $15, and the picker's own gain counts in that turn's income. A route reads only the track, so the railway of a player who is out of the game may be on it, and their income still rises. Railways are taken as they stand when the route is picked; a later merge or extension does not change the payout. A rise can use an owner's supply cubes as income markers, and the end check then sees an emptied supply. (`src/rules/orientExpress.spec.ts`, `src/actions/chooseOrientExpressRoute.spec.ts`)
+- **The forgiven loan.** The picker's loans drop by one with no payment; with no loans, nothing happens. They may still pay off one loan later that turn. (`src/rules/money.spec.ts`, `src/actions/chooseOrientExpressRoute.spec.ts`)
 
 ## Money
 

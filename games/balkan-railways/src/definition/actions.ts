@@ -4,6 +4,7 @@ export enum ActionType {
     BuildNothing = 'BuildNothing',
     PurchaseInterest = 'PurchaseInterest',
     BuyNothing = 'BuyNothing',
+    ChooseOrientExpressRoute = 'ChooseOrientExpressRoute',
     CollectIncome = 'CollectIncome',
     PayInterest = 'PayInterest',
     PayOffLoan = 'PayOffLoan',

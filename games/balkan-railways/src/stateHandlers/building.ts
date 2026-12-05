@@ -36,10 +36,14 @@ export class BuildingStateHandler implements MachineStateHandler<
         state.activePlayerIds = [state.turnPlayerId()]
     }
 
+    // A build that first joins Trieste to an Approach has its builder pick the Orient Express
+    // route before the income step.
     onAction(
-        _action: BuildingAction,
+        action: BuildingAction,
         _context: MachineContext<HydratedBalkanRailwaysGameState>
     ): MachineState {
-        return MachineState.CollectingIncome
+        return isBuildTrack(action) && action.metadata?.joinsOrientExpress
+            ? MachineState.ChoosingOrientExpressRoute
+            : MachineState.CollectingIncome
     }
 }

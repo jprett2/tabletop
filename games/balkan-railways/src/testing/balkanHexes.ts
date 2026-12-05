@@ -25,3 +25,31 @@ export function cubesInFirstHexes(playerId: string, count: number, firstOrder = 
         .slice(0, count)
         .map((hex, index) => ({ hexId: hex.id, playerId, order: firstOrder + index }))
 }
+
+// The fewest hexes from Trieste to an Istanbul Approach, through no mountain, Trieste first and
+// the Approach last.
+export function triesteToApproach(): HexId[] {
+    const cameFrom = new Map<HexId, HexId | undefined>([[BK.trieste, undefined]])
+    const queue: HexId[] = [BK.trieste]
+    for (const hexId of queue) {
+        if (BALKAN_MAP.kind(hexId) === 'istanbul-approach') {
+            return pathTo(cameFrom, hexId)
+        }
+        for (const next of BALKAN_MAP.adjacentHexIds(hexId)) {
+            const kind = BALKAN_MAP.kind(next)
+            if (!cameFrom.has(next) && kind !== 'mountain' && kind !== 'istanbul') {
+                cameFrom.set(next, hexId)
+                queue.push(next)
+            }
+        }
+    }
+    throw new Error('No way from Trieste to an Istanbul Approach')
+}
+
+function pathTo(cameFrom: ReadonlyMap<HexId, HexId | undefined>, end: HexId): HexId[] {
+    const path = [end]
+    for (let previous = cameFrom.get(end); previous; previous = cameFrom.get(previous)) {
+        path.unshift(previous)
+    }
+    return path
+}

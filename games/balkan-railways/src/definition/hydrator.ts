@@ -3,6 +3,10 @@ import { HydratedBuildNothing, isBuildNothing } from '../actions/buildNothing.js
 import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
 import { HydratedBuyNothing, isBuyNothing } from '../actions/buyNothing.js'
 import { HydratedChooseAction, isChooseAction } from '../actions/chooseAction.js'
+import {
+    HydratedChooseOrientExpressRoute,
+    isChooseOrientExpressRoute
+} from '../actions/chooseOrientExpressRoute.js'
 import { HydratedCollectIncome, isCollectIncome } from '../actions/collectIncome.js'
 import { HydratedEndTurn, isEndTurn } from '../actions/endTurn.js'
 import { HydratedKeepLoans, isKeepLoans } from '../actions/keepLoans.js'
@@ -30,6 +34,8 @@ export class BalkanRailwaysHydrator implements GameHydrator<
                 return new HydratedPurchaseInterest(data)
             case isBuyNothing(data):
                 return new HydratedBuyNothing(data)
+            case isChooseOrientExpressRoute(data):
+                return new HydratedChooseOrientExpressRoute(data)
             case isCollectIncome(data):
                 return new HydratedCollectIncome(data)
             case isPayInterest(data):
