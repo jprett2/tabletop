@@ -87,6 +87,15 @@ export function nameLines(name: string): NameLine[] {
     })
 }
 
+// The smallest size, in screen pixels, a hex's name is drawn at. A name whose smallest line would
+// be drawn smaller is left out until the map is zoomed in far enough; the hex still shows its
+// colour and value, and the Mine Track, Holdings and History name every district in full.
+export const LEGIBLE_NAME_PX = 8
+
+export function nameLegible(name: string, scale: number): boolean {
+    return Math.min(...nameLines(name).map((line) => line.fontSize)) * scale >= LEGIBLE_NAME_PX
+}
+
 function splitInTwo(words: readonly string[]): string[] {
     let best: string[] = [words.join(' ')]
     let bestLongest = Infinity

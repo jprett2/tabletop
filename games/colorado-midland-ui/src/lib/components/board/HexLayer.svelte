@@ -1,8 +1,11 @@
 <script lang="ts">
     import { coloradoBoard, type Hex } from '@tabletop/colorado-midland'
     import { HEX_RADIUS, hexCenter, hexPoints } from '$lib/utils/boardGeometry.js'
-    import { BADGE, centredBaseline, nameLines } from '$lib/utils/hexLayout.js'
+    import { BADGE, centredBaseline, nameLegible, nameLines } from '$lib/utils/hexLayout.js'
     import { cityName, districtStyle } from '$lib/utils/style.js'
+
+    // The scale the map is shown at: a name is drawn only where it reads (hexLayout.ts).
+    let { viewScale }: { viewScale: number } = $props()
 
     const board = coloradoBoard()
 
@@ -57,15 +60,17 @@
             ></path>
         {:else if label}
             <g transform="translate({center.x} {center.y})">
-                {#each nameLines(label.name) as line (line.text)}
-                    <text
-                        class="name"
-                        x={line.x}
-                        y={line.y}
-                        font-size={line.fontSize.toFixed(2)}
-                        fill={label.text}>{line.text}</text
-                    >
-                {/each}
+                {#if nameLegible(label.name, viewScale)}
+                    {#each nameLines(label.name) as line (line.text)}
+                        <text
+                            class="name"
+                            x={line.x}
+                            y={line.y}
+                            font-size={line.fontSize.toFixed(2)}
+                            fill={label.text}>{line.text}</text
+                        >
+                    {/each}
+                {/if}
                 {#if label.value !== undefined}
                     <circle
                         cx={BADGE.x}

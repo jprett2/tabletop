@@ -131,12 +131,12 @@
     .groups {
         display: inline-flex;
         flex: none;
-        gap: 3px;
+        gap: 2px;
     }
 
     .group {
-        width: 12px;
-        height: 12px;
+        width: 10px;
+        height: 10px;
         border: 1.5px solid var(--cm-on-railroad-dark);
         border-radius: 2px;
         background: var(--group);

@@ -11,6 +11,9 @@
     import PickLayer from './board/PickLayer.svelte'
     import TrackLayer from './board/TrackLayer.svelte'
 
+    // The scale the map is shown at, for the names that read only from a size.
+    let { viewScale = 1 }: { viewScale?: number } = $props()
+
     const gameSession = getGameSession()
 
     const popup = $derived(gameSession.popupRing)
@@ -26,7 +29,7 @@
     role="group"
     aria-label="Map"
 >
-    <HexLayer />
+    <HexLayer {viewScale} />
     <ImpassableLayer />
     <TrackLayer />
     <PickLayer />

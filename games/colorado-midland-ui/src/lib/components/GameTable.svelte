@@ -266,7 +266,7 @@
                                 expandable
                                 onManualViewChange={movedByHand}
                             >
-                                <Board />
+                                <Board viewScale={wrapper?.viewScale() ?? 1} />
                                 {#snippet toolbar()}
                                     <BoardPopup />
                                     <div {@attach watchExpansion}>

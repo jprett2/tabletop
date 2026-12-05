@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CITIES, DISTRICTS } from '@tabletop/colorado-midland'
 import { HEX_WIDTH } from './boardGeometry.js'
+import { BOARD_VIEW } from './pickFocus.js'
 import {
     MOST_CUBES,
     badgeBox,
@@ -8,7 +9,9 @@ import {
     cubeBoxes,
     cubeFootprint,
     insideHex,
+    LEGIBLE_NAME_PX,
     nameBox,
+    nameLegible,
     nameLines,
     rectCorners,
     rectsOverlap,
@@ -96,6 +99,37 @@ describe('names in a hex', () => {
         expect(rectsOverlap(badgeBox(), costTagBox())).toBe(false)
         for (const corner of [...rectCorners(badgeBox()), ...rectCorners(costTagBox())]) {
             expect(insideHex(corner, 1)).toBe(true)
+        }
+    })
+})
+
+describe('names at the size they are drawn', () => {
+    // The smallest line of a name, on screen, at a view scale.
+    function drawnPx(name: string, scale: number): number {
+        return Math.min(...nameLines(name).map((line) => line.fontSize)) * scale
+    }
+
+    it('leaves every city and district name out at the phone’s rest, where none would reach a legible size', () => {
+        const rest = BOARD_VIEW.minRestHexPx / HEX_WIDTH
+        for (const name of NAMES) {
+            expect(drawnPx(name, rest), name).toBeLessThan(LEGIBLE_NAME_PX)
+            expect(nameLegible(name, rest), name).toBe(false)
+        }
+    })
+
+    it('draws every name at the largest zoom, each line at least the legible size', () => {
+        for (const name of NAMES) {
+            expect(nameLegible(name, BOARD_VIEW.maxScale), name).toBe(true)
+            expect(drawnPx(name, BOARD_VIEW.maxScale), name).toBeGreaterThanOrEqual(LEGIBLE_NAME_PX)
+        }
+    })
+
+    it('draws a name from the scale its smallest line reaches the legible size, and not below it', () => {
+        for (const name of NAMES) {
+            const smallest = Math.min(...nameLines(name).map((line) => line.fontSize))
+            const from = LEGIBLE_NAME_PX / smallest
+            expect(nameLegible(name, from * 1.001), name).toBe(true)
+            expect(nameLegible(name, from * 0.98), name).toBe(false)
         }
     })
 })

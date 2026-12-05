@@ -44,7 +44,7 @@
             </div>
         </div>
     {/if}
-    <ol class="rows track" style:--rows={Math.ceil(gameSession.mineRows.length / 2)}>
+    <ol class="rows track">
         {#each gameSession.mineRows as row (row.position)}
             {@const filling = gameSession.fillingPosition === row.position}
             <li class="row" class:empty={!row.mine} class:filling>
@@ -235,11 +235,10 @@
         cursor: default;
     }
 
+    /* Every name shows in full: a long one wraps rather than being cut. */
     .district,
     .claim {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
     }
 
     .district {
@@ -295,17 +294,9 @@
         color: var(--cm-muted);
     }
 
-    /* On a phone the track's rows run in two columns, down the first and then the second; the
-       closed mines keep one column so their names fit. */
+    /* On a phone the rows keep one column, the game column's width, so every district's and
+       claim's name shows in full. */
     @media (width < 40rem) {
-        .rows.track {
-            display: grid;
-            grid-template-rows: repeat(var(--rows), auto);
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-auto-flow: column;
-            column-gap: 10px;
-        }
-
         .row {
             grid-template-columns: 16px 18px minmax(0, 1fr) auto 16px 24px;
             gap: 4px;
