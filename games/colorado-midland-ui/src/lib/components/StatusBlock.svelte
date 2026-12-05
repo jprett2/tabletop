@@ -15,7 +15,7 @@
         {#each gameSession.turnOrder as playerId (playerId)}
             <span class="seat">
                 <SeatChip {playerId} now={playerId === gameSession.actingPlayerId} />
-                <span class="vp">{gameSession.gameState.getPlayerState(playerId).vp}</span>
+                <span class="vp">{gameSession.vpOf(playerId)}</span>
             </span>
         {/each}
     </div>

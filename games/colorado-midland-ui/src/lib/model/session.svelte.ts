@@ -19,6 +19,7 @@ import {
     claimCount,
     claimName,
     coloradoBoard,
+    cubesLeft,
     districtsHeld,
     isBuildTrack,
     isCloseMines,
@@ -110,6 +111,20 @@ export type OwnMine = {
     position: number
     districtId: DistrictId
     claimName: string
+}
+
+// A colour group's card: started (a railroad, with its cubes left and the groups it holds),
+// unused, or part of the railroad that took it over. `pickable` marks a card the player may
+// press now (the first railroad, a group to start or to take over); `ranOut` the railroad whose
+// last cube is on the board while its placer answers the takeover.
+export type RailroadCardView = {
+    railroadId: RailroadId
+    status: 'started' | 'unused' | 'part'
+    cubesLeft: number | undefined
+    groups: readonly RailroadId[]
+    partOf: RailroadId | undefined
+    pickable: boolean
+    ranOut: boolean
 }
 
 // The actions a turn may choose, each with whether it may be chosen now.
@@ -524,6 +539,58 @@ export class ColoradoMidlandGameSession extends GameSession<
 
     private async placeCube(railroadId: RailroadId, hexId: HexId) {
         await this.applyAction(this.createPlayerAction(BuildTrack, { railroadId, hexId }))
+    }
+
+    // The colour groups the player may press on the railroad cards now: the six for the first
+    // railroad, the unused ones to start a railroad, or those a takeover may take.
+    private pickableGroups: readonly RailroadId[] = $derived.by(() => {
+        if (!this.canAct) {
+            return []
+        }
+        if (this.choosingFirstRailroad) {
+            return this.firstRailroadChoices
+        }
+        if (this.takeover) {
+            return this.takeover.groupIds
+        }
+        return this.stagedGroup === undefined ? this.startGroups : []
+    })
+
+    // A card a colour group, in the groups' order.
+    railroadCards: RailroadCardView[] = $derived.by(() => {
+        const { railroads, track } = this.gameState
+        return RAILROAD_ORDER.map((railroadId): RailroadCardView => {
+            const started = railroads.find((railroad) => railroad.id === railroadId)
+            const owner = railroads.find((railroad) => railroad.groups.includes(railroadId))
+            return {
+                railroadId,
+                status: started ? 'started' : owner ? 'part' : 'unused',
+                cubesLeft: started ? cubesLeft(track, started) : undefined,
+                groups: started ? started.groups : [],
+                partOf: started ? undefined : owner?.id,
+                pickable: this.pickableGroups.includes(railroadId),
+                ranOut: this.takeover?.railroadId === railroadId
+            }
+        })
+    })
+
+    // A card pressed: the step's own choice of that colour group.
+    async chooseRailroadCard(railroadId: RailroadId) {
+        if (!this.pickableGroups.includes(railroadId)) {
+            return
+        }
+        if (this.choosingFirstRailroad) {
+            await this.chooseFirstRailroad(railroadId)
+        } else if (this.takeover) {
+            await this.takeOver(railroadId)
+        } else {
+            this.chooseStartGroup(railroadId)
+        }
+    }
+
+    // A seat's victory points, the true total.
+    vpOf(playerId: string): number {
+        return this.gameState.getPlayerState(playerId).vp
     }
 
     // The round's end, while the closed mines' owners refill: this round's scoring and closing,

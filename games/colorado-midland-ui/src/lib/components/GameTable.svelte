@@ -25,7 +25,9 @@
     import History from './History.svelte'
     import MineTrack from './MineTrack.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
+    import RailroadCards from './RailroadCards.svelte'
     import StatusBlock from './StatusBlock.svelte'
+    import { railroadsPane } from '$lib/utils/tableLayout.svelte.js'
     import { BOARD_WIDTH } from '$lib/utils/boardGeometry.js'
     import {
         BOARD_VIEW,
@@ -189,7 +191,18 @@
 </script>
 
 <div class="cm-table" data-testid="colorado-midland-table">
-    <DefaultTableLayout>
+    <!-- The railroads' own pane, where there is one, peeks in beside the game column like the
+         sidebar; on a phone each peeks 5 vw, so the game column keeps 90 vw, and one swipe turns
+         one column. -->
+    <DefaultTableLayout
+        showEndSidebar={railroadsPane.current}
+        phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}
+    >
+        {#snippet endContent()}
+            <div class="end-pane">
+                <RailroadCards pane />
+            </div>
+        {/snippet}
         {#snippet mobileControlsContent()}
             <HistoryControls
                 enabledColor="text-[var(--cm-ink)]"
@@ -239,34 +252,39 @@
                     </div>
                 </div>
                 <div class="main">
-                    <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
-                        <ScalingWrapper
-                            bind:this={wrapper}
-                            justify="center"
-                            controls={phone.current ? 'bottom-left' : 'top-left'}
-                            insetTop={BOARD_VIEW.insetTop}
-                            maxScale={BOARD_VIEW.maxScale}
-                            maxFitScale={BOARD_VIEW.maxFitScale}
-                            coverBelowScale={BOARD_VIEW.coverBelowScale}
-                            renderAtViewScale
-                            expandable
-                            onManualViewChange={movedByHand}
-                        >
-                            <Board />
-                            {#snippet toolbar()}
-                                <BoardPopup />
-                                <div {@attach watchExpansion}>
-                                    {#if expanded}
-                                        <div class="full-screen-controls">
-                                            <Header />
-                                            <div class="action-area">
-                                                <ActionArea />
+                    <div class="map-column">
+                        <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
+                            <ScalingWrapper
+                                bind:this={wrapper}
+                                justify="center"
+                                controls={phone.current ? 'bottom-left' : 'top-left'}
+                                insetTop={BOARD_VIEW.insetTop}
+                                maxScale={BOARD_VIEW.maxScale}
+                                maxFitScale={BOARD_VIEW.maxFitScale}
+                                coverBelowScale={BOARD_VIEW.coverBelowScale}
+                                renderAtViewScale
+                                expandable
+                                onManualViewChange={movedByHand}
+                            >
+                                <Board />
+                                {#snippet toolbar()}
+                                    <BoardPopup />
+                                    <div {@attach watchExpansion}>
+                                        {#if expanded}
+                                            <div class="full-screen-controls">
+                                                <Header />
+                                                <div class="action-area">
+                                                    <ActionArea />
+                                                </div>
                                             </div>
-                                        </div>
-                                    {/if}
-                                </div>
-                            {/snippet}
-                        </ScalingWrapper>
+                                        {/if}
+                                    </div>
+                                {/snippet}
+                            </ScalingWrapper>
+                        </div>
+                        {#if !railroadsPane.current}
+                            <RailroadCards />
+                        {/if}
                     </div>
                     <div class="side">
                         <StatusBlock />
@@ -319,9 +337,27 @@
         margin-top: 8px;
     }
 
+    /* The map's frame takes the height the railroad cards under it leave. */
+    .map-column {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    /* The railroads' own pane: on a phone it scrolls like the game column. */
+    .end-pane {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+    }
+
     /* A plain clipped area with rounded corners; the ground fills it to its edges. */
     .board-frame {
         position: relative;
+        flex: 1;
         min-width: 0;
         min-height: 0;
         overflow: hidden;
@@ -364,6 +400,10 @@
             flex-direction: column;
             gap: 6px;
             margin-top: 6px;
+        }
+
+        .map-column {
+            gap: 6px;
         }
 
         .board-frame {

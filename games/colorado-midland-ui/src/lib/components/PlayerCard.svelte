@@ -2,11 +2,12 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { districtName } from '$lib/utils/style.js'
     import Locomotive from './Locomotive.svelte'
+    import SeatChip from './SeatChip.svelte'
     import ValueBadge from './ValueBadge.svelte'
 
-    // A player's card: the name, the Locomotive on the First Player, "to act" on the seat acting,
-    // the true VP total, then the Holdings as counts by district, highest value first. The card
-    // takes no press: claims are chosen in the action box.
+    // A player's card: the seat chip and name, the Locomotive on the First Player, "to act" on the
+    // seat acting, the true VP total, then the Holdings as counts by district, highest value first.
+    // The card takes no press: claims are chosen in the action box.
     let { playerId }: { playerId: string } = $props()
 
     const gameSession = getGameSession()
@@ -24,12 +25,12 @@
 >
     <div class="head">
         <span class="name">
+            <SeatChip {playerId} small />
             <span class="text" title={name}>{name}</span>
             {#if gameSession.firstPlayerId === playerId}<Locomotive />{/if}
             {#if acting}<span class="to-act">to act</span>{/if}
         </span>
-        <span class="vp"><small>VP</small> {gameSession.gameState.getPlayerState(playerId).vp}</span
-        >
+        <span class="vp"><small>VP</small> {gameSession.vpOf(playerId)}</span>
     </div>
     <ul class="holdings" aria-label="Holdings">
         {#each holdings as choice (choice.districtId)}
