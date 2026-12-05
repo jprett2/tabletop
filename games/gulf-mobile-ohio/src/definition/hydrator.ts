@@ -15,9 +15,6 @@ import {
     HydratedPresidentialExpansion,
     isPresidentialExpansion
 } from '../actions/presidentialExpansion.js'
-import type { BoardMap } from '../data/boardMap.js'
-import { boardMap } from '../data/boardMaps.js'
-import type { MapId } from '../data/maps.js'
 import {
     HydratedGulfMobileOhioGameState,
     type GulfMobileOhioGameState
@@ -27,9 +24,6 @@ export class GulfMobileOhioHydrator implements GameHydrator<
     GulfMobileOhioGameState,
     HydratedGulfMobileOhioGameState
 > {
-    // The board each map is played on.
-    constructor(private readonly boardFor: (mapId: MapId) => BoardMap = boardMap) {}
-
     hydrateAction(data: GameAction): HydratedAction {
         switch (true) {
             case isCharterRailroad(data):
@@ -64,6 +58,6 @@ export class GulfMobileOhioHydrator implements GameHydrator<
     }
 
     hydrateState(state: GulfMobileOhioGameState): HydratedGulfMobileOhioGameState {
-        return new HydratedGulfMobileOhioGameState(state, this.boardFor(state.mapId))
+        return new HydratedGulfMobileOhioGameState(state)
     }
 }

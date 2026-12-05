@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { boardMap } from '../data/boardMaps.js'
 import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
-import { freshState } from '../testing/fixtures.js'
+import { fixtureBoardFor, freshState } from '../testing/fixtures.js'
+import { playMapsOn } from './boards.js'
 import {
     GulfMobileOhioGameStateValidator,
     HydratedGulfMobileOhioGameState,
@@ -21,12 +22,27 @@ describe('the game state', () => {
         expect(copy.dehydrate()).toEqual(state.dehydrate())
     })
 
-    it('plays on its map’s board unless given another, and never stores the board', () => {
+    it('plays on its map’s board unless specs play the map on another, and never stores the board', () => {
         const data = freshState(4, 'south').dehydrate()
-        expect(new HydratedGulfMobileOhioGameState(data).board).toBe(boardMap('south'))
-        const onFixture = new HydratedGulfMobileOhioGameState(data, FIXTURE_BOARD)
+        const onFixture = new HydratedGulfMobileOhioGameState(data)
         expect(onFixture.board).toBe(FIXTURE_BOARD)
         expect(onFixture.dehydrate()).toEqual(data)
+        const france = freshState(4, 'france').dehydrate()
+        expect(new HydratedGulfMobileOhioGameState(france).board).toBe(boardMap('france'))
+        playMapsOn(boardMap)
+        try {
+            expect(new HydratedGulfMobileOhioGameState(data).board).toBe(boardMap('south'))
+        } finally {
+            playMapsOn(fixtureBoardFor)
+        }
+    })
+
+    it('reads its board through a proxy, as a guarded view of the state does', () => {
+        const state = freshState(4, 'south')
+        const guarded = new Proxy(state, {
+            get: (target, property, receiver) => Reflect.get(target, property, receiver)
+        })
+        expect(guarded.board).toBe(FIXTURE_BOARD)
     })
 
     it('holds a chartered railroad with its colour, its home city and its two shares', () => {

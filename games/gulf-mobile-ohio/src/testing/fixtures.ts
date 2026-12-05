@@ -13,9 +13,9 @@ import type { CityId, RailroadId } from '../data/ids.js'
 import type { MapId } from '../data/maps.js'
 import { ActionType } from '../definition/actions.js'
 import { Definition } from '../definition/definition.js'
-import { GulfMobileOhioHydrator } from '../definition/hydrator.js'
 import { GulfMobileOhioRuntime } from '../definition/runtime.js'
 import { MachineState } from '../definition/states.js'
+import { playMapsOn } from '../model/boards.js'
 import {
     HydratedGulfMobileOhioGameState,
     type BoardPosition,
@@ -36,12 +36,9 @@ export function fixtureBoardFor(mapId: MapId): BoardMap {
     return mapId === 'south' ? FIXTURE_BOARD : boardMap(mapId)
 }
 
-export const fixtureRuntime = {
-    ...GulfMobileOhioRuntime,
-    hydrator: new GulfMobileOhioHydrator(fixtureBoardFor)
-}
+playMapsOn(fixtureBoardFor)
 
-export const engine = new GameEngine(fixtureRuntime)
+export const engine = new GameEngine(GulfMobileOhioRuntime)
 export const masterSeed = '0123456789abcdef0123456789abcdef'
 
 // Invented seats, five at most.
@@ -99,7 +96,7 @@ export function freshState(playerCount = 4, mapId?: MapId): HydratedGulfMobileOh
 }
 
 export function hydrated(state: GulfMobileOhioGameState): HydratedGulfMobileOhioGameState {
-    return fixtureRuntime.hydrator.hydrateState(structuredClone(state))
+    return GulfMobileOhioRuntime.hydrator.hydrateState(structuredClone(state))
 }
 
 export type StateRecipe = {

@@ -17,6 +17,7 @@ import { HexId } from '../data/hexes.js'
 import { CityId, RailroadId } from '../data/ids.js'
 import { MapId } from '../data/maps.js'
 import { MachineState } from '../definition/states.js'
+import { playedBoard } from './boards.js'
 import { GulfMobileOhioPlayerState, HydratedGulfMobileOhioPlayerState } from './playerState.js'
 
 // A state from a later revision than this code knows is refused.
@@ -172,17 +173,14 @@ export class HydratedGulfMobileOhioGameState
     declare firstCharterForced: boolean
     declare extraStarterId?: RailroadId
 
-    // Not part of the state: the board the game is played on, its map's unless another is given.
-    readonly #board: BoardMap
-
-    constructor(data: GulfMobileOhioGameState, board: BoardMap = boardMap(data.mapId)) {
+    constructor(data: GulfMobileOhioGameState) {
         super(data, GulfMobileOhioGameStateValidator)
         this.players = data.players.map((player) => new HydratedGulfMobileOhioPlayerState(player))
-        this.#board = board
     }
 
+    // Not part of the state: the board the game is played on, read from its map each time.
     get board(): BoardMap {
-        return this.#board
+        return playedBoard(this.mapId)
     }
 
     // The bidding on the share in the Current Auction box.
