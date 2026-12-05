@@ -2,6 +2,21 @@
 
 Where the rulebook is silent or ambiguous, the implementation makes the choices below. Each names the spec that holds it.
 
+## Auctions
+
+- **Bidding.** Bidding goes clockwise in seat order from the opener, and each bid beats the last by at least $1. A player who cannot afford the next bid is passed out automatically, so nobody waits on a forced pass. `src/model/shares.spec.ts`.
+- **The opener must open.** In an initial auction and in Offer Stock the opener bids first and may not pass; the opening bid may be $0, so the share always sells. `src/model/shares.spec.ts`.
+- **Presidency.** Whenever a player gains a share, they become President if they now hold strictly more shares of that railroad than its President, swapping one ordinary share for the President's share. The President's share counts as one share, and a tie keeps the President. `src/model/shares.spec.ts`.
+
+## Dividends
+
+- **Only players' shares are paid.** Unsold shares earn nothing; their part stays in the treasury. `src/model/shares.spec.ts`.
+- **The dividend amount.** The President chooses a whole dollar amount per share, from $0 up to the treasury, with this round's income added, divided by the shares players hold, rounded down. `src/model/shares.spec.ts`.
+
+## The end
+
+- **End conditions are checked only after the Bull Market.** The game ends then if some railroad has placed all fifteen of its track cubes, or if players hold all thirty shares. A railroad that sold a link back before the check, and so has a cube left, no longer meets the first condition. `src/model/shares.spec.ts`.
+
 ## Track
 
 - **Each railroad has fifteen track cubes.** Of its sixteen cubes, one marks its income and is never placed on a link. A cube a railroad gets back when it sells a link can be placed again. `src/model/ruleTables.spec.ts`.

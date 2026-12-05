@@ -1,13 +1,16 @@
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import {
+    AuctionType,
     GameResult,
     GameState,
     HydratableGameState,
     HydratedRoundManager,
     HydratedTurnManager,
+    PassableBidding,
     PrngState,
     RoundManager,
+    assert,
     assertExists,
     type RandomState
 } from '@tabletop/common'
@@ -26,7 +29,10 @@ import {
 import { Operation } from './operation.js'
 import { HydratedSpPlayerState, SpPlayerState } from './playerState.js'
 import { BuiltLink, RailroadState } from './railroadState.js'
+import { RAILROAD_ORDER } from './railroads.js'
 import { TrackSale } from './sale.js'
+import { smallestBid } from './shareAuctionRules.js'
+import { allSharesHeld, maximumDividendPerShare, sharesHeld, unsoldShares } from './shares.js'
 import {
     buildableLinks,
     buyableLinks,
@@ -146,5 +152,42 @@ export class HydratedSpGameState
 
     saleKeepsConnected(linkId: string): boolean {
         return saleKeepsConnected(this, linkId)
+    }
+
+    sharesHeld(railroadId: RailroadId, playerId: string): number {
+        return sharesHeld(this.railroad(railroadId), playerId)
+    }
+
+    unsoldShares(railroadId: RailroadId): number {
+        return unsoldShares(this.railroad(railroadId))
+    }
+
+    // The open bidding of an initial auction or of Offer Stock.
+    bidding(): PassableBidding {
+        const bidding = this.auction?.bidding
+        assertExists(bidding, 'No auction in progress')
+        assert(bidding.type === AuctionType.Simple, 'The auction is not open bidding')
+        return new PassableBidding(bidding)
+    }
+
+    smallestBid(): number {
+        return smallestBid(this)
+    }
+
+    // Income reaches the treasury as dividends are paid, so the bound counts it in.
+    maximumDividendPerShare(railroadId: RailroadId): number {
+        const railroad = this.railroad(railroadId)
+        return maximumDividendPerShare(
+            railroad.treasury + this.income(railroadId),
+            railroad.owners.length
+        )
+    }
+
+    // Checked only at the end of a round, after the Bull Market.
+    endConditionMet(): boolean {
+        return (
+            RAILROAD_ORDER.some((railroadId) => this.cubesLeft(railroadId) === 0) ||
+            allSharesHeld(this.railroads)
+        )
     }
 }
