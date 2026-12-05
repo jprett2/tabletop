@@ -30,9 +30,16 @@
 
     const targets = $derived(gameSession.linkTargets)
 
-    // The cities the rings' links join, drawn again over the dim layer with their links.
-    const ringEnds = $derived([
-        ...new Set(targets.flatMap((target) => SP_MAP.link(target.linkId).ends))
+    // The ringed links and the link a sale is about, drawn again with the cities they join over
+    // the dim layer and the sale's halo.
+    const emphasised = $derived([
+        ...new Set([
+            ...targets.map((target) => target.linkId),
+            ...(gameSession.saleLinkId ? [gameSession.saleLinkId] : [])
+        ])
+    ])
+    const emphasisedEnds = $derived([
+        ...new Set(emphasised.flatMap((linkId) => SP_MAP.link(linkId).ends))
     ])
 
     // One flat translucent layer over the land, never the sea: the reach less the water.
@@ -74,32 +81,9 @@
             clip-path="url(#sp-reach)"
             pointer-events="none"
         ></path>
-        <g pointer-events="none">
-            {#each targets as target (target.linkId)}
-                <LinkLine
-                    linkId={target.linkId}
-                    owner={gameSession.linkOwners.get(target.linkId)}
-                />
-            {/each}
-            {#each targets as target (target.linkId)}
-                <LinkBox linkId={target.linkId} owner={gameSession.linkOwners.get(target.linkId)} />
-            {/each}
-            {#each ringEnds as cityId (cityId)}
-                {@const label = LABELS.get(cityId)}
-                {#if label}
-                    <CityMark
-                        {label}
-                        value={gameSession.cityValues.get(cityId) ?? 0}
-                        home={HOME_RAILROADS.get(cityId)}
-                    />
-                {/if}
-            {/each}
-        </g>
     {/if}
-    {#if gameSession.saleLinkId && saleEnds.length === 2}
-        {@const middle = linkMidpoint(gameSession.saleLinkId)}
-        <!-- The link a sale is about, outlined in ink: it is not the viewer's pick. -->
-        <g class="sale" pointer-events="none">
+    <g class="emphasis" pointer-events="none">
+        {#if saleEnds.length === 2}
             <line
                 x1={saleEnds[0].x}
                 y1={saleEnds[0].y}
@@ -109,14 +93,26 @@
                 stroke-width={SALE_HALO_WIDTH}
                 stroke-linecap="round"
             ></line>
-            <LinkLine
-                linkId={gameSession.saleLinkId}
-                owner={gameSession.linkOwners.get(gameSession.saleLinkId)}
-            />
-            <LinkBox
-                linkId={gameSession.saleLinkId}
-                owner={gameSession.linkOwners.get(gameSession.saleLinkId)}
-            />
+        {/if}
+        {#each emphasised as linkId (linkId)}
+            <LinkLine {linkId} owner={gameSession.linkOwners.get(linkId)} />
+        {/each}
+        {#each emphasised as linkId (linkId)}
+            <LinkBox {linkId} owner={gameSession.linkOwners.get(linkId)} />
+        {/each}
+        {#each emphasisedEnds as cityId (cityId)}
+            {@const label = LABELS.get(cityId)}
+            {#if label}
+                <CityMark
+                    {label}
+                    value={gameSession.cityValues.get(cityId) ?? 0}
+                    home={HOME_RAILROADS.get(cityId)}
+                />
+            {/if}
+        {/each}
+        {#if gameSession.saleLinkId}
+            {@const middle = linkMidpoint(gameSession.saleLinkId)}
+            <!-- The link a sale is about, outlined in ink: it is not the viewer's pick. -->
             <rect
                 x={middle.x - PICK_RING / 2}
                 y={middle.y - PICK_RING / 2}
@@ -127,8 +123,8 @@
                 stroke="var(--sp-sale-outline)"
                 stroke-width="3"
             ></rect>
-        </g>
-    {/if}
+        {/if}
+    </g>
     {#each targets as target (target.linkId)}
         {@const middle = linkMidpoint(target.linkId)}
         {@const text = tag(target)}

@@ -52,6 +52,8 @@ Each intent belongs to exactly one machine state and one player, the one who act
 4. **Offer stock** (the first step of an operation, the band in the railroad's colour). "T&P · Offer stock", aside "Treasury $18 · 3 unsold"; the row holds "Offer a share" (left out when the railroad has no unsold share) and Skip. Offering opens the auction under the same band; a new President simply becomes the seat to act.
 5. **Build or buy track.** "T&P · Build or buy track", aside "Treasury $16 · Build 2 left · Buy 3 left"; the row reads "Choose a ringed link" (while any ring shows) and Done. Every link the railroad may build now is ringed "$5", every link it may buy "Buy"; a press on a "$5" ring builds it at once.
 6. **Pay dividends.** "MKT · Pay dividends", aside "Income $23 · Treasury $9 + $23"; the row holds a "Per share" stepper from $0 to the most the treasury and income can pay (it starts there), what each holder would get (their chip and the amount, in seat order), "kept $n", then "Pay $n a share" and Skip. On a phone the row wraps to a second line.
+7. **Offer to buy a link** (building track, a "Buy" ring pressed). The pressed ring stays ringed and its link is outlined in ink; the band reads "T&P · Offer for Sherman–Dallas" with the same aside, and the row holds a price stepper from $0 to the treasury (starting at $5, or the treasury if less) and "Offer $n". When one player presides over both railroads the button reads "Buy for $n" and the sale is made at once. Pressing the ring again, or Undo, takes the ring back; pressing a "$5" ring still builds.
+8. **Answer an offer** (the President whose answer the sale awaits, out of turn). The band is in the buyer's colour. The seller reads "MP offers $4 for Beaumont–Lake Charles", aside "Your answer for SP", with Accept $4, a stepper (starting a dollar from the price), Counter $n (only a new price), and Decline last. After a counter the buyer reads "SP counters at $9 · Beaumont–Lake Charles", aside the buyer's treasury and builds and buys left, with Accept $9, the stepper, Counter $n and Withdraw last. Before the seller answers, the buyer's way back is Undo; no panel offers another reversal. Every other seat sees the band with the aside "Rhys answers for SP" and "Waiting for Rhys". The link is outlined in ink for every seat, not gold, since it is no one's pick.
 
 ## Picks and the zoom
 
@@ -61,7 +63,7 @@ Each intent belongs to exactly one machine state and one player, the one who act
 
 ## Coexistence and precedence
 
-Only one intent is live at a time, because each belongs to one machine state.
+Only one intent is live at a time, because each belongs to one machine state, with one exception: while a Buy ring is staged (intent 7) the building rings stay live, so a "$5" ring still builds and another "Buy" ring replaces the staged one. Undo pops the staged ring before it undoes any action.
 
 ## Shared visual state
 
@@ -69,11 +71,13 @@ Only one intent is live at a time, because each belongs to one machine state.
 - **Called or finished game.** No step is left, even in a hotseat game: no controls.
 - **Save in flight.** While the session is busy with an action, `canAct` is false: the step's band and row stay on show, but every button and stepper is disabled. Undo of a staged choice stays live: popping a stage is local and never waits on a save.
 
+- **Staged buy.** Owned by the session as a staged selection holding the pressed Buy ring's link, registered with the session's local selections. Read by the band (the offer's title), the row (the price) and the map (the ink outline). Cleared when a new game state is presented and by Undo, and dropped as invalid when that link is no longer a Buy ring. Popping it is local, so it never waits on a save.
+- **Sale link.** Derived by the session (`saleLinkId`): the link under offer while a sale awaits an answer, else the staged buy's. Read by the map's ink outline, for every seat.
 - **Rings.** Derived by the session (`linkTargets`) from the state and the acting seat; empty for every other seat, in History View and while a save is in flight. Read by the map (rings, the dim, the zoom). The zoom's step (`pickStep`) lasts through a save in flight, so a save does not end the step.
 
 ## Render ownership
 
-The map is one SVG. Bottom to top: the water, its water lines (one clip of the water) and the shore, all clipped to the frame's reach; every link's line; every box and cube; every city's ring, disc and name; then, while rings show, the dim layer, the ringed links and boxes and the cities they join drawn again; the outline of a link under sale; the rings and their tags; and last the rings' hit areas, the only part of the map that takes a pointer.
+The map is one SVG. Bottom to top: the water, its water lines (one clip of the water) and the shore, all clipped to the frame's reach; every link's line; every box and cube; every city's ring, disc and name; then, while rings show, the dim layer; the halo of a link under sale; the ringed links and the sale's link, their boxes and the cities they join drawn again; the sale link's ink outline; the rings and their tags; and last the rings' hit areas, the only part of the map that takes a pointer.
 
 ## Verification scenarios
 
@@ -89,3 +93,5 @@ The figures are examples, not fixtures. The session's views and every send are s
 8. **The zoom returns.** The step ends. Expected: the map back at the view from before the first zoom; a manual pan during the step keeps the map where the player left it. Automated for the rule (`pickFocus.spec.ts`); manual in the harness.
 9. **Railroad cards.** The MKT with Ann as President and shares held by Ann (two), Dana and Tovah. Expected: Ann's ringed circle first, Ann's second, then Dana's and Tovah's, one dotted ring, and the figures; the operating railroad's card edged dark; the strip ringing the MKT with the SP, T&P and MP dimmed. Automated (session spec, `shares.spec.ts`); manual in the harness for the drawing.
 10. **Operating steps.** The SP's President in Offer Stock, then building, then paying dividends. Expected: the bands and asides above; Offer a share and Skip, then rings and Done, then the stepper bounded at the most a share may be paid, the payouts and "kept", Pay and Skip; each press sends one action. Automated for the views, bounds and sends (session spec, `shares.spec.ts`); manual in the harness for the rows.
+11. **A sale through the panel.** The rulebook's Build/Buy position: the MKT builds, presses the McAlester–Paris "Buy" ring and offers $7; the MP's President counters at $9; the MKT accepts. Expected: the bands above at each step; the MP's income $8 to $5 and the MKT's $11 to $14; the MKT's builds and buys left each 2. Automated (session spec); manual in the harness with the same steps on the harness game.
+12. **Withdraw only after a counter.** An offer awaiting the seller. Expected: no Withdraw for anyone; the buyer's Undo takes the offer back. After a counter the buyer has Withdraw and no Decline. Automated (session spec).
