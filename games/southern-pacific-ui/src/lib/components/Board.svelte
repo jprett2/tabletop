@@ -5,12 +5,13 @@
     import TargetLayer from './board/TargetLayer.svelte'
     import TrackLayer from './board/TrackLayer.svelte'
 
-    // `reach` is as far as the frame can show, where the water stops.
+    // `reach` is as far as the frame can show, where the land and the water stop.
     let { reach = BOARD }: { reach?: Rect } = $props()
 </script>
 
 <!-- One surface: every layer is a group of this one SVG, drawn from the engine's map data. The
-     water paints past its view box into the frame's margins, as far as the frame can reach. -->
+     land and the water paint past its view box into the frame's margins, as far as the frame can
+     reach. -->
 <svg
     class="board"
     width={BOARD.width}

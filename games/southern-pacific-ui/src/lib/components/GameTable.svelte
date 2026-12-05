@@ -60,7 +60,7 @@
     }
 
     // The wrapper's whole view as its overlay measures it; it follows a resize and full screen.
-    // The water is drawn only as far as that view can reach.
+    // The land and the water are drawn only as far as that view can reach.
     let frameWidth = $state(0)
     let frameHeight = $state(0)
     const reach = $derived(
@@ -302,12 +302,14 @@
         padding: 0 6px 8px;
     }
 
-    /* The full-width action box: one band and one row, the same height at every step. */
+    /* The full-width action box: one band and one row, the same height at every step. From 64rem
+       the tallest row (dividends paying five holders) takes two lines in windows up to about
+       1130 px wide, so the box keeps that height at every step and every width. */
     .action-box {
         display: flex;
         flex: none;
         flex-direction: column;
-        min-height: 112px;
+        min-height: 128px;
     }
 
     /* Beside the sidebar but under 64rem the column is 320 px to 680 px wide and a long row wraps,
@@ -328,14 +330,14 @@
         margin-top: 10px;
     }
 
-    /* The map's frame: a plain clipped area with rounded corners, no line round it. */
+    /* The map's frame: a plain clipped area with rounded corners, no line round it. The board's
+       own ground fills it, here and in full screen. */
     .board-frame {
         position: relative;
         flex: 1 1 auto;
         min-width: 0;
         overflow: hidden;
         border-radius: 8px;
-        background: var(--sp-land);
     }
 
     /* Below the column's width the cards go under the map, and the map keeps a usable height; the

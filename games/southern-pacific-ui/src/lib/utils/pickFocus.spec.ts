@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PickStep } from '$lib/model/session.svelte.js'
 import { BOARD, linkPickBox } from './boardLayout.js'
 import {
+    BOARD_VIEW,
     PICK_ZOOM,
     PickZoom,
     groundReach,
@@ -126,5 +127,20 @@ describe('the ground', () => {
         expect(reach.x + reach.width).toBeGreaterThan(BOARD.x + BOARD.width)
         expect(reach.y).toBeLessThanOrEqual(BOARD.y)
         expect(reach.y + reach.height).toBeGreaterThanOrEqual(BOARD.y + BOARD.height)
+    })
+
+    it('covers a full-screen frame too big for the board, where the fit stops at its largest scale', () => {
+        const frame = {
+            width: BOARD.width * BOARD_VIEW.maxFitScale * 2,
+            height: BOARD.height * BOARD_VIEW.maxFitScale * 1.5
+        }
+        const reach = groundReach(frame)
+        // At the largest fit scale the frame shows this much of the map, centred on the board.
+        const shownWidth = frame.width / BOARD_VIEW.maxFitScale
+        const shownHeight = frame.height / BOARD_VIEW.maxFitScale
+        expect(reach.width).toBeGreaterThanOrEqual(shownWidth)
+        expect(reach.height).toBeGreaterThanOrEqual(shownHeight)
+        expect(reach.x).toBeLessThanOrEqual(BOARD.x + BOARD.width / 2 - shownWidth / 2)
+        expect(reach.y).toBeLessThanOrEqual(BOARD.y + BOARD.height / 2 - shownHeight / 2)
     })
 })

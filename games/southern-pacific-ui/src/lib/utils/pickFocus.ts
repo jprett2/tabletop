@@ -167,13 +167,14 @@ export class PickZoom {
 }
 
 // How far past the board the frame can ever show, in map units: the view at the smallest zoom the
-// wrapper allows (the whole map contained), centred, with a little to spare. The water paints
+// wrapper allows (the whole map contained, but never above the fit's cap, so a big full-screen
+// frame shows more round the map), centred, with a little to spare. The land and water paint
 // only inside it: WebKit keeps a bitmap for all of the board's SVG it paints, so ground no view
 // can reach still costs memory on a phone.
 export const GROUND_SPARE = 8
 
 export function groundReach(frame: ViewSize): Rect {
-    const scale = containScale(BOARD, frame)
+    const scale = Math.min(containScale(BOARD, frame), BOARD_VIEW.maxFitScale, BOARD_VIEW.maxScale)
     if (!(scale > 0) || !Number.isFinite(scale)) {
         return BOARD
     }
