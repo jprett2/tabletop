@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { boardMap } from '../data/boardMaps.js'
+import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
 import { freshState } from '../testing/fixtures.js'
 import {
     GulfMobileOhioGameStateValidator,
@@ -17,6 +19,14 @@ describe('the game state', () => {
         const state = freshState(4, 'south')
         const copy = new HydratedGulfMobileOhioGameState(structuredClone(state.dehydrate()))
         expect(copy.dehydrate()).toEqual(state.dehydrate())
+    })
+
+    it('plays on its map’s board unless given another, and never stores the board', () => {
+        const data = freshState(4, 'south').dehydrate()
+        expect(new HydratedGulfMobileOhioGameState(data).board).toBe(boardMap('south'))
+        const onFixture = new HydratedGulfMobileOhioGameState(data, FIXTURE_BOARD)
+        expect(onFixture.board).toBe(FIXTURE_BOARD)
+        expect(onFixture.dehydrate()).toEqual(data)
     })
 
     it('holds a chartered railroad with its colour, its home city and its two shares', () => {

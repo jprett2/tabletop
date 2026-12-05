@@ -3,11 +3,14 @@ import {
     GameState,
     HydratableGameState,
     HydratedTurnManager,
+    PassableBidding,
     PrngState,
-    SimpleAuction
+    SimpleAuction,
+    assertExists
 } from '@tabletop/common'
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
+import type { BoardMap } from '../data/boardMap.js'
 import { boardMap } from '../data/boardMaps.js'
 import { RailroadColour } from '../data/colours.js'
 import { HexId } from '../data/hexes.js'
@@ -165,8 +168,22 @@ export class HydratedGulfMobileOhioGameState
     declare building?: Building
     declare firstCharterForced: boolean
 
-    constructor(data: GulfMobileOhioGameState) {
+    // Not part of the state: the board the game is played on, its map's unless another is given.
+    readonly #board: BoardMap
+
+    constructor(data: GulfMobileOhioGameState, board: BoardMap = boardMap(data.mapId)) {
         super(data, GulfMobileOhioGameStateValidator)
         this.players = data.players.map((player) => new HydratedGulfMobileOhioPlayerState(player))
+        this.#board = board
+    }
+
+    get board(): BoardMap {
+        return this.#board
+    }
+
+    // The bidding on the share in the Current Auction box.
+    bidding(): PassableBidding {
+        assertExists(this.auction, 'No share is up for auction')
+        return new PassableBidding(this.auction.bidding)
     }
 }
