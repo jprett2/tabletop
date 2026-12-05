@@ -117,10 +117,18 @@ export class HydratedSpGameState
         return presidentId
     }
 
-    operatingRailroadId(): RailroadId {
+    currentOperation(): Operation {
         const operation = this.operation
         assertExists(operation, 'No railroad is operating')
-        return operation.railroadId
+        return operation
+    }
+
+    operatingRailroadId(): RailroadId {
+        return this.currentOperation().railroadId
+    }
+
+    countBuild() {
+        this.currentOperation().built += 1
     }
 
     // The operating railroad's current President runs its operation, so a President who takes
