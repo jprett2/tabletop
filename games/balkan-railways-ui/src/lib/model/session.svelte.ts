@@ -481,6 +481,21 @@ export class BalkanRailwaysGameSession extends GameSession<
         return byHex
     })
 
+    // The hexes of the viewer's own cubes, which a phone's map centres on.
+    myRailwayHexes: HexId[] = $derived.by(() => {
+        const playerId = this.myPlayerId
+        return playerId === undefined
+            ? []
+            : this.gameState.track
+                  .filter((cube) => cube.playerId === playerId)
+                  .map((cube) => cube.hexId)
+    })
+
+    // The turn on show, by round and seat: a phone's map moves by itself again on a new one.
+    turnKey: string = $derived(
+        `${this.gameState.roundManager.currentRound?.number ?? 0}-${this.actingPlayerId ?? ''}`
+    )
+
     // The margin panel: each action box with the locomotives of the players whose last action it
     // was, in turn order; a player who is out has none.
     locomotiveBoxes: LocomotiveBox[] = $derived.by(() => {

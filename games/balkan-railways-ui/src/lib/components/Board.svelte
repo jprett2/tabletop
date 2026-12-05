@@ -1,9 +1,16 @@
 <script lang="ts">
-    import { BOARD_HEIGHT, BOARD_WIDTH } from '$lib/utils/boardGeometry.js'
+    import { BOARD_HEIGHT, BOARD_WIDTH, type BoardRect } from '$lib/utils/boardGeometry.js'
+    import GroundLayer from './board/GroundLayer.svelte'
     import HexLayer from './board/HexLayer.svelte'
+    import PickLayer from './board/PickLayer.svelte'
+    import TrackLayer from './board/TrackLayer.svelte'
+
+    // The part of the surface the frame can show at its smallest zoom.
+    let { reach }: { reach: BoardRect | undefined } = $props()
 </script>
 
-<!-- One surface: every layer is a group of this one SVG, drawn at the size it is shown. -->
+<!-- One surface: every layer is a group of this one SVG, drawn at the size it is shown. The
+     hexes never wait on the ground: both looks draw them in the same layer. -->
 <svg
     class="board"
     width={BOARD_WIDTH}
@@ -12,7 +19,10 @@
     role="group"
     aria-label="Map"
 >
+    <GroundLayer {reach} />
     <HexLayer />
+    <TrackLayer />
+    <PickLayer />
 </svg>
 
 <style>

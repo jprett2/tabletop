@@ -8,6 +8,7 @@
         GameChat,
         HistoryControls,
         ScalingWrapper,
+        visualClientRect,
         type GameSession
     } from '@tabletop/frontend-components'
     import { assert } from '@tabletop/common'
@@ -17,8 +18,18 @@
     } from '@tabletop/balkan-railways'
     import { BalkanRailwaysGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
+    import { BOARD_WIDTH, type BoardRect } from '$lib/utils/boardGeometry.js'
+    import {
+        BOARD_VIEW,
+        FloorFollow,
+        groundReach,
+        hexesInView,
+        restingFocus,
+        type ViewSize
+    } from '$lib/utils/viewFocus.js'
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
+    import BoardLookButton from './BoardLookButton.svelte'
     import Header from './Header.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
 
@@ -51,6 +62,94 @@
         observer.observe(dialog, { attributes: true, attributeFilter: ['role'] })
         read()
         return () => observer.disconnect()
+    }
+
+    let wrapper = $state<ScalingWrapper>()
+
+    // The wrapper's whole view, as its overlay measures it; it follows a resize and full screen.
+    // The ground is drawn only as far as that view can reach.
+    let frameWidth = $state(0)
+    let frameHeight = $state(0)
+    const reach = $derived(
+        frameWidth > 0 && frameHeight > 0
+            ? groundReach({ width: frameWidth, height: frameHeight })
+            : undefined
+    )
+
+    function viewOf(frame: HTMLElement): ViewSize {
+        return { width: frame.clientWidth, height: frame.clientHeight }
+    }
+
+    // The part of the board the frame shows now, in map units, measured as drawn: the board sits
+    // in the wrapper's CSS zoom, which older Safari leaves out of getBoundingClientRect.
+    function shownOf(frame: HTMLElement): BoardRect | undefined {
+        const svg = frame.querySelector('svg.board')
+        const board = svg ? visualClientRect(svg) : undefined
+        if (!board || board.width === 0) {
+            return undefined
+        }
+        const view = frame.getBoundingClientRect()
+        const scale = board.width / BOARD_WIDTH
+        return {
+            x: (view.left - board.left) / scale,
+            y: (view.top - board.top) / scale,
+            width: view.width / scale,
+            height: view.height / scale
+        }
+    }
+
+    // A desktop frame rests at the wrapper's whole-board fit. A frame too small for that (a phone)
+    // rests with the board's full height in it at no less than 37 px a hex, centred on the
+    // player's railways or the picks nearest them, and pans.
+    function rest(view: ScalingWrapper, frame: HTMLElement) {
+        const focus = restingFocus(viewOf(frame), {
+            picks: session.boardPicks.map((pick) => pick.hexId),
+            railways: session.myRailwayHexes
+        })
+        if (focus) {
+            view.focusRect(focus.rect, { maxScale: focus.maxScale, padding: 0 })
+        } else {
+            view.fitToContent()
+        }
+    }
+
+    const follow = new FloorFollow()
+
+    // A frame of a new size rests again.
+    const restOnResize: Attachment<HTMLElement> = (frame) => {
+        const view = wrapper
+        if (!view) {
+            return
+        }
+        let size = ''
+        const observer = new ResizeObserver(() => {
+            const next = `${frame.clientWidth}x${frame.clientHeight}`
+            if (next === size || frame.clientWidth <= 0 || frame.clientHeight <= 0) {
+                return
+            }
+            size = next
+            rest(view, frame)
+        })
+        observer.observe(frame)
+        return () => observer.disconnect()
+    }
+
+    // A floor view rests when a turn opens and keeps later picks in view; a pan or zoom by hand
+    // stops it until the next turn. A desktop frame never moves by itself.
+    const followTurn: Attachment<HTMLElement> = (frame) => {
+        const turn = session.turnKey
+        const picks = session.boardPicks.map((pick) => pick.hexId)
+        const view = wrapper
+        if (!view) {
+            return
+        }
+        untrack(() => {
+            const move = follow.follow({ turn, picks })
+            const shown = shownOf(frame)
+            if (move === 'rest' || (move === 'keep' && shown && !hexesInView(picks, shown))) {
+                rest(view, frame)
+            }
+        })
     }
 </script>
 
@@ -101,16 +200,27 @@
                         <ActionArea />
                     </div>
                 </div>
-                <div class="board-frame">
+                <div class="board-frame" {@attach restOnResize} {@attach followTurn}>
                     <ScalingWrapper
+                        bind:this={wrapper}
                         justify="center"
                         controls={phone.current ? 'bottom-left' : 'top-left'}
-                        maxScale={3}
+                        maxScale={BOARD_VIEW.maxScale}
                         renderAtViewScale
                         expandable
+                        onManualViewChange={() => follow.moveByHand()}
                     >
-                        <Board />
+                        <Board {reach} />
+                        {#snippet overlay()}
+                            <div
+                                class="frame-measure"
+                                aria-hidden="true"
+                                bind:clientWidth={frameWidth}
+                                bind:clientHeight={frameHeight}
+                            ></div>
+                        {/snippet}
                         {#snippet toolbar()}
+                            <BoardLookButton {expanded} atFoot={phone.current} />
                             <div {@attach watchExpansion}>
                                 {#if expanded}
                                     <div class="full-screen-controls">
@@ -151,6 +261,13 @@
         border: 1.5px solid var(--br-ink);
         border-radius: 10px;
         background: var(--br-panel);
+    }
+
+    /* The wrapper's view, measured; it shows nothing and takes no pointer. */
+    .frame-measure {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
     }
 
     /* In full screen the turn controls sit above the map. */
