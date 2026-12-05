@@ -8,6 +8,8 @@ import type { HydratedSpGameState } from '../model/gameState.js'
 export type AwardBullMarketCardMetadata = Type.Static<typeof AwardBullMarketCardMetadata>
 export const AwardBullMarketCardMetadata = Type.Object({
     holderId: Type.String(),
+    // The holder's cash as they take the card.
+    holderCash: Type.Number(),
     formerHolderId: Type.Optional(Type.String()),
     poorestPlayerIds: Type.Array(Type.String()),
     round: Type.Number()
@@ -49,6 +51,7 @@ export class HydratedAwardBullMarketCard
         state.bullMarketHolderId = holderId
         this.metadata = {
             holderId,
+            holderCash: state.getPlayerState(holderId).cash,
             ...(formerHolderId === undefined ? {} : { formerHolderId }),
             poorestPlayerIds: poorestPlayerIds(state),
             round: state.roundNumber()

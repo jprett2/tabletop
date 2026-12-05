@@ -4,6 +4,7 @@
     import AuctionTokens from './AuctionTokens.svelte'
     import Band from './Band.svelte'
     import EndPanel from './EndPanel.svelte'
+    import HistoryStep from './HistoryStep.svelte'
     import BuildRow from './BuildRow.svelte'
     import BullMarketOfferRow from './BullMarketOfferRow.svelte'
     import DividendsRow from './DividendsRow.svelte'
@@ -29,7 +30,9 @@
     {/snippet}
     <Band band={gameSession.band} phoneLine={inAuction ? tokens : undefined} />
     <div class="row">
-        {#if !gameSession.isViewingHistory && gameSession.ranking.length > 0}
+        {#if gameSession.isViewingHistory}
+            <HistoryStep />
+        {:else if gameSession.ranking.length > 0}
             <EndPanel />
         {:else if !gameSession.isViewingHistory && !ended}
             {#if gameSession.auctionShare}

@@ -28,6 +28,7 @@
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
     import Header from './Header.svelte'
+    import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import RailroadsPanel from './RailroadsPanel.svelte'
     import StatusBlock from './StatusBlock.svelte'
@@ -200,6 +201,9 @@
             >
                 {#snippet playersPanel()}
                     <PlayersPanel />
+                {/snippet}
+                {#snippet history()}
+                    <History />
                 {/snippet}
                 {#snippet chat()}
                     <GameChat

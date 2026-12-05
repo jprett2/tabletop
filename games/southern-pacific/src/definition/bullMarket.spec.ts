@@ -311,4 +311,14 @@ describe('the Bull Market card (rules interpretations: the Bull Market card)', (
             metadata: { holderId: 'ann', formerHolderId: 'tovah', poorestPlayerIds: ['ann'] }
         })
     })
+
+    it('records the cash the poorest player holds as they take it', () => {
+        const table = tableAt(4, {
+            cash: { dana: 5, rhys: 9, ann: 2, tovah: 8 },
+            presidents: {},
+            holderId: 'tovah'
+        })
+        const [, award] = finishOperations(table)
+        expect(award).toMatchObject({ metadata: { holderId: 'ann', holderCash: 2 } })
+    })
 })
