@@ -3,10 +3,12 @@ import {
     ActionType,
     claimName,
     coloradoBoard,
+    isBuildTrack,
     isCloseMines,
     isEndRound,
     isScoreMines,
-    legalPlacements
+    legalPlacements,
+    type MineOnTrack
 } from '@tabletop/colorado-midland'
 import type { GameAction } from '@tabletop/common'
 import { grownTrack } from '@tabletop/colorado-midland/testing'
@@ -17,7 +19,6 @@ import {
     playRound,
     refillAll,
     setUpTable,
-    startTable,
     type PlayedTable
 } from '$lib/testing/sessionHarness.js'
 import { playScripted } from '$lib/testing/scriptedPlay.js'
@@ -44,11 +45,48 @@ function only<T>(found: T | undefined, what: string): T {
     return found
 }
 
+function bigBonusPaid(action: GameAction): boolean {
+    return isBuildTrack(action) && (action.metadata?.bigBonusPayees ?? []).length > 0
+}
+
+// Dana builds into the top mine's district, which pays its Big Bonus, then onto one plain hex.
+function bigBonusBuild(): { table: PlayedTable; top: MineOnTrack } {
+    let table = setUpTable()
+    const top = only(hydrated(table).mineTrack[0] ?? undefined, 'top mine')
+    const districtHex = board.districtHexId(top.districtId)
+    const [beside] = board.adjacentHexIds(districtHex)
+    table = act(
+        edited(table, (state) => {
+            state.track = { ...state.track, [beside]: ['railroad.blue'] }
+        }),
+        { type: ActionType.Build }
+    )
+    table = act(table, {
+        type: ActionType.BuildTrack,
+        railroadId: 'railroad.blue',
+        hexId: districtHex
+    })
+    const state = hydrated(table)
+    const plain = only(
+        legalPlacements(board, state, state.building?.pointsLeft ?? 0).find(
+            (placement) => board.districtIn(placement.hexId) === undefined
+        ),
+        'plain placement'
+    )
+    table = act(table, {
+        type: ActionType.BuildTrack,
+        railroadId: plain.railroadId,
+        hexId: plain.hexId
+    })
+    return { table, top }
+}
+
 describe('the history', () => {
     it('groups setup, then each round by the round its actions record, each action in exactly one line', () => {
-        const table = playScripted(startTable(), 3, undefined, (played) =>
+        const table = playScripted(bigBonusBuild().table, 3, undefined, (played) =>
             played.actions.some((action) => isEndRound(action))
         )
+        expect(table.actions.some((action) => bigBonusPaid(action))).toBe(true)
         const rounds = roundsOf(table)
         expect(rounds.map((round) => round.title)).toEqual(['Setup', 'Round 1', 'Round 2'])
         const described = rounds.flatMap((round) => round.lines.flatMap((line) => line.actionIds))
@@ -69,33 +107,7 @@ describe('the history', () => {
     })
 
     it('reads a Build as one line, its railroads with their counts and the districts reached, then each Big Bonus', () => {
-        let table = setUpTable()
-        const top = only(hydrated(table).mineTrack[0] ?? undefined, 'top mine')
-        const districtHex = board.districtHexId(top.districtId)
-        const [beside] = board.adjacentHexIds(districtHex)
-        table = act(
-            edited(table, (state) => {
-                state.track = { ...state.track, [beside]: ['railroad.blue'] }
-            }),
-            { type: ActionType.Build }
-        )
-        table = act(table, {
-            type: ActionType.BuildTrack,
-            railroadId: 'railroad.blue',
-            hexId: districtHex
-        })
-        const state = hydrated(table)
-        const plain = only(
-            legalPlacements(board, state, state.building?.pointsLeft ?? 0).find(
-                (placement) => board.districtIn(placement.hexId) === undefined
-            ),
-            'plain placement'
-        )
-        table = act(table, {
-            type: ActionType.BuildTrack,
-            railroadId: plain.railroadId,
-            hexId: plain.hexId
-        })
+        const { table, top } = bigBonusBuild()
         const payees = hydrated(setUpTable())
             .mineTrack.flatMap((mine) =>
                 mine?.districtId === top.districtId ? [mine.playerId] : []

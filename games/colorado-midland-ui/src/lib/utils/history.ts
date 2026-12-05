@@ -93,7 +93,8 @@ function buildLines(turn: BuildTurn, name: PlayerNamer): HistoryLine[] {
                     key: `${action.id}-bonus`,
                     text: bigBonusText(districtId, payees, name),
                     result: false,
-                    actionIds: [action.id]
+                    // The Build's line tells of the cube that paid it.
+                    actionIds: []
                 })
             }
         } else if (isFinishBuild(action)) {
