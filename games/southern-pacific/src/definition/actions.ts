@@ -10,5 +10,6 @@ export enum ActionType {
     AcceptOffer = 'AcceptOffer',
     DeclineOffer = 'DeclineOffer',
     CounterOffer = 'CounterOffer',
-    WithdrawOffer = 'WithdrawOffer'
+    WithdrawOffer = 'WithdrawOffer',
+    PayDividends = 'PayDividends'
 }

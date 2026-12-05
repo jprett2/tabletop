@@ -14,14 +14,15 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## The operation
 
-- **Steps in order, each at most once.** A railroad's President may Offer Stock, then Build/Buy, then Pay Dividends, each at most once and in that order; any of them may be skipped. `src/definition/offerStock.spec.ts`.
+- **Steps in order, each at most once.** A railroad's President may Offer Stock, then Build/Buy, then Pay Dividends, each at most once and in that order; any of them may be skipped. The railroads operate once each a round, in Railroad Order, and the Bull Market follows the GH&H. `src/definition/offerStock.spec.ts`, `src/definition/payDividends.spec.ts`.
 - **Offer Stock offers one share.** One unsold share of the operating railroad goes to auction, opened by its President; a railroad with no unsold share has nothing to offer. `src/definition/offerStock.spec.ts`.
 - **A new President carries on.** If Offer Stock moves the Presidency, the new President takes the rest of that railroad's operation. `src/definition/offerStock.spec.ts`.
 
 ## Dividends
 
-- **Only players' shares are paid.** Unsold shares earn nothing; their part stays in the treasury. `src/model/shares.spec.ts`.
-- **The dividend amount.** The President chooses a whole dollar amount per share, from $0 up to the treasury, with this round's income added, divided by the shares players hold, rounded down. `src/model/shares.spec.ts`.
+- **Income is collected only by paying dividends.** Paying dividends first moves the railroad's income from the bank into its treasury; a railroad that skips Pay Dividends collects nothing that round. `src/definition/payDividends.spec.ts`.
+- **Only players' shares are paid.** Unsold shares earn nothing; their part stays in the treasury. `src/model/shares.spec.ts`, `src/definition/payDividends.spec.ts`.
+- **The dividend amount.** The President chooses a whole dollar amount per share, from $0 up to the treasury, with this round's income added, divided by the shares players hold, rounded down. `src/model/shares.spec.ts`, `src/definition/payDividends.spec.ts`.
 
 ## The end
 

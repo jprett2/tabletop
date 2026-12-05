@@ -10,6 +10,7 @@ import { HydratedOfferStock, isOfferStock } from '../actions/offerStock.js'
 import { HydratedWithdrawOffer, isWithdrawOffer } from '../actions/withdrawOffer.js'
 import { HydratedSkipStep, isSkipStep } from '../actions/skipStep.js'
 import { HydratedPassBid, isPassBid } from '../actions/passBid.js'
+import { HydratedPayDividends, isPayDividends } from '../actions/payDividends.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
 import { HydratedSpGameState, type SpGameState } from '../model/gameState.js'
 
@@ -40,6 +41,8 @@ export class SpHydrator implements GameHydrator<SpGameState, HydratedSpGameState
                 return new HydratedCounterOffer(data)
             case isWithdrawOffer(data):
                 return new HydratedWithdrawOffer(data)
+            case isPayDividends(data):
+                return new HydratedPayDividends(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

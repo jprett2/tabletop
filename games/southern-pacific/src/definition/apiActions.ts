@@ -8,6 +8,7 @@ import { OfferPurchase } from '../actions/offerPurchase.js'
 import { OfferStock } from '../actions/offerStock.js'
 import { WithdrawOffer } from '../actions/withdrawOffer.js'
 import { PassBid } from '../actions/passBid.js'
+import { PayDividends } from '../actions/payDividends.js'
 import { PlaceBid } from '../actions/placeBid.js'
 import { SkipStep } from '../actions/skipStep.js'
 import { ActionType } from './actions.js'
@@ -24,5 +25,6 @@ export const SpApiActions = {
     [ActionType.AcceptOffer]: AcceptOffer,
     [ActionType.DeclineOffer]: DeclineOffer,
     [ActionType.CounterOffer]: CounterOffer,
-    [ActionType.WithdrawOffer]: WithdrawOffer
+    [ActionType.WithdrawOffer]: WithdrawOffer,
+    [ActionType.PayDividends]: PayDividends
 }

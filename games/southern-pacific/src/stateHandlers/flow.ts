@@ -32,3 +32,13 @@ export function startOperation(state: HydratedSpGameState, railroadId: RailroadI
     state.operation = { railroadId, built: 0, bought: 0 }
     return MachineState.OfferingStock
 }
+
+// Each railroad operates once a round, in Railroad Order; the Bull Market follows the last.
+export function endOperation(state: HydratedSpGameState): MachineState {
+    const next = RAILROAD_ORDER[RAILROAD_ORDER.indexOf(state.operatingRailroadId()) + 1]
+    if (next === undefined) {
+        state.operation = undefined
+        return MachineState.BullMarketCard
+    }
+    return startOperation(state, next)
+}

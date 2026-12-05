@@ -50,8 +50,14 @@ export class HydratedSkipStep extends HydratableAction<typeof SkipStep> implemen
     }
 
     private static skippedStep(state: HydratedSpGameState): OperationStep {
-        assert(state.machineState === MachineState.OfferingStock, 'This step cannot be skipped')
-        return OperationStep.OfferStock
+        switch (state.machineState) {
+            case MachineState.OfferingStock:
+                return OperationStep.OfferStock
+            case MachineState.PayingDividends:
+                return OperationStep.PayDividends
+            default:
+                throw new Error(`Nothing can be skipped in ${state.machineState}`)
+        }
     }
 
     static canSkip(state: HydratedSpGameState, playerId: string): boolean {

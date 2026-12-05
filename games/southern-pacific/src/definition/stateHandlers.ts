@@ -8,6 +8,7 @@ import { BuildingTrackStateHandler } from '../stateHandlers/buildingTrack.js'
 import { FreeBuildStateHandler } from '../stateHandlers/freeBuild.js'
 import { InitialAuctionStateHandler } from '../stateHandlers/initialAuction.js'
 import { OfferingStockStateHandler } from '../stateHandlers/offeringStock.js'
+import { PayingDividendsStateHandler } from '../stateHandlers/payingDividends.js'
 import { SaleNegotiationStateHandler } from '../stateHandlers/saleNegotiation.js'
 import { MachineState } from './states.js'
 
@@ -20,7 +21,7 @@ export const SpStateHandlers: Record<
     [MachineState.OfferingStock]: new OfferingStockStateHandler(),
     [MachineState.BuildingTrack]: new BuildingTrackStateHandler(),
     [MachineState.SaleNegotiation]: new SaleNegotiationStateHandler(),
-    [MachineState.PayingDividends]: new TerminalStateHandler(),
+    [MachineState.PayingDividends]: new PayingDividendsStateHandler(),
     [MachineState.BullMarketCard]: new TerminalStateHandler(),
     [MachineState.BullMarketOffer]: new TerminalStateHandler(),
     [MachineState.BullMarketAuction]: new TerminalStateHandler(),
