@@ -2,6 +2,7 @@
     import { BOARD_HEIGHT, BOARD_WIDTH, type BoardRect } from '$lib/utils/boardGeometry.js'
     import GroundLayer from './board/GroundLayer.svelte'
     import HexLayer from './board/HexLayer.svelte'
+    import MarginPanel from './board/MarginPanel.svelte'
     import PickLayer from './board/PickLayer.svelte'
     import TrackLayer from './board/TrackLayer.svelte'
 
@@ -22,6 +23,7 @@
     <GroundLayer {reach} />
     <HexLayer />
     <TrackLayer />
+    <MarginPanel />
     <PickLayer />
 </svg>
 
