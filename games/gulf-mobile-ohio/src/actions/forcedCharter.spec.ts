@@ -8,6 +8,9 @@ import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
 import { afterAll, freshState, runActions, validActions } from '../testing/fixtures.js'
 import { CharterRailroad, HydratedCharterRailroad } from './charterRailroad.js'
 import { HydratedPass, Pass } from './pass.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 

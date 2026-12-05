@@ -15,6 +15,9 @@ import {
     winCharter
 } from '../testing/fixtures.js'
 import { ActionType } from './actions.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 

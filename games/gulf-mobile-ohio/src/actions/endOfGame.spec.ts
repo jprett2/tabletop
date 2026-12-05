@@ -1,4 +1,4 @@
-import { GameResult } from '@tabletop/common'
+import { ActionSource, GameResult, createAction } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
 import type { CityId } from '../data/ids.js'
 import { ActionType } from '../definition/actions.js'
@@ -19,6 +19,10 @@ import {
     winCharter,
     type StateRecipe
 } from '../testing/fixtures.js'
+import { EndGame, HydratedEndGame } from './endGame.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 
@@ -113,6 +117,27 @@ describe('the end when all six colours are on the map (rules-interpretations: Si
         expect(state.consecutivePasses).toBe(1)
         expect(state.machineState).toBe(MachineState.ChoosingAction)
         expect(state.result).toBeUndefined()
+    })
+})
+
+describe('the end’s own judgement (rules-interpretations: Six colours on the map)', () => {
+    const endGame = () =>
+        new HydratedEndGame(createAction(EndGame, { source: ActionSource.System }))
+
+    it('refuses to end on six colours on the map unless the turn ended with a completed charter', () => {
+        const state = stateAt({
+            machineState: MachineState.EndingGame,
+            railroads: { ...FIVE_COLOURS.railroads, 'south-sc': chartered('purple') },
+            track: { ...FIVE_COLOURS.track, ...SC_TRACK }
+        })
+        expect(coloursOnTheMap(state)).toHaveLength(6)
+        expect(endGame().verdict(state)).toEqual({ legal: false, reason: 'game-goes-on' })
+        for (const turnEnd of ['passed', 'completed'] as const) {
+            state.turnEnd = turnEnd
+            expect(endGame().verdict(state)).toEqual({ legal: false, reason: 'game-goes-on' })
+        }
+        state.turnEnd = 'charter-completed'
+        expect(endGame().verdict(state)).toEqual({ legal: true })
     })
 })
 

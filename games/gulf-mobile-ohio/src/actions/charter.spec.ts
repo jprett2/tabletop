@@ -23,6 +23,9 @@ import {
 } from '../testing/fixtures.js'
 import { ChooseColour, HydratedChooseColour } from './chooseColour.js'
 import { ChooseHome, HydratedChooseHome } from './chooseHome.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 

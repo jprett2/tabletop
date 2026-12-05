@@ -15,7 +15,6 @@ import { ActionType } from '../definition/actions.js'
 import { Definition } from '../definition/definition.js'
 import { GulfMobileOhioRuntime } from '../definition/runtime.js'
 import { MachineState } from '../definition/states.js'
-import { playMapsOn } from '../model/boards.js'
 import {
     HydratedGulfMobileOhioGameState,
     type BoardPosition,
@@ -31,12 +30,11 @@ import { openShareAuction } from '../rules/auction.js'
 import { FIXTURE_BOARD } from './fixtureMap.js'
 
 // The real maps' hex tables are not transcribed yet, so specs play the Southern US on the test
-// fixture's board; France and Germany keep their own.
+// fixture's board; France and Germany keep their own. Nothing is played on it until a spec says so
+// (`playMapsOn(fixtureBoardFor)`, as `useFixtureBoard` does).
 export function fixtureBoardFor(mapId: MapId): BoardMap {
     return mapId === 'south' ? FIXTURE_BOARD : boardMap(mapId)
 }
-
-playMapsOn(fixtureBoardFor)
 
 export const engine = new GameEngine(GulfMobileOhioRuntime)
 export const masterSeed = '0123456789abcdef0123456789abcdef'

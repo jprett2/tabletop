@@ -8,6 +8,9 @@ import { boardPosition, chartered } from '../testing/fixtures.js'
 import { placementTest } from './placement.js'
 import { trackWith } from './track.js'
 import { connectedColours, cubeVp, cubeVpTotal } from './victoryPoints.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const board = FIXTURE_BOARD
 const city = (cityId: CityId) => board.cityHexId(cityId)

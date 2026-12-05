@@ -13,6 +13,9 @@ import {
 import { ActionType } from './actions.js'
 import { GulfMobileOhioProgression } from './progression.js'
 import { GulfMobileOhioRuntime } from './runtime.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 const pass = (playerId: string) => ({ type: ActionType.Pass, playerId })

@@ -10,6 +10,9 @@ import {
     legalPlacements,
     placementTest
 } from './placement.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const board = FIXTURE_BOARD
 const city = (cityId: CityId) => board.cityHexId(cityId)

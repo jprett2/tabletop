@@ -3,7 +3,7 @@ import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
-import { EndCause, allColoursOnTheMap, allPassed, winningPlayerIds } from '../rules/endOfGame.js'
+import { EndCause, endCause, winningPlayerIds } from '../rules/endOfGame.js'
 import { ActionTurn, turnNumber } from '../rules/turns.js'
 
 export type EndGameRefusal = 'game-goes-on'
@@ -52,23 +52,22 @@ export class HydratedEndGame extends HydratableAction<typeof EndGame> implements
         super(data, EndGameValidator)
     }
 
-    // The turn's end judged that the game ends: either every player has passed in a row, or a
-    // completed charter left all six colours on the map.
+    // The game ends only when every player has passed in a row, or the turn ended with a completed
+    // charter that left all six colours on the map: judged here as well as where the turn ends.
     verdict(state: HydratedGulfMobileOhioGameState): EndGameVerdict {
-        return allPassed(state) || allColoursOnTheMap(state)
-            ? { legal: true }
-            : { legal: false, reason: 'game-goes-on' }
+        return endCause(state) === undefined
+            ? { legal: false, reason: 'game-goes-on' }
+            : { legal: true }
     }
 
     // End of the game: the last turn closes, and the most victory points win, tied players sharing
-    // the win. A completed charter sets the passes in a row back to none, so passes in a row by
-    // every player name the all-pass end, and otherwise the six colours ended it
-    // (rules-interpretations: Six colours on the map, All pass, Most victory points wins; ties
-    // share the win).
+    // the win. A completed charter sets the passes in a row back to none, so both causes cannot hold
+    // at once (rules-interpretations: Six colours on the map, All pass, Most victory points wins;
+    // ties share the win).
     apply(state: HydratedGulfMobileOhioGameState, _context?: MachineContext) {
-        const verdict = this.verdict(state)
-        if (!verdict.legal) {
-            throw new Error(`The game does not end: ${verdict.reason}`)
+        const cause = endCause(state)
+        if (cause === undefined) {
+            throw new Error('The game does not end: game-goes-on')
         }
         const turn = turnNumber(state)
         state.turnManager.endTurn(state.actionCount)
@@ -77,7 +76,7 @@ export class HydratedEndGame extends HydratableAction<typeof EndGame> implements
         state.result = winners.length > 1 ? GameResult.Draw : GameResult.Win
         this.metadata = {
             turn,
-            cause: allPassed(state) ? 'all-passed' : 'six-colours',
+            cause,
             vp: state.players.map((player) => ({ playerId: player.playerId, vp: player.vp })),
             winningPlayerIds: winners
         }

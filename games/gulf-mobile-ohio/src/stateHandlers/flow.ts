@@ -1,11 +1,7 @@
 import { MachineState } from '../definition/states.js'
-import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
-import { allColoursOnTheMap, allPassed } from '../rules/endOfGame.js'
+import type { HydratedGulfMobileOhioGameState, TurnEnd } from '../model/gameState.js'
+import { endCause } from '../rules/endOfGame.js'
 import { turnPlayerId } from '../rules/turns.js'
-
-// How a turn ended: a Pass or a cancelled charter, a completed Charter a Railroad action, or any
-// other completed action.
-export type TurnEnd = 'passed' | 'charter-completed' | 'completed'
 
 // A turn ends: a Pass, or a cancelled charter, adds one to the passes in a row, and any other action
 // once complete sets them back to none (rules-interpretations: A cancelled charter is a Pass). The
@@ -19,9 +15,11 @@ export function endActionTurn(
 ): MachineState {
     state.consecutivePasses = turnEnd === 'passed' ? state.consecutivePasses + 1 : 0
     state.firstCharterForced = false
-    if (allPassed(state) || (turnEnd === 'charter-completed' && allColoursOnTheMap(state))) {
+    state.turnEnd = turnEnd
+    if (endCause(state) !== undefined) {
         return MachineState.EndingGame
     }
+    state.turnEnd = undefined
     const playerId = turnPlayerId(state)
     state.turnManager.endTurn(state.actionCount)
     const nextPlayerId = state.turnManager.nextPlayer(playerId)

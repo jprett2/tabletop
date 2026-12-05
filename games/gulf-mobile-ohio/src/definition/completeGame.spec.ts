@@ -64,14 +64,14 @@ const SMALL_BOARD_GAMES: WholeGames = {
     boardFor: fixtureBoardFor,
     mode: 'uniform',
     scripts: scripts([
-        [3, 1, { cause: 'all-passed', winners: ['dana'], vp: [8, 3, 6] }],
-        [3, 2, { cause: 'all-passed', winners: ['dana', 'ann'], vp: [4, 0, 4] }],
-        [3, 3, { cause: 'all-passed', winners: ['dana'], vp: [7, 4, 4] }],
-        [4, 1, { cause: 'all-passed', winners: ['ann'], vp: [0, 5, 9, 0] }],
-        [4, 2, { cause: 'all-passed', winners: ['dana'], vp: [8, 0, 0, 3] }],
-        [4, 3, { cause: 'all-passed', winners: ['dana', 'rhys', 'tovah'], vp: [4, 4, 3, 4] }],
-        [5, 1, { cause: 'all-passed', winners: ['imre'], vp: [3, 3, 0, 0, 4] }],
-        [5, 2, { cause: 'all-passed', winners: ['dana'], vp: [6, 3, 4, 3, 0] }],
+        [3, 1, { cause: 'all-passed', winners: ['dana'], vp: [8, 3, 5] }],
+        [3, 2, { cause: 'all-passed', winners: ['ann'], vp: [4, 0, 5] }],
+        [3, 3, { cause: 'all-passed', winners: ['dana'], vp: [6, 4, 4] }],
+        [4, 1, { cause: 'all-passed', winners: ['rhys', 'ann'], vp: [0, 4, 4, 0] }],
+        [4, 2, { cause: 'all-passed', winners: ['dana'], vp: [8, 5, 0, 4] }],
+        [4, 3, { cause: 'all-passed', winners: ['tovah'], vp: [4, 4, 4, 11] }],
+        [5, 1, { cause: 'all-passed', winners: ['dana'], vp: [4, 3, 3, 0, 0] }],
+        [5, 2, { cause: 'all-passed', winners: ['ann'], vp: [0, 3, 4, 3, 2] }],
         [5, 3, { cause: 'all-passed', winners: ['dana'], vp: [5, 0, 3, 1, 4] }]
     ])
 }
@@ -83,12 +83,12 @@ const LARGE_BOARD_GAMES: WholeGames = {
     boardFor: largeFixtureBoardFor,
     mode: 'eager',
     scripts: scripts([
-        [3, 1, { cause: 'all-passed', winners: ['rhys'], vp: [4, 8, 6] }],
-        [3, 3, { cause: 'six-colours', winners: ['dana'], vp: [24, 9, 16] }],
-        [4, 1, { cause: 'all-passed', winners: ['rhys'], vp: [4, 9, 5, 4] }],
-        [4, 3, { cause: 'six-colours', winners: ['tovah'], vp: [13, 11, 13, 16] }],
-        [5, 1, { cause: 'all-passed', winners: ['imre'], vp: [5, 1, 3, 4, 8] }],
-        [5, 5, { cause: 'six-colours', winners: ['dana'], vp: [25, 5, 16, 11, 5] }]
+        [3, 1, { cause: 'all-passed', winners: ['ann'], vp: [6, 5, 11] }],
+        [3, 2, { cause: 'six-colours', winners: ['rhys'], vp: [19, 20, 17] }],
+        [4, 1, { cause: 'all-passed', winners: ['ann'], vp: [4, 5, 8, 5] }],
+        [4, 8, { cause: 'six-colours', winners: ['dana'], vp: [23, 11, 9, 6] }],
+        [5, 1, { cause: 'all-passed', winners: ['rhys'], vp: [6, 12, 3, 10, 11] }],
+        [5, 5, { cause: 'six-colours', winners: ['tovah'], vp: [11, 4, 5, 17, 8] }]
     ])
 }
 

@@ -15,6 +15,9 @@ import {
 } from '../testing/fixtures.js'
 import { CharterRailroad, HydratedCharterRailroad } from './charterRailroad.js'
 import { HydratedPass, Pass } from './pass.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const charter = (playerId: string, railroadId: RailroadId) => ({
     type: ActionType.CharterRailroad,

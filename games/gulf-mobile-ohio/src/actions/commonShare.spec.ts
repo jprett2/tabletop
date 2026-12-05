@@ -18,6 +18,9 @@ import {
     type StateRecipe
 } from '../testing/fixtures.js'
 import { AuctionCommon, HydratedAuctionCommon } from './auctionCommon.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 
@@ -98,12 +101,11 @@ describe('Auction a Common Share (rules-interpretations: Which Common shares can
             dropOut('tovah'),
             dropOut('dana')
         ])
-        expect(typesOf(lastRun(runs))).toEqual([
-            ActionType.DropOut,
-            ActionType.AwardShare,
-            ActionType.FinishBuild
-        ])
-        const state = afterAll(runs)
+        expect(typesOf(lastRun(runs))).toEqual([ActionType.DropOut, ActionType.AwardShare])
+        const won = afterAll(runs)
+        expect(won.machineState).toBe(MachineState.Building)
+        expect(validActions(won, 'rhys')).toEqual([ActionType.FinishBuild])
+        const state = afterAll([runAction(won, { type: ActionType.FinishBuild, playerId: 'rhys' })])
         expect(state.shares['south-sc']).toEqual({
             charterHolderId: 'dana',
             commonHolderId: 'rhys',

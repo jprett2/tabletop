@@ -4,20 +4,20 @@ import {
     MachineContext,
     assertExists
 } from '@tabletop/common'
-import { FinishBuild, HydratedFinishBuild } from '../actions/finishBuild.js'
+import { HydratedFinishBuild } from '../actions/finishBuild.js'
 import { HydratedPlaceCube } from '../actions/placeCube.js'
 import { DIVIDEND_SPACE } from '../data/dividends.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
-import { canPlaceCube, finishRefusal, finishesByItself } from '../rules/build.js'
+import { canPlaceCube, finishRefusal } from '../rules/build.js'
 import { endActionTurn } from './flow.js'
 
 type BuildingAction = HydratedPlaceCube | HydratedFinishBuild
 
-// Building: the builder places cube by cube, and finishes once the build may stop; the game
-// finishes it when the money left cannot pay for a cube (rules-interpretations: One cube per
-// action).
+// Building: the builder places cube by cube, and finishes once the build may stop. A build never
+// ends by itself, even when the money left cannot pay for a cube, so its last cube can still be
+// undone (rules-interpretations: One cube per action).
 export class BuildingStateHandler implements MachineStateHandler<
     BuildingAction,
     HydratedGulfMobileOhioGameState
@@ -54,9 +54,6 @@ export class BuildingStateHandler implements MachineStateHandler<
         const building = state.building
         assertExists(building, 'No build is in progress')
         state.activePlayerIds = [building.playerId]
-        if (finishesByItself(state, building)) {
-            context.addSystemAction(FinishBuild, { playerId: building.playerId })
-        }
     }
 
     onAction(

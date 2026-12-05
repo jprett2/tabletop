@@ -15,6 +15,9 @@ import {
     undoRun,
     type StateRecipe
 } from '../testing/fixtures.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 
@@ -47,19 +50,16 @@ const SELL_SC_COMMON = [
     { type: ActionType.PlaceBid, playerId: 'rhys', amount: 0 },
     { type: ActionType.DropOut, playerId: 'ann' },
     { type: ActionType.DropOut, playerId: 'tovah' },
-    { type: ActionType.DropOut, playerId: 'dana' }
+    { type: ActionType.DropOut, playerId: 'dana' },
+    { type: ActionType.FinishBuild, playerId: 'rhys' }
 ]
 
 describe('the Common Share Sale marker (rules-interpretations: The Common Share Sale marker)', () => {
     it('moves on one space after a Common share’s build, paying nothing on 1', () => {
         const runs = runActions(stateAt(HOLDINGS), SELL_SC_COMMON)
         const last = lastRun(runs)
-        expect(typesOf(last)).toEqual([
-            ActionType.DropOut,
-            ActionType.AwardShare,
-            ActionType.FinishBuild
-        ])
-        expect(metadataOf(last.processed[2])).toMatchObject({ kind: 'common', saleMarker: 1 })
+        expect(typesOf(last)).toEqual([ActionType.FinishBuild])
+        expect(metadataOf(last.processed[0])).toMatchObject({ kind: 'common', saleMarker: 1 })
         const state = afterAll(runs)
         expect(state.saleMarker).toBe(1)
         expect(state.players.map((player) => player.cash)).toEqual([30, 30, 30, 30])
@@ -70,14 +70,9 @@ describe('the Common Share Sale marker (rules-interpretations: The Common Share 
     it('pays dividends after every second Common share sale, then goes back to Start (rules-interpretations: Dividends)', () => {
         const runs = runActions(stateAt({ ...HOLDINGS, saleMarker: 1 }), SELL_SC_COMMON)
         const last = lastRun(runs)
-        expect(typesOf(last)).toEqual([
-            ActionType.DropOut,
-            ActionType.AwardShare,
-            ActionType.FinishBuild,
-            ActionType.PayDividends
-        ])
-        expect(metadataOf(last.processed[2])).toMatchObject({ saleMarker: 2 })
-        expect(metadataOf(last.processed[3])).toEqual({
+        expect(typesOf(last)).toEqual([ActionType.FinishBuild, ActionType.PayDividends])
+        expect(metadataOf(last.processed[0])).toMatchObject({ saleMarker: 2 })
+        expect(metadataOf(last.processed[1])).toEqual({
             turn: 1,
             payouts: { dana: 6, rhys: 3, ann: 5, tovah: 3 }
         })
@@ -95,7 +90,7 @@ describe('the Common Share Sale marker (rules-interpretations: The Common Share 
         expect(dividendsDue(stateAt(HOLDINGS))).toEqual({ dana: 8, rhys: 0, ann: 5, tovah: 3 })
     })
 
-    it('is taken back with the sale on Undo, dividends and all', () => {
+    it('is taken back with the build’s finish on Undo, dividends and all', () => {
         const last = lastRun(runActions(stateAt({ ...HOLDINGS, saleMarker: 1 }), SELL_SC_COMMON))
         expect(undoRun(last)).toEqual(last.before)
     })

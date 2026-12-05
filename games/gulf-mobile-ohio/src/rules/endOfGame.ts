@@ -24,6 +24,22 @@ export function allPassed(
     return state.consecutivePasses >= state.players.length
 }
 
+// End of the game: every player has passed in a row, or the turn ended with a completed charter
+// that left all six colours on the map; undefined while the game goes on (rules-interpretations:
+// All pass, Six colours on the map).
+export function endCause(
+    state: Pick<GulfMobileOhioGameState, 'consecutivePasses' | 'players' | 'turnEnd'> &
+        BoardPosition
+): EndCause | undefined {
+    if (allPassed(state)) {
+        return 'all-passed'
+    }
+    if (state.turnEnd === 'charter-completed' && allColoursOnTheMap(state)) {
+        return 'six-colours'
+    }
+    return undefined
+}
+
 // The result: the most victory points win, and the players tied on the most share the win, with no
 // tiebreak (rules-interpretations: Most victory points wins; ties share the win).
 export function winningPlayerIds(

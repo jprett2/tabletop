@@ -3,6 +3,9 @@ import { RAILROAD_COLOURS } from '../data/colours.js'
 import { fixtureHexId as hex } from '../testing/fixtureMap.js'
 import { boardPosition, chartered } from '../testing/fixtures.js'
 import { coloursOnTheMap, cubesLeft } from './supply.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 describe('the cube supply (rules-interpretations: Supply counts the Charter cube)', () => {
     it('starts full: 32 green, 26 yellow, 20 red, 16 blue, 12 black, 6 purple', () => {

@@ -102,6 +102,12 @@ function railroadsOfTheMap(mapId: MapId, railroads: RailroadStates, shares: Shar
     return keyedBy(railroads, mapRailroadIds) && keyedBy(shares, mapRailroadIds)
 }
 
+// How a turn ended: a Pass or a cancelled charter, a completed Charter a Railroad action, or any
+// other completed action.
+export const TURN_ENDS = ['passed', 'charter-completed', 'completed'] as const
+export const TurnEnd = Type.Enum(TURN_ENDS)
+export type TurnEnd = Type.Static<typeof TurnEnd>
+
 export type GulfMobileOhioGameState = Type.Static<typeof GulfMobileOhioGameState>
 export const GulfMobileOhioGameState = Type.Refine(
     Type.Refine(
@@ -123,6 +129,9 @@ export const GulfMobileOhioGameState = Type.Refine(
                     saleMarker: Type.Integer({ minimum: 0, maximum: 2 }),
                     // Pass actions taken in a row; as many as there are players end the game.
                     consecutivePasses: Type.Integer({ minimum: 0 }),
+                    // How the open turn ended, held from its end until the next turn opens, and
+                    // kept once it ends the game: the end of the game is judged on it.
+                    turnEnd: Type.Optional(TurnEnd),
                     auction: Type.Optional(ShareAuction),
                     building: Type.Optional(Building),
                     // The game's first action must charter the map's forced railroad, until taken.
@@ -167,6 +176,7 @@ export class HydratedGulfMobileOhioGameState
     declare shares: ShareStates
     declare saleMarker: number
     declare consecutivePasses: number
+    declare turnEnd?: TurnEnd
     declare auction?: ShareAuction
     declare building?: Building
     declare firstCharterForced: boolean

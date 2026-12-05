@@ -4,6 +4,9 @@ import type { RailroadStates } from '../model/gameState.js'
 import { FIXTURE_BOARD, fixtureHexId as hex } from '../testing/fixtureMap.js'
 import { chartered } from '../testing/fixtures.js'
 import { makeAvailable, railroadsMadeAvailable } from './availability.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const board = FIXTURE_BOARD
 const city = (cityId: CityId) => board.cityHexId(cityId)

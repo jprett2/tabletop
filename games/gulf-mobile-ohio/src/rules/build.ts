@@ -1,5 +1,4 @@
 import { assertExists } from '@tabletop/common'
-import { CUBE_COST } from '../data/building.js'
 import type { Building, HydratedGulfMobileOhioGameState } from '../model/gameState.js'
 import { hasLegalPlacement, type BuildLimits } from './placement.js'
 import { citiesReached } from './track.js'
@@ -49,14 +48,4 @@ export function finishRefusal(
         case 'common':
             return undefined
     }
-}
-
-// A build the money left cannot add a cube to is over, and the game finishes it. With money left
-// and no placement, the builder finishes it, so they may first undo a cube and try another way
-// (rules-interpretations: One cube per action).
-export function finishesByItself(
-    state: HydratedGulfMobileOhioGameState,
-    building: Building
-): boolean {
-    return finishRefusal(state, building) === undefined && moneyLeft(state, building) < CUBE_COST
 }

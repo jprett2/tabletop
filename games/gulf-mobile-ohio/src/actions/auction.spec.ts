@@ -15,6 +15,9 @@ import {
 } from '../testing/fixtures.js'
 import { DropOut, HydratedDropOut } from './dropOut.js'
 import { HydratedPlaceBid, PlaceBid } from './placeBid.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const bid = (playerId: string, amount: number) => ({
     type: ActionType.PlaceBid,

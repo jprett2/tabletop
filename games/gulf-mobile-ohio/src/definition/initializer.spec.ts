@@ -12,6 +12,9 @@ import { LARGE_FIXTURE_BOARD, largeFixtureBoardFor } from '../testing/largeFixtu
 import { GulfMobileOhioColors } from './colors.js'
 import { GulfMobileOhioRuntime } from './runtime.js'
 import { MachineState } from './states.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 describe('initialization', () => {
     it('records the revision the game was created under', () => {

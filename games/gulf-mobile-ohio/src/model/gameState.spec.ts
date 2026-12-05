@@ -10,6 +10,9 @@ import {
     HydratedGulfMobileOhioGameState,
     type GulfMobileOhioGameState
 } from './gameState.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 function stateWith(change: (state: GulfMobileOhioGameState) => void): GulfMobileOhioGameState {
     const state = structuredClone(freshState(4, 'south').dehydrate())

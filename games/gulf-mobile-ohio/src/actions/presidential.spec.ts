@@ -18,6 +18,9 @@ import {
     type StateRecipe
 } from '../testing/fixtures.js'
 import { HydratedPresidentialExpansion, PresidentialExpansion } from './presidentialExpansion.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 
@@ -110,14 +113,19 @@ describe('Presidential Expansion (rules-interpretations: Presidential Expansion)
         expect(built.activePlayerIds).toEqual(['rhys'])
     })
 
-    it('finishes by itself once the President cannot pay for another cube', () => {
+    it('waits for the President to finish once they cannot pay for another cube', () => {
         const runs = runActions(stateAt({ ...DANA_PRESIDENT, cash: { dana: 4 } }), [
             expand('dana'),
             { type: ActionType.PlaceCube, playerId: 'dana', hexId: hex(7, 3) }
         ])
-        expect(typesOf(lastRun(runs))).toEqual([ActionType.PlaceCube, ActionType.FinishBuild])
-        const state = afterAll(runs)
-        expect(state.getPlayerState('dana').cash).toBe(1)
+        expect(typesOf(lastRun(runs))).toEqual([ActionType.PlaceCube])
+        const spent = afterAll(runs)
+        expect(spent.getPlayerState('dana').cash).toBe(1)
+        expect(spent.machineState).toBe(MachineState.Building)
+        expect(validActions(spent, 'dana')).toEqual([ActionType.FinishBuild])
+        const state = afterAll([
+            runAction(spent, { type: ActionType.FinishBuild, playerId: 'dana' })
+        ])
         expect(state.machineState).toBe(MachineState.ChoosingAction)
     })
 })

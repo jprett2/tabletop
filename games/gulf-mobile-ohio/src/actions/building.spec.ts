@@ -23,6 +23,9 @@ import {
 } from '../testing/fixtures.js'
 import { FinishBuild, HydratedFinishBuild } from './finishBuild.js'
 import { HydratedPlaceCube, PlaceCube } from './placeCube.js'
+import { useFixtureBoard } from '../testing/specBoard.js'
+
+useFixtureBoard()
 
 const city = (cityId: CityId) => FIXTURE_BOARD.cityHexId(cityId)
 
@@ -143,14 +146,14 @@ describe('a build, one cube per action (rules-interpretations: One cube per acti
         expect(state.activePlayerIds).toEqual(['rhys'])
     })
 
-    it('finishes by itself once the money left cannot pay for a cube, after the cube that spent it', () => {
+    it('waits for the builder to finish once the money left cannot pay for a cube, after the cube that spent it', () => {
         const runs = runActions(mcCharter(), [
             placeCube(city('south-memphis')),
             placeCube(hex(1, 0)),
             placeCube(city('south-atlanta'))
         ])
         const last = lastRun(runs)
-        expect(typesOf(last)).toEqual([ActionType.PlaceCube, ActionType.FinishBuild])
+        expect(typesOf(last)).toEqual([ActionType.PlaceCube])
         expect(metadataOf(last.processed[0])).toEqual({
             turn: 1,
             railroadId: 'south-mc',
@@ -159,8 +162,13 @@ describe('a build, one cube per action (rules-interpretations: One cube per acti
             vp: { city: 2, colours: [], charterBonus: 2 },
             madeAvailable: ['south-mw', 'south-wp']
         })
-        expect(metadataOf(last.processed[1])).toMatchObject({ returned: 0 })
-        const state = afterAll(runs)
+        const spent = afterAll(runs)
+        expect(spent.machineState).toBe(MachineState.Building)
+        expect(validActions(spent, 'dana')).toEqual([ActionType.FinishBuild])
+        const finished = runAction(spent, finishBuild())
+        expect(typesOf(finished)).toEqual([ActionType.FinishBuild])
+        expect(metadataOf(finished.processed[0])).toMatchObject({ returned: 0 })
+        const state = afterAll([finished])
         expect(state.railroads['south-mw']).toEqual({ status: 'available' })
         expect(state.railroads['south-wp']).toEqual({ status: 'available' })
         expect(state.getPlayerState('dana').vp).toBe(1 + 0 + 4)
@@ -206,13 +214,14 @@ describe('Undo in a build (rules-interpretations: One cube per action)', () => {
         expect(hydrated(undoRun(second)).getPlayerState('dana').vp).toBe(1)
     })
 
-    it('takes back the last cube and the finish the game took after it, together', () => {
+    it('takes back the cube that spent the money, the build still open until the builder finishes', () => {
         const runs = runActions(mcCharter(), [
             placeCube(city('south-memphis')),
             placeCube(hex(1, 0)),
             placeCube(city('south-atlanta'))
         ])
         const last = lastRun(runs)
+        expect(typesOf(last)).toEqual([ActionType.PlaceCube])
         expect(undoRun(last)).toEqual(last.before)
         expect(hydrated(undoRun(last)).machineState).toBe(MachineState.Building)
     })
