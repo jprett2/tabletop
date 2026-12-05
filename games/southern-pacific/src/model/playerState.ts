@@ -3,7 +3,9 @@ import { Compile } from 'typebox/compile'
 import { Color, Hydratable, PlayerState } from '@tabletop/common'
 
 export type SpPlayerState = Type.Static<typeof SpPlayerState>
-export const SpPlayerState = Type.Evaluate(Type.Intersect([PlayerState, Type.Object({})]))
+export const SpPlayerState = Type.Evaluate(
+    Type.Intersect([PlayerState, Type.Object({ cash: Type.Number() })])
+)
 
 export const SpPlayerStateValidator = Compile(SpPlayerState)
 
@@ -13,6 +15,7 @@ export class HydratedSpPlayerState
 {
     declare playerId: string
     declare color: Color
+    declare cash: number
 
     constructor(data: SpPlayerState) {
         super(data, SpPlayerStateValidator)

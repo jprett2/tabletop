@@ -1,6 +1,7 @@
 import {
     BaseGameInitializer,
     assertExists,
+    HydratedRoundManager,
     HydratedTurnManager,
     Prng,
     shuffle,
@@ -9,12 +10,14 @@ import {
     type StartingPositionAssignment,
     type UninitializedGameState
 } from '@tabletop/common'
+import { startingCash } from '../model/economy.js'
 import {
     CURRENT_SOUTHERN_PACIFIC_REVISION,
     HydratedSpGameState,
     type SpGameState
 } from '../model/gameState.js'
 import { HydratedSpPlayerState } from '../model/playerState.js'
+import { RAILROAD_ORDER } from '../model/railroads.js'
 import { SpColors } from './colors.js'
 import { MachineState } from './states.js'
 
@@ -32,11 +35,13 @@ export class SpGameInitializer
         const prng = new Prng(state.prng)
         const colors = [...SpColors]
         shuffle(colors, prng.random)
+        const cash = startingCash(game.players.length)
         const players = game.players.map(
             (player, index) =>
-                new HydratedSpPlayerState({ playerId: player.id, color: colors[index] })
+                new HydratedSpPlayerState({ playerId: player.id, color: colors[index], cash })
         )
         const turnManager = HydratedTurnManager.generate(players, prng.random, assignment)
+        const [startPlayerId] = turnManager.turnOrder
         const spState: SpGameState = Object.assign(state, {
             players: turnManager.turnOrder.map((playerId) => {
                 const player = players.find((candidate) => candidate.playerId === playerId)
@@ -45,7 +50,11 @@ export class SpGameInitializer
             }),
             machineState: MachineState.InitialAuction,
             turnManager,
-            southernPacificRevision: CURRENT_SOUTHERN_PACIFIC_REVISION
+            roundManager: HydratedRoundManager.generate(),
+            southernPacificRevision: CURRENT_SOUTHERN_PACIFIC_REVISION,
+            railroads: RAILROAD_ORDER.map((id) => ({ id, treasury: 0, owners: [] })),
+            links: [],
+            startPlayerId
         })
         return new HydratedSpGameState(spState)
     }
