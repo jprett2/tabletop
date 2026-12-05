@@ -1,0 +1,2904 @@
+{
+ "game": {
+  "id": "scenario-sealed-suburb",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "sncf",
+  "deleted": false,
+  "name": "Sealed suburb",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {
+   "map": "map.fr"
+  },
+  "hotseat": false,
+  "winningPlayerIds": [],
+  "seed": 433220496,
+  "activePlayerIds": [
+   "tovah"
+  ],
+  "createdAt": "2026-12-01T12:00:00.000Z",
+  "storage": "remote",
+  "category": "standard",
+  "startedAt": "2026-12-01T12:00:00.000Z",
+  "protectedInformation": true,
+  "progress": {
+   "fraction": 0,
+   "label": "0 of 5 boxes empty, top railroad 0 points"
+  },
+  "updatedAt": "2026-12-01T12:00:00.000Z",
+  "lastActionAt": "2026-12-01T12:00:00.000Z",
+  "lastActionPlayerId": "tovah"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "state-sealed-suburb",
+  "gameId": "scenario-sealed-suburb",
+  "seed": 433220496,
+  "prng": {
+   "seed": 433220496,
+   "invocations": 82
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "2fadbfc183dc17150f717865f8ab34648911e843f3a41e2f9eb5ebf9ceb20cfb",
+   "invocations": 185
+  },
+  "masterSeed": "0123456789abcdef0123456789abcd09",
+  "activePlayerIds": [
+   "tovah"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 51,
+  "actionChecksum": -59228483,
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "gray",
+    "shares": {
+     "railroad.purple": 2,
+     "railroad.green": 2,
+     "railroad.blue": 4,
+     "railroad.red": 1
+    },
+    "shareCount": 9
+   },
+   {
+    "playerId": "rhys",
+    "color": "orange",
+    "shares": {
+     "railroad.blue": 2,
+     "railroad.black": 3,
+     "railroad.purple": 2,
+     "railroad.yellow": 4
+    },
+    "shareCount": 11
+   },
+   {
+    "playerId": "ann",
+    "color": "brown",
+    "shares": {
+     "railroad.red": 3,
+     "railroad.black": 3,
+     "railroad.blue": 1,
+     "railroad.green": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "tovah",
+    "color": "white",
+    "shares": {
+     "railroad.black": 3,
+     "railroad.red": 3,
+     "railroad.purple": 2,
+     "railroad.green": 3
+    },
+    "shareCount": 11
+   }
+  ],
+  "machineState": "Building",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 0,
+     "end": 4
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 4,
+     "end": 8
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 8,
+     "end": 15
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 15,
+     "end": 17
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 17,
+     "end": 20
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 20,
+     "end": 22
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 22,
+     "end": 29
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 29,
+     "end": 31
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 31,
+     "end": 33
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 33,
+     "end": 35
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 35,
+     "end": 37
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 37,
+     "end": 39
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 39,
+     "end": 42
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 42,
+     "end": 44
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 44,
+     "end": 49
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 49
+    }
+   ],
+   "turnOrder": [
+    "dana",
+    "rhys",
+    "ann",
+    "tovah"
+   ],
+   "turnCounts": {
+    "dana": 4,
+    "rhys": 4,
+    "ann": 4,
+    "tovah": 3
+   }
+  },
+  "sncfRevision": 1,
+  "mapId": "map.fr",
+  "track": {
+   "hex.fr.2-2": [
+    "railroad.green",
+    "railroad.red"
+   ],
+   "hex.fr.3-3": [
+    "railroad.black",
+    "railroad.red"
+   ],
+   "hex.fr.3-5": [
+    "railroad.yellow"
+   ],
+   "hex.fr.2-6": [
+    "railroad.blue",
+    "railroad.purple"
+   ],
+   "hex.fr.1-5": [
+    "railroad.purple",
+    "railroad.red"
+   ],
+   "hex.fr.1-3": [
+    "railroad.red",
+    "railroad.green"
+   ],
+   "hex.fr.0-4": [
+    "railroad.red"
+   ],
+   "hex.fr.4-4": [
+    "railroad.yellow"
+   ],
+   "hex.fr.5-3": [
+    "railroad.yellow"
+   ],
+   "hex.fr.2-0": [
+    "railroad.red"
+   ],
+   "hex.fr.3-1": [
+    "railroad.red",
+    "railroad.green"
+   ],
+   "hex.fr.4-0": [
+    "railroad.red",
+    "railroad.green"
+   ],
+   "hex.fr.0-6": [
+    "railroad.purple"
+   ],
+   "hex.fr.0-8": [
+    "railroad.purple"
+   ],
+   "hex.fr.3-7": [
+    "railroad.purple"
+   ],
+   "hex.fr.4-6": [
+    "railroad.purple"
+   ],
+   "hex.fr.1-1": [
+    "railroad.green"
+   ],
+   "hex.fr.0-2": [
+    "railroad.green"
+   ],
+   "hex.fr.5-1": [
+    "railroad.yellow"
+   ]
+  },
+  "boxes": {
+   "railroad.red": 17,
+   "railroad.blue": 24,
+   "railroad.green": 20,
+   "railroad.yellow": 24,
+   "railroad.purple": 20,
+   "railroad.black": 22
+  },
+  "points": {
+   "railroad.red": 4,
+   "railroad.blue": 0,
+   "railroad.green": 0,
+   "railroad.yellow": 3,
+   "railroad.purple": 1,
+   "railroad.black": 0
+  },
+  "building": {
+   "railroadId": "railroad.yellow",
+   "placed": 1
+  }
+ },
+ "actions": [
+  {
+   "id": "sealed-suburb-0",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "dana",
+   "railroadId": "railroad.red",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.red"
+   },
+   "index": 0,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-1",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.fr.0-4",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "pointsGained": 3
+   },
+   "index": 1,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -132512961
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.0-4"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.red",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-2",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.fr.2-2",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "pointsGained": 0
+   },
+   "index": 2,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 88665372
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.2-2/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-3",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "EndBuild",
+   "playerId": "dana",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "placed": 2
+   },
+   "index": 3,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 119630277
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.red",
+      "placed": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-4",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "rhys",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 2,
+    "round": 1,
+    "railroadId": "railroad.yellow"
+   },
+   "index": 4,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 23511537
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-5",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "rhys",
+   "hexId": "hex.fr.4-4",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 2,
+    "round": 1,
+    "railroadId": "railroad.yellow",
+    "pointsGained": 1
+   },
+   "index": 5,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 5
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -439472803
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.4-4"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 29
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.yellow",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-6",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "rhys",
+   "hexId": "hex.fr.5-3",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 2,
+    "round": 1,
+    "railroadId": "railroad.yellow",
+    "pointsGained": 0
+   },
+   "index": 6,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 204465077
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.5-3"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 28
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-7",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "EndBuild",
+   "playerId": "rhys",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 2,
+    "round": 1,
+    "railroadId": "railroad.yellow",
+    "placed": 2
+   },
+   "index": 7,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -509909990
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.yellow",
+      "placed": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-8",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "ann",
+   "railroadId": "railroad.red",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.red"
+   },
+   "index": 8,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 323934872
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-9",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.2-0",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "pointsGained": 1
+   },
+   "index": 9,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1037332640
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.2-0"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.red",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-10",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.3-1",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "pointsGained": 0
+   },
+   "index": 10,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 385902014
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.3-1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-11",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.1-5",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "pointsGained": 0
+   },
+   "index": 11,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 11
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -888732528
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.1-5/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-12",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.3-3",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "pointsGained": 0
+   },
+   "index": 12,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 522460367
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.3-3/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 20
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-13",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.4-0",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "pointsGained": 0
+   },
+   "index": 13,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 13
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 792454962
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.4-0"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 19
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": "bae8r7Qr5hSJUAwEXMUgs",
+   "gameId": "scenario-sealed-suburb",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "ann",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 3,
+    "round": 1,
+    "railroadId": "railroad.red",
+    "placed": 5,
+    "reason": "limit"
+   },
+   "index": 14,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 14
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2131743034
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.red",
+      "placed": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-15",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "tovah",
+   "railroadId": "railroad.red",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 4,
+    "round": 1,
+    "railroadId": "railroad.red"
+   },
+   "index": 15,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 15
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -824150039
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shares/railroad.red",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 18
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-16",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "tovah",
+   "railroadId": "railroad.black",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 4,
+    "round": 1,
+    "soldRailroadId": "railroad.red",
+    "railroadId": "railroad.black",
+    "count": 2
+   },
+   "index": 16,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 16
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -693420046
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shares/railroad.black",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shareCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.black",
+     "value": 23
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.red"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-17",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "dana",
+   "railroadId": "railroad.green",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 5,
+    "round": 2,
+    "railroadId": "railroad.green"
+   },
+   "index": 17,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 17
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -205016349
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-18",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.fr.1-3",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 5,
+    "round": 2,
+    "railroadId": "railroad.green",
+    "pointsGained": 0
+   },
+   "index": 18,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 18
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1239744196
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.1-3/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 27
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-19",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "EndBuild",
+   "playerId": "dana",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 5,
+    "round": 2,
+    "railroadId": "railroad.green",
+    "placed": 1
+   },
+   "index": 19,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 19
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 338617011
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.green",
+      "placed": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-20",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "rhys",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 6,
+    "round": 2,
+    "railroadId": "railroad.yellow"
+   },
+   "index": 20,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 20
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1904315489
+    },
+    {
+     "op": "add",
+     "path": "/players/1/shares/railroad.yellow",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 27
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-21",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "rhys",
+   "railroadId": "railroad.purple",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 6,
+    "round": 2,
+    "soldRailroadId": "railroad.yellow",
+    "railroadId": "railroad.purple",
+    "count": 2
+   },
+   "index": 21,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 870616697
+    },
+    {
+     "op": "remove",
+     "path": "/players/1/shares/railroad.purple"
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shareCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.purple",
+     "value": 27
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.yellow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-22",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "ann",
+   "railroadId": "railroad.purple",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.purple"
+   },
+   "index": 22,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1168668114
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-23",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.0-6",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.purple",
+    "pointsGained": 0
+   },
+   "index": 23,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1351864028
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.0-6"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.purple",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-24",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.0-8",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.purple",
+    "pointsGained": 0
+   },
+   "index": 24,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1698052145
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.0-8"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.purple",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-25",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.2-6",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.purple",
+    "pointsGained": 0
+   },
+   "index": 25,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 472115162
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.2-6/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.purple",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-26",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.3-7",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.purple",
+    "pointsGained": 0
+   },
+   "index": 26,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 26
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1672291657
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.3-7"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.purple",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-27",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.4-6",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.purple",
+    "pointsGained": 1
+   },
+   "index": 27,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 47
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 27
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1764060069
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.4-6"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.purple",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.purple",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": "scyBAh7ZkX0nOoxJMAyKg",
+   "gameId": "scenario-sealed-suburb",
+   "source": "system",
+   "type": "FinishBuild",
+   "playerId": "ann",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 7,
+    "round": 2,
+    "railroadId": "railroad.purple",
+    "placed": 5,
+    "reason": "limit"
+   },
+   "index": 28,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 28
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1138179746
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.purple",
+      "placed": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-29",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "tovah",
+   "railroadId": "railroad.blue",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "railroadId": "railroad.blue"
+   },
+   "index": 29,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 29
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2028408428
+    },
+    {
+     "op": "add",
+     "path": "/players/3/shares/railroad.blue",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shareCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 23
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-30",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "tovah",
+   "railroadId": "railroad.red",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 8,
+    "round": 2,
+    "soldRailroadId": "railroad.blue",
+    "railroadId": "railroad.red",
+    "count": 2
+   },
+   "index": 30,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 30
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1157166934
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shares/railroad.red",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.red",
+     "value": 19
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.blue"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-31",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "dana",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "railroadId": "railroad.yellow"
+   },
+   "index": 31,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 31
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 746322277
+    },
+    {
+     "op": "add",
+     "path": "/players/0/shares/railroad.yellow",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 28
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-32",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "dana",
+   "railroadId": "railroad.blue",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 9,
+    "round": 3,
+    "soldRailroadId": "railroad.yellow",
+    "railroadId": "railroad.blue",
+    "count": 2
+   },
+   "index": 32,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 32
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1684607944
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/shares/railroad.blue",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/shareCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 24
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.yellow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-33",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "rhys",
+   "railroadId": "railroad.green",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 10,
+    "round": 3,
+    "railroadId": "railroad.green"
+   },
+   "index": 33,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 33
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1424404693
+    },
+    {
+     "op": "add",
+     "path": "/players/1/shares/railroad.green",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shareCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 26
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-34",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "rhys",
+   "railroadId": "railroad.yellow",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 10,
+    "round": 3,
+    "soldRailroadId": "railroad.green",
+    "railroadId": "railroad.yellow",
+    "count": 2
+   },
+   "index": 34,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 34
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1746576344
+    },
+    {
+     "op": "remove",
+     "path": "/players/1/shares/railroad.yellow"
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 29
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-35",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "ann",
+   "railroadId": "railroad.blue",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 11,
+    "round": 3,
+    "railroadId": "railroad.blue"
+   },
+   "index": 35,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 35
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -434090738
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/shares/railroad.blue",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 22
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-36",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "ann",
+   "railroadId": "railroad.green",
+   "count": 1,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 11,
+    "round": 3,
+    "soldRailroadId": "railroad.blue",
+    "railroadId": "railroad.green",
+    "count": 1
+   },
+   "index": 36,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 36
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1217070738
+    },
+    {
+     "op": "remove",
+     "path": "/players/2/shares/railroad.green"
+    },
+    {
+     "op": "replace",
+     "path": "/players/2/shareCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/11"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 27
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.blue"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-37",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "tovah",
+   "railroadId": "railroad.black",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 12,
+    "round": 3,
+    "railroadId": "railroad.black"
+   },
+   "index": 37,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 37
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1942497501
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shares/railroad.black",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shareCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.black",
+     "value": 21
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-38",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "tovah",
+   "railroadId": "railroad.green",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 12,
+    "round": 3,
+    "soldRailroadId": "railroad.black",
+    "railroadId": "railroad.green",
+    "count": 2
+   },
+   "index": 38,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 38
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2118813393
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shares/railroad.green",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/shareCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/11/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/12"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 26
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.black"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-39",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "dana",
+   "railroadId": "railroad.green",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 13,
+    "round": 4,
+    "railroadId": "railroad.green"
+   },
+   "index": 39,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 39
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -587569131
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-40",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.fr.1-1",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 13,
+    "round": 4,
+    "railroadId": "railroad.green",
+    "pointsGained": 0
+   },
+   "index": 40,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 40
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 774788348
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.1-1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-41",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "EndBuild",
+   "playerId": "dana",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 13,
+    "round": 4,
+    "railroadId": "railroad.green",
+    "placed": 1
+   },
+   "index": 41,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 41
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1830260437
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/12/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/13"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.green",
+      "placed": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-42",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "rhys",
+   "railroadId": "railroad.blue",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 14,
+    "round": 4,
+    "railroadId": "railroad.blue"
+   },
+   "index": 42,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 42
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1341197660
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shares/railroad.blue",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shareCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.blue",
+     "value": 23
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-43",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuyShares",
+   "playerId": "rhys",
+   "railroadId": "railroad.yellow",
+   "count": 2,
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 14,
+    "round": 4,
+    "soldRailroadId": "railroad.blue",
+    "railroadId": "railroad.yellow",
+    "count": 2
+   },
+   "index": 43,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 43
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1509180900
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shares/railroad.yellow",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shareCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Buying"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/13/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/14"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 27
+    },
+    {
+     "op": "add",
+     "path": "/trade",
+     "value": {
+      "soldRailroadId": "railroad.blue"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-44",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "ann",
+   "railroadId": "railroad.green",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 15,
+    "round": 4,
+    "railroadId": "railroad.green"
+   },
+   "index": 44,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 44
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1757779726
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-45",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.0-2",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 15,
+    "round": 4,
+    "railroadId": "railroad.green",
+    "pointsGained": 0
+   },
+   "index": 45,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 45
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1429859308
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.0-2"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-46",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.3-1",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 15,
+    "round": 4,
+    "railroadId": "railroad.green",
+    "pointsGained": 0
+   },
+   "index": 46,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 46
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2025561527
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.3-1/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-47",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "ann",
+   "hexId": "hex.fr.4-0",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 15,
+    "round": 4,
+    "railroadId": "railroad.green",
+    "pointsGained": 0
+   },
+   "index": 47,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 47
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1456696923
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.4-0/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.green",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-48",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "EndBuild",
+   "playerId": "ann",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 15,
+    "round": 4,
+    "railroadId": "railroad.green",
+    "placed": 3
+   },
+   "index": 48,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 48
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1883647957
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/14/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/15"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.green",
+      "placed": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-49",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "tovah",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 16,
+    "round": 4,
+    "railroadId": "railroad.yellow"
+   },
+   "index": 49,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 49
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 223172429
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sealed-suburb-50",
+   "gameId": "scenario-sealed-suburb",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "tovah",
+   "hexId": "hex.fr.5-1",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 16,
+    "round": 4,
+    "railroadId": "railroad.yellow",
+    "pointsGained": 2
+   },
+   "index": 50,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 50
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1375042133
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.5-1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.yellow",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  }
+ ]
+}

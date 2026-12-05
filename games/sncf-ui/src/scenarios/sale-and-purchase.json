@@ -1,0 +1,439 @@
+{
+ "game": {
+  "id": "scenario-sale-and-purchase",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "sncf",
+  "deleted": false,
+  "name": "Sale and purchase",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {
+   "map": "map.fr"
+  },
+  "hotseat": false,
+  "winningPlayerIds": [],
+  "seed": 2826756008,
+  "activePlayerIds": [
+   "rhys"
+  ],
+  "createdAt": "2026-12-01T12:00:00.000Z",
+  "storage": "remote",
+  "category": "standard",
+  "startedAt": "2026-12-01T12:00:00.000Z",
+  "protectedInformation": true,
+  "progress": {
+   "fraction": 0,
+   "label": "0 of 5 boxes empty, top railroad 0 points"
+  },
+  "updatedAt": "2026-12-01T12:00:00.000Z",
+  "lastActionAt": "2026-12-01T12:00:00.000Z",
+  "lastActionPlayerId": "rhys"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "state-sale-and-purchase",
+  "gameId": "scenario-sale-and-purchase",
+  "seed": 2826756008,
+  "prng": {
+   "seed": 2826756008,
+   "invocations": 12
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "dae5859480df3f3a3ade64a297eadb536e1db1601c6e660ee3002f105bfce27f",
+   "invocations": 185
+  },
+  "masterSeed": "0123456789abcdef0123456789abcd03",
+  "activePlayerIds": [
+   "rhys"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 5,
+  "actionChecksum": 956864969,
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "white",
+    "shares": {
+     "railroad.black": 1,
+     "railroad.red": 2,
+     "railroad.yellow": 2,
+     "railroad.purple": 1,
+     "railroad.green": 1,
+     "railroad.blue": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "rhys",
+    "color": "gray",
+    "shares": {
+     "railroad.red": 1,
+     "railroad.green": 3,
+     "railroad.black": 2,
+     "railroad.blue": 1
+    },
+    "shareCount": 7
+   },
+   {
+    "playerId": "ann",
+    "color": "orange",
+    "shares": {
+     "railroad.green": 4,
+     "railroad.yellow": 1,
+     "railroad.blue": 2,
+     "railroad.purple": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "tovah",
+    "color": "brown",
+    "shares": {
+     "railroad.blue": 2,
+     "railroad.yellow": 1,
+     "railroad.black": 2,
+     "railroad.red": 1,
+     "railroad.purple": 1,
+     "railroad.green": 1
+    },
+    "shareCount": 8
+   }
+  ],
+  "machineState": "Buying",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 0,
+     "end": 4
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 4
+    }
+   ],
+   "turnOrder": [
+    "dana",
+    "rhys",
+    "ann",
+    "tovah"
+   ],
+   "turnCounts": {
+    "dana": 1,
+    "rhys": 0,
+    "ann": 0,
+    "tovah": 0
+   }
+  },
+  "sncfRevision": 1,
+  "mapId": "map.fr",
+  "track": {
+   "hex.fr.2-2": [
+    "railroad.black"
+   ],
+   "hex.fr.3-3": [
+    "railroad.blue"
+   ],
+   "hex.fr.3-5": [
+    "railroad.yellow"
+   ],
+   "hex.fr.2-6": [
+    "railroad.green"
+   ],
+   "hex.fr.1-5": [
+    "railroad.purple"
+   ],
+   "hex.fr.1-3": [
+    "railroad.red",
+    "railroad.black"
+   ],
+   "hex.fr.2-0": [
+    "railroad.black"
+   ]
+  },
+  "boxes": {
+   "railroad.red": 27,
+   "railroad.blue": 25,
+   "railroad.green": 22,
+   "railroad.yellow": 27,
+   "railroad.purple": 28,
+   "railroad.black": 24
+  },
+  "points": {
+   "railroad.red": 0,
+   "railroad.blue": 0,
+   "railroad.green": 0,
+   "railroad.yellow": 0,
+   "railroad.purple": 0,
+   "railroad.black": 1
+  },
+  "trade": {
+   "soldRailroadId": "railroad.yellow"
+  }
+ },
+ "actions": [
+  {
+   "id": "sale-and-purchase-0",
+   "gameId": "scenario-sale-and-purchase",
+   "source": "user",
+   "type": "ChooseBuild",
+   "playerId": "dana",
+   "railroadId": "railroad.black",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.black"
+   },
+   "index": 0,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "remove",
+     "path": "/building"
+    }
+   ]
+  },
+  {
+   "id": "sale-and-purchase-1",
+   "gameId": "scenario-sale-and-purchase",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.fr.2-0",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.black",
+    "pointsGained": 1
+   },
+   "index": 1,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1290949133
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.2-0"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.black",
+     "value": 26
+    },
+    {
+     "op": "replace",
+     "path": "/points/railroad.black",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "sale-and-purchase-2",
+   "gameId": "scenario-sale-and-purchase",
+   "source": "user",
+   "type": "BuildTrack",
+   "playerId": "dana",
+   "hexId": "hex.fr.1-3",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.black",
+    "pointsGained": 0
+   },
+   "index": 2,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 98165471
+    },
+    {
+     "op": "remove",
+     "path": "/track/hex.fr.1-3/1"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.black",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/building/placed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "sale-and-purchase-3",
+   "gameId": "scenario-sale-and-purchase",
+   "source": "user",
+   "type": "EndBuild",
+   "playerId": "dana",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 1,
+    "round": 1,
+    "railroadId": "railroad.black",
+    "placed": 2
+   },
+   "index": 3,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1384209186
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "Building"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/building",
+     "value": {
+      "railroadId": "railroad.black",
+      "placed": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "sale-and-purchase-4",
+   "gameId": "scenario-sale-and-purchase",
+   "source": "user",
+   "type": "SellShare",
+   "playerId": "rhys",
+   "railroadId": "railroad.yellow",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "metadata": {
+    "turn": 2,
+    "round": 1,
+    "railroadId": "railroad.yellow"
+   },
+   "index": 4,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 9022413
+    },
+    {
+     "op": "add",
+     "path": "/players/1/shares/railroad.yellow",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/shareCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingAction"
+    },
+    {
+     "op": "replace",
+     "path": "/boxes/railroad.yellow",
+     "value": 26
+    },
+    {
+     "op": "remove",
+     "path": "/trade"
+    }
+   ]
+  }
+ ]
+}

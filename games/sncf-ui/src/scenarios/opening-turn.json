@@ -1,0 +1,188 @@
+{
+ "game": {
+  "id": "scenario-opening-turn",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "sncf",
+  "deleted": false,
+  "name": "Opening turn",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {
+   "map": "map.fr"
+  },
+  "hotseat": false,
+  "winningPlayerIds": [],
+  "seed": 1695749942,
+  "activePlayerIds": [
+   "dana"
+  ],
+  "createdAt": "2026-12-01T12:00:00.000Z",
+  "storage": "remote",
+  "category": "standard",
+  "startedAt": "2026-12-01T12:00:00.000Z",
+  "protectedInformation": true,
+  "progress": {
+   "fraction": 0,
+   "label": "0 of 5 boxes empty, top railroad 0 points"
+  },
+  "updatedAt": "2026-12-01T12:00:00.000Z"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "state-opening-turn",
+  "gameId": "scenario-opening-turn",
+  "seed": 1695749942,
+  "prng": {
+   "seed": 1695749942,
+   "invocations": 12
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "83a62660760639043fd2db1011d12ae63bcc98441e130128c0f8c99a73de1119",
+   "invocations": 185
+  },
+  "masterSeed": "0123456789abcdef0123456789abcd01",
+  "activePlayerIds": [
+   "dana"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 0,
+  "actionChecksum": 0,
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "pink",
+    "shares": {
+     "railroad.green": 1,
+     "railroad.blue": 2,
+     "railroad.purple": 3,
+     "railroad.black": 1,
+     "railroad.yellow": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "rhys",
+    "color": "white",
+    "shares": {
+     "railroad.blue": 4,
+     "railroad.red": 1,
+     "railroad.green": 1,
+     "railroad.yellow": 1,
+     "railroad.black": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "ann",
+    "color": "gray",
+    "shares": {
+     "railroad.black": 3,
+     "railroad.purple": 1,
+     "railroad.yellow": 1,
+     "railroad.red": 2,
+     "railroad.blue": 1
+    },
+    "shareCount": 8
+   },
+   {
+    "playerId": "tovah",
+    "color": "orange",
+    "shares": {
+     "railroad.red": 3,
+     "railroad.purple": 2,
+     "railroad.yellow": 1,
+     "railroad.black": 2
+    },
+    "shareCount": 8
+   }
+  ],
+  "machineState": "ChoosingAction",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 0
+    }
+   ],
+   "turnOrder": [
+    "dana",
+    "rhys",
+    "ann",
+    "tovah"
+   ],
+   "turnCounts": {
+    "dana": 0,
+    "rhys": 0,
+    "ann": 0,
+    "tovah": 0
+   }
+  },
+  "sncfRevision": 1,
+  "mapId": "map.fr",
+  "track": {
+   "hex.fr.2-2": [
+    "railroad.yellow"
+   ],
+   "hex.fr.3-3": [
+    "railroad.green"
+   ],
+   "hex.fr.3-5": [
+    "railroad.red"
+   ],
+   "hex.fr.2-6": [
+    "railroad.purple"
+   ],
+   "hex.fr.1-5": [
+    "railroad.black"
+   ],
+   "hex.fr.1-3": [
+    "railroad.blue"
+   ]
+  },
+  "boxes": {
+   "railroad.red": 25,
+   "railroad.blue": 24,
+   "railroad.green": 29,
+   "railroad.yellow": 27,
+   "railroad.purple": 25,
+   "railroad.black": 24
+  },
+  "points": {
+   "railroad.red": 0,
+   "railroad.blue": 0,
+   "railroad.green": 0,
+   "railroad.yellow": 0,
+   "railroad.purple": 0,
+   "railroad.black": 0
+  }
+ },
+ "actions": []
+}

@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
-import { createGame, failOnPageErrors, session, settle, table, tokenColour } from './table.js'
+import {
+    createGame,
+    failOnPageErrors,
+    openScenario,
+    session,
+    settle,
+    table,
+    tokenColour
+} from './table.js'
 
 failOnPageErrors()
 
@@ -76,6 +84,16 @@ test.describe('the Railroads panel and the points track', () => {
         for (const label of await rowLabels(page)) {
             await expect(panel(page).getByLabel(label, { exact: true })).toBeAttached()
         }
+    })
+
+    test('put the gold on the buildable rows only, when an empty box leaves some railroads unbuildable', async ({
+        page
+    }) => {
+        await openScenario(page, 'Empty box')
+        const buildable = await expectGoldOnBuildable(page)
+        expect(buildable).toContain(true)
+        expect(buildable).toContain(false)
+        await expect(panel(page).getByText('Empty', { exact: true }).first()).toBeAttached()
     })
 })
 
