@@ -317,6 +317,52 @@ describe('purchasing', () => {
     })
 })
 
+describe('the cards panel', () => {
+    it('lists all 19 cards with none buyable until the player purchases, then the buyable ones', async () => {
+        const choosing = await openSessionOn(startTable())
+        expect(choosing.cards).toHaveLength(19)
+        expect(choosing.cards.filter((card) => card.buyable)).toEqual([])
+
+        const full = withTrack(startTable(), { rhys: [HEX.ljubljana], ann: [HEX.ljubljana] })
+        const session = await openSessionOn(
+            act(full, { type: ActionType.ChooseAction, space: ActionSpace.Purchase })
+        )
+        const buyable = session.cards.filter((card) => card.buyable).map((card) => card.cardId)
+        expect(buyable).toHaveLength(18)
+        expect(buyable).not.toContain('card.ljubljana')
+        expect(buyable.toSorted()).toEqual(
+            session.buyableCards.map((card) => card.cardId).toSorted()
+        )
+    })
+
+    it('shows a bought card with its holder, then paid once its holder builds into its city', async () => {
+        const bought = act(
+            act(startTable(), { type: ActionType.ChooseAction, space: ActionSpace.Purchase }),
+            { type: ActionType.PurchaseInterest, cardId: 'card.ljubljana' }
+        )
+        const held = await openSessionOn(bought)
+        expect(held.cards.find((card) => card.cardId === 'card.ljubljana')).toMatchObject({
+            holder: 'dana',
+            status: 'held'
+        })
+        const paid = edited(withTrack(bought, { dana: [HEX.ljubljana] }), (state) => {
+            state.turnCardsFaceDown(['card.ljubljana'])
+        })
+        const session = await openSessionOn(paid)
+        expect(session.cards.find((card) => card.cardId === 'card.ljubljana')?.status).toBe('paid')
+    })
+
+    it('marks a card’s city on the map and clears it, sending nothing', async () => {
+        const session = await openSessionOn(startTable())
+        const apply = vi.spyOn(session, 'applyAction')
+        session.highlightCity(HEX.ljubljana)
+        expect(session.highlightedHex).toBe(HEX.ljubljana)
+        session.highlightCity(undefined)
+        expect(session.highlightedHex).toBeUndefined()
+        expect(apply).not.toHaveBeenCalled()
+    })
+})
+
 describe('the pay-off step', () => {
     it('reads this turn’s income and interest with the money held, and pays off a loan', async () => {
         const session = await openSessionOn(

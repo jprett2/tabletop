@@ -6,6 +6,7 @@ import {
     buildPrompt,
     buildReason,
     cardButton,
+    cardLabel,
     chooseFigures,
     loanForgivenLine,
     payOffButton,
@@ -85,5 +86,14 @@ describe('the action box’s words', () => {
         expect(waitingLine('Rhys', 'Choose an action')).toBe('Rhys · Choose an action')
         expect(winnerLine(['Dana'])).toBe('Dana wins')
         expect(winnerLine(['Dana', 'Imre'])).toBe('Dana and Imre share the win')
+    })
+})
+
+describe('the cards panel’s words', () => {
+    it('names a card by its city and value, then its holder, then paid or void', () => {
+        expect(cardLabel('Rijeka', 3, undefined, 'open')).toBe('Rijeka $3')
+        expect(cardLabel('Rijeka', 3, 'Dana', 'held')).toBe('Rijeka $3, Dana')
+        expect(cardLabel('Split', 3, 'Dana', 'paid')).toBe('Split $3, Dana, paid')
+        expect(cardLabel('Craiova', 3, 'Ann', 'void')).toBe('Craiova $3, Ann, void')
     })
 })

@@ -49,6 +49,7 @@ import {
     type Railway
 } from '@tabletop/balkan-railways'
 import { assertExists } from '@tabletop/common'
+import { cardViews, type CardView } from '$lib/utils/businessInterests.js'
 import { ACTION_LABEL, MERGE_NEEDS_TWO, buildReason } from '$lib/utils/wording.js'
 import {
     MAX_STAGED_CUBES,
@@ -79,6 +80,9 @@ export type StagedBuild = {
 }
 
 export type BuyableCard = { cardId: CardId; hexId: HexId; name: string; value: number }
+
+// A card in the cards panel, and whether the player may buy it now.
+export type PanelCard = CardView & { buyable: boolean }
 
 export type PayOffOffer = {
     income: number
@@ -334,6 +338,23 @@ export class BalkanRailwaysGameSession extends GameSession<
             value: card.value
         }))
     })
+
+    // The cards panel: all 19, west to east, the ones the player may buy now marked.
+    cards: PanelCard[] = $derived.by(() => {
+        const buyable = new Set(this.buyableCards.map((card) => card.cardId))
+        return cardViews(this.gameState).map((card) => ({
+            ...card,
+            buyable: buyable.has(card.cardId)
+        }))
+    })
+
+    // The city of the card under the pointer, focus or last tap, marked on the map. It is the
+    // viewer's own and changes nothing in the game.
+    highlightedHex: HexId | undefined = $state()
+
+    highlightCity(hexId: HexId | undefined) {
+        this.highlightedHex = hexId
+    }
 
     async purchase(cardId: CardId) {
         if (this.canAct && this.buyableCards.some((card) => card.cardId === cardId)) {

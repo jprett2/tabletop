@@ -1,5 +1,6 @@
 <script lang="ts">
     import { BOARD_HEIGHT, BOARD_WIDTH, type BoardRect } from '$lib/utils/boardGeometry.js'
+    import CityMark from './board/CityMark.svelte'
     import GroundLayer from './board/GroundLayer.svelte'
     import HexLayer from './board/HexLayer.svelte'
     import MarginPanel from './board/MarginPanel.svelte'
@@ -25,6 +26,7 @@
     <TrackLayer />
     <MarginPanel />
     <PickLayer />
+    <CityMark />
 </svg>
 
 <style>

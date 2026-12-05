@@ -95,6 +95,24 @@ export function cardButton(name: string, value: number): string {
     return `${name} ${money(value)}`
 }
 
+// A card's accessible name: its city and value, its holder once bought, and whether it has paid
+// or gone void.
+export function cardLabel(
+    name: string,
+    value: number,
+    holder: string | undefined,
+    status: 'open' | 'held' | 'paid' | 'void'
+): string {
+    const parts = [cardButton(name, value)]
+    if (holder) {
+        parts.push(holder)
+    }
+    if (status === 'paid' || status === 'void') {
+        parts.push(status)
+    }
+    return parts.join(', ')
+}
+
 export type PayOffWords = { income: number; interest: number; cash: number; loans: number }
 
 export function payOffFigures({ income, interest, cash, loans }: PayOffWords): string {

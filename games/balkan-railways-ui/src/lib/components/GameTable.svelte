@@ -30,6 +30,7 @@
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
     import BoardLookButton from './BoardLookButton.svelte'
+    import BusinessInterests from './BusinessInterests.svelte'
     import Header from './Header.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
 
@@ -48,6 +49,11 @@
 
     // The zoom and full-screen controls sit at the map's top left, and at its foot on a phone.
     const phone = new MediaQuery('(width < 40rem)')
+
+    // The cards sit under the map, and move to the platform's right pane from 100rem and on a
+    // phone, where the pane is a swipe away. Decided by the window's width alone.
+    const wide = new MediaQuery('(width >= 100rem)')
+    const pane = $derived(phone.current || wide.current)
 
     // Full screen is the wrapper's dialog becoming modal; the turn controls then come inside it,
     // so every action stays in reach.
@@ -154,7 +160,10 @@
 </script>
 
 <div class="br-table" data-testid="balkan-railways-table">
-    <DefaultTableLayout phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}>
+    <DefaultTableLayout
+        showEndSidebar={pane}
+        phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}
+    >
         {#snippet mobileControlsContent()}
             <HistoryControls
                 enabledColor="text-[var(--br-ink)]"
@@ -191,6 +200,11 @@
                     />
                 {/snippet}
             </DefaultTabs>
+        {/snippet}
+        {#snippet endContent()}
+            <div class="pane">
+                <BusinessInterests pane />
+            </div>
         {/snippet}
         {#snippet gameContent()}
             <div class="column">
@@ -234,6 +248,11 @@
                         {/snippet}
                     </ScalingWrapper>
                 </div>
+                {#if !pane}
+                    <div class="under">
+                        <BusinessInterests />
+                    </div>
+                {/if}
             </div>
         {/snippet}
     </DefaultTableLayout>
@@ -261,6 +280,19 @@
         border: 1.5px solid var(--br-ink);
         border-radius: 10px;
         background: var(--br-panel);
+    }
+
+    /* The cards under the map take their rows' height; the map keeps the rest. */
+    .under {
+        flex: none;
+        margin-top: 8px;
+    }
+
+    /* The right pane: the cards in two columns, scrolling when taller than the screen. */
+    .pane {
+        height: 100%;
+        overflow-y: auto;
+        padding: 0 0 8px;
     }
 
     /* The wrapper's view, measured; it shows nothing and takes no pointer. */
