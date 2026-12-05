@@ -15,7 +15,7 @@
 <!-- Exactly one view: the history band, the end panel, the acting player's panel, or the
      waiting view. -->
 {#if gameSession.isViewingHistory}
-    <Band prompt="History" />
+    <Band prompt={gameSession.historyLine ?? 'History'} />
 {:else if gameSession.gameState.result}
     <EndPanel awards={phone.current} />
 {:else if gameSession.myStep}

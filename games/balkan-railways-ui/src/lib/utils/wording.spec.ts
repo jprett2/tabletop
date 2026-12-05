@@ -7,6 +7,8 @@ import {
     buildReason,
     cardButton,
     cardLabel,
+    roundHeading,
+    roundsFolded,
     chooseFigures,
     loanForgivenLine,
     payOffButton,
@@ -95,5 +97,14 @@ describe('the cards panel’s words', () => {
         expect(cardLabel('Rijeka', 3, 'Dana', 'held')).toBe('Rijeka $3, Dana')
         expect(cardLabel('Split', 3, 'Dana', 'paid')).toBe('Split $3, Dana, paid')
         expect(cardLabel('Craiova', 3, 'Ann', 'void')).toBe('Craiova $3, Ann, void')
+    })
+})
+
+describe('the history’s words', () => {
+    it('heads each round and folds the older ones under one line', () => {
+        expect(roundHeading(7)).toBe('Round 7')
+        expect(roundsFolded(1, 4, false)).toBe('Rounds 1–4 ▸')
+        expect(roundsFolded(1, 4, true)).toBe('Rounds 1–4 ▾')
+        expect(roundsFolded(1, 1, false)).toBe('Round 1 ▸')
     })
 })

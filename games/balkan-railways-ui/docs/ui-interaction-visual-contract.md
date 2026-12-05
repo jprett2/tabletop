@@ -14,7 +14,7 @@ Seats in examples are Dana, Rhys, Ann, Tovah and Imre.
 
 ## Action area
 
-One dark band with the prompt and, at its right, the figures; then at most one row of solid buttons starting at the left, the do-nothing button last but right after the others. Exactly one of: the history band, the end panel, the action panel for the player acting, or the waiting view.
+One dark band with the prompt and, at its right, the figures; then at most one row of solid buttons starting at the left, the do-nothing button last but right after the others. Exactly one of: the history band (the line of the step on show), the end panel, the action panel for the player acting, or the waiting view.
 
 - **Choose an action.** "Choose an action", figures "Cash $10 · Income $13 · 4 loans"; buttons "Start", "Expand", "Merge", "Purchase". The box holding the player's locomotive is greyed; nothing says why.
 - **Build** (after Start, Expand or Merge). With nothing staged: "Start · choose a ringed hex", figures "Cash $14 · Build limit 8", and "Build nothing". Once cubes are staged: "Expand · 2 of 7 cubes · $7" (cubes staged of the build limit, and the running total), figures "Cash $6 · loans +1" when the total passes cash, and "Income +$7" when the staged cubes reach new cities. The row: "Build 2: $7" first, the hint "Choose a ringed hex", then "Build nothing". A lone Approach cube reads "Start · 1 cube · $0" with "Build 1: $0".
@@ -58,6 +58,19 @@ The platform sidebar's Players tab holds one card a player in the turn manager's
 
 **Status block (phone).** Under the map on a phone: the viewer's "Cash $10", "Income $13" and "Loans 4 · $4", then "Cubes left" with every seat's chip and count, the seat to act ringed in ink.
 
+## History
+
+The sidebar's History tab tells the game by rounds, the newest first: a heading "ROUND 7", then the turns, newest first, each turn's lines in the order they happened. The three newest rounds are open; older ones fold under one line, "Rounds 1–4 ▸", which opens them ("▾"). The round comes from each action's own record, never from counting the actions loaded. Each turn reads, one line each:
+
+- the choice and what it led to: "Dana · Start · 2 cubes $7 · Trieste, Ljubljana" (the cities reached, as the board names them), "Ann · Purchase · Craiova $3", "Rhys · Merge · nothing";
+- a card it turned face down: "Split $3 · paid", "Craiova $3 · void";
+- the Orient Express claim, on a pale note fill: "Orient Express: Dana → Rhys → Ann → Rhys → Tovah · Dana +$5, Rhys +$10, Ann +$5, Tovah +$5 · Rhys: 1 loan forgiven";
+- the end of the turn's money: "Income $32 · interest $3 · 2 loans taken · paid off a loan";
+- the end of the turn when it raised the build limit or removed the player: "Build limit 5", "Imre is out";
+- and once, the end: "Game over · Dana wins".
+
+The money, card and end-of-turn lines are set in under a hairline. Every action sits in exactly one line (a card line holds none of its own). The lines say what happened, never why the rules allow it. In History View the band reads the line of the last player action on show.
+
 ## Business Interests
 
 The 19 cards, west to east by their city's place on the board (north first where two share a column). Each is a small plain card drawn in code: a bar in its city's kind colour, the city's name in the condensed stack (cut with an ellipsis), the holder's chip once bought, and the value. A card held face up looks as bought; once turned face down it is greyed, with "✓" after the value when it paid its holder (their cube is in its city) and the name struck through when it went void (the city filled without them). The engine keeps only face up or down; the session tells paid from void by the holder's cube. While the player purchases, every card they may buy has a solid gold edge on a pale gold fill and buys it when pressed; while a move saves those cards are greyed. Pointing at or focusing any card marks its city on the map with an ink ring round the hex and a pale hairline inside it, nothing else changing; a tap marks it until the next. Each card is a button named "Rijeka $3", then the holder ("Rijeka $3, Dana"), then "paid" or "void". No card art.
@@ -76,6 +89,7 @@ A small panel drawn on the board surface in the Adriatic corner (the board's sou
 - **`boardLook`** (session): the player's own board look. Consumers: the ground and the board look button.
 - **`cards`** (session): the 19 cards with holder, held, paid or void, and whether the player may buy each now. Consumers: the cards panel.
 - **`players`**, **`endPlaces`**, **`awards`** (session): the player cards in turn order; the engine's ranking and the seven awards from the end of the game's record. Consumers: the players panel, the status block, the end panel and the margin panel.
+- **`historyRounds`**, **`historyLine`** (session): the history's rounds from the actions that led to the state on show; in History View, the line of the last player action on show. Consumers: the History tab and the band.
 - **`highlightedHex`** (session, the viewer's own): the city of the card pointed at, focused or last tapped. Producer: the cards panel. Consumer: the map's city mark.
 
 ## Render ownership
@@ -110,5 +124,6 @@ A small panel drawn on the board surface in the Adriatic corner (the board's sou
 - The players panel: turn order, money, interest due, cubes left, the cards held, "to act", insolvent at 16 loans and out once removed, never both, the claimer tagged, nobody to act once the game is over (automated: `utils/players.spec.ts`; through the session: `session.spec.ts`, "the players panel").
 - The end panel: the engine's ranking kept as it is (the removed below, the later removal first; when nobody is left, the last removed first), the winners marked, the seven awards with points, figure and winners, most cash as the net figure (automated: `utils/gameEnd.spec.ts`; a game ended by an empty supply through the session: `session.spec.ts`, "the end panel"); the awards panel covers no hex and the sea names keep off it (automated: `utils/mapPlacement.spec.ts`).
 - The colorizer's background, border and text classes each name their seat's own token; muted text on a greyed card reads 4.5:1 (automated: `palette.spec.ts`).
+- The history: a five-seat game played through the engine with an Orient Express claim, a removal, a void card, a pay-off and the end puts every action in exactly one line, rounds and turns newest first in the history's words; rounds come from each action's record (a list loaded from round 6 starts at round 6) (automated: `utils/history.spec.ts`); one description for every action type, in the history's words and with no word of why (automated: `utils/describeAction.spec.ts`); through the session, and the History View band (automated: `session.spec.ts`, "the history").
 - In full screen the turn header and the action area sit above the map inside the dialog (manual).
 - Screenshots at 1280 and 390 px of the action choice, a build with rings and staged cubes, a Start, an Approach Start, a purchase, the pay-off step, and the atlas (manual).

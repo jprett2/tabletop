@@ -49,9 +49,16 @@ import {
     type HydratedBalkanRailwaysPlayerState,
     type Railway
 } from '@tabletop/balkan-railways'
-import { assertExists } from '@tabletop/common'
+import { ActionSource, assertExists } from '@tabletop/common'
 import { cardViews, type CardView } from '$lib/utils/businessInterests.js'
 import { awardLines, endRanking, type AwardLine, type EndPlace } from '$lib/utils/gameEnd.js'
+import {
+    historyRounds,
+    historyTurns,
+    lineHolding,
+    lineText,
+    type HistoryRound
+} from '$lib/utils/history.js'
 import { playerCards, type PlayerCard } from '$lib/utils/players.js'
 import { ACTION_LABEL, MERGE_NEEDS_TWO, buildReason } from '$lib/utils/wording.js'
 import {
@@ -540,4 +547,24 @@ export class BalkanRailwaysGameSession extends GameSession<
     endPlaces: EndPlace[] = $derived(this.endRecord ? endRanking(this.endRecord) : [])
 
     awards: AwardLine[] = $derived(this.endRecord ? awardLines(this.endRecord) : [])
+
+    // The history panel's rounds, from the actions that led to the state on show.
+    historyRounds: HistoryRound[] = $derived(
+        historyRounds(this.actions, (playerId) => this.getPlayerName(playerId))
+    )
+
+    // In History View, the line of the last player action on show and what it set off.
+    historyLine: string | undefined = $derived.by(() => {
+        if (!this.isViewingHistory) {
+            return undefined
+        }
+        const action = this.actions.findLast((each) => each.source === ActionSource.User)
+        const line = action
+            ? lineHolding(
+                  historyTurns(this.actions, (playerId) => this.getPlayerName(playerId)),
+                  action.id
+              )
+            : undefined
+        return line ? lineText(line) : undefined
+    })
 }

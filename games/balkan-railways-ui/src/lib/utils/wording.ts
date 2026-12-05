@@ -178,3 +178,13 @@ export function loansFigure(loans: number, interest: number): string {
 export function cubesFigure(cubes: number): string {
     return `Cubes ${cubes}`
 }
+
+// The history's round headings (drawn in capitals) and the line the older rounds fold under.
+export function roundHeading(round: number): string {
+    return `Round ${round}`
+}
+
+export function roundsFolded(first: number, last: number, open: boolean): string {
+    const span = first === last ? `Round ${first}` : `Rounds ${first}–${last}`
+    return `${span} ${open ? '▾' : '▸'}`
+}

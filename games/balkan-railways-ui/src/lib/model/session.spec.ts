@@ -436,6 +436,41 @@ describe('the end panel', () => {
     })
 })
 
+describe('the history', () => {
+    it('groups the game’s actions by round, newest first, as play goes on', async () => {
+        const session = await openSessionOn(startTable())
+        expect(session.historyRounds).toEqual([])
+        await session.chooseAction(ActionSpace.Purchase)
+        await settled(session)
+        await session.purchase('card.rijeka')
+        await settled(session)
+        const [round] = session.historyRounds
+        expect(round.round).toBe(1)
+        expect(round.turns[0].lines.map((line) => line.parts.join(' · '))).toEqual([
+            'Dana · Purchase · Rijeka $3',
+            'Income $0 · interest $1'
+        ])
+    })
+
+    it('reads the line of the step on show in History View in the band', async () => {
+        const purchased = act(
+            act(startTable(), { type: ActionType.ChooseAction, space: ActionSpace.Purchase }),
+            { type: ActionType.PurchaseInterest, cardId: 'card.rijeka' }
+        )
+        const session = await openSessionOn(
+            act(purchased, { type: ActionType.ChooseAction, space: ActionSpace.Start })
+        )
+        expect(session.historyLine).toBeUndefined()
+        const purchase = session.actions.find(
+            (action) => action.type === ActionType.PurchaseInterest
+        )
+        await session.history.goToActionIndex(purchase?.index ?? 0, { exact: true })
+        await settled(session)
+        expect(session.isViewingHistory).toBe(true)
+        expect(session.historyLine).toBe('Dana · Purchase · Rijeka $3')
+    })
+})
+
 describe('the pay-off step', () => {
     it('reads this turn’s income and interest with the money held, and pays off a loan', async () => {
         const session = await openSessionOn(

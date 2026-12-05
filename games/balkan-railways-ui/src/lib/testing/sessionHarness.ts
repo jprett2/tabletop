@@ -154,6 +154,8 @@ export const HEX = {
     plainEastOfZagreb: 'hex.3-9',
     sisak: 'hex.4-8',
     hillsBesideZagreb: 'hex.4-6',
+    rijeka: 'hex.4-2',
+    selce: 'hex.5-3',
     plainBesideApproach: 'hex.12-38',
     approach: 'hex.12-40'
 } as const satisfies Record<string, HexId>

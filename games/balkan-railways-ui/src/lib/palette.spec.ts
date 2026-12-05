@@ -133,6 +133,7 @@ describe('the palette', () => {
             ['ink on hover', token('br-ink'), token('br-hover-tint')],
             ['ink on gold fill', token('br-ink'), token('br-gold-fill')],
             ['muted on a greyed card', token('br-muted'), token('br-disabled-fill')],
+            ['ink on the history’s claim line', token('br-ink'), token('br-note')],
             ['ring tag', token('br-on-ink'), token('br-ink')],
             ['control', token('br-on-control'), token('br-control')],
             ['name on Town', token('br-ink'), token('br-town')],
