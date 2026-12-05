@@ -1,4 +1,4 @@
-import { assertExists } from '@tabletop/common'
+import { ActionSource, assertExists } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
 import type { RailroadId } from '../data/railroads.js'
 import { BUILD_POINTS } from '../data/terrain.js'
@@ -6,6 +6,7 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedColoradoMidlandGameState } from '../model/gameState.js'
 import { legalPlacements, type LegalPlacement } from '../rules/placement.js'
+import { HydratedFinishBuild } from './finishBuild.js'
 import { FIXTURE_BOARD } from '../testing/fixtureMap.js'
 import {
     grownTrack,
@@ -47,6 +48,20 @@ function placementCosting(state: HydratedColoradoMidlandGameState, cost: number)
     )
     assertExists(placement, `No legal placement costs ${cost}`)
     return placement
+}
+
+function finishBuild(state: HydratedColoradoMidlandGameState, playerId = 'dana'): ActionRun {
+    return runAction(state, { type: ActionType.FinishBuild, playerId })
+}
+
+function finishBuildBy(playerId: string) {
+    return new HydratedFinishBuild({
+        id: 'a',
+        gameId: 'g',
+        source: ActionSource.User,
+        type: ActionType.FinishBuild,
+        playerId
+    })
 }
 
 function startedAt(railroadId: RailroadId, hexId = DENVER) {
@@ -133,42 +148,59 @@ describe('a Build (Build Railroad Track: five points)', () => {
         expect(state.turnManager.currentTurn()?.playerId).toBe('rhys')
     })
 
-    it('ends by itself when no placement fits the points left, recording that it could not spend', () => {
+    it('waits, when no placement fits the points left, for the builder to finish, then records that it could not spend', () => {
         const pocket = stateAt(startedAt('railroad.red', COLORADO_SPRINGS))
         const { state, runs } = buildCosting(pocket, [4])
-        const finish = runs[0].processed.at(-1)
-        assertExists(finish, 'The placement carries a finish')
-        expect(finish.type).toBe(ActionType.FinishBuild)
-        expect(metadataOf(finish)).toEqual({
-            round: 1,
-            pointsLeft: 1,
-            triggersMet: ['could-not-spend']
-        })
-        expect(state.endTriggers).toEqual(['could-not-spend'])
-        expect(state.building).toBeUndefined()
-        expect(state.turnManager.currentTurn()?.playerId).toBe('rhys')
+        expect(runs[0].processed.map((action) => action.type)).toEqual([ActionType.BuildTrack])
+        expect(state.building).toEqual({ pointsLeft: 1 })
+        expect(validActions(state, 'dana')).toEqual([ActionType.FinishBuild])
+        const finish = finishBuild(state)
+        expect(finish.processed.map(metadataOf)).toEqual([
+            { round: 1, pointsLeft: 1, triggersMet: ['could-not-spend'] }
+        ])
+        const after = hydrated(finish.after)
+        expect(after.endTriggers).toEqual(['could-not-spend'])
+        expect(after.building).toBeUndefined()
+        expect(after.turnManager.currentTurn()?.playerId).toBe('rhys')
     })
 
-    it('ends at once with all five points when no placement is legal, recording that it could not spend', () => {
+    it('waits with all five points when no placement is legal, then records that it could not spend', () => {
         const outOfCubes = stateAt({
             railroads: [railroad('railroad.purple')],
             track: grownTrack(board, startedAt('railroad.purple'), 'railroad.purple', 31),
             declinedTakeover: ['railroad.purple']
         })
         const run = build(outOfCubes)
-        expect(run.processed.map((action) => action.type)).toEqual([
-            ActionType.Build,
-            ActionType.FinishBuild
+        expect(run.processed.map((action) => action.type)).toEqual([ActionType.Build])
+        const opened = hydrated(run.after)
+        expect(validActions(opened, 'dana')).toEqual([ActionType.FinishBuild])
+        const finish = finishBuild(opened)
+        expect(finish.processed.map(metadataOf)).toEqual([
+            { round: 1, pointsLeft: BUILD_POINTS, triggersMet: ['could-not-spend'] }
         ])
-        expect(metadataOf(run.processed[1])).toEqual({
-            round: 1,
-            pointsLeft: BUILD_POINTS,
-            triggersMet: ['could-not-spend']
-        })
-        const after = hydrated(run.after)
+        const after = hydrated(finish.after)
         expect(after.endTriggers).toEqual(['could-not-spend'])
         expect(after.machineState).toBe(MachineState.ChoosingAction)
         expect(after.turnManager.currentTurn()?.playerId).toBe('rhys')
+    })
+
+    it('refuses a finish while a placement still fits, from anyone but the builder, and outside a Build', () => {
+        const state = hydrated(build(stateAt(startedAt('railroad.purple'))).after)
+        expect(validActions(state, 'dana')).toEqual([ActionType.BuildTrack])
+        expect(finishBuildBy('dana').verdict(state)).toEqual({
+            legal: false,
+            reason: 'placement-fits'
+        })
+        const pocket = buildCosting(stateAt(startedAt('railroad.red', COLORADO_SPRINGS)), [4]).state
+        expect(finishBuildBy('rhys').verdict(pocket)).toEqual({
+            legal: false,
+            reason: 'not-building'
+        })
+        expect(finishBuildBy('dana').verdict(pocket)).toEqual({ legal: true })
+        expect(finishBuildBy('dana').verdict(stateAt(startedAt('railroad.purple')))).toEqual({
+            legal: false,
+            reason: 'not-building'
+        })
     })
 
     it('records nothing met when every point is spent', () => {
@@ -197,6 +229,13 @@ describe('a Build (Build Railroad Track: five points)', () => {
             ActionType.ScoreMines
         ])
         expect(state.machineState).toBe(MachineState.ReplacingMines)
+    })
+
+    it('can undo the builder’s finish, back to the Build with its points left', () => {
+        const pocket = stateAt(startedAt('railroad.red', COLORADO_SPRINGS))
+        const { state } = buildCosting(pocket, [4])
+        const finish = finishBuild(state)
+        expect(undoRun(finish)).toEqual(finish.before)
     })
 
     it('can be undone, the Build itself and a placement with the finish it carried', () => {

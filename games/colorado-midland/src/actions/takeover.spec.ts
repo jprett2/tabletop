@@ -228,12 +228,13 @@ describe('a railroad’s last cube (Large railroads; rules-interpretations: Take
         const after = hydrated(run.after)
         expect(after.declinedTakeover).toEqual(['railroad.purple'])
         expect(purpleOf(after).groups).toEqual(['railroad.purple'])
-        expect(run.processed.map((action) => action.type)).toEqual([
-            ActionType.DeclineTakeover,
-            ActionType.FinishBuild
-        ])
-        expect(after.machineState).toBe(MachineState.ChoosingAction)
-        expect(after.endTriggers).toEqual(['could-not-spend'])
+        expect(run.processed.map((action) => action.type)).toEqual([ActionType.DeclineTakeover])
+        expect(validActions(after, 'dana')).toEqual([ActionType.FinishBuild])
+        const finished = hydrated(
+            runAction(after, { type: ActionType.FinishBuild, playerId: 'dana' }).after
+        )
+        expect(finished.machineState).toBe(MachineState.ChoosingAction)
+        expect(finished.endTriggers).toEqual(['could-not-spend'])
     })
 
     it('keeps a finished railroad’s track on the board, still reaching and scoring its districts (rules-interpretations: A railroad out of cubes)', () => {
@@ -255,11 +256,8 @@ describe('a railroad’s last cube (Large railroads; rules-interpretations: Take
         })
         const run = placePurple(threeGroups)
         expect(metadataOf(run.processed[0])).toMatchObject({ takeoverOffered: false })
-        expect(run.processed.map((action) => action.type)).toEqual([
-            ActionType.BuildTrack,
-            ActionType.FinishBuild
-        ])
-        expect(validActions(hydrated(run.after), 'dana')).not.toContain(ActionType.TakeOverGroup)
+        expect(run.processed.map((action) => action.type)).toEqual([ActionType.BuildTrack])
+        expect(validActions(hydrated(run.after), 'dana')).toEqual([ActionType.FinishBuild])
     })
 
     it('lets a railroad simply stop when no group is unused', () => {

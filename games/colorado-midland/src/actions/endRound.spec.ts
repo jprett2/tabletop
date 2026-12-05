@@ -136,7 +136,10 @@ describe('the end check (Check for End of Game; rules-interpretations: End check
     })
 
     it('ends the game when a Build could not spend its points, but only once the round is over', () => {
-        const midRound = act(roundStart(), { type: ActionType.Build, playerId: 'dana' })
+        const midRound = act(act(roundStart(), { type: ActionType.Build, playerId: 'dana' }), {
+            type: ActionType.FinishBuild,
+            playerId: 'dana'
+        })
         expect(midRound.state.endTriggers).toEqual(['could-not-spend'])
         expect(midRound.state.machineState).toBe(MachineState.ChoosingAction)
         const ended = finishRound(midRound)

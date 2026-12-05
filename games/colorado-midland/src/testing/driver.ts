@@ -81,6 +81,9 @@ export class TestDriver {
             const groupId = this.pick(unusedColourGroups(state.railroads))
             return { type: ActionType.TakeOverGroup, playerId, groupId }
         }
+        if (offered.includes(ActionType.FinishBuild)) {
+            return { type: ActionType.FinishBuild, playerId }
+        }
         if (offered.includes(ActionType.BuildTrack)) {
             const { railroadId, hexId } = this.placement(state)
             return { type: ActionType.BuildTrack, playerId, railroadId, hexId }

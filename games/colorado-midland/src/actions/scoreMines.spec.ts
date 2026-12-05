@@ -131,26 +131,26 @@ describe('scoring the mines (Score Mining VP; rules-interpretations: Scoring cou
     })
 
     it('runs by itself once the last player in turn order has taken their action', () => {
-        // No railroad is started, so Tovah's Build ends at once.
+        // No railroad is started, so nothing fits Tovah's Build and she finishes it.
         const state = stateAt({ turnPlayerId: 'tovah', track: TRACK, mineTrack: MINES })
-        const run = runAction(state, { type: ActionType.Build, playerId: 'tovah' })
-        expect(run.processed.map((action) => action.type).slice(0, 3)).toEqual([
-            ActionType.Build,
+        const opened = hydrated(
+            runAction(state, { type: ActionType.Build, playerId: 'tovah' }).after
+        )
+        const run = runAction(opened, { type: ActionType.FinishBuild, playerId: 'tovah' })
+        expect(run.processed.map((action) => action.type).slice(0, 2)).toEqual([
             ActionType.FinishBuild,
             ActionType.ScoreMines
         ])
-        expect(metadataOf(run.processed[2])).toMatchObject({ round: 1 })
+        expect(metadataOf(run.processed[1])).toMatchObject({ round: 1 })
         const after = hydrated(run.after)
         expect(after.getPlayerState('dana').vp).toBe(4)
     })
 
     it('does not run while players in the turn order have still to act', () => {
         const state = stateAt({ turnPlayerId: 'ann' })
-        const run = runAction(state, { type: ActionType.Build, playerId: 'ann' })
-        expect(run.processed.map((action) => action.type)).toEqual([
-            ActionType.Build,
-            ActionType.FinishBuild
-        ])
+        const opened = hydrated(runAction(state, { type: ActionType.Build, playerId: 'ann' }).after)
+        const run = runAction(opened, { type: ActionType.FinishBuild, playerId: 'ann' })
+        expect(run.processed.map((action) => action.type)).toEqual([ActionType.FinishBuild])
         expect(hydrated(run.after).machineState).toBe(MachineState.ChoosingAction)
     })
 })

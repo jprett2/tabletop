@@ -1,7 +1,7 @@
 import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
 import { HydratedBuildTrack } from '../actions/buildTrack.js'
 import { HydratedDeclineTakeover } from '../actions/declineTakeover.js'
-import { HydratedFinishBuild, isFinishBuild, scheduleFinishBuild } from '../actions/finishBuild.js'
+import { HydratedFinishBuild, scheduleFinishBuild } from '../actions/finishBuild.js'
 import { HydratedTakeOverGroup } from '../actions/takeOverGroup.js'
 import { coloradoBoard } from '../data/coloradoMap.js'
 import { ActionType } from '../definition/actions.js'
@@ -28,16 +28,17 @@ export class BuildingStateHandler implements MachineStateHandler<
         if (
             action instanceof HydratedBuildTrack ||
             action instanceof HydratedTakeOverGroup ||
-            action instanceof HydratedDeclineTakeover
+            action instanceof HydratedDeclineTakeover ||
+            action instanceof HydratedFinishBuild
         ) {
             return action.verdict(context.gameState).legal
         }
-        return isFinishBuild(action)
+        return false
     }
 
     // Only the builder acts: the takeover choice first while one is offered, then placements until
-    // the Build is over (rules-interpretations: Takeover at once and final; Placement by
-    // placement).
+    // the Build is over, then, with points left, the finish (rules-interpretations: Takeover at
+    // once and final; Placement by placement).
     validActionsForPlayer(
         playerId: string,
         context: MachineContext<HydratedColoradoMidlandGameState>
@@ -49,10 +50,13 @@ export class BuildingStateHandler implements MachineStateHandler<
         if (takeoverOffer(state) !== undefined) {
             return [ActionType.TakeOverGroup, ActionType.DeclineTakeover]
         }
-        return buildIsOver(coloradoBoard(), state) ? [] : [ActionType.BuildTrack]
+        if (!buildIsOver(coloradoBoard(), state)) {
+            return [ActionType.BuildTrack]
+        }
+        return state.building?.pointsLeft === 0 ? [] : [ActionType.FinishBuild]
     }
 
-    // The Build ends by itself once it is over, as it opens or after any choice in it.
+    // The Build ends by itself at 0 points, as it opens or after any choice in it.
     enter(context: MachineContext<HydratedColoradoMidlandGameState>) {
         const playerId = turnPlayerId(context.gameState)
         context.gameState.activePlayerIds = [playerId]

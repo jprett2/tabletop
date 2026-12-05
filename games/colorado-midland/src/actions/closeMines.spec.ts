@@ -65,7 +65,10 @@ function lastActionOfRound(
             seats.map((playerId) => [playerId, holdings[playerId] ?? CHOOSING])
         )
     })
-    return runAction(state, { type: ActionType.Build, playerId: last })
+    // No railroad is started, so nothing fits the last Build and its builder finishes it: the
+    // round's last action.
+    const opened = hydrated(runAction(state, { type: ActionType.Build, playerId: last }).after)
+    return runAction(opened, { type: ActionType.FinishBuild, playerId: last })
 }
 
 function closeMinesOf(run: ActionRun): GameAction {
@@ -109,7 +112,6 @@ describe('closing mines (Close Mines; rules-interpretations: Closing)', () => {
     it('runs after the scoring, closing as many mines as players', () => {
         const run = lastActionOfRound(4, [4, 6, 7])
         expect(run.processed.map((action) => action.type)).toEqual([
-            ActionType.Build,
             ActionType.FinishBuild,
             ActionType.ScoreMines,
             ActionType.CloseMines

@@ -28,8 +28,9 @@ const SUBMITTED: Record<ActionType, Record<string, unknown>> = {
     [ActionType.EndGame]: {}
 }
 
-const SYSTEM_ACTIONS: readonly ActionType[] = [
-    ActionType.FinishBuild,
+// Actions only the system takes. Finish Build is the system's at 0 points and the builder's when
+// points are left and nothing fits, so it is both.
+const SYSTEM_ONLY: readonly ActionType[] = [
     ActionType.ScoreMines,
     ActionType.CloseMines,
     ActionType.EndRound,
@@ -52,18 +53,19 @@ describe('registration (machine states and actions)', () => {
         const hydrated = new ColoradoMidlandHydrator().hydrateAction({
             id: 'a',
             gameId: 'g',
-            source: SYSTEM_ACTIONS.includes(type) ? ActionSource.System : ActionSource.User,
+            source: SYSTEM_ONLY.includes(type) ? ActionSource.System : ActionSource.User,
             type,
             ...SUBMITTED[type]
         })
         expect(hydrated.type).toBe(type)
     })
 
-    it('offers every player action over the API, and no system action', () => {
+    it('offers every action a player submits over the API, Finish Build included, and none only the system takes', () => {
         expect(Object.keys(ColoradoMidlandApiActions).toSorted()).toEqual(
             Object.values(ActionType)
-                .filter((type) => !SYSTEM_ACTIONS.includes(type))
+                .filter((type) => !SYSTEM_ONLY.includes(type))
                 .toSorted()
         )
+        expect(Object.keys(ColoradoMidlandApiActions)).toContain(ActionType.FinishBuild)
     })
 })
