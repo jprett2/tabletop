@@ -114,3 +114,13 @@ export async function expectNoSidewaysScroll(page: Page) {
     })
     expect(widths).toEqual({ column: 0, columnInside: true, page: 0 })
 }
+
+// The harness's own top bar, which the site does not have, is wider than a 375 px screen and
+// would widen a phone's page; clipped, the table is laid out and measured at the phone's width.
+export async function clipHarnessBar(page: Page) {
+    await page.addInitScript(() => {
+        const style = document.createElement('style')
+        style.textContent = 'nav { max-width: 100vw; overflow: hidden; }'
+        document.addEventListener('DOMContentLoaded', () => document.head.append(style))
+    })
+}

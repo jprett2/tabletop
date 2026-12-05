@@ -188,10 +188,10 @@
 
 <style>
     /* One row of solid buttons from the left, the do-nothing button last but right after the
-       others. */
+       others; on a narrow column beside the sidebar the row wraps rather than cutting a button. */
     .row {
         display: flex;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         align-items: center;
         gap: 8px;
         min-height: 54px;
@@ -314,7 +314,8 @@
         }
 
         .choice {
-            padding: 4px 10px;
+            padding: 4px 9px;
+            font-size: 15px;
         }
     }
 </style>

@@ -681,6 +681,24 @@ describe('Undo', () => {
         expect(session.gameState.track).toEqual([])
     })
 
+    it('shows at the pay-off step of a hosted game, the seat’s own account, and takes back the build', async () => {
+        const session = await openSessionAsViewer(
+            act(startTable(), { type: ActionType.ChooseAction, space: ActionSpace.Start }),
+            []
+        )
+        expect(session.game.hotseat).toBe(false)
+        expect(session.myPlayerId).toBe('dana')
+        await press(session, HEX.trieste, HEX.ljubljana)
+        await session.buildTrack()
+        await settled(session)
+        expect(session.payingOff).toBe(true)
+        expect(session.undoShown).toBe(true)
+        await session.undo()
+        await settled(session)
+        expect(session.gameState.machineState).toBe(MachineState.Building)
+        expect(session.gameState.track).toEqual([])
+    })
+
     it('is hidden on another seat’s turn', async () => {
         const rhysToAct = act(
             act(startTable(), { type: ActionType.ChooseAction, space: ActionSpace.Merge }),

@@ -32,6 +32,7 @@
     import BoardLookButton from './BoardLookButton.svelte'
     import BusinessInterests from './BusinessInterests.svelte'
     import Header from './Header.svelte'
+    import MarginPanelCard from './MarginPanelCard.svelte'
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import RouteChooser from './RouteChooser.svelte'
@@ -209,6 +210,9 @@
         {/snippet}
         {#snippet endContent()}
             <div class="pane">
+                {#if phone.current}
+                    <MarginPanelCard />
+                {/if}
                 <BusinessInterests pane />
             </div>
         {/snippet}
@@ -230,7 +234,7 @@
                         expandable
                         onManualViewChange={() => follow.moveByHand()}
                     >
-                        <Board {reach} awards={!phone.current} />
+                        <Board {reach} marginPanel={!phone.current} awards={!phone.current} />
                         {#snippet overlay()}
                             <div
                                 class="frame-measure"
