@@ -1,7 +1,6 @@
 <script lang="ts">
     import { untrack } from 'svelte'
     import type { Attachment } from 'svelte/attachments'
-    import { MediaQuery } from 'svelte/reactivity'
     import {
         DefaultTableLayout,
         DefaultTabs,
@@ -25,6 +24,7 @@
     import PlayersPanel from './PlayersPanel.svelte'
     import RailroadCards from './RailroadCards.svelte'
     import StatusBlock from './StatusBlock.svelte'
+    import StatusLine from './StatusLine.svelte'
     import { TableLayout } from '$lib/utils/phoneLayout.svelte.js'
     import {
         BOARD_VIEW,
@@ -56,12 +56,9 @@
     // Which panes show, by the window's width only.
     const layout = new TableLayout()
 
-    // The zoom and full-screen controls sit at the map's top left, and at its foot on a phone.
-    const phone = new MediaQuery('(width < 40rem)')
-
     // The strip kept clear for the zoom controls at the top of a desktop frame.
     function insetOf(): number {
-        return phone.current ? 0 : BOARD_VIEW.insetTop
+        return layout.phone ? 0 : BOARD_VIEW.insetTop
     }
 
     // The part of the frame the map shows.
@@ -211,14 +208,18 @@
 {/snippet}
 
 <div class="gmo-table" data-testid="gulf-mobile-ohio-table">
-    <!-- On a phone the sidebar peeks 5 vw beside the game column, which keeps 90 vw. -->
-    <!-- From 1600 px the railroad cards take the platform's right pane. -->
+    <!-- The right pane holds the railroad cards from 1600 px, and on a phone the status block and
+         the cards. On a phone each side pane peeks 5 vw beside the game column, which keeps
+         90 vw, and one swipe turns one column. -->
     <DefaultTableLayout
         showEndSidebar={layout.railroadsInPane}
         phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}
     >
         {#snippet endContent()}
             <div class="end-pane">
+                {#if layout.statusInPane}
+                    <StatusBlock />
+                {/if}
                 <RailroadCards pane />
             </div>
         {/snippet}
@@ -257,41 +258,47 @@
                 <div class="controls">
                     {@render turnControls()}
                 </div>
-                <div class="main">
-                    <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
-                        <ScalingWrapper
-                            bind:this={wrapper}
-                            justify="center"
-                            controls={phone.current ? 'bottom-left' : 'top-left'}
-                            insetTop={phone.current ? 0 : BOARD_VIEW.insetTop}
-                            maxScale={BOARD_VIEW.maxScale}
-                            maxFitScale={BOARD_VIEW.maxFitScale}
-                            coverBelowScale={COVER_BELOW_SCALE}
-                            renderAtViewScale
-                            expandable
-                            onManualViewChange={movedByHand}
-                        >
-                            <Board />
-                            {#snippet toolbar()}
-                                <div {@attach watchExpansion}>
-                                    {#if expanded}
-                                        <div class="full-screen-controls">
-                                            {@render turnControls()}
-                                        </div>
-                                    {/if}
-                                </div>
-                            {/snippet}
-                        </ScalingWrapper>
+                <div class="body">
+                    <div class="main">
+                        <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
+                            <ScalingWrapper
+                                bind:this={wrapper}
+                                justify="center"
+                                controls={layout.phone ? 'bottom-left' : 'top-left'}
+                                insetTop={layout.phone ? 0 : BOARD_VIEW.insetTop}
+                                maxScale={BOARD_VIEW.maxScale}
+                                maxFitScale={BOARD_VIEW.maxFitScale}
+                                coverBelowScale={COVER_BELOW_SCALE}
+                                renderAtViewScale
+                                expandable
+                                onManualViewChange={movedByHand}
+                            >
+                                <Board />
+                                {#snippet toolbar()}
+                                    <div {@attach watchExpansion}>
+                                        {#if expanded}
+                                            <div class="full-screen-controls">
+                                                {@render turnControls()}
+                                            </div>
+                                        {/if}
+                                    </div>
+                                {/snippet}
+                            </ScalingWrapper>
+                        </div>
+                        {#if layout.statusInPane}
+                            <StatusLine />
+                        {:else}
+                            <div class="side">
+                                <StatusBlock />
+                            </div>
+                        {/if}
                     </div>
-                    <div class="side">
-                        <StatusBlock />
-                    </div>
+                    {#if !layout.railroadsInPane}
+                        <div class="cards-row">
+                            <RailroadCards />
+                        </div>
+                    {/if}
                 </div>
-                {#if !layout.railroadsInPane}
-                    <div class="cards-row">
-                        <RailroadCards />
-                    </div>
-                {/if}
             </div>
         {/snippet}
     </DefaultTableLayout>
@@ -306,6 +313,7 @@
     }
 
     .column {
+        container-type: inline-size;
         display: flex;
         flex-direction: column;
         height: 100%;
@@ -330,6 +338,14 @@
         background: var(--gmo-table);
     }
 
+    /* Under the controls: the map and the status block, then the railroad cards. */
+    .body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+
     /* The map takes the height the railroad cards under it leave. */
     .main {
         display: flex;
@@ -352,10 +368,11 @@
         margin-top: 6px;
     }
 
-    /* The railroads' own pane scrolls on its own. */
+    /* The right pane scrolls on its own: on a phone the status block, then the cards. */
     .end-pane {
         display: flex;
         flex-direction: column;
+        gap: 8px;
         height: 100%;
         min-height: 0;
         overflow-y: auto;
@@ -372,11 +389,42 @@
         background: var(--gmo-ground);
     }
 
-    /* On a phone the column scrolls: the action box, then the map at a fixed height. */
+    /* A narrow game column (the sidebar beside it, at 640 to about 1060 px) stacks and scrolls as a
+       phone's does: the map's frame at a fixed height, the status block, then the railroad cards,
+       each at the column's full width. */
+    @container (width < 45rem) {
+        .body {
+            overflow-y: auto;
+        }
+
+        .main {
+            flex: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .board-frame {
+            flex: none;
+            height: 480px;
+        }
+
+        .side {
+            width: auto;
+            overflow: visible;
+        }
+    }
+
+    /* On a phone the column scrolls: the action box, the map at a fixed height, then the status
+       line; the status block and the cards are in the right pane. */
     @media (width < 40rem) {
         .column {
             overflow-y: auto;
             padding: 0 6px 8px;
+        }
+
+        .body {
+            flex: none;
+            overflow: visible;
         }
 
         .main {
@@ -389,14 +437,6 @@
         .board-frame {
             flex: none;
             height: 572px;
-        }
-
-        .side {
-            width: auto;
-        }
-
-        .cards-row {
-            margin-top: 6px;
         }
     }
 </style>
