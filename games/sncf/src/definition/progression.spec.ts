@@ -1,11 +1,16 @@
 import { reportGameProgress } from '@tabletop/common'
 import { describe, expect, it, vi } from 'vitest'
-import { MAIN_HEX } from '../testing/fixtureMap.js'
+import { BoardMap } from '../data/boardMap.js'
+import { boardMap } from '../data/boardMaps.js'
+import { GERMANY_FIXTURE_MAP, MAIN_HEX } from '../testing/fixtureMap.js'
 import { buildState, spectatorView } from '../testing/fixtures.js'
 import { SncfRuntime } from './runtime.js'
 import { MachineState } from './states.js'
 
-vi.mock('../data/boardMaps.js', () => import('../testing/fixtureBoardMaps.js'))
+vi.mock('../data/boardMaps.js', async () => {
+    const fixture = await import('../testing/fixtureBoardMaps.js')
+    return { ...fixture, boardMap: vi.fn(fixture.boardMap) }
+})
 
 function progressOf(recipe: Parameters<typeof buildState>[0]) {
     return reportGameProgress(SncfRuntime, spectatorView(buildState(recipe)))
@@ -61,6 +66,17 @@ describe('the game’s progress, from public counts (End of the Game, France)', 
         ).toEqual({
             fraction: expect.closeTo(1 / 3, 3),
             label: '1 of 3 purple cities filled, top railroad 8 points'
+        })
+    })
+
+    it('reports no progress, not an invalid fraction, on a Germany board with no purple city', () => {
+        const state = spectatorView(buildState({ mapId: 'map.de', points: { 'railroad.red': 3 } }))
+        vi.mocked(boardMap).mockReturnValueOnce(
+            new BoardMap({ ...GERMANY_FIXTURE_MAP, hexes: [], cities: [], impassable: [] })
+        )
+        expect(reportGameProgress(SncfRuntime, state)).toEqual({
+            fraction: 0,
+            label: 'Top railroad 3 points'
         })
     })
 })

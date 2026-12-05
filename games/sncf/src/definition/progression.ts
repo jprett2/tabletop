@@ -23,6 +23,10 @@ export class SncfProgression implements GameProgression<SncfProjectedState> {
         const top = Math.max(...RAILROAD_IDS.map((railroadId) => state.points[railroadId]))
         if (state.mapId === 'map.de') {
             const purple = purpleCities(boardMap(state.mapId))
+            // A board with no purple city has nothing to fill: only the points tell.
+            if (purple.length === 0) {
+                return { fraction: 0, label: `Top railroad ${pointsLabel(top)}` }
+            }
             const filled = purple.filter(
                 (city) => railroadsIn(state.track, city.hexId).length > 0
             ).length
