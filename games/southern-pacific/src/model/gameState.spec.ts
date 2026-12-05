@@ -88,6 +88,14 @@ describe('Southern Pacific game state', () => {
         expect(roundTrip(state)).toEqual(state)
     })
 
+    it('derives a railroad’s build targets from its own treasury: none below $5', () => {
+        const hydrated = new HydratedSpGameState(startGame(4))
+        expect(hydrated.buildableLinks(RailroadId.SP)).toEqual([])
+        hydrated.railroad(RailroadId.SP).treasury = 5
+        expect(hydrated.buildableLinks(RailroadId.SP)).toEqual(hydrated.homeLinks(RailroadId.SP))
+        expect(hydrated.buildableLinks(RailroadId.SP)).toContain('beaumont~houston')
+    })
+
     it('stores nothing derived: no income, reach, cubes left or city values', () => {
         const state = filledState()
         expect(Object.keys(state).sort()).toEqual(

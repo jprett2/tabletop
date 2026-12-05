@@ -16,10 +16,26 @@ import { SP_MAP, type SpMap } from '../maps/map.js'
 import type { RailroadId } from '../maps/types.js'
 import { ShareAuction } from './auction.js'
 import { BullMarket } from './bullMarket.js'
+import {
+    cityIncome,
+    cityRailroadCount,
+    railroadIncome,
+    railroadIncomes,
+    type RailroadIncome
+} from './income.js'
 import { Operation } from './operation.js'
 import { HydratedSpPlayerState, SpPlayerState } from './playerState.js'
 import { BuiltLink, RailroadState } from './railroadState.js'
 import { TrackSale } from './sale.js'
+import {
+    buildableLinks,
+    buyableLinks,
+    cubesLeft,
+    homeLinks,
+    linkOwner,
+    railroadReach,
+    saleKeepsConnected
+} from './track.js'
 
 export const CURRENT_SOUTHERN_PACIFIC_REVISION = 1
 
@@ -86,5 +102,49 @@ export class HydratedSpGameState
         const railroad = this.railroads.find((candidate) => candidate.id === railroadId)
         assertExists(railroad, `Unknown railroad ${railroadId}`)
         return railroad
+    }
+
+    linkOwner(linkId: string): RailroadId | undefined {
+        return linkOwner(this, linkId)
+    }
+
+    reach(railroadId: RailroadId): Set<string> {
+        return railroadReach(this, railroadId)
+    }
+
+    cityRailroadCount(cityId: string): number {
+        return cityRailroadCount(this, cityId)
+    }
+
+    cityIncome(cityId: string): number {
+        return cityIncome(this, cityId)
+    }
+
+    income(railroadId: RailroadId): number {
+        return railroadIncome(this, railroadId)
+    }
+
+    incomes(): RailroadIncome[] {
+        return railroadIncomes(this)
+    }
+
+    cubesLeft(railroadId: RailroadId): number {
+        return cubesLeft(this, railroadId)
+    }
+
+    buildableLinks(railroadId: RailroadId): string[] {
+        return buildableLinks(this, railroadId, this.railroad(railroadId).treasury)
+    }
+
+    homeLinks(railroadId: RailroadId): string[] {
+        return homeLinks(this, railroadId)
+    }
+
+    buyableLinks(railroadId: RailroadId): string[] {
+        return buyableLinks(this, railroadId)
+    }
+
+    saleKeepsConnected(linkId: string): boolean {
+        return saleKeepsConnected(this, linkId)
     }
 }
