@@ -397,9 +397,17 @@
     }
 
     /* On a phone the column stacks and scrolls: the action box, the map at a fixed height, the
-       status line; the railroads and the points track are a swipe to the end. */
+       status line and My shares; the railroads and the points track are a swipe to the end. */
     @media (width < 40rem) {
         .column {
+            /* What the screen keeps from the map besides the platform's bars and the table's top
+               padding: the table's own margin (8), the history controls (44), the turn header
+               (36), an action box of a band and one row (96), the gaps (12), the status line
+               (56) and the column's foot (8). */
+            --sn-phone-chrome: 260px;
+            /* The least the map is given on a short screen. */
+            --sn-phone-map-floor: 320px;
+
             overflow-y: auto;
             padding: 0 6px 8px;
         }
@@ -417,9 +425,18 @@
             gap: 6px;
         }
 
+        /* A fixed height, from the platform's own layout variables (never the harness's bar
+           heights): the screen less the platform's bars, the table's top padding and the rest of
+           the first screen, so the status line shows under the map on a choice-free turn. */
         .board-frame {
             flex: none;
-            height: 430px;
+            height: max(
+                var(--sn-phone-map-floor),
+                calc(
+                    100dvh - var(--app-shell-height, 0px) - var(--table-top-padding, 0px) -
+                        var(--sn-phone-chrome)
+                )
+            );
         }
     }
 </style>
