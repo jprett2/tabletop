@@ -1,0 +1,66 @@
+<script lang="ts">
+    import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import Band from './Band.svelte'
+    import BidRow from './BidRow.svelte'
+    import BullMarketOfferRow from './BullMarketOfferRow.svelte'
+    import WaitingView from './WaitingView.svelte'
+
+    const gameSession = getGameSession()
+
+    const ended = $derived(
+        gameSession.gameState.result !== undefined || gameSession.gameCall !== undefined
+    )
+</script>
+
+<!-- One band and one row of choices, the same box at every step. -->
+<section class="action-area" aria-label="Action">
+    <Band band={gameSession.band} />
+    <div class="row">
+        {#if !gameSession.isViewingHistory && !ended}
+            {#if gameSession.bidRange}
+                <BidRow range={gameSession.bidRange} />
+            {:else if gameSession.offeringBullShare}
+                <BullMarketOfferRow />
+            {:else}
+                <WaitingView />
+            {/if}
+        {/if}
+    </div>
+</section>
+
+<style>
+    .action-area {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1.5px solid var(--sp-ink);
+        border-radius: 10px;
+        background: var(--sp-panel);
+    }
+
+    .row {
+        display: flex;
+        flex: 1;
+        flex-wrap: nowrap;
+        gap: 8px;
+        align-items: center;
+        min-height: 0;
+        padding: 6px 12px;
+        overflow: hidden;
+    }
+
+    @media (max-width: 639px) {
+        .action-area {
+            height: auto;
+        }
+
+        .row {
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 50px;
+            padding: 7px 10px;
+            overflow: visible;
+        }
+    }
+</style>

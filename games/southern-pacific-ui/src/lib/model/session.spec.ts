@@ -1,0 +1,513 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { GameAction } from '@tabletop/common'
+import { GameSession } from '@tabletop/frontend-components'
+import {
+    ActionType,
+    AuctionKind,
+    MachineState,
+    RailroadId,
+    SaleParty
+} from '@tabletop/southern-pacific'
+import {
+    act,
+    disposeSessions,
+    edited,
+    firstRound,
+    hydrated,
+    mktBuilding,
+    onTheClock,
+    openSessionHoldingSaves,
+    openSessionOn,
+    operateAt,
+    playInitialAuction,
+    OPENING,
+    seatId,
+    startTable,
+    type PlayedTable
+} from '$lib/testing/sessionHarness.js'
+import { LinkTargetKind, OperatingStep, PickStep } from './session.svelte.js'
+
+afterEach(() => {
+    disposeSessions()
+    vi.restoreAllMocks()
+})
+
+function spyOnApply() {
+    return vi.spyOn(GameSession.prototype, 'applyAction').mockResolvedValue()
+}
+
+function sent(apply: ReturnType<typeof spyOnApply>): GameAction[] {
+    return apply.mock.calls.map(([action]) => action)
+}
+
+// The MKT's operation after its President, Ann, offered $7 for the MP's McAlester–Paris.
+function offered(price = 7): PlayedTable {
+    return act(mktBuilding(), {
+        type: ActionType.OfferPurchase,
+        railroadId: RailroadId.MKT,
+        linkId: 'mcalester~paris',
+        price
+    })
+}
+
+// The MKT, Ann's railroad, about to pay dividends: Ann holds its President's share and Dana and
+// Tovah have bought one each.
+function mktDividends(): PlayedTable {
+    return edited(firstRound(), (state) => {
+        const mkt = state.railroad(RailroadId.MKT)
+        mkt.owners.push('dana', 'tovah', 'ann')
+        mkt.treasury = 9
+        operateAt(state, RailroadId.MKT, MachineState.PayingDividends)
+    })
+}
+
+describe('the step on the table', () => {
+    it('names the initial auction, its railroad and its opener in the band, for every seat', async () => {
+        const session = await openSessionOn(startTable(4))
+        expect(session.band).toEqual({
+            railroadId: RailroadId.SP,
+            title: 'SP · President’s share',
+            aside: 'Opened by Dana'
+        })
+        expect(session.auction).toMatchObject({
+            kind: AuctionKind.InitialAuction,
+            railroadId: RailroadId.SP,
+            currentBidderId: 'dana',
+            smallestBid: 0
+        })
+    })
+
+    it('offers the free first link out of the new railroad’s home city, ringed Free, to its President only', async () => {
+        let table = startTable(4)
+        while (table.state.machineState === MachineState.InitialAuction) {
+            table =
+                table.state.auction?.bidding.highBid === undefined
+                    ? act(table, { type: ActionType.PlaceBid, amount: 0 })
+                    : act(table, { type: ActionType.PassBid })
+        }
+        expect(table.state.machineState).toBe(MachineState.FreeBuild)
+        const session = await openSessionOn(table)
+        const home = hydrated(table).homeLinks(RailroadId.SP)
+        expect(home.length).toBeGreaterThan(1)
+        expect(session.linkTargets).toEqual(
+            home.map((linkId) => ({ linkId, kind: LinkTargetKind.Free }))
+        )
+        expect(session.pickStep).toBe(PickStep.Free)
+        expect(session.band).toEqual({
+            railroadId: RailroadId.SP,
+            title: 'SP · Build the free first link',
+            aside: 'Dana is President'
+        })
+        const apply = spyOnApply()
+        await session.clickLink('beaumont~houston')
+        expect(sent(apply)).toMatchObject([
+            {
+                type: ActionType.BuildTrack,
+                playerId: 'dana',
+                railroadId: RailroadId.SP,
+                linkId: 'beaumont~houston'
+            }
+        ])
+    })
+
+    it('shows Offer Stock with the treasury and unsold shares, and sends Offer a share and Skip', async () => {
+        const session = await openSessionOn(firstRound())
+        expect(session.operation).toMatchObject({
+            railroadId: RailroadId.SP,
+            step: OperatingStep.OfferStock,
+            presidentId: 'tovah',
+            unsold: 4
+        })
+        expect(session.band).toEqual({
+            railroadId: RailroadId.SP,
+            title: 'SP · Offer stock',
+            aside: 'Treasury $16 · 4 unsold'
+        })
+        expect(session.mayOfferStock).toBe(true)
+        const apply = spyOnApply()
+        await session.offerStock()
+        await session.skipStep()
+        expect(sent(apply)).toMatchObject([
+            { type: ActionType.OfferStock, playerId: 'tovah', railroadId: RailroadId.SP },
+            { type: ActionType.SkipStep, playerId: 'tovah', railroadId: RailroadId.SP }
+        ])
+    })
+
+    it('offers no share to sell when the operating railroad has none unsold, only Skip', async () => {
+        const table = edited(firstRound(), (state) => {
+            state.railroad(RailroadId.SP).owners.push('dana', 'rhys', 'ann', 'tovah')
+        })
+        const session = await openSessionOn(table)
+        expect(session.operation?.unsold).toBe(0)
+        expect(session.mayOfferStock).toBe(false)
+        const apply = spyOnApply()
+        await session.offerStock()
+        expect(sent(apply)).toEqual([])
+    })
+
+    it('runs an Offer Stock auction under the operating railroad’s band', async () => {
+        const table = act(firstRound(), { type: ActionType.OfferStock, railroadId: RailroadId.SP })
+        const session = await openSessionOn(table)
+        expect(session.band).toEqual({
+            railroadId: RailroadId.SP,
+            title: 'SP · Offer stock',
+            aside: 'Treasury $16 · 4 unsold'
+        })
+        expect(session.auction).toMatchObject({ kind: AuctionKind.OfferStock, openerId: 'tovah' })
+        expect(session.bidRange).toEqual({ lowest: 0, highest: 6 })
+        expect(session.mayPass).toBe(false)
+    })
+})
+
+describe('building and buying track', () => {
+    it('rings every link the railroad may build "$5" and every link it may buy "Buy", and counts what is left', async () => {
+        const table = mktBuilding()
+        const state = hydrated(table)
+        const session = await openSessionOn(table)
+        expect(session.operation).toMatchObject({
+            railroadId: RailroadId.MKT,
+            step: OperatingStep.BuildOrBuy,
+            presidentId: 'ann',
+            treasury: 20,
+            buildsLeft: 3,
+            buysLeft: 3
+        })
+        expect(session.band).toEqual({
+            railroadId: RailroadId.MKT,
+            title: 'MKT · Build or buy track',
+            aside: 'Treasury $20 · Build 3 left · Buy 3 left'
+        })
+        const builds = state.buildableLinks(RailroadId.MKT)
+        const buys = state.buyableLinks(RailroadId.MKT)
+        expect(buys).toContain('mcalester~paris')
+        expect(session.linkTargets).toEqual([
+            ...builds.map((linkId) => ({ linkId, kind: LinkTargetKind.Build })),
+            ...buys.map((linkId) => ({ linkId, kind: LinkTargetKind.Buy }))
+        ])
+        expect(session.pickStep).toBe(PickStep.Build)
+    })
+
+    it('builds a ringed link with one press, and finishes with Done', async () => {
+        const session = await openSessionOn(mktBuilding())
+        const apply = spyOnApply()
+        await session.clickLink('acme~plainview')
+        await session.clickLink('amarillo~plainview')
+        await session.finishTrack()
+        expect(sent(apply)).toMatchObject([
+            {
+                type: ActionType.BuildTrack,
+                playerId: 'ann',
+                railroadId: RailroadId.MKT,
+                linkId: 'acme~plainview'
+            },
+            { type: ActionType.FinishTrack, playerId: 'ann', railroadId: RailroadId.MKT }
+        ])
+    })
+
+    it('rings nothing once the builds and the buys are used up', async () => {
+        const table = edited(mktBuilding(), (state) => {
+            state.currentOperation().built = 3
+            state.currentOperation().bought = 3
+        })
+        const session = await openSessionOn(table)
+        expect(session.linkTargets).toEqual([])
+        expect(session.operation).toMatchObject({ buildsLeft: 0, buysLeft: 0 })
+    })
+
+    it('rings no link for another seat watching the build', async () => {
+        const table = mktBuilding()
+        const session = await openSessionOn(table)
+        session.setViewingAsNonActivePlayer(true)
+        expect(session.linkTargets).toEqual([])
+        expect(session.band.title).toBe('MKT · Build or buy track')
+    })
+})
+
+describe('a track sale', () => {
+    it('stages a Buy ring and asks the buyer for a price from $0 to the treasury, Undo popping the stage', async () => {
+        const session = await openSessionOn(mktBuilding())
+        const apply = spyOnApply()
+        await session.clickLink('mcalester~paris')
+        expect(sent(apply)).toEqual([])
+        expect(session.purchase).toEqual({
+            linkId: 'mcalester~paris',
+            buyerRailroadId: RailroadId.MKT,
+            sellerRailroadId: RailroadId.MP,
+            range: { lowest: 0, highest: 20 },
+            onePresident: false
+        })
+        expect(session.band).toEqual({
+            railroadId: RailroadId.MKT,
+            title: 'MKT · Offer for McAlester–Paris',
+            aside: 'Treasury $20 · Build 3 left · Buy 3 left'
+        })
+        expect(session.hasLocalSelection).toBe(true)
+        await session.undo()
+        expect(session.purchase).toBeUndefined()
+        expect(apply).not.toHaveBeenCalled()
+    })
+
+    it('sends the offer at the price named, and a second press on the staged ring unstages it', async () => {
+        const session = await openSessionOn(mktBuilding())
+        await session.clickLink('mcalester~paris')
+        await session.clickLink('mcalester~paris')
+        expect(session.purchase).toBeUndefined()
+        await session.clickLink('mcalester~paris')
+        const apply = spyOnApply()
+        await session.offerPurchase(21)
+        await session.offerPurchase(7)
+        expect(sent(apply)).toMatchObject([
+            {
+                type: ActionType.OfferPurchase,
+                playerId: 'ann',
+                railroadId: RailroadId.MKT,
+                linkId: 'mcalester~paris',
+                price: 7
+            }
+        ])
+    })
+
+    it('marks a buy from a railroad the same player presides over as one purchase', async () => {
+        const table = edited(mktBuilding(), (state) => {
+            state.railroad(RailroadId.MP).presidentId = 'ann'
+            state.railroad(RailroadId.MP).owners = ['ann']
+        })
+        const session = await openSessionOn(table)
+        await session.clickLink('mcalester~paris')
+        expect(session.purchase?.onePresident).toBe(true)
+    })
+
+    it('shows the seller’s President the offer in the buyer’s band, with Accept, Counter and Decline', async () => {
+        const table = offered(7)
+        expect(onTheClock(table)).toBe('rhys')
+        const session = await openSessionOn(table)
+        expect(session.sale).toEqual({
+            linkId: 'mcalester~paris',
+            buyerRailroadId: RailroadId.MKT,
+            sellerRailroadId: RailroadId.MP,
+            price: 7,
+            awaiting: SaleParty.Seller,
+            awaitedPlayerId: 'rhys',
+            counterRange: { lowest: 0, highest: 20 }
+        })
+        expect(session.answeringSale).toBe(true)
+        expect(session.band).toEqual({
+            railroadId: RailroadId.MKT,
+            title: 'MKT offers $7 for McAlester–Paris',
+            aside: 'Your answer for MP'
+        })
+        expect(session.mayWithdraw).toBe(false)
+        const apply = spyOnApply()
+        await session.counterOffer(7)
+        await session.counterOffer(9)
+        await session.acceptOffer()
+        await session.declineOffer()
+        expect(sent(apply)).toMatchObject([
+            { type: ActionType.CounterOffer, playerId: 'rhys', price: 9 },
+            { type: ActionType.AcceptOffer, playerId: 'rhys' },
+            { type: ActionType.DeclineOffer, playerId: 'rhys' }
+        ])
+    })
+
+    it('names who answers for the seller to anyone else watching', async () => {
+        const session = await openSessionOn(offered(7))
+        session.setViewingAsNonActivePlayer(true)
+        expect(session.answeringSale).toBe(false)
+        expect(session.band.aside).toBe('Rhys answers for MP')
+    })
+
+    it('after a counter, shows the buyer Accept, Counter and Withdraw', async () => {
+        const table = act(offered(7), { type: ActionType.CounterOffer, price: 9 })
+        expect(onTheClock(table)).toBe('ann')
+        const session = await openSessionOn(table)
+        expect(session.sale).toMatchObject({ price: 9, awaiting: SaleParty.Buyer })
+        expect(session.band).toEqual({
+            railroadId: RailroadId.MKT,
+            title: 'MP counters at $9 · McAlester–Paris',
+            aside: 'Treasury $20 · Build 3 left · Buy 3 left'
+        })
+        expect(session.mayWithdraw).toBe(true)
+        expect(session.mayDecline).toBe(false)
+        const apply = spyOnApply()
+        await session.withdrawOffer()
+        await session.declineOffer()
+        expect(sent(apply)).toMatchObject([{ type: ActionType.WithdrawOffer, playerId: 'ann' }])
+    })
+
+    it('plays the rulebook’s Build/Buy example through the session: $7 offered, $9 countered and accepted, MP $8 to $5, MKT $11 to $14', async () => {
+        let table = mktBuilding()
+        let session = await openSessionOn(table)
+        expect(session.railroadCards.map((card) => card.income)).toEqual([5, 6, 8, 8, 6, 5])
+        table = act(table, {
+            type: ActionType.BuildTrack,
+            railroadId: RailroadId.MKT,
+            linkId: 'acme~plainview'
+        })
+        session = await openSessionOn(table)
+        await session.clickLink('mcalester~paris')
+        let apply = spyOnApply()
+        await session.offerPurchase(7)
+        const [offer] = sent(apply)
+        apply.mockRestore()
+        table = act(table, { ...offer, type: ActionType.OfferPurchase })
+
+        session = await openSessionOn(table)
+        expect(session.myPlayerId).toBe('rhys')
+        apply = spyOnApply()
+        await session.counterOffer(9)
+        const [counter] = sent(apply)
+        apply.mockRestore()
+        table = act(table, { ...counter, type: ActionType.CounterOffer })
+
+        session = await openSessionOn(table)
+        expect(session.myPlayerId).toBe('ann')
+        apply = spyOnApply()
+        await session.acceptOffer()
+        const [accept] = sent(apply)
+        apply.mockRestore()
+        table = act(table, { ...accept, type: ActionType.AcceptOffer })
+
+        session = await openSessionOn(table)
+        const incomes = new Map(session.railroadCards.map((card) => [card.railroadId, card.income]))
+        expect(incomes.get(RailroadId.MP)).toBe(5)
+        expect(incomes.get(RailroadId.MKT)).toBe(14)
+        expect(session.operation).toMatchObject({ treasury: 6, buildsLeft: 2, buysLeft: 2 })
+        expect(session.gameState.linkOwner('mcalester~paris')).toBe(RailroadId.MKT)
+    })
+
+    it('outlines the link under offer for every seat', async () => {
+        const session = await openSessionOn(offered(7))
+        expect(session.saleLinkId).toBe('mcalester~paris')
+        session.setViewingAsNonActivePlayer(true)
+        expect(session.saleLinkId).toBe('mcalester~paris')
+    })
+})
+
+describe('paying dividends', () => {
+    it('shows the income, the treasury it joins and the most a share may be paid', async () => {
+        const session = await openSessionOn(mktDividends())
+        expect(session.operation?.step).toBe(OperatingStep.PayDividends)
+        const income = session.gameState.income(RailroadId.MKT)
+        expect(session.dividends).toEqual({
+            railroadId: RailroadId.MKT,
+            income,
+            treasury: 9,
+            highest: Math.floor((9 + income) / 4),
+            holdings: [
+                { playerId: 'dana', shares: 1 },
+                { playerId: 'ann', shares: 2 },
+                { playerId: 'tovah', shares: 1 }
+            ]
+        })
+        expect(session.band).toEqual({
+            railroadId: RailroadId.MKT,
+            title: 'MKT · Pay dividends',
+            aside: `Income $${income} · Treasury $9 + $${income}`
+        })
+    })
+
+    it('sends the amount a share chosen within the bound, and Skip', async () => {
+        const session = await openSessionOn(mktDividends())
+        const highest = session.dividends?.highest ?? 0
+        const apply = spyOnApply()
+        await session.payDividends(highest + 1)
+        await session.payDividends(2)
+        await session.skipStep()
+        expect(sent(apply)).toMatchObject([
+            {
+                type: ActionType.PayDividends,
+                playerId: 'ann',
+                railroadId: RailroadId.MKT,
+                perShare: 2
+            },
+            { type: ActionType.SkipStep, playerId: 'ann', railroadId: RailroadId.MKT }
+        ])
+    })
+})
+
+describe('the railroads and the progress', () => {
+    it('gives each railroad its President, figures and share circles, President first, in Railroad Order', async () => {
+        const table = edited(firstRound(), (state) => {
+            state.railroad(RailroadId.MKT).owners.push('tovah', 'dana', 'ann')
+        })
+        const session = await openSessionOn(table)
+        expect(session.railroadCards.map((card) => card.railroadId)).toEqual([
+            RailroadId.SP,
+            RailroadId.TP,
+            RailroadId.MP,
+            RailroadId.MKT,
+            RailroadId.SLSF,
+            RailroadId.GHH
+        ])
+        const mkt = session.railroadCards[3]
+        const state = hydrated(table)
+        expect(mkt).toEqual({
+            railroadId: RailroadId.MKT,
+            presidentId: 'ann',
+            treasury: 20,
+            income: state.income(RailroadId.MKT),
+            cubesLeft: 14,
+            shares: { holders: ['ann', 'ann', 'dana', 'tovah'], unsold: 1 }
+        })
+    })
+
+    it('marks the operating railroad and, in an auction, the railroad on the block', async () => {
+        let session = await openSessionOn(mktBuilding())
+        expect(session.activeRailroadId).toBe(RailroadId.MKT)
+        session = await openSessionOn(startTable(4))
+        expect(session.activeRailroadId).toBe(RailroadId.SP)
+    })
+
+    it('reads "Initial auctions" before the first round, then the round, the most cubes placed and the shares held', async () => {
+        let session = await openSessionOn(startTable(4))
+        expect(session.progress).toEqual({
+            label: 'Initial auctions',
+            cubesPlaced: 0,
+            sharesHeld: 0
+        })
+        const table = OPENING.slice(0, 2).reduce(playInitialAuction, startTable(4))
+        session = await openSessionOn(table)
+        expect(session.progress).toEqual({
+            label: 'Initial auctions',
+            cubesPlaced: 1,
+            sharesHeld: 2
+        })
+        session = await openSessionOn(mktBuilding())
+        expect(session.progress).toEqual({ label: 'Round 1', cubesPlaced: 2, sharesHeld: 6 })
+    })
+
+    it('names the seat to act from the active players, for the status chips and the waiting view', async () => {
+        const session = await openSessionOn(offered(7))
+        expect(session.actingPlayerId).toBe('rhys')
+    })
+})
+
+describe('a save in flight', () => {
+    it('keeps the step on show but offers no target and takes no press until the save lands', async () => {
+        const { session, release } = await openSessionHoldingSaves(mktBuilding())
+        expect(session.canAct).toBe(true)
+        const pending = session.clickLink('acme~plainview')
+        expect(session.busy).toBe(true)
+        expect(session.canAct).toBe(false)
+        expect(session.linkTargets).toEqual([])
+        expect(session.pickStep).toBe(PickStep.Build)
+        expect(session.operation?.step).toBe(OperatingStep.BuildOrBuy)
+        const apply = vi.spyOn(GameSession.prototype, 'applyAction')
+        await session.clickLink('amarillo~plainview')
+        await session.finishTrack()
+        await session.clickLink('mcalester~paris')
+        expect(session.purchase).toBeUndefined()
+        expect(apply).not.toHaveBeenCalled()
+        release()
+        await pending
+        await session.waitForVisibleTransitionSettled()
+        expect(session.canAct).toBe(true)
+    })
+
+    it('never acts for a seat that is not on the clock', async () => {
+        const session = await openSessionOn(mktBuilding())
+        session.setViewingAsNonActivePlayer(true)
+        expect(session.canAct).toBe(false)
+        expect(seatId('Ann')).toBe('ann')
+    })
+})

@@ -27,6 +27,55 @@
     --color-secondary-900: #0c4a6e;
 }
 
+/* Southern Pacific's palette: a cool grey table, white panels with ink edges, a slate prompt band,
+   and the six railroads in their own colours. Gold marks only what may be chosen. The map is a
+   land-coloured ground with the Gulf, grey links with white boxes and dark value discs.
+   Components name these tokens, never a raw colour. The scope plugin in postcss.config.js
+   rewrites `:root` to the title root, `[data-game-ui="southern-pacific"]`. */
+:root {
+    --sp-table: #e7ebee;
+    --sp-panel: #ffffff;
+    --sp-ink: #1f2a36;
+    --sp-muted: #5d6873;
+    --sp-line: #c9d0d6;
+    --sp-hairline: #e3e7ea;
+    --sp-gold: #a87d00;
+    --sp-gold-fill: #fff4cf;
+    --sp-prompt: #2c3a48;
+    --sp-on-prompt: #f4f6f8;
+    --sp-button-off: #eef0f2;
+    --sp-button-off-edge: #c3c9ce;
+    --sp-rr-sp: #5b3f8f;
+    --sp-rr-tp: #262626;
+    --sp-rr-mp: #1f2d5a;
+    --sp-rr-mkt: #1d7f6e;
+    --sp-rr-slsf: #c8232b;
+    --sp-rr-ghh: #e8681c;
+    --sp-on-rr-light: #ffffff;
+    --sp-on-rr-dark: #1b1b1b;
+    --sp-land: #ece6d6;
+    --sp-water: #c9dde8;
+    --sp-water-line: #a9c2cc;
+    --sp-coast: #7d8f8c;
+    --sp-free-link: #9aa3ab;
+    --sp-city: #ffffff;
+    --sp-city-edge: #1f2a36;
+    --sp-disc: #2b2f36;
+    --sp-on-disc: #ffffff;
+    --sp-box: #ffffff;
+    --sp-box-edge: #7b858e;
+    --sp-cube-edge: #00000080;
+    --sp-on-map: #1f2a36;
+    --sp-dim: #2a27224d;
+    --sp-tag: #1f2a36;
+    --sp-on-tag: #ffffff;
+    --sp-ring-edge: #1f2a36b3;
+    --sp-sale-outline: #1f2a36;
+    --sp-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --sp-font-condensed:
+        'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', system-ui, sans-serif;
+}
+
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";
