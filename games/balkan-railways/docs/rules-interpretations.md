@@ -42,6 +42,11 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 - **Income.** A player's income rises the moment their cube first enters an urban hex: by the hex's first figure if no cube was there yet, by its second figure otherwise. A player holds one cube in a hex, so each hex pays them once. (`src/rules/income.spec.ts`)
 - **Business Interests.** A card's value is both its price and the income it pays. A face-up card pays its holder its value when they first enter its hex, and then turns face down. (`src/rules/income.spec.ts`)
 
+## Orient Express
+
+- **A route.** An ordered chain of different railways, of any players, from one with a cube in Trieste to one with a cube in an Istanbul Approach, each sharing a hex with the next: both have a cube in it. Cubes of different colours in adjacent hexes do not join. One railway running from Trieste to an Approach is a route on its own. Any route counts, not only the shortest. (`src/rules/orientExpress.spec.ts`)
+- **The payout.** Each railway on the route raises its owner's income by $5, so an owner with three railways on it gains $15. A route reads only the track, so the railway of a player who is out of the game may be on it. (`src/rules/orientExpress.spec.ts`)
+
 ## Money
 
 - **Loans are taken as needed.** When a payment is more than the player's cash, they take the fewest $5 loans that cover it, and no more. (`src/rules/price.spec.ts`, `src/rules/build.spec.ts`)

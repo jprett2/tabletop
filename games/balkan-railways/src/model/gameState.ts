@@ -44,6 +44,13 @@ export const Railway = Type.Object({
     hexIds: Type.Array(HexId, { minItems: 1, uniqueItems: true })
 })
 
+// A railway named by its owner and a hex where it holds a cube.
+export type RailwayRef = Type.Static<typeof RailwayRef>
+export const RailwayRef = Type.Object({
+    playerId: Type.String(),
+    hexId: HexId
+})
+
 // Paid once a game: who picked the route, and its railways from Trieste to Istanbul as their
 // cubes stood when it was picked, so a later merge or extension does not change the claim.
 export type OrientExpressClaim = Type.Static<typeof OrientExpressClaim>
