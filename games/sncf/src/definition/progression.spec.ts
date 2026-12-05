@@ -27,7 +27,7 @@ describe('the game’s progress, from public counts (End of the Game, France)', 
         ).toEqual({ fraction: 0.4, label: '2 of 5 boxes empty, top railroad 12 points' })
     })
 
-    it('marks the turn that a fifth empty box would end as final', () => {
+    it('does not mark four empty boxes as final: a sale can refill one', () => {
         expect(
             progressOf({
                 boxes: {
@@ -38,7 +38,7 @@ describe('the game’s progress, from public counts (End of the Game, France)', 
                 },
                 points: { 'railroad.black': 1 }
             })
-        ).toEqual({ fraction: 0.8, label: '4 of 5 boxes empty, top railroad 1 point', final: true })
+        ).toEqual({ fraction: 0.8, label: '4 of 5 boxes empty, top railroad 1 point' })
     })
 
     it('reports the end once the game is over', () => {

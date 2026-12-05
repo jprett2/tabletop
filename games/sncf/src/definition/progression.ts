@@ -22,11 +22,9 @@ export class SncfProgression implements GameProgression<SncfProjectedState> {
             return { fraction: 0, label: `Top railroad ${pointsLabel(top)}` }
         }
         const empty = emptyBoxCount(state)
-        const lastBox = empty === EMPTY_BOXES_TO_END - 1
         return {
             fraction: empty / EMPTY_BOXES_TO_END,
-            label: `${empty} of ${EMPTY_BOXES_TO_END} boxes empty, top railroad ${pointsLabel(top)}`,
-            ...(lastBox ? { final: true } : {})
+            label: `${empty} of ${EMPTY_BOXES_TO_END} boxes empty, top railroad ${pointsLabel(top)}`
         }
     }
 }
