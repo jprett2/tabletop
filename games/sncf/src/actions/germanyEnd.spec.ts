@@ -131,13 +131,14 @@ describe('the end check, after every turn (End of the Game, Germany)', () => {
     })
 
     it('goes on while a started railroad can reach the empty purple city, its box empty or not: the search ignores cube counts', () => {
-        // Red in 4-4, next to Main, so no railroad can start there; Ruhr and Harz hold cubes.
+        // Red in 4-4, next to Main, so no railroad can start there, and in Harz; blue holds Ruhr,
+        // which it cannot leave. Red is the only railroad that can reach Main.
         for (const redBox of [0, 5]) {
             const state = table({
                 track: {
                     'hex.de.4-4': ['railroad.red'],
-                    [RUHR_HEX]: ['railroad.blue'],
-                    [HARZ_HEX]: ['railroad.green']
+                    [HARZ_HEX]: ['railroad.red'],
+                    [RUHR_HEX]: ['railroad.blue']
                 },
                 boxes: { 'railroad.red': redBox }
             })
@@ -146,7 +147,7 @@ describe('the end check, after every turn (End of the Game, Germany)', () => {
                 {
                     type: ActionType.BuyShares,
                     playerId: 'dana',
-                    railroadId: 'railroad.green',
+                    railroadId: 'railroad.blue',
                     count: 1
                 }
             ])
