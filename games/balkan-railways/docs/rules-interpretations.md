@@ -6,9 +6,9 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 - **Hex kinds.** Rural hexes are plain, hills or mountain. Urban hexes are Trieste, Towns, Minor Cities, Major Cities, Major Capitals and the three Istanbul Approaches. Inner Istanbul is neither: no cube may go there and it pays nothing. (`src/data/hexKinds.spec.ts`)
 - **Surcharges add up.** A cube pays its hex's terrain surcharge and, if the hex already holds any cube, $1 more: a second cube in a hills hex costs $2 over the table. (`src/data/hexKinds.spec.ts`)
-- **Mountains.** $2 a cube, and only one railway in the hex. (`src/data/hexKinds.spec.ts`)
-- **Trieste.** No cube limit. A cube there costs $1 more if the hex holds any cube, once however many it holds. Every railway reaching it gains $1. (`src/data/hexKinds.spec.ts`)
-- **Major Capitals.** Two cubes at most, like any hex, and both railways gain $5. (`src/data/hexKinds.spec.ts`)
+- **Mountains.** $2 a cube, and only one railway in the hex. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
+- **Trieste.** No cube limit. A cube there costs $1 more if the hex holds any cube, once however many it holds. Every railway reaching it gains $1. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
+- **Major Capitals.** Two cubes at most, like any hex, and both railways gain $5. (`src/data/hexKinds.spec.ts`, `src/rules/specialHexes.spec.ts`)
 - **Istanbul Approaches.** Each holds two cubes, and a player may hold a cube in only one of the three. Every railway reaching one gains $7, the second in the hex included. (`src/data/hexKinds.spec.ts`)
 - **City awards.** Only Towns, Minor Cities and Major Cities count for their awards; Major Capitals, Trieste and the Approaches count for none. (`src/data/hexKinds.spec.ts`)
 
