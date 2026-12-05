@@ -338,7 +338,7 @@
 
     /* A narrow game column (the sidebar beside it at 640 to about 1000 px) puts the status block
        and the Mine Track under the map, side by side. */
-    @container (width < 720px) {
+    @container (width < 45rem) {
         .main {
             grid-template-columns: minmax(0, 1fr);
             grid-template-rows: minmax(0, 1fr) auto;

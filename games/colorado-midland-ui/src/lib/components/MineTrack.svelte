@@ -220,7 +220,10 @@
         text-align: left;
     }
 
+    /* A pressable name is a full row tall on a phone too. */
     .names.pick {
+        justify-content: center;
+        min-height: 34px;
         padding: 1px 4px;
         border: 2px solid var(--cm-gold);
         border-radius: 6px;
