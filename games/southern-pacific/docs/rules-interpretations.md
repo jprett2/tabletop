@@ -2,6 +2,10 @@
 
 Where the rulebook is silent or ambiguous, the implementation makes the choices below. Each names the spec that holds it.
 
+## Setup
+
+- **Who starts the initial auctions.** The start player is drawn at random when the game is set up, as the first seat of the shuffled seat order, and kept as a fact of the game; with assigned starting positions it is the player in the first position. They open the SP's auction. `src/definition/setup.spec.ts`.
+
 ## Auctions
 
 - **Bidding.** Bidding goes clockwise in seat order from the opener, and each bid beats the last by at least $1. A player who cannot afford the next bid is passed out automatically, so nobody waits on a forced pass. `src/model/shares.spec.ts`.

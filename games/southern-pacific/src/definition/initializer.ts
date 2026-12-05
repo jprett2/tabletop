@@ -10,6 +10,7 @@ import {
     type StartingPositionAssignment,
     type UninitializedGameState
 } from '@tabletop/common'
+import { AuctionKind } from '../model/auction.js'
 import { startingCash } from '../model/economy.js'
 import {
     CURRENT_SOUTHERN_PACIFIC_REVISION,
@@ -18,6 +19,7 @@ import {
 } from '../model/gameState.js'
 import { HydratedSpPlayerState } from '../model/playerState.js'
 import { RAILROAD_ORDER } from '../model/railroads.js'
+import { openShareAuction } from '../model/shareAuctionRules.js'
 import { SpColors } from './colors.js'
 import { MachineState } from './states.js'
 
@@ -56,6 +58,13 @@ export class SpGameInitializer
             links: [],
             startPlayerId
         })
-        return new HydratedSpGameState(spState)
+        const hydrated = new HydratedSpGameState(spState)
+        openShareAuction(hydrated, {
+            kind: AuctionKind.InitialAuction,
+            railroadId: RAILROAD_ORDER[0],
+            openerId: startPlayerId
+        })
+        hydrated.activePlayerIds = [startPlayerId]
+        return hydrated
     }
 }
