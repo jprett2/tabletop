@@ -36,7 +36,7 @@ export const ALL_SOLD = 'All sold'
 
 // Every railroad of the map, in the map's order, so the cards never move as the state changes.
 export function railroadCards(
-    state: HydratedGulfMobileOhioGameState,
+    state: Pick<HydratedGulfMobileOhioGameState, 'board' | 'railroads' | 'shares'>,
     { pickableIds = [], inPlayId }: RailroadCardMarks = {}
 ): RailroadCardView[] {
     const board = state.board

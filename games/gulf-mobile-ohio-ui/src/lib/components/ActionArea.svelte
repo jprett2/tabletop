@@ -19,7 +19,7 @@
      the waiting view. -->
 {#if gameSession.isViewingHistory}
     <Band>History</Band>
-{:else if gameSession.gameState.result !== undefined}
+{:else if gameSession.gameState.result !== undefined || gameSession.motion.endAhead}
     <GameEndPanel />
 {:else if gameSession.bidding}
     <AuctionPanel />

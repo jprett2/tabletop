@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { vpKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import SeatChip from './SeatChip.svelte'
 
@@ -17,7 +18,9 @@
         {#each view.seatIds as playerId (playerId)}
             <li>
                 <SeatChip {playerId} now={playerId === view.actingId} />
-                <b class="vp">{vpOf.get(playerId)}</b>
+                <b class="vp" {@attach gameSession.motion.target(vpKey(playerId))}
+                    >{gameSession.motion.shown(vpKey(playerId), vpOf.get(playerId))}</b
+                >
             </li>
         {/each}
     </ul>

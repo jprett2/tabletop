@@ -28,22 +28,22 @@
             : 'var(--gmo-city-quiet)'
     }
 
+    // The railroads' states, those of a change under way while it plays.
+    const railroads = $derived(gameSession.motion.railroads(gameSession.gameState.railroads))
+
     // The pills on a city's top edge: each railroad starting there that is not yet chartered, white
     // once available and grey before.
     function pillsOf(hex: Hex) {
         if (hex.kind !== 'city') return []
         const railroadIds = board
             .railroadsStartingIn(hex.cityId)
-            .filter(
-                (railroadId: RailroadId) =>
-                    gameSession.gameState.railroads[railroadId]?.status !== 'chartered'
-            )
+            .filter((railroadId: RailroadId) => railroads[railroadId]?.status !== 'chartered')
         const boxes = pillBoxes(
             railroadIds.map((railroadId) => board.railroad(railroadId).abbreviation)
         )
         return boxes.map((box, index) => ({
             ...box,
-            available: gameSession.gameState.railroads[railroadIds[index]]?.status === 'available'
+            available: railroads[railroadIds[index]]?.status === 'available'
         }))
     }
 </script>

@@ -1,5 +1,7 @@
 <script lang="ts">
+    import { visualClientRect } from '@tabletop/frontend-components'
     import type { HexId } from '@tabletop/gulf-mobile-ohio'
+    import { BOARD_KEY } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import HexLayer from './board/HexLayer.svelte'
     import PickLayer from './board/PickLayer.svelte'
@@ -22,6 +24,7 @@
     viewBox="0 0 {geometry.width} {geometry.height}"
     role="group"
     aria-label="Map"
+    {@attach gameSession.motion.target(BOARD_KEY, visualClientRect)}
 >
     <HexLayer />
     <TrackLayer bind:shown={tagged} />

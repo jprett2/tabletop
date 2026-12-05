@@ -1,5 +1,6 @@
 <script lang="ts">
     import { CalledGameEnding } from '@tabletop/frontend-components'
+    import { endSlotKey, endTileKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import Band from './Band.svelte'
     import SeatChip from './SeatChip.svelte'
@@ -20,8 +21,12 @@
 {:else}
     <Band aside={`Game over after turn ${view.turn}`}>{gameSession.winnerLine}</Band>
     <ol class="ranking" aria-label="Final VP">
-        {#each view.ranking as row (row.playerId)}
-            <li class:winner={row.winner}>
+        {#each view.ranking as row, index (row.playerId)}
+            <li
+                class:winner={row.winner}
+                {@attach gameSession.motion.target(endSlotKey(index))}
+                {@attach gameSession.motion.target(endTileKey(row.playerId))}
+            >
                 <span class="place">{row.place}</span>
                 <SeatChip playerId={row.playerId} />
                 <span class="name" title={gameSession.getPlayerName(row.playerId)}

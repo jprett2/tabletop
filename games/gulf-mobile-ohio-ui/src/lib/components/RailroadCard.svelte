@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { cardBandKey, dividendKey, railroadCardKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import type { RailroadCardView } from '$lib/utils/railroadCards.js'
     import { COLOUR_STYLE } from '$lib/utils/style.js'
@@ -13,6 +14,7 @@
     let { card }: { card: RailroadCardView } = $props()
 
     const gameSession = getGameSession()
+    const motion = gameSession.motion
 
     const style = $derived(card.colour ? COLOUR_STYLE[card.colour] : undefined)
 
@@ -41,7 +43,12 @@
 {/snippet}
 
 {#snippet face()}
-    <span class="band" style:--fill={style?.fill} style:--on-fill={style?.text}>
+    <span
+        class="band"
+        style:--fill={style?.fill}
+        style:--on-fill={style?.text}
+        {@attach motion.target(cardBandKey(card.railroadId))}
+    >
         <span class="abbreviation">{card.abbreviation}</span>
         {#if card.plusOne}<span class="plus">+1</span>{/if}
     </span>
@@ -53,7 +60,10 @@
                 {@render share(card.charterHolderId)}
                 {@render share(card.commonHolderId)}
             </span>
-            {#if card.dividend !== undefined}<b class="dividend">${card.dividend}</b>{/if}
+            {#if card.dividend !== undefined}<b
+                    class="dividend"
+                    {@attach motion.target(dividendKey(card.railroadId))}>${card.dividend}</b
+                >{/if}
         </span>
         <span class="place">{card.place}</span>
     {/if}
@@ -68,6 +78,7 @@
         data-railroad={card.railroadId}
         aria-label={gameSession.railroadName(card.railroadId)}
         disabled={!gameSession.canAct}
+        {@attach motion.target(railroadCardKey(card.railroadId))}
         onclick={() => gameSession.chooseRailroad(card.railroadId)}>{@render face()}</button
     >
 {:else}
@@ -77,6 +88,7 @@
         class:chartered={style !== undefined}
         data-railroad={card.railroadId}
         aria-label={gameSession.railroadName(card.railroadId)}
+        {@attach motion.target(railroadCardKey(card.railroadId))}
     >
         {@render face()}
     </section>

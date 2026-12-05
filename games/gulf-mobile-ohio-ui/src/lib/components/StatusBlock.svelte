@@ -1,4 +1,10 @@
 <script lang="ts">
+    import {
+        cubesLeftKey,
+        cubesRowKey,
+        saleSpaceKey,
+        statusSeatKey
+    } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { COLOUR_STYLE } from '$lib/utils/style.js'
     import SeatChip from './SeatChip.svelte'
@@ -11,13 +17,19 @@
 
     const view = $derived(gameSession.tableStatus)
     const SALE_SPACES = ['Start', '1', '2']
+
+    // While a change plays, the marker's space and the cubes left as the change has them.
+    const motion = gameSession.motion
+    const marker = $derived(motion.saleMarker(view.saleMarker))
 </script>
 
 <section class="status" aria-label="Status">
     <p class="progress">{view.progress}</p>
     <div class="seats">
         {#each view.seatIds as playerId (playerId)}
-            <SeatChip {playerId} now={playerId === view.actingId} />
+            <span class="seat" {@attach motion.target(statusSeatKey(playerId))}
+                ><SeatChip {playerId} now={playerId === view.actingId} /></span
+            >
         {/each}
     </div>
 
@@ -26,8 +38,9 @@
         {#each SALE_SPACES as space, index (space)}
             <li
                 class="space"
-                class:marker={index === view.saleMarker}
-                aria-current={index === view.saleMarker ? 'step' : undefined}
+                class:marker={index === marker}
+                aria-current={index === marker ? 'step' : undefined}
+                {@attach motion.target(saleSpaceKey(index))}
             >
                 {space}
             </li>
@@ -38,16 +51,17 @@
     <ul class="cubes">
         {#each view.cubesLeft as row (row.colour)}
             {@const style = COLOUR_STYLE[row.colour]}
+            {@const left = motion.shown(cubesLeftKey(row.colour), row.left)}
             {#snippet line()}
                 <span class="sr-only">{style.name}</span>
-                <b class="left">{row.left}</b>
+                <b class="left">{left}</b>
                 <span class="squares" aria-hidden="true">
-                    {#each { length: row.left }, index (index)}
+                    {#each { length: left }, index (index)}
                         <span class="square" style:background={style.fill}></span>
                     {/each}
                 </span>
             {/snippet}
-            <li>
+            <li {@attach motion.target(cubesRowKey(row.colour))}>
                 {#if row.tied}
                     <button
                         type="button"
@@ -88,6 +102,11 @@
         flex-wrap: wrap;
         gap: 8px;
         padding: 3px 3px 2px;
+    }
+
+    /* A chip's own box, which a change may move. */
+    .seat {
+        display: inline-flex;
     }
 
     .heading {

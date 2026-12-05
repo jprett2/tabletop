@@ -1,5 +1,6 @@
 <script lang="ts">
     import { colourOf, type HexId, type RailroadId } from '@tabletop/gulf-mobile-ohio'
+    import { cubeKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { hexPoints } from '$lib/utils/boardGeometry.js'
     import { CUBE_EDGE, CUBE_RX, cityCubeBoxes, ruralCubeBox } from '$lib/utils/hexLayout.js'
@@ -13,12 +14,14 @@
     const board = $derived(gameSession.board)
     const geometry = $derived(gameSession.geometry)
 
-    // Each hex's railroads, a cube each: one centred in a rural hex, a city's in rows.
+    // Each hex's railroads, a cube each: one centred in a rural hex, a city's in rows; while a
+    // change plays, the track of its step, so a placed cube is drawn before it drops.
     const hexes = $derived(
-        Object.entries(gameSession.gameState.track).flatMap(([hexId, railroadIds]) =>
-            board.hasHex(hexId) && railroadIds && railroadIds.length > 0
-                ? [{ hexId, railroadIds: [...railroadIds] }]
-                : []
+        Object.entries(gameSession.motion.track(gameSession.gameState.track)).flatMap(
+            ([hexId, railroadIds]) =>
+                board.hasHex(hexId) && railroadIds && railroadIds.length > 0
+                    ? [{ hexId, railroadIds: [...railroadIds] }]
+                    : []
         )
     )
 
@@ -80,18 +83,31 @@
         >
             <polygon points={hexPoints(center)} fill="none" pointer-events="all"></polygon>
             {#each cubesOf(hexId, railroadIds) as cube (cube.railroadId)}
-                <rect
-                    x={center.x + cube.box.x}
-                    y={center.y + cube.box.y}
-                    width={cube.box.size}
-                    height={cube.box.size}
-                    rx={CUBE_RX}
-                    fill={cube.fill}
-                    stroke="var(--gmo-ink)"
-                    stroke-width={CUBE_EDGE}
-                    data-railroad={cube.railroadId}
-                ></rect>
+                <g
+                    class="cube"
+                    {@attach gameSession.motion.target(cubeKey(hexId, cube.railroadId))}
+                >
+                    <rect
+                        x={center.x + cube.box.x}
+                        y={center.y + cube.box.y}
+                        width={cube.box.size}
+                        height={cube.box.size}
+                        rx={CUBE_RX}
+                        fill={cube.fill}
+                        stroke="var(--gmo-ink)"
+                        stroke-width={CUBE_EDGE}
+                        data-railroad={cube.railroadId}
+                    ></rect>
+                </g>
             {/each}
         </g>
     {/each}
 </g>
+
+<style>
+    /* A cube moves and scales about its own centre. */
+    .cube {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+</style>

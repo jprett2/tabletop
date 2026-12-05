@@ -1,4 +1,8 @@
-import { GameSession, undoableStagedSelection } from '@tabletop/frontend-components'
+import {
+    GameSession,
+    undoableStagedSelection,
+    type PresentedTransition
+} from '@tabletop/frontend-components'
 import {
     ActionType,
     AuctionCommon,
@@ -37,6 +41,8 @@ import {
     type RailroadId,
     type ShareKind
 } from '@tabletop/gulf-mobile-ohio'
+import { TableMotion } from '$lib/animators/motion.svelte.js'
+import { tableAnimator } from '$lib/animators/tableAnimator.js'
 import { boardGeometry, type BoardGeometry } from '$lib/utils/boardGeometry.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
 import { endRanking, type RankedPlayer } from '$lib/utils/gameEnd.js'
@@ -108,6 +114,13 @@ export class GulfMobileOhioGameSession extends GameSession<
 > {
     private turnSelection: TurnSelection = $state({})
 
+    // The live game's action count, which a newer state moves on while a change plays.
+    private liveActionCount: number = $derived(this.actionTarget.state.actionCount)
+
+    // Contract, Animation plan: the table's motion, played by one state-change animator added
+    // once for the session's life; it moves nothing while no table is drawn.
+    readonly motion = new TableMotion(() => this.liveActionCount)
+
     constructor(options: SessionOptions) {
         super(options)
         this.localSelections.register(
@@ -117,6 +130,12 @@ export class GulfMobileOhioGameSession extends GameSession<
                 (selection) => (this.turnSelection = selection)
             )
         )
+        this.addGameStateChangeListener(tableAnimator(this.motion))
+    }
+
+    // A new state draws everything the motion showed ahead of it.
+    override beforeNewState(_transition: PresentedTransition) {
+        this.motion.settle()
     }
 
     // The board the game plays: its map's, drawn from its own data.
@@ -241,10 +260,17 @@ export class GulfMobileOhioGameSession extends GameSession<
     // Every railroad's card, the railroads the player may press now gold-edged (none while a move
     // saves) and the railroad in play edged in ink.
     railroadCards: RailroadCardView[] = $derived(
-        railroadCards(this.gameState, {
-            pickableIds: this.canAct ? this.pickableRailroadIds : [],
-            inPlayId: this.railroadInPlayId
-        })
+        railroadCards(
+            {
+                board: this.board,
+                railroads: this.motion.railroads(this.gameState.railroads),
+                shares: this.motion.shares(this.gameState.shares)
+            },
+            {
+                pickableIds: this.canAct ? this.pickableRailroadIds : [],
+                inPlayId: this.railroadInPlayId
+            }
+        )
     )
 
     async chooseRailroad(railroadId: RailroadId) {
@@ -320,9 +346,10 @@ export class GulfMobileOhioGameSession extends GameSession<
     )
 
     // Once the game has ended: its winners, the turn it ended after and every player ranked by
-    // final VP, from its end's record.
+    // final VP, from its end's record; while the end plays, the end it is showing.
     gameEnd: { winnerIds: string[]; turn: number; ranking: RankedPlayer[] } | undefined =
         $derived.by(() => {
+            if (this.motion.endAhead) return this.motion.endAhead
             const endGame = this.actions.findLast(isEndGame)
             if (this.gameState.result === undefined || !endGame?.metadata) {
                 return undefined

@@ -17,10 +17,12 @@
     } from '@tabletop/gulf-mobile-ohio'
     import { GulfMobileOhioGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
+    import { BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
     import Header from './Header.svelte'
     import History from './History.svelte'
+    import MotionLayer from './MotionLayer.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import RailroadCards from './RailroadCards.svelte'
     import StatusBlock from './StatusBlock.svelte'
@@ -260,7 +262,12 @@
                 </div>
                 <div class="body">
                     <div class="main">
-                        <div class="board-frame" {@attach followPicks} {@attach restOnResize}>
+                        <div
+                            class="board-frame"
+                            {@attach followPicks}
+                            {@attach restOnResize}
+                            {@attach session.motion.target(BOARD_FRAME_KEY)}
+                        >
                             <ScalingWrapper
                                 bind:this={wrapper}
                                 justify="center"
@@ -302,6 +309,7 @@
             </div>
         {/snippet}
     </DefaultTableLayout>
+    <MotionLayer />
 </div>
 
 <style>

@@ -1,5 +1,12 @@
 <script lang="ts">
     import { MediaQuery } from 'svelte/reactivity'
+    import {
+        CERTIFICATE_KEY,
+        auctionSeatKey,
+        bidKey,
+        bidderCircleKey,
+        outKey
+    } from '$lib/animators/motion.svelte.js'
     import type { AuctionSeat } from '$lib/model/session.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { COLOUR_STYLE } from '$lib/utils/style.js'
@@ -9,6 +16,7 @@
     import ShareCertificate from './ShareCertificate.svelte'
 
     const gameSession = getGameSession()
+    const motion = gameSession.motion
 
     // The certificate is drawn on desktop only; a phone gives its room to the map.
     const desktop = new MediaQuery('(width >= 40rem)')
@@ -21,11 +29,15 @@
         return railroad?.status === 'chartered' ? COLOUR_STYLE[railroad.colour] : undefined
     })
 
-    // What a token shows beside the seat's circle, and what its name says after the seat's name.
+    // What a token shows beside the seat's circle, and what its name says after the seat's name;
+    // while a change plays, the bid counting up and a seat going out as the change has them.
     function seatState(seat: AuctionSeat) {
-        if (seat.passed) return { shown: '–', said: 'out' }
-        if (seat.bid !== undefined) return { shown: `$${seat.bid}`, said: `$${seat.bid}` }
-        return { shown: '–', said: 'no bid' }
+        const bid = motion.shown(bidKey(seat.playerId), seat.bid)
+        if (seat.passed || motion.flagged(outKey(seat.playerId))) {
+            return { out: true, shown: '–', said: 'out' }
+        }
+        if (bid !== undefined) return { out: false, shown: `$${bid}`, said: `$${bid}` }
+        return { out: false, shown: '–', said: 'no bid' }
     }
 </script>
 
@@ -41,7 +53,7 @@
         </Band>
         <div class="row">
             {#if desktop.current}
-                <div class="cert">
+                <div class="cert" {@attach motion.target(CERTIFICATE_KEY)}>
                     <ShareCertificate
                         name={gameSession.railroadName(view.railroadId)}
                         kind={view.share}
@@ -73,12 +85,13 @@
                     <li
                         class="seat"
                         class:current
-                        class:passed={seat.passed}
+                        class:passed={state.out}
                         aria-current={current ? 'true' : undefined}
                         aria-label="{name}, {state.said}"
+                        {@attach motion.target(auctionSeatKey(seat.playerId))}
                     >
-                        <span class="circle"
-                            ><SeatCircle playerId={seat.playerId} out={seat.passed} /></span
+                        <span class="circle" {@attach motion.target(bidderCircleKey(seat.playerId))}
+                            ><SeatCircle playerId={seat.playerId} out={state.out} /></span
                         >
                         <b class="amount" aria-hidden="true">{state.shown}</b>
                         <span class="name" aria-hidden="true">{name}</span>
