@@ -6,6 +6,10 @@
         ".": {
             "import": "./esm/index.js",
             "types": "./src/index.ts"
+        },
+        "./testing": {
+            "import": "./esm/testing/index.js",
+            "types": "./src/testing/index.ts"
         }
     },
     "sideEffects": false,

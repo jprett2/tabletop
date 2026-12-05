@@ -7,3 +7,10 @@ export * from './definition/states.js'
 
 export * from './model/gameState.js'
 export * from './model/playerState.js'
+
+export * from './data/actionSpaces.js'
+export * from './data/boardMap.js'
+export * from './data/cards.js'
+export * from './data/hexKinds.js'
+export * from './data/hexes.js'
+export * from './data/ruleTables.js'

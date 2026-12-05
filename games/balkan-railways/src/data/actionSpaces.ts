@@ -1,0 +1,20 @@
+import * as Type from 'typebox'
+
+// The four action boxes a player's locomotive moves between.
+export enum ActionSpace {
+    Start = 'start',
+    Expand = 'expand',
+    Merge = 'merge',
+    Purchase = 'purchase'
+}
+
+export const ActionSpaceSchema = Type.Enum(ActionSpace)
+
+// The actions that place track.
+export type BuildAction = ActionSpace.Start | ActionSpace.Expand | ActionSpace.Merge
+
+export const BUILD_ACTIONS: readonly BuildAction[] = [
+    ActionSpace.Start,
+    ActionSpace.Expand,
+    ActionSpace.Merge
+]
