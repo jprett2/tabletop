@@ -79,7 +79,7 @@ try {
         .map { width: ${Width}px; height: ${mapHeight}px; background: center / cover no-repeat; }
     </style></head><body>
         <div class="band"><div class="title">Gulf, Mobile<br>&amp; Ohio</div>
-            <div class="subtitle">Twenty-three railroads across the South</div></div>
+            <div class="subtitle">Eleven railroads across the South</div></div>
         <div class="rule"></div>
         <div class="map"></div>
     </body></html>`
