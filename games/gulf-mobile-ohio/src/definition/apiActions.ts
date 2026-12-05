@@ -1,11 +1,15 @@
 import type * as Type from 'typebox'
+import { CharterRailroad } from '../actions/charterRailroad.js'
 import { DropOut } from '../actions/dropOut.js'
+import { Pass } from '../actions/pass.js'
 import { PlaceBid } from '../actions/placeBid.js'
 import { ActionType } from './actions.js'
 
 // The serialized schema of every action a player submits, from which the backend builds one
 // validated endpoint each. The game's own actions are taken in a cascade and never submitted.
 export const GulfMobileOhioApiActions: Record<string, Type.TSchema> = {
+    [ActionType.CharterRailroad]: CharterRailroad,
+    [ActionType.Pass]: Pass,
     [ActionType.PlaceBid]: PlaceBid,
     [ActionType.DropOut]: DropOut
 }

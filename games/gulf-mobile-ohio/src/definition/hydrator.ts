@@ -1,6 +1,8 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
 import { HydratedAwardShare, isAwardShare } from '../actions/awardShare.js'
+import { HydratedCharterRailroad, isCharterRailroad } from '../actions/charterRailroad.js'
 import { HydratedDropOut, isDropOut } from '../actions/dropOut.js'
+import { HydratedPass, isPass } from '../actions/pass.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
 import type { BoardMap } from '../data/boardMap.js'
 import { boardMap } from '../data/boardMaps.js'
@@ -19,6 +21,10 @@ export class GulfMobileOhioHydrator implements GameHydrator<
 
     hydrateAction(data: GameAction): HydratedAction {
         switch (true) {
+            case isCharterRailroad(data):
+                return new HydratedCharterRailroad(data)
+            case isPass(data):
+                return new HydratedPass(data)
             case isPlaceBid(data):
                 return new HydratedPlaceBid(data)
             case isDropOut(data):

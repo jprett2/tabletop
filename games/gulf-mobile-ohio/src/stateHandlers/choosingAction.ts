@@ -1,0 +1,58 @@
+import { type HydratedAction, type MachineStateHandler, MachineContext } from '@tabletop/common'
+import { HydratedCharterRailroad } from '../actions/charterRailroad.js'
+import { HydratedPass } from '../actions/pass.js'
+import { ActionType } from '../definition/actions.js'
+import { MachineState } from '../definition/states.js'
+import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
+import { charterableRailroadIds } from '../rules/actionsOffered.js'
+import { turnPlayerId } from '../rules/turns.js'
+import { endActionTurn } from './flow.js'
+
+type ChoosingActionAction = HydratedCharterRailroad | HydratedPass
+
+// A turn: the turn player takes one action, each offered only when it can be taken; Pass always
+// (rules-interpretations: Actions offered).
+export class ChoosingActionStateHandler implements MachineStateHandler<
+    ChoosingActionAction,
+    HydratedGulfMobileOhioGameState
+> {
+    isValidAction(
+        action: HydratedAction,
+        context: MachineContext<HydratedGulfMobileOhioGameState>
+    ): action is ChoosingActionAction {
+        if (action instanceof HydratedCharterRailroad || action instanceof HydratedPass) {
+            return action.verdict(context.gameState).legal
+        }
+        return false
+    }
+
+    validActionsForPlayer(
+        playerId: string,
+        context: MachineContext<HydratedGulfMobileOhioGameState>
+    ): ActionType[] {
+        const state = context.gameState
+        if (turnPlayerId(state) !== playerId) {
+            return []
+        }
+        const offered: [ActionType, boolean][] = [
+            [ActionType.CharterRailroad, charterableRailroadIds(state).length > 0],
+            [ActionType.Pass, true]
+        ]
+        return offered.filter(([, allowed]) => allowed).map(([type]) => type)
+    }
+
+    enter(context: MachineContext<HydratedGulfMobileOhioGameState>) {
+        const state = context.gameState
+        state.activePlayerIds = [turnPlayerId(state)]
+    }
+
+    onAction(
+        action: ChoosingActionAction,
+        context: MachineContext<HydratedGulfMobileOhioGameState>
+    ): MachineState {
+        if (action instanceof HydratedCharterRailroad) {
+            return MachineState.Bidding
+        }
+        return endActionTurn(context.gameState, { passed: true })
+    }
+}
