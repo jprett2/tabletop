@@ -272,7 +272,7 @@ describe('the session on the fixture map', () => {
         expect(annView.undoShown).toBe(false)
     })
 
-    it('sends nothing more and offers nothing while a save is in flight', async () => {
+    it('sends nothing more and offers nothing, on the map or the Railroads panel, while a save is in flight', async () => {
         const { session, release } = await openSessionHoldingSaves(startTable(4))
         const [railroadId, other] = session.buildChoices
         assertExists(railroadId, 'Dana may build')
@@ -282,6 +282,7 @@ describe('the session on the fixture map', () => {
         expect(session.canAct).toBe(false)
         expect(session.choosingAction || session.building).toBe(true)
         expect(session.legalHexes).toEqual([])
+        expect(session.railroadRows.some((row) => row.buildable)).toBe(false)
         await session.chooseBuild(other)
         await settled(session)
         await session.sellShare('railroad.red')

@@ -13,6 +13,8 @@ import {
     buildableRailroads,
     emptyBoxCount,
     everyRailroad,
+    isBuildTrack,
+    isChooseBuild,
     isEndGame,
     legalPlacements,
     mayBuy,
@@ -43,6 +45,10 @@ export type SellChoice = { railroadId: RailroadId; count: number; sellable: bool
 // A railroad in the buy row: whether one or two of its shares may be bought now, and whether it is
 // the colour just sold.
 export type BuyChoice = { railroadId: RailroadId; one: boolean; two: boolean; sold: boolean }
+
+// The open build's latest track: where it went, what it gained, and the building railroad's points
+// after it.
+export type LastTrack = { hexId: HexId; pointsGained: number; railroadPoints: number }
 
 // A railroad's row in the Railroads panel: its points, the cubes in its box and on the map, whether
 // the player may build it now (gold), and whether it is the railroad being built (ink).
@@ -204,6 +210,28 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
     canEndBuild: boolean = $derived(
         this.building && this.validActionTypes.includes(ActionType.EndBuild)
     )
+
+    // The open build's latest track, from the actions since its railroad was picked, shown to the
+    // builder in their own build.
+    lastTrack: LastTrack | undefined = $derived.by(() => {
+        if (!this.building) {
+            return undefined
+        }
+        for (const action of this.actions.toReversed()) {
+            if (isChooseBuild(action)) {
+                return undefined
+            }
+            if (isBuildTrack(action) && action.metadata) {
+                const { railroadId, pointsGained } = action.metadata
+                return {
+                    hexId: action.hexId,
+                    pointsGained,
+                    railroadPoints: this.gameState.points[railroadId]
+                }
+            }
+        }
+        return undefined
+    })
 
     async buildTrack(hexId: HexId) {
         if (this.canAct && this.legalHexes.includes(hexId)) {

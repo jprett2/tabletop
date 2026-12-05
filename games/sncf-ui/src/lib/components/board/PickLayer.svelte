@@ -41,6 +41,22 @@
 {#if dim}
     <path class="dim" d={dim} fill="var(--sn-dim)" fill-opacity="0.3" aria-hidden="true"></path>
 {/if}
+<!-- The hex the build's last track entered, outlined in ink for the builder. -->
+{#if gameSession.lastTrack}
+    <polygon
+        class="last-track"
+        points={gameSession.layout.points(
+            gameSession.layout.center(gameSession.lastTrack.hexId),
+            HEX_RADIUS - 1.5
+        )}
+        fill="none"
+        stroke="var(--sn-ink)"
+        stroke-width="3"
+        stroke-linejoin="round"
+        pointer-events="none"
+        aria-hidden="true"
+    ></polygon>
+{/if}
 <!-- The picks: each whole hex takes the press, inside its ring; nothing else on the map takes a
      press. -->
 <g class="picks">

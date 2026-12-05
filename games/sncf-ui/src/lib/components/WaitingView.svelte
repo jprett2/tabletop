@@ -18,6 +18,7 @@
         color: var(--sn-on-band);
         font-size: 16px;
         font-weight: 700;
+        overflow-wrap: anywhere;
     }
 
     .row {
@@ -30,6 +31,7 @@
     .hint {
         color: var(--sn-muted);
         font-style: italic;
+        overflow-wrap: anywhere;
     }
 
     @media (width < 40rem) {

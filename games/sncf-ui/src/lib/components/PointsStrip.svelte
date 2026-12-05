@@ -113,6 +113,20 @@
         background: var(--fill);
     }
 
+    /* A narrow game column (the sidebar beside it) has no room for 31 cells in a line: two rows
+       under the heading, as in the phone's pane. */
+    @container (width < 45rem) {
+        .points {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .cells {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(16, minmax(0, 1fr));
+        }
+    }
+
     /* In the phone's pane: a heading over two rows of cells. */
     .pane {
         flex-direction: column;
