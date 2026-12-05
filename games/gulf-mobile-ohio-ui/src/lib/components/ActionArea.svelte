@@ -6,7 +6,12 @@
 
     const gameSession = getGameSession()
 
-    const acting = $derived(gameSession.choosingAction)
+    const acting = $derived(
+        gameSession.choosingAction ||
+            gameSession.choosingColour ||
+            gameSession.choosingHome ||
+            gameSession.building
+    )
 </script>
 
 <!-- Exactly one of: the history band, the end band, the action panel for the player acting, or

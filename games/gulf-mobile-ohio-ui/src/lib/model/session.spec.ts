@@ -7,6 +7,12 @@ import {
     auctionableCommonIds,
     buildLimits,
     charterableRailroadIds,
+    cubeVpTotal,
+    cubesLeft,
+    homeOptions,
+    isPlaceCube,
+    leadingColours,
+    treasuryOf,
     legalPlacements,
     railroadsIn,
     type HexId
@@ -296,5 +302,112 @@ describe('the auction', () => {
         expect(session.auctionView?.share).toBe('common')
         const railroadId = session.auctionView?.railroadId
         expect(railroadId && session.gameState.railroads[railroadId]?.status).toBe('chartered')
+    })
+})
+
+describe('a charter’s colour and home city', () => {
+    it('offers each tied colour with its cubes left, and charters the railroad in the one chosen', async () => {
+        const table = tableWhere(
+            (candidate) =>
+                candidate.state.machineState === MachineState.ChoosingColour &&
+                leadingColours(hydrated(candidate)).length > 1
+        )
+        const session = await openSessionOn(table)
+        const state = hydrated(table)
+        const tied = leadingColours(state)
+        expect(session.choosingColour).toBe(true)
+        expect(session.colourChoices).toEqual(
+            tied.map((colour) => ({ colour, left: cubesLeft(state, colour) }))
+        )
+        expect(session.picks).toEqual([])
+        const railroadId = session.charterRailroadId
+        await session.chooseColour(tied[1])
+        await settled(session)
+        expect(railroadId && session.gameState.railroads[railroadId]).toMatchObject({
+            status: 'chartered',
+            colour: tied[1]
+        })
+    })
+
+    it('offers the start cities, the open ones as buttons and gold rings on the map with no tag', async () => {
+        const table = tableWhere(
+            (candidate) => candidate.state.machineState === MachineState.ChoosingHome
+        )
+        const session = await openSessionOn(table)
+        const state = hydrated(table)
+        const building = state.building
+        if (!building) throw new Error('No charter is in progress')
+        const open = homeOptions(state.board, state, building.railroadId, treasuryOf(building))
+        expect(session.choosingHome).toBe(true)
+        expect(session.homeChoices).toEqual(
+            state.board
+                .railroad(building.railroadId)
+                .startCityIds.map((cityId) => ({ cityId, open: open.includes(cityId) }))
+        )
+        expect(session.pickStep).toBe('home')
+        expect(session.picks).toEqual(
+            open.map((cityId) => ({ hexId: state.board.cityHexId(cityId), tag: undefined }))
+        )
+    })
+
+    it('takes the home city from its ring on the map as from its button', async () => {
+        const table = tableWhere(
+            (candidate) => candidate.state.machineState === MachineState.ChoosingHome
+        )
+        const session = await openSessionOn(table)
+        const [pick] = session.picks
+        const railroadId = session.charterRailroadId
+        await session.chooseHex(pick.hexId)
+        await settled(session)
+        expect(session.gameState.machineState).toBe(MachineState.Building)
+        expect(session.picks.map((next) => next.hexId)).toEqual([pick.hexId])
+        expect(railroadId && railroadsIn(session.gameState.track, pick.hexId)).not.toContain(
+            railroadId
+        )
+        expect(session.undoShown).toBe(true)
+    })
+})
+
+describe('the build band', () => {
+    it('shows the money left and the victory points the build has scored so far', async () => {
+        const table = firstCharterBuild()
+        const session = await openSessionOn(table)
+        expect(session.buildView).toEqual({ railroadId: 'south-sc', moneyLeft: 9, vp: 0 })
+        const [hexId] = legalNow(table)
+        const placed = act(table, { type: ActionType.PlaceCube, hexId })
+        const cube = placed.actions.findLast(isPlaceCube)
+        const after = await openSessionOn(placed)
+        expect(after.buildView).toEqual({
+            railroadId: 'south-sc',
+            moneyLeft: 6,
+            vp: cube?.metadata ? cubeVpTotal(cube.metadata.vp) : -1
+        })
+    })
+
+    it('offers Finish build only once the engine does: not before a charter reaches its second city', async () => {
+        const session = await openSessionOn(firstCharterBuild())
+        expect(session.finishOffered).toBe(false)
+        await session.finishBuild()
+        await settled(session)
+        expect(session.gameState.machineState).toBe(MachineState.Building)
+    })
+
+    it('holds Finish build alone when nothing can be paid for, and finishes on it', async () => {
+        const choice = laterActionChoice()
+        const [railroadId] = auctionableCommonIds(hydrated(choice))
+        const won = othersDropOut(
+            actAll(choice, [
+                { type: ActionType.AuctionCommon, railroadId },
+                { type: ActionType.PlaceBid, amount: 0 }
+            ])
+        )
+        const session = await openSessionOn(won)
+        expect(session.building).toBe(true)
+        expect(session.buildView?.moneyLeft).toBe(0)
+        expect(session.picks).toEqual([])
+        expect(session.finishOffered).toBe(true)
+        await session.finishBuild()
+        await settled(session)
+        expect(session.gameState.machineState).not.toBe(MachineState.Building)
     })
 })

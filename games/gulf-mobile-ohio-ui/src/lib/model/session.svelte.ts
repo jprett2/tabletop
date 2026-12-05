@@ -4,7 +4,10 @@ import {
     AuctionCommon,
     CUBE_COST,
     CharterRailroad,
+    ChooseColour,
+    ChooseHome,
     DropOut,
+    FinishBuild,
     MachineState,
     Pass,
     PlaceBid,
@@ -13,15 +16,24 @@ import {
     auctionableCommonIds,
     buildLimits,
     charterableRailroadIds,
+    cubeVpTotal,
+    cubesLeft,
+    homeOptions,
     isEndGame,
+    isPlaceCube,
+    leadingColours,
     legalPlacements,
+    moneyLeft,
     minimumBid,
     presidentialRailroadIds,
     railroadsIn,
+    treasuryOf,
     type BoardMap,
+    type CityId,
     type GulfMobileOhioGameState,
     type HexId,
     type HydratedGulfMobileOhioGameState,
+    type RailroadColour,
     type RailroadId,
     type ShareKind
 } from '@tabletop/gulf-mobile-ohio'
@@ -63,6 +75,16 @@ export type AuctionView = {
     leastBid: number
     cash: number
 }
+
+// A tied colour the President may choose, with its cubes left.
+export type ColourChoice = { colour: RailroadColour; left: number }
+
+// A start city of the railroad being chartered: open to build from, or not.
+export type HomeChoice = { cityId: CityId; open: boolean }
+
+// The build under way: its railroad, the money it may still spend, and the victory points its
+// cubes have scored so far.
+export type BuildView = { railroadId: RailroadId; moneyLeft: number; vp: number }
 
 // The actions a player may undo in their own turn: a colour or home chosen, or a cube placed.
 const UNDOABLE_IN_TURN: readonly string[] = [
@@ -119,6 +141,8 @@ export class GulfMobileOhioGameSession extends GameSession<
 
     choosingAction = $derived(this.actingIn(MachineState.ChoosingAction))
     bidding = $derived(this.actingIn(MachineState.Bidding))
+    choosingColour = $derived(this.actingIn(MachineState.ChoosingColour))
+    choosingHome = $derived(this.actingIn(MachineState.ChoosingHome))
     building = $derived(this.actingIn(MachineState.Building))
 
     // Undo shows only when the player has something to undo this turn: an action pressed but not
@@ -291,6 +315,99 @@ export class GulfMobileOhioGameSession extends GameSession<
         return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} share the win`
     })
 
+    // The railroad being chartered, while its colour or home city is chosen.
+    charterRailroadId: RailroadId | undefined = $derived(
+        this.choosingColour || this.choosingHome ? this.gameState.building?.railroadId : undefined
+    )
+
+    // The tied colours, each with its cubes left; the step shows only when there is a choice.
+    colourChoices: ColourChoice[] = $derived(
+        this.choosingColour
+            ? leadingColours(this.gameState).map((colour) => ({
+                  colour,
+                  left: cubesLeft(this.gameState, colour)
+              }))
+            : []
+    )
+
+    async chooseColour(colour: RailroadColour) {
+        if (this.canAct && this.colourChoices.some((choice) => choice.colour === colour)) {
+            await this.applyAction(this.createPlayerAction(ChooseColour, { colour }))
+        }
+    }
+
+    // The railroad's start cities, each open to build from or not; the step shows only when there
+    // is a choice.
+    homeChoices: HomeChoice[] = $derived.by(() => {
+        const building = this.gameState.building
+        if (!this.choosingHome || !building) {
+            return []
+        }
+        const open = homeOptions(
+            this.board,
+            this.gameState,
+            building.railroadId,
+            treasuryOf(building)
+        )
+        return this.board
+            .railroad(building.railroadId)
+            .startCityIds.map((cityId) => ({ cityId, open: open.includes(cityId) }))
+    })
+
+    async chooseHome(cityId: CityId) {
+        if (
+            this.canAct &&
+            this.homeChoices.some((choice) => choice.open && choice.cityId === cityId)
+        ) {
+            await this.applyAction(this.createPlayerAction(ChooseHome, { cityId }))
+        }
+    }
+
+    // The open home cities, ringed on the map with no tag; none while a save is in flight.
+    private homePicks: BoardPick[] = $derived(
+        this.canAct
+            ? this.homeChoices
+                  .filter((choice) => choice.open)
+                  .map((choice) => ({ hexId: this.board.cityHexId(choice.cityId), tag: undefined }))
+            : []
+    )
+
+    // The build under way, for its band.
+    buildView: BuildView | undefined = $derived.by(() => {
+        const building = this.gameState.building
+        if (!this.building || !building) {
+            return undefined
+        }
+        const cubes =
+            building.cubesPlaced > 0
+                ? this.actions.filter(isPlaceCube).slice(-building.cubesPlaced)
+                : []
+        return {
+            railroadId: building.railroadId,
+            moneyLeft: moneyLeft(this.gameState, building),
+            vp: cubes.reduce(
+                (sum, cube) => sum + (cube.metadata ? cubeVpTotal(cube.metadata.vp) : 0),
+                0
+            )
+        }
+    })
+
+    // A cube may still be placed: the map has rings, and the hint stays while a move saves.
+    placeOffered: boolean = $derived(
+        this.building && this.validActionTypes.includes(ActionType.PlaceCube)
+    )
+
+    // Finish build, once the build may finish; with nothing left to place it is the only choice.
+    finishOffered: boolean = $derived(
+        this.building && this.validActionTypes.includes(ActionType.FinishBuild)
+    )
+
+    async finishBuild() {
+        if (this.canAct && this.finishOffered) {
+            await this.applyAction(this.createPlayerAction(FinishBuild, {}))
+        }
+    }
+
     // Where a cube may go now, each ring tagged with its cost; none while a save is in flight.
     private buildPicks: BoardPick[] = $derived.by(() => {
         const building = this.gameState.building
@@ -306,10 +423,12 @@ export class GulfMobileOhioGameSession extends GameSession<
     })
 
     // The map step the acting player is in, kept through a save in flight.
-    pickStep: PickStep | undefined = $derived(this.building ? PickStep.Build : undefined)
+    pickStep: PickStep | undefined = $derived(
+        this.building ? PickStep.Build : this.choosingHome ? PickStep.Home : undefined
+    )
 
     // The hexes the player may choose on the map now.
-    picks: BoardPick[] = $derived(this.buildPicks)
+    picks: BoardPick[] = $derived(this.building ? this.buildPicks : this.homePicks)
 
     async chooseHex(hexId: HexId) {
         if (!this.canAct) {
@@ -317,6 +436,11 @@ export class GulfMobileOhioGameSession extends GameSession<
         }
         if (this.buildPicks.some((pick) => pick.hexId === hexId)) {
             await this.applyAction(this.createPlayerAction(PlaceCube, { hexId }))
+            return
+        }
+        const cityId = this.board.cityIn(hexId)
+        if (cityId !== undefined && this.homePicks.some((pick) => pick.hexId === hexId)) {
+            await this.chooseHome(cityId)
         }
     }
 

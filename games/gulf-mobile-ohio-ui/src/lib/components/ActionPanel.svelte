@@ -26,7 +26,63 @@
 
 <!-- One band with the prompt, then one row of choices. -->
 <div class="panel">
-    {#if gameSession.forcedRailroadId}
+    {#if gameSession.choosingColour && gameSession.charterRailroadId}
+        <Band>{gameSession.railroadName(gameSession.charterRailroadId)} · Choose a colour</Band>
+        <div class="row">
+            {#each gameSession.colourChoices as choice (choice.colour)}
+                {@const style = COLOUR_STYLE[choice.colour]}
+                <button
+                    type="button"
+                    class="gmo-btn fill"
+                    style:--fill={style.fill}
+                    style:--on-fill={style.text}
+                    disabled={!gameSession.canAct}
+                    onclick={() => gameSession.chooseColour(choice.colour)}
+                    >{style.name} · {choice.left} left</button
+                >
+            {/each}
+        </div>
+    {:else if gameSession.choosingHome && gameSession.charterRailroadId}
+        {@const style = styleOf(gameSession.charterRailroadId)}
+        <Band fill={style?.fill} text={style?.text}
+            >{gameSession.railroadName(gameSession.charterRailroadId)} · Choose a home city</Band
+        >
+        <div class="row">
+            {#each gameSession.homeChoices as choice (choice.cityId)}
+                <button
+                    type="button"
+                    class="gmo-btn"
+                    class:pick={choice.open}
+                    class:off={!choice.open}
+                    disabled={!gameSession.canAct || !choice.open}
+                    onclick={() => gameSession.chooseHome(choice.cityId)}
+                    >{gameSession.board.city(choice.cityId).name}</button
+                >
+            {/each}
+        </div>
+    {:else if gameSession.building && gameSession.buildView}
+        {@const build = gameSession.buildView}
+        {@const style = styleOf(build.railroadId)}
+        <Band
+            fill={style?.fill}
+            text={style?.text}
+            aside={build.vp > 0 ? `+${build.vp} VP` : undefined}
+            >{gameSession.railroadName(build.railroadId)} · Build: ${build.moneyLeft} left</Band
+        >
+        <div class="row">
+            {#if gameSession.finishOffered}
+                <button
+                    type="button"
+                    class="gmo-btn"
+                    disabled={!gameSession.canAct}
+                    onclick={() => gameSession.finishBuild()}>Finish build</button
+                >
+            {/if}
+            {#if gameSession.placeOffered}
+                <span class="gmo-hint">Choose a ringed hex</span>
+            {/if}
+        </div>
+    {:else if gameSession.forcedRailroadId}
         {@const railroadId = gameSession.forcedRailroadId}
         <Band>
             Choose an action
