@@ -2,6 +2,7 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { historyRounds, lineForAction } from '$lib/utils/history.js'
     import ActionPanel from './ActionPanel.svelte'
+    import EndPanel from './EndPanel.svelte'
     import HistoryLine from './HistoryLine.svelte'
     import WaitingView from './WaitingView.svelte'
 
@@ -35,7 +36,10 @@
             <span class="hint">Setup</span>
         {/if}
     </div>
+{:else if gameSession.endSummary}
+    <EndPanel summary={gameSession.endSummary} />
 {:else if gameSession.gameState.result !== undefined || gameSession.gameCall !== undefined}
+    <!-- A game ended by a call has no scores to rank. -->
     <div class="band">Game over</div>
 {:else if acting}
     <ActionPanel />

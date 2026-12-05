@@ -21,6 +21,7 @@ import {
     mayBuy,
     purpleCities,
     railroadsIn,
+    rankBySeatFromLocomotive,
     roundNumber,
     scoreOf,
     sellableRailroads,
@@ -64,6 +65,12 @@ export type RailroadRow = {
 
 // A seat's final score, and the points it lost for the shares it held over the limit.
 export type EndScore = { score: number; penalty: number }
+
+// A seat's place at the end: its rank, final score and what the limit cost it.
+export type EndRow = { playerId: string; rank: number; score: number; penalty: number }
+
+// The end: the winner and their score, the seats they tied with, and every seat ranked.
+export type EndSummary = { winnerId: string; score: number; tiedWith: string[]; rows: EndRow[] }
 
 // A cell of the points track and the railroads whose points it shows.
 export type PointsCell = { value: number; railroadIds: RailroadId[] }
@@ -164,6 +171,37 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
                 { score, penalty: overLimit * OVER_LIMIT_PENALTY }
             ])
         )
+    })
+
+    // The end panel: every seat ranked by its final score, the winner first (a tie goes to the seat
+    // the end chose), with what the limit cost it; and the seats the winner tied with.
+    endSummary: EndSummary | undefined = $derived.by(() => {
+        const ended = this.gameOver ? this.actions.findLast(isEndGame)?.metadata : undefined
+        const winnerId = ended?.winningPlayerIds[0]
+        const winner = winnerId === undefined ? undefined : this.endScores.get(winnerId)
+        if (!ended || winnerId === undefined || !winner) {
+            return undefined
+        }
+        const scores = Object.fromEntries(
+            ended.scores.map(({ playerId, score }) => [playerId, score])
+        )
+        const ranked = rankBySeatFromLocomotive(this.gameState, scores)
+        const rows = [winnerId, ...ranked.filter((playerId) => playerId !== winnerId)].map(
+            (playerId, index) => ({
+                playerId,
+                rank: index + 1,
+                score: this.endScores.get(playerId)?.score ?? 0,
+                penalty: this.endScores.get(playerId)?.penalty ?? 0
+            })
+        )
+        return {
+            winnerId,
+            score: winner.score,
+            tiedWith: rows
+                .filter((row) => row.playerId !== winnerId && row.score === winner.score)
+                .map((row) => row.playerId),
+            rows
+        }
     })
 
     // What the player's holdings score now, from their own shares only.
