@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RailroadId } from '@tabletop/southern-pacific'
-import { dividendPayouts, holdingsInSeatOrder, shareCircles } from './shares.js'
+import { dividendPayouts, holdingsInSeatOrder, shareCircles, sharesLabel } from './shares.js'
 
 const SEATS = ['dana', 'rhys', 'ann', 'tovah']
 
@@ -53,5 +53,16 @@ describe('dividend payouts', () => {
             payouts: [{ playerId: 'rhys', amount: 0 }],
             kept: 8
         })
+    })
+})
+
+describe('the share line’s name', () => {
+    it('names each holder with their count, President first, then how many are left', () => {
+        const name = (playerId: string) => playerId[0].toUpperCase() + playerId.slice(1)
+        expect(sharesLabel({ holders: ['tovah', 'tovah', 'dana'], unsold: 2 }, name)).toBe(
+            'Shares: Tovah 2, Dana 1, 2 left'
+        )
+        expect(sharesLabel({ holders: ['ann'], unsold: 0 }, name)).toBe('Shares: Ann 1, all sold')
+        expect(sharesLabel({ holders: [], unsold: 5 }, name)).toBe('Shares: 5 left')
     })
 })

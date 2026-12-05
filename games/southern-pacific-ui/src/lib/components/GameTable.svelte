@@ -29,6 +29,8 @@
     import Board from './Board.svelte'
     import Header from './Header.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
+    import RailroadsPanel from './RailroadsPanel.svelte'
+    import StatusBlock from './StatusBlock.svelte'
 
     let { gameSession }: { gameSession: GameSession<SpGameState, HydratedSpGameState> } = $props()
     const session = untrack(() => {
@@ -189,7 +191,10 @@
             </DefaultTabs>
         {/snippet}
         {#snippet endContent()}
-            <div class="railroads-pane"></div>
+            <div class="railroads-pane">
+                <h2 class="pane-heading">Railroads</h2>
+                <RailroadsPanel pane />
+            </div>
         {/snippet}
         {#snippet gameContent()}
             <div class="table-column">
@@ -223,9 +228,17 @@
                         </ScalingWrapper>
                     </div>
                     {#if wideTable.current}
-                        <aside class="railroad-column" aria-label="Railroads"></aside>
+                        <aside class="railroad-column" aria-label="Railroads">
+                            <StatusBlock />
+                            <RailroadsPanel />
+                        </aside>
                     {/if}
                 </div>
+                {#if !wideTable.current}
+                    <div class="status-line">
+                        <StatusBlock compact />
+                    </div>
+                {/if}
             </div>
         {/snippet}
     </DefaultTableLayout>
@@ -289,9 +302,27 @@
     }
 
     .railroads-pane {
+        display: flex;
         flex: 1 1 auto;
+        flex-direction: column;
+        gap: 8px;
         min-height: 0;
+        padding: 8px 8px 14px;
         overflow-y: auto;
+    }
+
+    .pane-heading {
+        margin: 4px 2px 0;
+        color: var(--sp-muted);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .status-line {
+        flex: none;
+        margin: 6px 6px 0;
     }
 
     @media (max-width: 639px) {

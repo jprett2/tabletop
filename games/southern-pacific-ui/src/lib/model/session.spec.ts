@@ -480,22 +480,64 @@ describe('the railroads and the progress', () => {
         expect(session.progress).toEqual({
             label: 'Initial auctions',
             cubesPlaced: 0,
-            sharesHeld: 0
+            cubesTotal: 15,
+            sharesHeld: 0,
+            sharesTotal: 30
         })
         const table = OPENING.slice(0, 2).reduce(playInitialAuction, startTable(4))
         session = await openSessionOn(table)
         expect(session.progress).toEqual({
             label: 'Initial auctions',
             cubesPlaced: 1,
-            sharesHeld: 2
+            cubesTotal: 15,
+            sharesHeld: 2,
+            sharesTotal: 30
         })
         session = await openSessionOn(mktBuilding())
-        expect(session.progress).toEqual({ label: 'Round 1', cubesPlaced: 2, sharesHeld: 6 })
+        expect(session.progress).toEqual({
+            label: 'Round 1',
+            cubesPlaced: 2,
+            cubesTotal: 15,
+            sharesHeld: 6,
+            sharesTotal: 30
+        })
     })
 
     it('names the seat to act from the active players, for the status chips and the waiting view', async () => {
         const session = await openSessionOn(offered(7))
         expect(session.actingPlayerId).toBe('rhys')
+    })
+
+    it('strips the railroads in order, the current one marked and those done this round dimmed', async () => {
+        let session = await openSessionOn(mktBuilding())
+        expect(session.railroadStrip).toEqual([
+            { railroadId: RailroadId.SP, current: false, done: true },
+            { railroadId: RailroadId.TP, current: false, done: true },
+            { railroadId: RailroadId.MP, current: false, done: true },
+            { railroadId: RailroadId.MKT, current: true, done: false },
+            { railroadId: RailroadId.SLSF, current: false, done: false },
+            { railroadId: RailroadId.GHH, current: false, done: false }
+        ])
+        session = await openSessionOn(OPENING.slice(0, 1).reduce(playInitialAuction, startTable(4)))
+        expect(session.railroadStrip.slice(0, 2)).toEqual([
+            { railroadId: RailroadId.SP, current: false, done: true },
+            { railroadId: RailroadId.TP, current: true, done: false }
+        ])
+    })
+
+    it('lists every seat’s cash in seat order, for the status block', async () => {
+        const session = await openSessionOn(firstRound())
+        expect(session.seatCash).toEqual([
+            { playerId: 'dana', cash: 15 },
+            { playerId: 'rhys', cash: 15 },
+            { playerId: 'ann', cash: 5 },
+            { playerId: 'tovah', cash: 6 }
+        ])
+    })
+
+    it('marks the railroads a Bull Market offerer may put up as the cards to pick', async () => {
+        const session = await openSessionOn(mktBuilding())
+        expect(session.selectableRailroadIds).toEqual([])
     })
 })
 

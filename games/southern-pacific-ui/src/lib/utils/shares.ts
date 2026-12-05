@@ -50,3 +50,13 @@ export function dividendPayouts({
     const paid = payouts.reduce((sum, payout) => sum + payout.amount, 0)
     return { payouts, kept: treasury + income - paid }
 }
+
+// The share line's one accessible name: each holder and their count, then what is left.
+export function sharesLabel(shares: ShareCircles, name: (playerId: string) => string): string {
+    const counts = [...new Set(shares.holders)].map(
+        (playerId) =>
+            `${name(playerId)} ${shares.holders.filter((holder) => holder === playerId).length}`
+    )
+    const left = shares.unsold > 0 ? `${shares.unsold} left` : 'all sold'
+    return `Shares: ${[...counts, left].join(', ')}`
+}

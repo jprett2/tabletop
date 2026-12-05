@@ -25,6 +25,7 @@ import {
     PlaceBid,
     RAILROAD_ORDER,
     SaleParty,
+    SHARES_PER_RAILROAD,
     SkipStep,
     TRACK_CUBES_PER_RAILROAD,
     WithdrawOffer,
@@ -130,7 +131,17 @@ export type RailroadCardView = {
     shares: ShareCircles
 }
 
-export type ProgressView = { label: string; cubesPlaced: number; sharesHeld: number }
+export type ProgressView = {
+    label: string
+    cubesPlaced: number
+    cubesTotal: number
+    sharesHeld: number
+    sharesTotal: number
+}
+
+export type RailroadStripView = { railroadId: RailroadId; current: boolean; done: boolean }
+
+export type SeatCash = { playerId: string; cash: number }
 
 type BuildFigures = { treasury: number; buildsLeft: number; buysLeft: number }
 
@@ -545,6 +556,36 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
         new Map(this.gameState.links.map((built) => [built.linkId, built.railroadId]))
     )
 
+    // The railroads in order for the status block: the one operating or in its initial auction
+    // marked, and those already done this round (or already auctioned) dimmed.
+    railroadStrip: RailroadStripView[] = $derived.by(() => {
+        const state = this.gameState
+        const auctioned =
+            state.auction?.kind === AuctionKind.InitialAuction
+                ? state.auction.railroadId
+                : undefined
+        const currentId = state.operation?.railroadId ?? auctioned ?? this.freeRailroadId
+        const inRound = state.roundNumber() > 0
+        const currentIndex = currentId ? RAILROAD_ORDER.indexOf(currentId) : RAILROAD_ORDER.length
+        return RAILROAD_ORDER.map((railroadId, index) => ({
+            railroadId,
+            current: railroadId === currentId,
+            done: inRound
+                ? index < currentIndex
+                : railroadId !== currentId && state.railroad(railroadId).presidentId !== undefined
+        }))
+    })
+
+    seatCash: SeatCash[] = $derived(
+        this.gameState.turnManager.turnOrder.map((playerId) => ({
+            playerId,
+            cash: this.gameState.getPlayerState(playerId).cash
+        }))
+    )
+
+    // The railroad cards the player may pick now, edged in gold.
+    selectableRailroadIds: RailroadId[] = $derived(this.canAct ? this.bullMarketOffers : [])
+
     railroadCards: RailroadCardView[] = $derived.by(() => {
         const state = this.gameState
         return state.railroads.map((railroad) => ({
@@ -566,7 +607,9 @@ export class SpGameSession extends GameSession<SpGameState, HydratedSpGameState>
                     (railroadId) => TRACK_CUBES_PER_RAILROAD - state.cubesLeft(railroadId)
                 )
             ),
-            sharesHeld: state.railroads.reduce((sum, railroad) => sum + railroad.owners.length, 0)
+            cubesTotal: TRACK_CUBES_PER_RAILROAD,
+            sharesHeld: state.railroads.reduce((sum, railroad) => sum + railroad.owners.length, 0),
+            sharesTotal: SHARES_PER_RAILROAD * RAILROAD_ORDER.length
         }
     })
 
