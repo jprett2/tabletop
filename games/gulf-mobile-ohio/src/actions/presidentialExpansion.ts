@@ -7,7 +7,8 @@ import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
 import { presidentialRailroadIds } from '../rules/actionsOffered.js'
 import { ActionTurn, turnNumber, turnPlayerId } from '../rules/turns.js'
 
-export type PresidentialExpansionRefusal = 'not-your-turn' | 'cannot-expand'
+export type PresidentialExpansionRefusal =
+    'not-your-turn' | 'first-charter-forced' | 'cannot-expand'
 
 export type PresidentialExpansionVerdict =
     { legal: true } | { legal: false; reason: PresidentialExpansionRefusal }
@@ -54,6 +55,9 @@ export class HydratedPresidentialExpansion
     verdict(state: HydratedGulfMobileOhioGameState): PresidentialExpansionVerdict {
         if (turnPlayerId(state) !== this.playerId) {
             return { legal: false, reason: 'not-your-turn' }
+        }
+        if (state.firstCharterForced) {
+            return { legal: false, reason: 'first-charter-forced' }
         }
         if (!presidentialRailroadIds(state, this.playerId).includes(this.railroadId)) {
             return { legal: false, reason: 'cannot-expand' }

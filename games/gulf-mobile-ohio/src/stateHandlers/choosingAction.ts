@@ -17,8 +17,9 @@ import { endActionTurn } from './flow.js'
 type ChoosingActionAction =
     HydratedCharterRailroad | HydratedAuctionCommon | HydratedPresidentialExpansion | HydratedPass
 
-// A turn: the turn player takes one action, each offered only when it can be taken; Pass always
-// (rules-interpretations: Actions offered).
+// A turn: the turn player takes one action, each offered only when it can be taken, Pass always;
+// but the game's first action on a map that forces one is that charter alone
+// (rules-interpretations: Actions offered, The forced first charter).
 export class ChoosingActionStateHandler implements MachineStateHandler<
     ChoosingActionAction,
     HydratedGulfMobileOhioGameState
@@ -46,11 +47,15 @@ export class ChoosingActionStateHandler implements MachineStateHandler<
         if (turnPlayerId(state) !== playerId) {
             return []
         }
+        const free = !state.firstCharterForced
         const offered: [ActionType, boolean][] = [
             [ActionType.CharterRailroad, charterableRailroadIds(state).length > 0],
-            [ActionType.AuctionCommon, auctionableCommonIds(state).length > 0],
-            [ActionType.PresidentialExpansion, presidentialRailroadIds(state, playerId).length > 0],
-            [ActionType.Pass, true]
+            [ActionType.AuctionCommon, free && auctionableCommonIds(state).length > 0],
+            [
+                ActionType.PresidentialExpansion,
+                free && presidentialRailroadIds(state, playerId).length > 0
+            ],
+            [ActionType.Pass, free]
         ]
         return offered.filter(([, allowed]) => allowed).map(([type]) => type)
     }

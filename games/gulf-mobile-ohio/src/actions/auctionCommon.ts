@@ -8,7 +8,7 @@ import { auctionableCommonIds } from '../rules/actionsOffered.js'
 import { openShareAuction } from '../rules/auction.js'
 import { ActionTurn, turnNumber, turnPlayerId } from '../rules/turns.js'
 
-export type AuctionCommonRefusal = 'not-your-turn' | 'not-auctionable'
+export type AuctionCommonRefusal = 'not-your-turn' | 'first-charter-forced' | 'not-auctionable'
 
 export type AuctionCommonVerdict = { legal: true } | { legal: false; reason: AuctionCommonRefusal }
 
@@ -54,6 +54,9 @@ export class HydratedAuctionCommon
     verdict(state: HydratedGulfMobileOhioGameState): AuctionCommonVerdict {
         if (turnPlayerId(state) !== this.playerId) {
             return { legal: false, reason: 'not-your-turn' }
+        }
+        if (state.firstCharterForced) {
+            return { legal: false, reason: 'first-charter-forced' }
         }
         if (!auctionableCommonIds(state).includes(this.railroadId)) {
             return { legal: false, reason: 'not-auctionable' }
