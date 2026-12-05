@@ -8,6 +8,7 @@ import {
     EMPTY_BOXES_TO_END,
     EndBuild,
     MachineState,
+    OVER_LIMIT_PENALTY,
     SellShare,
     boardMap,
     buildableRailroads,
@@ -60,6 +61,9 @@ export type RailroadRow = {
     buildable: boolean
     building: boolean
 }
+
+// A seat's final score, and the points it lost for the shares it held over the limit.
+export type EndScore = { score: number; penalty: number }
 
 // A cell of the points track and the railroads whose points it shows.
 export type PointsCell = { value: number; railroadIds: RailroadId[] }
@@ -123,9 +127,17 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
         return this.gameState.getPlayerState(playerId).shareCount
     }
 
-    // The player's own holdings by railroad, read from their own shares, which their view shows.
-    myShares: Readonly<Record<RailroadId, number>> | undefined = $derived.by(() => {
-        const shares = this.myPlayerState?.shares
+    // The game is over: every seat's holdings are revealed.
+    gameOver: boolean = $derived(this.gameState.result !== undefined)
+
+    // A seat's holdings by railroad, as the table may show them: the player's own, and every seat's
+    // once the game is over. Another seat's are never read before the end, even where the state
+    // holds them (a hotseat game keeps every seat's).
+    holdingsOf(playerId: string): Readonly<Record<RailroadId, number>> | undefined {
+        if (playerId !== this.myPlayerId && !this.gameOver) {
+            return undefined
+        }
+        const shares = this.gameState.getPlayerState(playerId).shares
         if (shares === undefined) {
             return undefined
         }
@@ -134,9 +146,25 @@ export class SncfGameSession extends GameSession<SncfProjectedState, HydratedSnc
             held[railroadId] = shares[railroadId] ?? 0
         }
         return held
-    })
+    }
+
+    // The player's own holdings by railroad, read from their own shares, which their view shows.
+    myShares: Readonly<Record<RailroadId, number>> | undefined = $derived(
+        this.myPlayerId === undefined ? undefined : this.holdingsOf(this.myPlayerId)
+    )
 
     stockLimit: number = $derived(stockLimit(this.gameState.players.length))
+
+    // Each seat's final score and the points the stock limit took from it, from the end's record.
+    endScores: ReadonlyMap<string, EndScore> = $derived.by(() => {
+        const ended = this.gameOver ? this.actions.findLast(isEndGame)?.metadata : undefined
+        return new Map(
+            (ended?.scores ?? []).map(({ playerId, score, overLimit }) => [
+                playerId,
+                { score, penalty: overLimit * OVER_LIMIT_PENALTY }
+            ])
+        )
+    })
 
     // What the player's holdings score now, from their own shares only.
     myScore: number | undefined = $derived(

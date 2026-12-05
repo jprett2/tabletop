@@ -19,6 +19,7 @@
     import Board from './Board.svelte'
     import Header from './Header.svelte'
     import History from './History.svelte'
+    import MyShares from './MyShares.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import PointsStrip from './PointsStrip.svelte'
     import RailroadsPanel from './RailroadsPanel.svelte'
@@ -280,6 +281,7 @@
                     </div>
                     <div class="side">
                         <StatusBlock />
+                        <MyShares compact={railroadsPane.current} />
                         {#if !railroadsPane.current}
                             <RailroadsPanel />
                         {/if}
