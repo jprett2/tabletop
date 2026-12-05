@@ -7,7 +7,7 @@ import type {
     ShareStates,
     Track
 } from '@tabletop/gulf-mobile-ohio'
-import type { RankedPlayer } from '$lib/utils/gameEnd.js'
+import type { EndView } from '$lib/utils/gameEnd.js'
 
 export type State = HydratedGulfMobileOhioGameState
 export type Step = Parameters<GameStateChangeListener<State>>[0]
@@ -38,9 +38,6 @@ export type Flyer =
     | { key: string; kind: 'cube'; colour: RailroadColour; at: Spot }
     | { key: string; kind: 'ring'; at: Spot; size: number }
     | { key: string; kind: 'marker'; at: Spot }
-
-/** The end of the game as the end panel draws it. */
-export type EndView = { winnerIds: string[]; turn: number; ranking: RankedPlayer[] }
 
 /** Players who ask for less motion see every change at once. */
 export function prefersReducedMotion(): boolean {

@@ -10,6 +10,7 @@ import {
     cubeVpTotal,
     cubesLeft,
     homeOptions,
+    isEndGame,
     isPlaceCube,
     leadingColours,
     presidentialRailroadIds,
@@ -436,5 +437,30 @@ describe('the build band', () => {
         await session.finishBuild()
         await settled(session)
         expect(session.gameState.machineState).not.toBe(MachineState.Building)
+    })
+})
+
+describe('the end panel', () => {
+    it('ranks every player once the game has ended, and shows the winner line, not the called ending, were the end’s record missing', async () => {
+        const ended = tableWhere((table) => table.state.machineState === MachineState.Ended)
+        const session = await openSessionOn(ended)
+        await settled(session)
+        expect(session.endPanel.kind).toBe('ranking')
+        const winners = ended.state.winningPlayerIds
+        expect(winners.length).toBeGreaterThan(0)
+        const line = session.winnerLine
+        expect(line).toMatch(/ wins$| share the win$/)
+
+        const unrecorded = {
+            ...ended,
+            actions: ended.actions.map((action) =>
+                isEndGame(action) ? { ...action, metadata: undefined } : action
+            )
+        }
+        const bare = await openSessionOn(unrecorded)
+        await settled(bare)
+        expect(bare.gameEnd).toBeUndefined()
+        expect(bare.endPanel).toEqual({ kind: 'winner', winnerIds: winners })
+        expect(bare.winnerLine).toBe(line)
     })
 })

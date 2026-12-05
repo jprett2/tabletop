@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MachineState, isEndGame } from '@tabletop/gulf-mobile-ohio'
 import { tableWhere } from '$lib/testing/scriptedPlay.js'
 import { useLargeBoard } from '$lib/testing/sessionHarness.js'
-import { endRanking } from './gameEnd.js'
+import { endPanelOf, endRanking } from './gameEnd.js'
 
 useLargeBoard()
 
@@ -61,5 +61,39 @@ describe('the end panel’s ranking', () => {
                 table.state.players.find((player) => player.playerId === row.playerId)?.vp
             )
         }
+    })
+})
+
+describe('what the end panel shows', () => {
+    const end = {
+        winnerIds: ['tovah'],
+        turn: 31,
+        ranking: endRanking(
+            [
+                { playerId: 'dana', vp: 20 },
+                { playerId: 'tovah', vp: 23 }
+            ],
+            ['tovah']
+        )
+    }
+
+    it('shows the platform’s called ending only for a game its players called', () => {
+        expect(endPanelOf({ called: true, end, winnerIds: ['tovah'] })).toEqual({ kind: 'called' })
+        expect(endPanelOf({ called: true, end: undefined, winnerIds: [] })).toEqual({
+            kind: 'called'
+        })
+    })
+
+    it('ranks every player from the end’s record', () => {
+        expect(endPanelOf({ called: false, end, winnerIds: ['tovah'] })).toEqual({
+            kind: 'ranking',
+            end
+        })
+    })
+
+    it('shows the winner line, not the called ending, if the end’s record were ever missing', () => {
+        expect(endPanelOf({ called: false, end: undefined, winnerIds: ['tovah', 'imre'] })).toEqual(
+            { kind: 'winner', winnerIds: ['tovah', 'imre'] }
+        )
     })
 })

@@ -17,3 +17,26 @@ export function endRanking(vp: readonly PlayerVp[], winnerIds: readonly string[]
         winner: winnerIds.includes(entry.playerId)
     }))
 }
+
+// The end of the game as the end panel draws it: its winners, last turn and ranking.
+export type EndView = { winnerIds: string[]; turn: number; ranking: RankedPlayer[] }
+
+// What the end panel shows: the platform's own ending for a game its players called; else every
+// player ranked from the end's record; else, were that record ever missing, the winner line from
+// the game's result.
+export type EndPanel =
+    { kind: 'called' } | { kind: 'ranking'; end: EndView } | { kind: 'winner'; winnerIds: string[] }
+
+export function endPanelOf({
+    called,
+    end,
+    winnerIds
+}: {
+    called: boolean
+    end: EndView | undefined
+    winnerIds: readonly string[]
+}): EndPanel {
+    if (called) return { kind: 'called' }
+    if (end) return { kind: 'ranking', end }
+    return { kind: 'winner', winnerIds: [...winnerIds] }
+}

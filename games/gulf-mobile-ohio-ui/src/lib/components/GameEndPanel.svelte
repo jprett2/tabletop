@@ -8,20 +8,23 @@
     // The end of the game (Colorado Midland's GameEndPanel): the winner line in the band ("Tovah
     // wins", or "Tovah and Imre share the win") with "Game over after turn 31" at its right, then
     // every player ranked by final VP, the winners outlined. It does not say which end fired. A game
-    // its players called shows the platform's own ending.
+    // its players called shows the platform's own ending; were the end's record ever missing, the
+    // band shows the winner line alone.
     const gameSession = getGameSession()
 
-    const view = $derived(gameSession.gameEnd)
+    const panel = $derived(gameSession.endPanel)
 </script>
 
-{#if gameSession.gameCall !== undefined || !view}
+{#if panel.kind === 'called'}
     <div class="called">
         <CalledGameEnding />
     </div>
+{:else if panel.kind === 'winner'}
+    <Band>{gameSession.winnerLine}</Band>
 {:else}
-    <Band aside={`Game over after turn ${view.turn}`}>{gameSession.winnerLine}</Band>
+    <Band aside={`Game over after turn ${panel.end.turn}`}>{gameSession.winnerLine}</Band>
     <ol class="ranking" aria-label="Final VP">
-        {#each view.ranking as row, index (row.playerId)}
+        {#each panel.end.ranking as row, index (row.playerId)}
             <li
                 class:winner={row.winner}
                 {@attach gameSession.motion.target(endSlotKey(index))}

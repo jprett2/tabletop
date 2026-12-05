@@ -16,7 +16,8 @@ import {
     type Track
 } from '@tabletop/gulf-mobile-ohio'
 import { endRanking } from '$lib/utils/gameEnd.js'
-import type { EndView, State } from './motion.svelte.js'
+import type { EndView } from '$lib/utils/gameEnd.js'
+import type { State } from './motion.svelte.js'
 
 // What each state change shows, read from the step's states and the action's own record (the
 // session's views and the actions' metadata), never from the DOM.

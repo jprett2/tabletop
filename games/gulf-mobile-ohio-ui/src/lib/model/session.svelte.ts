@@ -45,7 +45,7 @@ import { TableMotion } from '$lib/animators/motion.svelte.js'
 import { tableAnimator } from '$lib/animators/tableAnimator.js'
 import { boardGeometry, type BoardGeometry } from '$lib/utils/boardGeometry.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
-import { endRanking, type RankedPlayer } from '$lib/utils/gameEnd.js'
+import { endPanelOf, endRanking, type EndPanel, type EndView } from '$lib/utils/gameEnd.js'
 import { historyTurns, type HistoryTurn } from '$lib/utils/history.js'
 import { railroadCards, type RailroadCardView } from '$lib/utils/railroadCards.js'
 import {
@@ -347,27 +347,34 @@ export class GulfMobileOhioGameSession extends GameSession<
 
     // Once the game has ended: its winners, the turn it ended after and every player ranked by
     // final VP, from its end's record; while the end plays, the end it is showing.
-    gameEnd: { winnerIds: string[]; turn: number; ranking: RankedPlayer[] } | undefined =
-        $derived.by(() => {
-            if (this.motion.endAhead) return this.motion.endAhead
-            const endGame = this.actions.findLast(isEndGame)
-            if (this.gameState.result === undefined || !endGame?.metadata) {
-                return undefined
-            }
-            const { winningPlayerIds, turn, vp } = endGame.metadata
-            return { winnerIds: winningPlayerIds, turn, ranking: endRanking(vp, winningPlayerIds) }
-        })
+    gameEnd: EndView | undefined = $derived.by(() => {
+        if (this.motion.endAhead) return this.motion.endAhead
+        const endGame = this.actions.findLast(isEndGame)
+        if (this.gameState.result === undefined || !endGame?.metadata) {
+            return undefined
+        }
+        const { winningPlayerIds, turn, vp } = endGame.metadata
+        return { winnerIds: winningPlayerIds, turn, ranking: endRanking(vp, winningPlayerIds) }
+    })
 
     // The History tab's turns, oldest first, told from the actions' inputs and metadata.
     historyTurns: HistoryTurn[] = $derived(
         historyTurns(this.actions, this.board, (playerId) => this.getPlayerName(playerId))
     )
 
-    // "Tovah wins", or "Tovah and Imre share the win".
+    // What the end panel shows: the called ending, the ranking, or the winner line alone.
+    endPanel: EndPanel = $derived(
+        endPanelOf({
+            called: this.gameCall !== undefined,
+            end: this.gameEnd,
+            winnerIds: this.gameState.winningPlayerIds
+        })
+    )
+
+    // "Tovah wins", or "Tovah and Imre share the win": from the end's record, or the game's result.
     winnerLine: string = $derived.by(() => {
-        const names = (this.gameEnd?.winnerIds ?? []).map((playerId) =>
-            this.getPlayerName(playerId)
-        )
+        const winnerIds = this.gameEnd?.winnerIds ?? this.gameState.winningPlayerIds
+        const names = winnerIds.map((playerId) => this.getPlayerName(playerId))
         if (names.length === 0) return ''
         if (names.length === 1) return `${names[0]} wins`
         return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} share the win`
