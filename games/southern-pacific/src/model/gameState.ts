@@ -31,7 +31,7 @@ import { HydratedSpPlayerState, SpPlayerState } from './playerState.js'
 import { BuiltLink, RailroadState } from './railroadState.js'
 import { RAILROAD_ORDER } from './railroads.js'
 import { TrackSale } from './sale.js'
-import { smallestBid } from './shareAuctionRules.js'
+import { currentBidderId, smallestBid } from './shareAuctionRules.js'
 import { allSharesHeld, maximumDividendPerShare, sharesHeld, unsoldShares } from './shares.js'
 import {
     buildableLinks,
@@ -172,6 +172,15 @@ export class HydratedSpGameState
 
     smallestBid(): number {
         return smallestBid(this)
+    }
+
+    currentBidderId(): string | undefined {
+        return currentBidderId(this)
+    }
+
+    // The round under way, or the last one played; 0 during the initial auctions.
+    roundNumber(): number {
+        return this.roundManager.series.length
     }
 
     // Income reaches the treasury as dividends are paid, so the bound counts it in.

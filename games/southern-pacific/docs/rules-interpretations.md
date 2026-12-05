@@ -8,9 +8,9 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## Auctions
 
-- **Bidding.** Bidding goes clockwise in seat order from the opener, and each bid beats the last by at least $1. A player who cannot afford the next bid is passed out automatically, so nobody waits on a forced pass. `src/model/shares.spec.ts`.
-- **The opener must open.** In an initial auction and in Offer Stock the opener bids first and may not pass; the opening bid may be $0, so the share always sells. `src/model/shares.spec.ts`.
-- **Presidency.** Whenever a player gains a share, they become President if they now hold strictly more shares of that railroad than its President, swapping one ordinary share for the President's share. The President's share counts as one share, and a tie keeps the President. `src/model/shares.spec.ts`.
+- **Bidding.** Bids are whole dollars, no more than the bidder's cash. Bidding goes clockwise in seat order from the opener, and each bid beats the last by at least $1. A pass is final. A player who cannot afford the next bid is passed out automatically, so nobody waits on a forced pass. The winner pays the bid into the railroad's treasury. `src/model/shares.spec.ts`, `src/definition/openAuctions.spec.ts`.
+- **The opener must open.** In an initial auction and in Offer Stock the opener bids first and may not pass; the opening bid may be $0, so the share always sells. `src/model/shares.spec.ts`, `src/definition/openAuctions.spec.ts`.
+- **Presidency.** Whenever a player gains a share, they become President if they now hold strictly more shares of that railroad than its President, swapping one ordinary share for the President's share. The President's share counts as one share, and a tie keeps the President. `src/model/shares.spec.ts`, `src/definition/openAuctions.spec.ts`.
 
 ## Dividends
 
