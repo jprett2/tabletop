@@ -31,7 +31,7 @@
     const lifted = $derived(gameSession.cityLabels.filter((label) => label.lifted).map(placeLabel))
 
     // The ringed links and the link a sale is about, drawn again with the cities they join over
-    // the dim layer and the sale's halo.
+    // the dim layer and the sale's halo; each box and disc drawn again moves with the map's own.
     const emphasised = $derived([
         ...new Set([
             ...rings.map((ring) => ring.linkId),
@@ -87,7 +87,7 @@
             <LinkLine {linkId} owner={gameSession.linkOwners.get(linkId)} />
         {/each}
         {#each emphasised as linkId (linkId)}
-            <LinkBox {linkId} owner={gameSession.linkOwners.get(linkId)} redrawn />
+            <LinkBox {linkId} owner={gameSession.linkOwners.get(linkId)} />
         {/each}
         {#each emphasisedEnds as cityId (cityId)}
             {@const label = labels.get(cityId)}
@@ -96,7 +96,6 @@
                     {label}
                     value={gameSession.cityValues.get(cityId) ?? 0}
                     home={HOME_RAILROADS.get(cityId)}
-                    redrawn
                 />
             {/if}
         {/each}

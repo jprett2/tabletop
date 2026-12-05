@@ -6,12 +6,8 @@
     import { BOX_SIZE, CUBE_SIZE, linkMidpoint } from '$lib/utils/boardLayout.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
 
-    // A box drawn again over the dim is not the one the motion moves.
-    let {
-        linkId,
-        owner,
-        redrawn = false
-    }: { linkId: string; owner: RailroadId | undefined; redrawn?: boolean } = $props()
+    // A box drawn again over the dim or a sale's halo moves with the map's own (Animation plan).
+    let { linkId, owner }: { linkId: string; owner: RailroadId | undefined } = $props()
 
     const gameSession = getGameSession()
 
@@ -30,7 +26,7 @@
     fill={owner ? RAILROAD_STYLE[owner].fill : 'var(--sp-box)'}
     stroke={owner ? 'var(--sp-cube-edge)' : 'var(--sp-box-edge)'}
     stroke-width={owner ? 1.3 : 1.2}
-    {@attach !redrawn && gameSession.motion.target(linkBoxKey(linkId), visualClientRect)}
+    {@attach gameSession.motion.target(linkBoxKey(linkId), visualClientRect)}
 ></rect>
 
 <style>

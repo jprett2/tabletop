@@ -42,7 +42,7 @@ import {
     type MotionTarget,
     type State
 } from './motion.svelte.js'
-import { bullCardOf } from './plan.js'
+import { bullCardOf, valueChanges } from './plan.js'
 import {
     BID,
     CARD,
@@ -367,6 +367,32 @@ describe('the table animator: the map', () => {
         expect(buyer.props.get('transform')).toBe('translate(0px, 0px)')
         expect(table.motion.shown(incomeKey(RailroadId.MP), 8)).toBe(5)
         expect(table.motion.shown(incomeKey(RailroadId.MKT), 8)).toBe(11)
+    })
+
+    it('moves every drawing of a sold link’s box and of a changed disc, as the sale halo draws them again over the map', async () => {
+        const step = saleStep()
+        const table = drawn(step.from)
+        drawFlyers(table, ['sold:mcalester~paris'])
+        const [change] = valueChanges(step.from, step.to)
+        expect(change).toBeDefined()
+        const box = get(table, linkBoxKey('mcalester~paris'))
+        const disc = get(table, cityDiscKey(change.cityId))
+        const boxCopy = new FakeElement(box.rect)
+        const discCopy = new FakeElement(disc.rect)
+        table.motion.register(linkBoxKey('mcalester~paris'), boxCopy)
+        table.motion.register(cityDiscKey(change.cityId), discCopy)
+        const animationContext = await play(tableAnimator(table.motion), step)
+        for (const drawing of [box, boxCopy]) expect(drawing.props.get('opacity')).toBe('0')
+        for (const drawing of [disc, discCopy]) {
+            expect(drawing.props.get('transform')).toBe('scale(0, 1)')
+        }
+        playThrough(animationContext)
+        expect(boxCopy.props.get('transform')).toBe('translate(0px, 0px)')
+        expect(boxCopy.props.get('opacity')).toBe('1')
+        expect(discCopy.props.get('transform')).toBe('scale(1, 1)')
+        table.motion.settle()
+        expect(boxCopy.props.size).toBe(0)
+        expect(discCopy.props.size).toBe(0)
     })
 
     it('pops a cube in within 200 ms without an action, and moves nothing else', async () => {

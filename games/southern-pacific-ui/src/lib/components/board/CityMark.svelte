@@ -12,18 +12,9 @@
     import { placeLabel, type CityLabel } from '$lib/utils/mapLabels.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
 
-    // A city drawn again over the dim is not the one the motion turns.
-    let {
-        label,
-        value,
-        home,
-        redrawn = false
-    }: {
-        label: CityLabel
-        value: number
-        home: RailroadId | undefined
-        redrawn?: boolean
-    } = $props()
+    // A city drawn again over the dim or a sale's halo turns with the map's own (Animation plan).
+    let { label, value, home }: { label: CityLabel; value: number; home: RailroadId | undefined } =
+        $props()
 
     const gameSession = getGameSession()
 
@@ -44,10 +35,7 @@
         stroke-width={HOME_RING_WIDTH}
     ></circle>
 {/if}
-<g
-    class="mark"
-    {@attach !redrawn && gameSession.motion.target(cityDiscKey(label.cityId), visualClientRect)}
->
+<g class="mark" {@attach gameSession.motion.target(cityDiscKey(label.cityId), visualClientRect)}>
     {#if value > 0}
         <circle
             cx={city.x}

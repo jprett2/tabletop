@@ -239,17 +239,19 @@ export function tableAnimator(motion: TableMotion): GameStateChangeListener<Step
         }
         planSales(motion, step, flyers, moves)
         for (const change of values) {
-            moves.push((context) =>
-                tweenElement(
-                    motion,
-                    context,
-                    motion.held(cityDiscKey(change.cityId)),
-                    { turn: 0 },
-                    { turn: 1 },
-                    { duration: FLIP.turn, position: landingAt, ease: 'power1.out' },
-                    ({ turn }) => ({ transform: `scale(${turn}, 1)` })
-                )
-            )
+            moves.push((context) => {
+                for (const disc of motion.drawings(cityDiscKey(change.cityId))) {
+                    tweenElement(
+                        motion,
+                        context,
+                        disc,
+                        { turn: 0 },
+                        { turn: 1 },
+                        { duration: FLIP.turn, position: landingAt, ease: 'power1.out' },
+                        ({ turn }) => ({ transform: `scale(${turn}, 1)` })
+                    )
+                }
+            })
         }
         for (const change of incomeCounts(from, to)) {
             moves.push((context) =>
@@ -281,27 +283,31 @@ function dropCube(
     linkId: string,
     position: number
 ) {
-    tweenElement(
-        motion,
-        animationContext,
-        motion.held(linkBoxKey(linkId)),
-        { y: -DROP.height, opacity: 0 },
-        { y: 0, opacity: 1 },
-        { duration: DROP.fall, position, ease: 'bounce.out' },
-        ({ y, opacity }) => ({ transform: `translate(0px, ${y}px)`, opacity: String(opacity) })
-    )
+    for (const box of motion.drawings(linkBoxKey(linkId))) {
+        tweenElement(
+            motion,
+            animationContext,
+            box,
+            { y: -DROP.height, opacity: 0 },
+            { y: 0, opacity: 1 },
+            { duration: DROP.fall, position, ease: 'bounce.out' },
+            ({ y, opacity }) => ({ transform: `translate(0px, ${y}px)`, opacity: String(opacity) })
+        )
+    }
 }
 
 function popCube(motion: TableMotion, animationContext: AnimationContext, linkId: string) {
-    tweenElement(
-        motion,
-        animationContext,
-        motion.held(linkBoxKey(linkId)),
-        { scale: 0 },
-        { scale: 1 },
-        { duration: QUICK.pop, position: 0, ease: 'back.out(2)' },
-        ({ scale }) => ({ transform: `scale(${scale})` })
-    )
+    for (const box of motion.drawings(linkBoxKey(linkId))) {
+        tweenElement(
+            motion,
+            animationContext,
+            box,
+            { scale: 0 },
+            { scale: 1 },
+            { duration: QUICK.pop, position: 0, ease: 'back.out(2)' },
+            ({ scale }) => ({ transform: `scale(${scale})` })
+        )
+    }
 }
 
 // A sold link: the seller's cube lifts off the link toward the seller's card, fading, and the

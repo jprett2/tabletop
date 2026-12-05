@@ -254,6 +254,14 @@ export class TableMotion {
         return this.pieces.get(key)?.[0]?.element
     }
 
+    /**
+     * Every element under the key: a cube or disc the map draws again over the dim layer or a
+     * sale's halo moves in both places, so no copy shows the step's state at rest.
+     */
+    drawings(key: string): MotionTarget[] {
+        return (this.pieces.get(key) ?? []).map((piece) => piece.element)
+    }
+
     /** The first element under the key the player can see, if any. */
     element(key: string): MotionTarget | undefined {
         return this.visible(key)?.element

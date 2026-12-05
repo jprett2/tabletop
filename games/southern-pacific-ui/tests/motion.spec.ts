@@ -83,6 +83,87 @@ test('a built cube drops into its link box and the discs it changes turn, then t
     await expectAtRest(page)
 })
 
+// Every drawing of the sold link's box, the map's own and the sale halo's copy over it, each frame:
+// its colour, whether it is out of sight (unseen or lifted), and whether any motion style is on it.
+type SaleBox = { fill: string; away: boolean; styled: boolean }
+
+async function sampleSoldBox(page: Page) {
+    await page.evaluate(() => {
+        const outline = document.querySelector<SVGRectElement>(
+            'svg.board .emphasis rect[stroke="var(--sp-sale-outline)"]'
+        )
+        if (!outline) throw new Error('no sale on the map')
+        const middle = {
+            x: outline.x.baseVal.value + outline.width.baseVal.value / 2,
+            y: outline.y.baseVal.value + outline.height.baseVal.value / 2
+        }
+        const frames: SaleBox[][] = []
+        const read = () => {
+            const boxes = [...document.querySelectorAll<SVGRectElement>('svg.board .link-box')]
+                .filter((box) => {
+                    const x = box.x.baseVal.value + box.width.baseVal.value / 2
+                    const y = box.y.baseVal.value + box.height.baseVal.value / 2
+                    return Math.abs(x - middle.x) < 0.5 && Math.abs(y - middle.y) < 0.5
+                })
+                .map((box) => {
+                    const lift = /translate\(0px, (-?[\d.]+)px\)/.exec(box.style.transform)
+                    const unseen = box.style.opacity !== '' && Number(box.style.opacity) < 0.05
+                    const lifted = lift !== null && Math.abs(Number(lift[1])) > 1
+                    return {
+                        fill: box.getAttribute('fill') ?? '',
+                        away: unseen || lifted,
+                        styled: box.style.transform !== '' || box.style.opacity !== ''
+                    }
+                })
+            frames.push(boxes)
+            if (!Reflect.get(window, 'stopSampling')) requestAnimationFrame(read)
+        }
+        Reflect.set(window, 'stopSampling', false)
+        Reflect.set(window, 'saleFrames', frames)
+        read()
+    })
+}
+
+async function soldBoxFrames(page: Page): Promise<SaleBox[][]> {
+    await page.waitForTimeout(1500)
+    return page.evaluate(() => {
+        Reflect.set(window, 'stopSampling', true)
+        const found: unknown = Reflect.get(window, 'saleFrames')
+        return Array.isArray(found) ? found : []
+    })
+}
+
+test('a sale: every drawing of the sold link’s box, the halo’s copy too, is out of sight as the seller’s cube lifts, then rests with the buyer’s', async ({
+    page
+}) => {
+    await openScenario(page, 'Sale offer')
+    await sampleSoldBox(page)
+    await actionBox(page)
+        .getByRole('button', { name: /^Accept \$\d+$/ })
+        .click()
+    const seen = await soldBoxFrames(page)
+    // Under offer, the map draws the seller's cube once and the sale halo once more over it.
+    const [before] = seen
+    expect(before).toHaveLength(2)
+    const seller = before[0].fill
+    expect(before.every((box) => box.fill === seller)).toBe(true)
+    // From the first frame the buyer's cube is in the box, every drawing of it is out of sight.
+    const changed = seen.findIndex((boxes) => boxes.some((box) => box.fill !== seller))
+    expect(changed).toBeGreaterThan(0)
+    expect(seen[changed]).toHaveLength(2)
+    for (const box of seen[changed]) expect(box.away).toBe(true)
+    // Then the buyer's cube drops in: every drawing is in its box before the sale is over.
+    expect(
+        seen.some((boxes) => boxes.length === 2 && boxes.every((box) => !box.away && box.styled))
+    ).toBe(true)
+    // Once the new state is shown the halo is gone and the map's own box rests with the buyer's cube.
+    const last = seen.at(-1) ?? []
+    expect(last).toHaveLength(1)
+    expect(last[0].fill).not.toBe(seller)
+    expect(last[0].styled).toBe(false)
+    await expectAtRest(page)
+})
+
 test('a dividend rises from the railroad’s card to each holder’s cash', async ({ page }) => {
     await openScenario(page, 'Pay dividends')
     await sample(page)
