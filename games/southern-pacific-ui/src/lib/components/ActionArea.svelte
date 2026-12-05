@@ -2,7 +2,10 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import Band from './Band.svelte'
     import BidRow from './BidRow.svelte'
+    import BuildRow from './BuildRow.svelte'
     import BullMarketOfferRow from './BullMarketOfferRow.svelte'
+    import DividendsRow from './DividendsRow.svelte'
+    import OfferStockRow from './OfferStockRow.svelte'
     import WaitingView from './WaitingView.svelte'
 
     const gameSession = getGameSession()
@@ -23,6 +26,12 @@
                 <BullMarketOfferRow />
             {:else if gameSession.buildingFree}
                 <span class="hint">Choose a ringed link</span>
+            {:else if gameSession.offeringStock}
+                <OfferStockRow />
+            {:else if gameSession.buildingTrack}
+                <BuildRow />
+            {:else if gameSession.payingDividends && gameSession.dividends}
+                <DividendsRow dividends={gameSession.dividends} />
             {:else}
                 <WaitingView />
             {/if}
