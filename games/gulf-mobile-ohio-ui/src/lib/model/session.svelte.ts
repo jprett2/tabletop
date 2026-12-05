@@ -4,8 +4,10 @@ import {
     AuctionCommon,
     CUBE_COST,
     CharterRailroad,
+    DropOut,
     MachineState,
     Pass,
+    PlaceBid,
     PlaceCube,
     PresidentialExpansion,
     auctionableCommonIds,
@@ -13,13 +15,15 @@ import {
     charterableRailroadIds,
     isEndGame,
     legalPlacements,
+    minimumBid,
     presidentialRailroadIds,
     railroadsIn,
     type BoardMap,
     type GulfMobileOhioGameState,
     type HexId,
     type HydratedGulfMobileOhioGameState,
-    type RailroadId
+    type RailroadId,
+    type ShareKind
 } from '@tabletop/gulf-mobile-ohio'
 import { boardGeometry, type BoardGeometry } from '$lib/utils/boardGeometry.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
@@ -44,6 +48,20 @@ export type ActionChoices = {
     common: boolean
     presidential: boolean
     pass: boolean
+}
+
+// A seat in an auction: its bid so far, and whether it is out.
+export type AuctionSeat = { playerId: string; bid: number | undefined; passed: boolean }
+
+// The share up for auction: its railroad and kind, the seats in bidding order, the seat to bid,
+// the least the next bid may be, and that seat's cash, the most it may bid.
+export type AuctionView = {
+    railroadId: RailroadId
+    share: ShareKind
+    seats: AuctionSeat[]
+    currentBidderId: string | undefined
+    leastBid: number
+    cash: number
 }
 
 // The actions a player may undo in their own turn: a colour or home chosen, or a cube placed.
@@ -100,6 +118,7 @@ export class GulfMobileOhioGameSession extends GameSession<
     )
 
     choosingAction = $derived(this.actingIn(MachineState.ChoosingAction))
+    bidding = $derived(this.actingIn(MachineState.Bidding))
     building = $derived(this.actingIn(MachineState.Building))
 
     // Undo shows only when the player has something to undo this turn: an action pressed but not
@@ -198,6 +217,53 @@ export class GulfMobileOhioGameSession extends GameSession<
                     this.createPlayerAction(PresidentialExpansion, { railroadId })
                 )
                 return
+        }
+    }
+
+    // The auction under way, its seats in bidding order (clockwise from the player who put the
+    // share up).
+    auctionView: AuctionView | undefined = $derived.by(() => {
+        const auction = this.gameState.auction
+        if (!auction || this.gameState.machineState !== MachineState.Bidding) {
+            return undefined
+        }
+        const bidding = this.gameState.bidding()
+        const currentBidderId = bidding.currentBidderId
+        return {
+            railroadId: auction.railroadId,
+            share: auction.share,
+            seats: auction.bidding.participants.map((participant) => ({
+                playerId: participant.playerId,
+                bid: participant.bid,
+                passed: participant.passed
+            })),
+            currentBidderId,
+            leastBid: minimumBid(bidding),
+            cash:
+                currentBidderId === undefined
+                    ? 0
+                    : this.gameState.getPlayerState(currentBidderId).cash
+        }
+    })
+
+    async placeBid(amount: number) {
+        const view = this.auctionView
+        if (
+            !this.canAct ||
+            !this.bidding ||
+            !view ||
+            !Number.isInteger(amount) ||
+            amount < view.leastBid ||
+            amount > view.cash
+        ) {
+            return
+        }
+        await this.applyAction(this.createPlayerAction(PlaceBid, { amount }))
+    }
+
+    async dropOut() {
+        if (this.canAct && this.bidding) {
+            await this.applyAction(this.createPlayerAction(DropOut, {}))
         }
     }
 

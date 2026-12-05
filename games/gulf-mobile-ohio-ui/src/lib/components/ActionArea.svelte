@@ -1,6 +1,7 @@
 <script lang="ts">
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import ActionPanel from './ActionPanel.svelte'
+    import AuctionPanel from './AuctionPanel.svelte'
     import Band from './Band.svelte'
 
     const gameSession = getGameSession()
@@ -17,6 +18,8 @@
         aside={gameSession.gameEnd ? `Game over after turn ${gameSession.gameEnd.turn}` : undefined}
         >{gameSession.winnerLine}</Band
     >
+{:else if gameSession.bidding}
+    <AuctionPanel />
 {:else if acting}
     <ActionPanel />
 {:else}

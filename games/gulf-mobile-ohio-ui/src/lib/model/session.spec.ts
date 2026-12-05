@@ -227,3 +227,74 @@ describe('Undo', () => {
         expect((await openSessionOn(placed)).undoShown).toBe(true)
     })
 })
+
+// Dana opened the Charter auction of the forced railroad at $9, Rhys raised to $10, Ann dropped
+// out: Tovah is to bid.
+function charterAuction(): PlayedTable {
+    return actAll(startTable(), [
+        { type: ActionType.CharterRailroad, railroadId: 'south-sc' },
+        { type: ActionType.PlaceBid, amount: 9 },
+        { type: ActionType.PlaceBid, amount: 10 },
+        { type: ActionType.DropOut }
+    ])
+}
+
+describe('the auction', () => {
+    it('lists the seats in bidding order with their bids, who is out and the seat to bid', async () => {
+        const session = await openSessionOn(charterAuction())
+        expect(session.bidding).toBe(true)
+        expect(session.auctionView).toEqual({
+            railroadId: 'south-sc',
+            share: 'charter',
+            seats: [
+                { playerId: 'dana', bid: 9, passed: false },
+                { playerId: 'rhys', bid: 10, passed: false },
+                { playerId: 'ann', bid: undefined, passed: true },
+                { playerId: 'tovah', bid: undefined, passed: false }
+            ],
+            currentBidderId: 'tovah',
+            leastBid: 11,
+            cash: 30
+        })
+    })
+
+    it('bids the amount stepped to, and the next seat is to bid', async () => {
+        const session = await openSessionOn(charterAuction())
+        await session.placeBid(12)
+        await settled(session)
+        expect(session.auctionView?.seats.find((seat) => seat.playerId === 'tovah')?.bid).toBe(12)
+        expect(session.auctionView?.currentBidderId).toBe('dana')
+        expect(session.auctionView?.leastBid).toBe(13)
+    })
+
+    it('drops the seat out for good', async () => {
+        const session = await openSessionOn(charterAuction())
+        await session.dropOut()
+        await settled(session)
+        expect(session.auctionView?.seats.find((seat) => seat.playerId === 'tovah')?.passed).toBe(
+            true
+        )
+        expect(session.auctionView?.currentBidderId).toBe('dana')
+    })
+
+    it('refuses a bid under the least or over the bidder’s cash', async () => {
+        const table = charterAuction()
+        const session = await openSessionOn(table)
+        await session.placeBid(10)
+        await session.placeBid(31)
+        await settled(session)
+        expect(session.gameState.auction).toEqual(table.state.auction)
+    })
+
+    it('names a Common share’s auction by its railroad, which has its colour', async () => {
+        const table = tableWhere(
+            (candidate) =>
+                candidate.state.machineState === MachineState.Bidding &&
+                candidate.state.auction?.share === 'common'
+        )
+        const session = await openSessionOn(table)
+        expect(session.auctionView?.share).toBe('common')
+        const railroadId = session.auctionView?.railroadId
+        expect(railroadId && session.gameState.railroads[railroadId]?.status).toBe('chartered')
+    })
+})
