@@ -127,7 +127,7 @@
 
     .tag {
         font-family: var(--gmo-font-map);
-        font-weight: 800;
+        font-weight: 700;
         text-anchor: middle;
     }
 </style>

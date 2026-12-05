@@ -67,7 +67,7 @@
             disabled={disabled || !Number.isInteger(amount) || amount >= maximum}>+</button
         >
     </div>
-    <button type="button" class="gmo-btn dark" disabled={disabled || !valid} onclick={bid}
+    <button type="button" class="gmo-btn ink" disabled={disabled || !valid} onclick={bid}
         >{valid ? `Bid $${amount}` : 'Bid'}</button
     >
 </div>

@@ -23,3 +23,13 @@ export function token(name: string): string {
     }
     return value
 }
+
+/** The value `src/app.css` declares for any `--gmo-*` token on `:root`, a font stack included. */
+export function declaredValue(name: string): string {
+    const block = /^:root \{([^}]*)\}/m.exec(appCss)
+    const value = block ? new RegExp(`--${name}:\\s*([^;]+);`).exec(block[1])?.[1] : undefined
+    if (value === undefined) {
+        throw new Error(`src/app.css declares no --${name}`)
+    }
+    return value.replace(/\s+/g, ' ').trim()
+}

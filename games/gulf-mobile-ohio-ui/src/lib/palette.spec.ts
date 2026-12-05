@@ -8,7 +8,7 @@ import {
     contrast,
     type NamedColour
 } from '$lib/testing/colourMetrics.js'
-import { declaredTokens, token } from '$lib/testing/paletteSource.js'
+import { appCss, declaredTokens, token } from '$lib/testing/paletteSource.js'
 import {
     disposeSessions,
     openSessionOn,
@@ -17,6 +17,43 @@ import {
 } from '$lib/testing/sessionHarness.js'
 
 useLargeBoard()
+
+// Every component's source, to find a class that would change with the site's theme.
+const components = import.meta.glob<string>('./components/**/*.svelte', {
+    query: '?raw',
+    eager: true,
+    import: 'default'
+})
+
+// The approved sheet's swatch row: railroads (yellow drawn lemon), seats, board and interface.
+const SWATCH_ROW: Readonly<Record<string, string>> = {
+    'gmo-railroad-green': '#2e7d32',
+    'gmo-railroad-yellow': '#f2e04a',
+    'gmo-railroad-red': '#c62f2a',
+    'gmo-railroad-blue': '#2f6db5',
+    'gmo-railroad-black': '#1f1f1f',
+    'gmo-railroad-purple': '#7b4fa6',
+    'gmo-seat-orange': '#f47c20',
+    'gmo-seat-gray': '#16a5a1',
+    'gmo-seat-pink': '#e85fa8',
+    'gmo-seat-brown': '#7a4a26',
+    'gmo-seat-white': '#90c83c',
+    'gmo-rural': '#efe6c8',
+    'gmo-city': '#cfe0c6',
+    'gmo-city-quiet': '#d3d3cf',
+    'gmo-mountain': '#6f7378',
+    'gmo-rural-square': '#f6f0db',
+    'gmo-ground': '#e2dccb',
+    'gmo-gold': '#a87d00',
+    'gmo-gold-fill': '#fff4cf',
+    'gmo-band': '#2c3a48',
+    'gmo-ink': '#1f2a36',
+    'gmo-muted': '#5d6873',
+    'gmo-table': '#e7ebee'
+}
+
+// The fills a cube may stand on: a rural hex and its square, and a city with or without starts.
+const CUBE_FILLS = ['gmo-rural', 'gmo-rural-square', 'gmo-city', 'gmo-city-quiet']
 
 afterEach(() => disposeSessions())
 
@@ -127,6 +164,41 @@ describe('the palette', () => {
                 4.5
             )
         }
+    })
+
+    it('follows the approved sheet’s swatch row, colour for colour', () => {
+        const declared = declaredTokens()
+        const differing = Object.entries(SWATCH_ROW).filter(
+            ([name, value]) => declared.get(name) !== value
+        )
+        expect(differing).toEqual([])
+    })
+
+    // A cube is drawn in its railroad's colour with an ink edge: where its colour is near the
+    // fill's, the edge carries it.
+    it('reads every railroad cube on every fill it may stand on: its colour ΔE 20 from the fill, or its ink edge at least 3:1 against both', () => {
+        const lost = railroadTokens.flatMap((cube) =>
+            CUBE_FILLS.flatMap((fill) => {
+                const [cubeColour, fillColour] = [token(cube), token(fill)]
+                if (colourDifference(cubeColour, fillColour) >= 20) return []
+                const edged =
+                    contrast(token('gmo-ink'), fillColour) >= 3 &&
+                    contrast(token('gmo-ink'), cubeColour) >= 3
+                return edged ? [] : [`${cube} on ${fill}`]
+            })
+        )
+        expect(lost).toEqual([])
+    })
+
+    // The site's dark theme changes the page round the table, not the table: like a printed board
+    // it keeps one look, so every figure here holds in both.
+    it('keeps one look in the site’s light and dark themes: no rule for the dark theme, every colour a token of the title root', () => {
+        const rules = appCss.replace(/@custom-variant dark[^;]*;/, '')
+        expect(rules).not.toMatch(/\.dark\b|prefers-color-scheme/)
+        expect(Object.entries(components).filter(([, source]) => /\bdark:/.test(source))).toEqual(
+            []
+        )
+        expect(declaredTokens().size).toBeGreaterThan(40)
     })
 
     it('greys a control the turn may not take at 3:1 or more, as inactive controls are allowed', () => {

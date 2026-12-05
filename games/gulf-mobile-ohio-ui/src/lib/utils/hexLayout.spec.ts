@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { BOARD_MAPS, MAP_IDS } from '@tabletop/gulf-mobile-ohio'
+import { largeFixtureBoardFor } from '@tabletop/gulf-mobile-ohio/testing'
+import { mapTextWidth } from '$lib/fonts/mapMetrics.js'
 import { HEX_HALF_HEIGHT, HEX_RADIUS, insideHex } from './boardGeometry.js'
 import {
     CUBE_ZONE,
@@ -100,6 +103,27 @@ describe('a city’s labels', () => {
         expect(NAME.maxWidth).toBeLessThan(2 * HEX_RADIUS)
     })
 
+    // Measured in the map's own face (Roboto Condensed bold), not an average letter: a name is
+    // squeezed exactly when its real width runs past the room.
+    it('squeezes a name only when its width in the map’s face runs past the room, on every board', () => {
+        const names = MAP_IDS.flatMap((mapId) => [
+            ...BOARD_MAPS[mapId].cities.map((city) => city.name),
+            ...largeFixtureBoardFor(mapId).cities.map((city) => city.name)
+        ])
+        expect(names.length).toBeGreaterThan(0)
+        for (const name of names) {
+            const width = mapTextWidth(name, NAME.fontSize)
+            expect(nameFit(name).textLength, name).toBe(
+                width > NAME.maxWidth ? NAME.maxWidth : undefined
+            )
+        }
+        // "Knoxville" fits in the face's own advances, though nine average letters would not.
+        expect(mapTextWidth('Knoxville', NAME.fontSize)).toBeLessThan(NAME.maxWidth)
+        expect(9 * 0.5 * NAME.fontSize).toBeGreaterThan(NAME.maxWidth)
+        expect(nameFit('Knoxville').textLength).toBeUndefined()
+        expect(nameFit('Chattanooga').textLength).toBe(NAME.maxWidth)
+    })
+
     it('lays the pills side by side, centred on the top edge, in the order given', () => {
         const pills = pillBoxes(['V&T', 'SS', 'A&NC'])
         expect(pills.map((pill) => pill.text)).toEqual(['V&T', 'SS', 'A&NC'])
@@ -109,7 +133,10 @@ describe('a city’s labels', () => {
         for (const [index, pill] of pills.entries()) {
             const next = pills[index + 1]
             if (next) expect(next.x).toBeCloseTo(pill.x + pill.width + PILL.gap)
-            expect(pill.width).toBeGreaterThan(pill.text.length * PILL.fontSize * 0.45)
+            // Each pill holds its tag as the map's face sets it, with its padding either side.
+            expect(pill.width).toBeCloseTo(
+                mapTextWidth(pill.text, PILL.fontSize) + 2 * PILL.padding
+            )
         }
         expect(pillBoxes([])).toEqual([])
     })

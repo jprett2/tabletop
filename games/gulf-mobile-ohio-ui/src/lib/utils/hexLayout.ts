@@ -1,4 +1,5 @@
 import type { Point } from '@tabletop/common'
+import { mapTextWidth } from '$lib/fonts/mapMetrics.js'
 import { HEX_HALF_HEIGHT, HEX_RADIUS, insideHex } from './boardGeometry.js'
 
 // Where things sit inside a hex, in map units from its centre (y down).
@@ -14,9 +15,9 @@ export const CUBE_RX = 2
 export const RURAL_SQUARE = 18
 const RURAL_CUBE = 17
 
-// A city's name at its foot, in the condensed face, squeezed to the width when longer. `capHeight`
+// A city's name at its foot, in the map's face, squeezed to the width when longer. `capHeight`
 // is the share of the font size the letters rise above the baseline.
-export const NAME = { y: 19, fontSize: 11.5, maxWidth: 44, capHeight: 0.74, em: 0.5 }
+export const NAME = { y: 19, fontSize: 11.5, maxWidth: 44, capHeight: 0.74 }
 
 // The pills of the railroads that start in a city and are not yet chartered, on its top edge.
 export const PILL = {
@@ -24,8 +25,7 @@ export const PILL = {
     height: 12,
     fontSize: 9.5,
     gap: 2,
-    padding: 4,
-    em: 0.56
+    padding: 4
 }
 
 // The white "2" disc of the city scoring two victory points.
@@ -112,7 +112,7 @@ export function cityCubeBoxes(count: number, { twoVp }: { twoVp: boolean }): Cub
 
 // A city's name, squeezed to the width when longer than it.
 export function nameFit(name: string): { fontSize: number; textLength: number | undefined } {
-    const width = name.length * NAME.em * NAME.fontSize
+    const width = mapTextWidth(name, NAME.fontSize)
     return {
         fontSize: NAME.fontSize,
         textLength: width > NAME.maxWidth ? NAME.maxWidth : undefined
@@ -123,9 +123,7 @@ export type PillBox = { text: string; x: number; width: number }
 
 // The pills along a city's top edge, side by side and centred, in the order given.
 export function pillBoxes(abbreviations: readonly string[]): PillBox[] {
-    const widths = abbreviations.map(
-        (text) => text.length * PILL.em * PILL.fontSize + 2 * PILL.padding
-    )
+    const widths = abbreviations.map((text) => mapTextWidth(text, PILL.fontSize) + 2 * PILL.padding)
     const total = widths.reduce((sum, width) => sum + width, 0) + PILL.gap * (widths.length - 1)
     let x = -total / 2
     return abbreviations.map((text, index) => {

@@ -32,11 +32,11 @@
    marks what the player may choose and nothing else, so the yellow railroad is drawn lemon. Seat
    colours keep ΔE 30 from every colour the table draws for no player (palette.spec.ts). Like a
    printed board, the table keeps one look in the site's light and dark themes. The map's names,
-   tags and figures use a condensed system face; every other word the platform's face. */
+   tags and figures use the title's own Roboto Condensed (src/lib/fonts); every other word the
+   platform's face. */
 :root {
     --gmo-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --gmo-font-map:
-        'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+    --gmo-font-map: 'GMO Roboto Condensed', 'Arial Narrow', sans-serif;
 
     /* Interface */
     --gmo-ink: #1f2a36;
@@ -120,7 +120,7 @@
     color: var(--on-fill);
 }
 
-.gmo-btn.dark {
+.gmo-btn.ink {
     border-color: var(--gmo-ink);
     background: var(--gmo-ink);
     color: var(--gmo-panel);

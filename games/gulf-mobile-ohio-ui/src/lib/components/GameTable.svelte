@@ -6,6 +6,7 @@
         DefaultTabs,
         GameChat,
         HistoryControls,
+        CustomFont,
         ScalingWrapper,
         visualClientRect,
         type GameSession
@@ -18,6 +19,7 @@
     import { GulfMobileOhioGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
+    import { FontFaces } from '$lib/fonts/fonts.js'
     import ActionArea from './ActionArea.svelte'
     import Board from './Board.svelte'
     import Header from './Header.svelte'
@@ -208,6 +210,17 @@
         <ActionArea />
     </div>
 {/snippet}
+
+<!-- The map's own face, self-hosted; every other word keeps the platform's. -->
+{#each FontFaces as face (face.url)}
+    <CustomFont
+        fontFamily={face.family}
+        url={face.url}
+        format="woff2"
+        fontWeight={face.weight}
+        fontStyle={face.style}
+    />
+{/each}
 
 <div class="gmo-table" data-testid="gulf-mobile-ohio-table">
     <!-- The right pane holds the railroad cards from 1600 px, and on a phone the status block and
