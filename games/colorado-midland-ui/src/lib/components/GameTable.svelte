@@ -65,10 +65,11 @@
     let wrapper = $state<ScalingWrapper>()
 
     // The map's names follow the scale the view settles at, so a zoom never flickers them in and
-    // out at their legible size on its way.
+    // out at their legible size on its way, and none is drawn before the view has settled.
     const nameScale = new SettledScale()
     const watchScale: Attachment<HTMLElement> = () => {
-        nameScale.see(wrapper?.viewScale() ?? 1)
+        const scale = wrapper?.viewScale()
+        if (scale !== undefined) nameScale.see(scale)
         return () => nameScale.dispose()
     }
 
@@ -301,7 +302,7 @@
                                 expandable
                                 onManualViewChange={movedByHand}
                             >
-                                <Board viewScale={nameScale.current ?? wrapper?.viewScale() ?? 1} />
+                                <Board viewScale={nameScale.current ?? 0} />
                                 {#snippet toolbar()}
                                     <BoardPopup />
                                     <div {@attach watchExpansion}>

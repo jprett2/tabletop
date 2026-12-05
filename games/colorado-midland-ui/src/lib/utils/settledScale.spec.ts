@@ -11,10 +11,40 @@ afterEach(() => {
 })
 
 describe('the scale the map’s names follow', () => {
-    it('takes the first scale at once', () => {
+    it('takes no scale, the first included, until the view has held it for the wait', () => {
         const scale = new SettledScale()
         scale.see(0.7)
+        expect(scale.current).toBeUndefined()
+        vi.advanceTimersByTime(NAME_SETTLE_MS - 1)
+        expect(scale.current).toBeUndefined()
+        vi.advanceTimersByTime(1)
         expect(scale.current).toBe(0.7)
+    })
+
+    it('never takes a first scale the view leaves before it settles, as a frame does on fitting', () => {
+        const scale = new SettledScale()
+        const taken: (number | undefined)[] = []
+        scale.see(1)
+        vi.advanceTimersByTime(16)
+        taken.push(scale.current)
+        scale.see(0.3)
+        for (let frame = 0; frame < 20; frame++) {
+            vi.advanceTimersByTime(16)
+            taken.push(scale.current)
+        }
+        expect(taken).not.toContain(1)
+        expect(scale.current).toBe(0.3)
+    })
+
+    it('settles on a scale seen again after it is disposed', () => {
+        const scale = new SettledScale()
+        scale.see(0.5)
+        vi.advanceTimersByTime(NAME_SETTLE_MS)
+        scale.see(0.8)
+        scale.dispose()
+        scale.see(0.8)
+        vi.advanceTimersByTime(NAME_SETTLE_MS)
+        expect(scale.current).toBe(0.8)
     })
 
     it('follows a zoom only once it holds still, so a name near its threshold never flickers', () => {
@@ -31,6 +61,8 @@ describe('the scale the map’s names follow', () => {
         const frames = [0.98, 1.01, 0.99, 1.02, 0.995, 1.03].map((share) => share * threshold)
         const scale = new SettledScale()
         scale.see(frames[0] ?? 1)
+        vi.advanceTimersByTime(NAME_SETTLE_MS)
+        expect(scale.current).toBe(frames[0])
         const shown: boolean[] = []
         for (const frame of frames.slice(1)) {
             scale.see(frame)
@@ -47,6 +79,7 @@ describe('the scale the map’s names follow', () => {
     it('drops a pending scale when the view returns to the one shown', () => {
         const scale = new SettledScale()
         scale.see(1)
+        vi.advanceTimersByTime(NAME_SETTLE_MS)
         scale.see(1.4)
         scale.see(1)
         vi.advanceTimersByTime(NAME_SETTLE_MS * 2)

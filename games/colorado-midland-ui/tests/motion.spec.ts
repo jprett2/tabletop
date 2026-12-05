@@ -188,3 +188,42 @@ test('the map’s names keep still while a zoom glides, and change once it settl
     }
     await expect.poll(() => map(page).locator('text.name').count()).toBeGreaterThan(0)
 })
+
+test('no map name is drawn on load from a scale the view has not settled at', async ({
+    page
+}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'The desktop frame fits the whole map')
+    // Every frame from the board's first: the names drawn and a hex's drawn width.
+    await page.addInitScript(() => {
+        const frames: { width: number; names: number }[] = []
+        Reflect.set(window, 'cmLoadFrames', frames)
+        const sample = () => {
+            const board = document.querySelector('[data-game-ui="colorado-midland"] svg.board')
+            if (board) {
+                frames.push({
+                    width: board.querySelector('polygon')?.getBoundingClientRect().width ?? 0,
+                    names: board.querySelectorAll('text.name').length
+                })
+            }
+            requestAnimationFrame(sample)
+        }
+        requestAnimationFrame(sample)
+    })
+    await createGame(page)
+    await page.waitForTimeout(600)
+    const frames = await page.evaluate(() => {
+        const recorded = Reflect.get(window, 'cmLoadFrames')
+        return Array.isArray(recorded)
+            ? recorded.map((frame) => ({ width: Number(frame.width), names: Number(frame.names) }))
+            : []
+    })
+    expect(frames.length).toBeGreaterThan(10)
+    // Names, once drawn, go only with a change of the view, never over a hex size they were
+    // already drawn at.
+    frames.slice(1).forEach((frame, index) => {
+        const before = frames[index]
+        if (before && before.names > 0 && frame.names === 0) {
+            expect(Math.abs(frame.width - before.width), `frame ${index + 1}`).toBeGreaterThan(0.01)
+        }
+    })
+})

@@ -6,8 +6,9 @@ export const NAME_SETTLE_MS = 150
 /**
  * The scale the map's view settles at. A zoom, by hand or animated, passes through every scale on
  * its way, and a name drawn only from a legible size (`nameLegible`) would come and go with each
- * frame near its threshold; the names follow this instead, which takes the first scale at once and
- * every later one only once the view has held it for `wait` ms.
+ * frame near its threshold; the names follow this instead, which takes a scale, the first included,
+ * only once the view has held it for `wait` ms. The view's first scale is the one it has before it
+ * fits the map to its frame, so it is no more settled than any other.
  */
 export class SettledScale {
     current: number | undefined = $state(undefined)
@@ -18,14 +19,8 @@ export class SettledScale {
 
     see(scale: number) {
         untrack(() => {
-            if (this.current === undefined) {
-                this.current = scale
-                return
-            }
             if (scale === this.pending) return
-            clearTimeout(this.timer)
-            this.timer = undefined
-            this.pending = undefined
+            this.dispose()
             if (scale === this.current) return
             this.pending = scale
             this.timer = setTimeout(() => {
@@ -39,5 +34,6 @@ export class SettledScale {
     dispose() {
         clearTimeout(this.timer)
         this.timer = undefined
+        this.pending = undefined
     }
 }
