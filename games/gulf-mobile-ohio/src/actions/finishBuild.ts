@@ -17,7 +17,9 @@ export const FinishBuildMetadata = Type.Object({
     kind: BuildKind,
     railroadId: RailroadId,
     // The treasury left unspent, back to the bank; none for a presidential build.
-    returned: Type.Integer({ minimum: 0 })
+    returned: Type.Integer({ minimum: 0 }),
+    // After a Common share's build, the space the Common Share Sale marker moved to.
+    saleMarker: Type.Optional(Type.Integer({ minimum: 1, maximum: 2 }))
 })
 
 export type FinishBuild = Type.Static<typeof FinishBuild>
@@ -64,7 +66,8 @@ export class HydratedFinishBuild
     }
 
     // Building: treasury money left over goes back to the bank (rules-interpretations: Who pays
-    // for a cube).
+    // for a cube). A Common share's build moves the Common Share Sale marker on one space
+    // (rules-interpretations: The Common Share Sale marker).
     apply(state: HydratedGulfMobileOhioGameState, _context?: MachineContext) {
         const verdict = this.verdict(state)
         if (!verdict.legal) {
@@ -79,6 +82,10 @@ export class HydratedFinishBuild
             kind: building.kind,
             railroadId: building.railroadId,
             returned
+        }
+        if (building.kind === 'common') {
+            state.saleMarker += 1
+            this.metadata.saleMarker = state.saleMarker
         }
     }
 }

@@ -6,6 +6,7 @@ import {
 } from '@tabletop/common'
 import { FinishBuild, HydratedFinishBuild } from '../actions/finishBuild.js'
 import { HydratedPlaceCube } from '../actions/placeCube.js'
+import { DIVIDEND_SPACE } from '../data/dividends.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
@@ -64,6 +65,9 @@ export class BuildingStateHandler implements MachineStateHandler<
     ): MachineState {
         if (action instanceof HydratedPlaceCube) {
             return MachineState.Building
+        }
+        if (context.gameState.saleMarker === DIVIDEND_SPACE) {
+            return MachineState.PayingDividends
         }
         return endActionTurn(context.gameState, { passed: false })
     }

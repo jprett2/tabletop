@@ -1,17 +1,27 @@
-import { ActionSource, GameAction, assert, createAction } from '@tabletop/common'
+import {
+    ActionSource,
+    GameAction,
+    TerminalStateHandler,
+    assert,
+    createAction
+} from '@tabletop/common'
 import type * as Type from 'typebox'
 import * as Value from 'typebox/value'
 import { describe, expect, it } from 'vitest'
 import { AwardShare } from '../actions/awardShare.js'
 import { CancelCharter } from '../actions/cancelCharter.js'
+import { PayDividends } from '../actions/payDividends.js'
 import { ActionType } from './actions.js'
 import { GulfMobileOhioApiActions } from './apiActions.js'
 import { GulfMobileOhioRuntime } from './runtime.js'
+import { GulfMobileOhioStateHandlers } from './stateHandlers.js'
+import { MachineState } from './states.js'
 
 // The game's own actions, taken in a cascade and never submitted by a player.
 const SYSTEM_ACTIONS: Record<string, Type.TSchema> = {
     [ActionType.AwardShare]: AwardShare,
-    [ActionType.CancelCharter]: CancelCharter
+    [ActionType.CancelCharter]: CancelCharter,
+    [ActionType.PayDividends]: PayDividends
 }
 
 function isGameAction(value: unknown): value is GameAction {
@@ -32,4 +42,8 @@ describe('the runtime', () => {
             expect(GulfMobileOhioRuntime.hydrator.hydrateAction(data).type).toBe(type)
         }
     )
+
+    it.each(Object.values(MachineState))('gives %s a handler of its own', (machineState) => {
+        expect(GulfMobileOhioStateHandlers[machineState]).not.toBeInstanceOf(TerminalStateHandler)
+    })
 })

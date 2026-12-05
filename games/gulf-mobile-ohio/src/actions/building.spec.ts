@@ -243,7 +243,8 @@ describe('who builds and who pays (rules-interpretations: Who pays for a cube)',
             turn: 1,
             kind: 'common',
             railroadId: 'south-sc',
-            returned: 6
+            returned: 6,
+            saleMarker: 1
         })
         expect(afterAll([run]).getPlayerState('rhys').cash).toBe(30)
     })
