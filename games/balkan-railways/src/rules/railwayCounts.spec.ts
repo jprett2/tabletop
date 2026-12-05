@@ -1,12 +1,43 @@
 import { describe, expect, it } from 'vitest'
+import { BALKAN_MAP } from '../data/balkanMap.js'
 import { BoardMap } from '../data/boardMap.js'
+import { doubledToAxial, hexCoordinates, type HexId } from '../data/hexes.js'
 import type { Railway } from '../model/gameState.js'
+import { BK } from '../testing/balkanHexes.js'
 import { FIXTURE_MAP, FX, trackOf } from '../testing/fixtureMap.js'
 import { railwaysOf } from './railways.js'
 import { cityCounts, longestRun } from './railwayCounts.js'
 
 function railway(...hexIds: Railway['hexIds']): Railway {
     return { playerId: 'dana', hexIds }
+}
+
+// A railway of a whole supply, 29 cubes, on the Balkan board: `centre` and the hexes nearest it
+// that a build may enter and `keep` allows, grown outward from it.
+function blobOnBalkanBoard(centre: HexId, keep: (hexId: HexId) => boolean): Railway {
+    const hexIds = [centre]
+    const reached = new Set(hexIds)
+    for (const hexId of hexIds) {
+        for (const adjacent of BALKAN_MAP.adjacentHexIds(hexId)) {
+            if (
+                hexIds.length < 29 &&
+                !reached.has(adjacent) &&
+                BALKAN_MAP.rule(adjacent).entry === 'any-build' &&
+                keep(adjacent)
+            ) {
+                reached.add(adjacent)
+                hexIds.push(adjacent)
+            }
+        }
+    }
+    expect(hexIds).toHaveLength(29)
+    return railway(...hexIds)
+}
+
+function timedLongestRun(map: BoardMap, each: Railway): { run: number; milliseconds: number } {
+    const start = performance.now()
+    const run = longestRun(map, each)
+    return { run, milliseconds: performance.now() - start }
 }
 
 describe('the longest run (rules-interpretations.md, Longest run)', () => {
@@ -76,6 +107,25 @@ describe('the longest run (rules-interpretations.md, Longest run)', () => {
             FX.plainBrenaDravo
         )
         expect(longestRun(FIXTURE_MAP, block)).toBe(12)
+    })
+
+    it('measures a whole supply packed around Trieste on the Balkan board in well under a second', () => {
+        const block = blobOnBalkanBoard(BK.trieste, () => true)
+        const { run, milliseconds } = timedLongestRun(BALKAN_MAP, block)
+        expect(run).toBe(29)
+        expect(milliseconds, `took ${milliseconds.toFixed(1)} ms`).toBeLessThan(100)
+    })
+
+    it('measures a whole supply spread with holes on the Balkan board in well under a second', () => {
+        // Around the first cube, one hex in five along each row left empty; no path takes in
+        // every cube.
+        const holed = blobOnBalkanBoard('hex.11-17', (hexId) => {
+            const { q, r } = doubledToAxial(hexCoordinates(hexId))
+            return (q + 2 * r) % 5 !== 0
+        })
+        const { run, milliseconds } = timedLongestRun(BALKAN_MAP, holed)
+        expect(run).toBe(28)
+        expect(milliseconds, `took ${milliseconds.toFixed(1)} ms`).toBeLessThan(100)
     })
 })
 
