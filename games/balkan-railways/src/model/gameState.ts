@@ -36,19 +36,19 @@ export const CardHolding = Type.Object({
     faceUp: Type.Boolean()
 })
 
-// One railway of a picked Orient Express route, as its cubes stood when it was picked: a later
-// merge or extension does not change the claim.
-export type RouteRailway = Type.Static<typeof RouteRailway>
-export const RouteRailway = Type.Object({
+// A player's connected set of cubes, derived from the track and never stored but in a claim.
+export type Railway = Type.Static<typeof Railway>
+export const Railway = Type.Object({
     playerId: Type.String(),
     hexIds: Type.Array(HexId, { minItems: 1, uniqueItems: true })
 })
 
-// Paid once a game: who picked the route, and its railways from Trieste to Istanbul.
+// Paid once a game: who picked the route, and its railways from Trieste to Istanbul as their
+// cubes stood when it was picked, so a later merge or extension does not change the claim.
 export type OrientExpressClaim = Type.Static<typeof OrientExpressClaim>
 export const OrientExpressClaim = Type.Object({
     playerId: Type.String(),
-    route: Type.Array(RouteRailway, { minItems: 1 })
+    route: Type.Array(Railway, { minItems: 1 })
 })
 
 function cubesOnBoardHexes(track: readonly TrackCube[]): boolean {

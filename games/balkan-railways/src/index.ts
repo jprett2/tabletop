@@ -16,4 +16,5 @@ export * from './data/hexKinds.js'
 export * from './data/hexes.js'
 export * from './data/ruleTables.js'
 
+export * from './rules/railways.js'
 export * from './rules/supply.js'

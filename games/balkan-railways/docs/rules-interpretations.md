@@ -23,4 +23,6 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## Track
 
-- **One cube per player per hex.** A player never holds two cubes in one hex, so they gain a hex's income at most once. (`src/model/gameState.spec.ts`)
+- **Railways.** A railway is a player's cubes joined through their own cubes in adjacent hexes, worked out from the cubes on the board and never stored. Another player's cube between two of them neither joins nor parts them; two colours may share a hex. (`src/rules/railways.spec.ts`)
+- **One cube per player per hex.** A player never holds two cubes in one hex, so they gain a hex's income at most once. (`src/model/gameState.spec.ts`, `src/rules/railways.spec.ts`)
+- **First and second.** Within a hex, the railway whose cube arrived first is first; every later one is second. (`src/rules/railways.spec.ts`)
