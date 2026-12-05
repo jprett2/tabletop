@@ -4,7 +4,7 @@ import {
 } from '@tabletop/frontend-components/definition/gameUiDefinition'
 import { SncfInfo } from '@tabletop/sncf'
 import type { SncfProjectedState, HydratedSncfGameState } from '@tabletop/sncf'
-import coverImg from '$lib/images/cover.svg'
+import coverImg from '$lib/images/cover.webp'
 
 export const UiDefinition: GameUiDefinition<SncfProjectedState, HydratedSncfGameState> = {
     info: {

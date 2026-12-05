@@ -8,7 +8,7 @@ describe('UiDefinition', () => {
         expect(UiDefinition.info.metadata).toEqual(SncfInfo.metadata)
     })
 
-    it('has a plain drawn tile for the catalogue', () => {
-        expect(UiDefinition.info.thumbnailUrl).toBeTruthy()
+    it('lists the title with its WebP cover', () => {
+        expect(UiDefinition.info.thumbnailUrl).toMatch(/cover.*\.webp$/)
     })
 })
