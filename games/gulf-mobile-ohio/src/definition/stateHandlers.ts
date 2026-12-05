@@ -5,6 +5,7 @@ import {
 } from '@tabletop/common'
 import type { HydratedGulfMobileOhioGameState } from '../model/gameState.js'
 import { BiddingStateHandler } from '../stateHandlers/bidding.js'
+import { BuildingStateHandler } from '../stateHandlers/building.js'
 import { ChoosingActionStateHandler } from '../stateHandlers/choosingAction.js'
 import { ChoosingColourStateHandler } from '../stateHandlers/choosingColour.js'
 import { ChoosingHomeStateHandler } from '../stateHandlers/choosingHome.js'
@@ -19,7 +20,7 @@ export const GulfMobileOhioStateHandlers: Record<
     [MachineState.Bidding]: new BiddingStateHandler(),
     [MachineState.ChoosingColour]: new ChoosingColourStateHandler(),
     [MachineState.ChoosingHome]: new ChoosingHomeStateHandler(),
-    [MachineState.Building]: new TerminalStateHandler(),
+    [MachineState.Building]: new BuildingStateHandler(),
     [MachineState.PayingDividends]: new TerminalStateHandler(),
     [MachineState.Ended]: new EndedStateHandler()
 }

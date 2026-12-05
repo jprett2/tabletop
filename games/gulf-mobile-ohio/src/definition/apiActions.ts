@@ -3,8 +3,10 @@ import { CharterRailroad } from '../actions/charterRailroad.js'
 import { ChooseColour } from '../actions/chooseColour.js'
 import { ChooseHome } from '../actions/chooseHome.js'
 import { DropOut } from '../actions/dropOut.js'
+import { FinishBuild } from '../actions/finishBuild.js'
 import { Pass } from '../actions/pass.js'
 import { PlaceBid } from '../actions/placeBid.js'
+import { PlaceCube } from '../actions/placeCube.js'
 import { ActionType } from './actions.js'
 
 // The serialized schema of every action a player submits, from which the backend builds one
@@ -15,5 +17,7 @@ export const GulfMobileOhioApiActions: Record<string, Type.TSchema> = {
     [ActionType.PlaceBid]: PlaceBid,
     [ActionType.DropOut]: DropOut,
     [ActionType.ChooseColour]: ChooseColour,
-    [ActionType.ChooseHome]: ChooseHome
+    [ActionType.ChooseHome]: ChooseHome,
+    [ActionType.PlaceCube]: PlaceCube,
+    [ActionType.FinishBuild]: FinishBuild
 }

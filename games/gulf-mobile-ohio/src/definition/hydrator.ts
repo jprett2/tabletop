@@ -5,8 +5,10 @@ import { HydratedCharterRailroad, isCharterRailroad } from '../actions/charterRa
 import { HydratedChooseColour, isChooseColour } from '../actions/chooseColour.js'
 import { HydratedChooseHome, isChooseHome } from '../actions/chooseHome.js'
 import { HydratedDropOut, isDropOut } from '../actions/dropOut.js'
+import { HydratedFinishBuild, isFinishBuild } from '../actions/finishBuild.js'
 import { HydratedPass, isPass } from '../actions/pass.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
+import { HydratedPlaceCube, isPlaceCube } from '../actions/placeCube.js'
 import type { BoardMap } from '../data/boardMap.js'
 import { boardMap } from '../data/boardMaps.js'
 import type { MapId } from '../data/maps.js'
@@ -40,6 +42,10 @@ export class GulfMobileOhioHydrator implements GameHydrator<
                 return new HydratedChooseHome(data)
             case isCancelCharter(data):
                 return new HydratedCancelCharter(data)
+            case isPlaceCube(data):
+                return new HydratedPlaceCube(data)
+            case isFinishBuild(data):
+                return new HydratedFinishBuild(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

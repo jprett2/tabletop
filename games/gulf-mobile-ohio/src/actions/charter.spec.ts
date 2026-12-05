@@ -1,7 +1,7 @@
 import { ActionSource, createAction } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
 import type { RailroadColour } from '../data/colours.js'
-import type { CityId, RailroadId } from '../data/ids.js'
+import type { CityId } from '../data/ids.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { Track } from '../model/gameState.js'
@@ -13,12 +13,12 @@ import { FIXTURE_BOARD, fixtureHexId as hex } from '../testing/fixtureMap.js'
 import {
     afterAll,
     chartered,
+    lastRun,
     metadataOf,
     runActions,
-    stateAt,
     typesOf,
     validActions,
-    type ActionRun,
+    winCharter,
     type StateRecipe
 } from '../testing/fixtures.js'
 import { ChooseColour, HydratedChooseColour } from './chooseColour.js'
@@ -41,25 +41,6 @@ const chooseHomeAction = (cityId: CityId) =>
     new HydratedChooseHome(
         createAction(ChooseHome, { playerId: 'dana', cityId, source: ActionSource.User })
     )
-
-// Dana charters the railroad and wins it alone at the price; Rhys, Ann and Tovah drop out.
-function winCharter(railroadId: RailroadId, price: number, recipe: StateRecipe = {}): ActionRun[] {
-    return runActions(stateAt(recipe), [
-        { type: ActionType.CharterRailroad, playerId: 'dana', railroadId },
-        { type: ActionType.PlaceBid, playerId: 'dana', amount: price },
-        { type: ActionType.DropOut, playerId: 'rhys' },
-        { type: ActionType.DropOut, playerId: 'ann' },
-        { type: ActionType.DropOut, playerId: 'tovah' }
-    ])
-}
-
-function lastRun(runs: readonly ActionRun[]): ActionRun {
-    const last = runs.at(-1)
-    if (last === undefined) {
-        throw new Error('No action was run')
-    }
-    return last
-}
 
 // South Carolina, green, at home in Charleston and four cubes on, two of them next to Savannah:
 // green then has 26 cubes left, as many as yellow.

@@ -6,5 +6,7 @@ export enum ActionType {
     AwardShare = 'AwardShare',
     ChooseColour = 'ChooseColour',
     ChooseHome = 'ChooseHome',
-    CancelCharter = 'CancelCharter'
+    CancelCharter = 'CancelCharter',
+    PlaceCube = 'PlaceCube',
+    FinishBuild = 'FinishBuild'
 }

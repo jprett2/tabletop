@@ -11,6 +11,7 @@ import { boardMap } from '../data/boardMaps.js'
 import type { RailroadColour } from '../data/colours.js'
 import type { CityId, RailroadId } from '../data/ids.js'
 import type { MapId } from '../data/maps.js'
+import { ActionType } from '../definition/actions.js'
 import { Definition } from '../definition/definition.js'
 import { GulfMobileOhioHydrator } from '../definition/hydrator.js'
 import { GulfMobileOhioRuntime } from '../definition/runtime.js'
@@ -149,6 +150,7 @@ export function stateAt(recipe: StateRecipe = {}): HydratedGulfMobileOhioGameSta
     }
     if (recipe.building) {
         state.building = { ...recipe.building }
+        state.activePlayerIds = [recipe.building.playerId]
     }
     state.saleMarker = recipe.saleMarker ?? 0
     state.consecutivePasses = recipe.consecutivePasses ?? 0
@@ -195,6 +197,28 @@ export function runActions(
         current = hydrated(run.after)
     }
     return runs
+}
+
+// Dana, whose turn it is, charters the railroad and wins it alone at the price, the other seats
+// dropping out in turn.
+export function winCharter(
+    railroadId: RailroadId,
+    price: number,
+    recipe: StateRecipe = {}
+): ActionRun[] {
+    const state = stateAt(recipe)
+    const others = state.turnManager.turnOrder.filter((playerId) => playerId !== 'dana')
+    return runActions(state, [
+        { type: ActionType.CharterRailroad, playerId: 'dana', railroadId },
+        { type: ActionType.PlaceBid, playerId: 'dana', amount: price },
+        ...others.map((playerId) => ({ type: ActionType.DropOut, playerId }))
+    ])
+}
+
+export function lastRun(runs: readonly ActionRun[]): ActionRun {
+    const last = runs.at(-1)
+    assertExists(last, 'No action was run')
+    return last
 }
 
 export function afterAll(runs: readonly ActionRun[]): HydratedGulfMobileOhioGameState {
