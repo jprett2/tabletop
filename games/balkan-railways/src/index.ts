@@ -18,6 +18,7 @@ export * from './data/ruleTables.js'
 
 export * from './rules/build.js'
 export * from './rules/income.js'
+export * from './rules/money.js'
 export * from './rules/orientExpress.js'
 export * from './rules/price.js'
 export * from './rules/railways.js'

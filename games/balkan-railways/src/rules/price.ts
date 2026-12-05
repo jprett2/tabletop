@@ -29,8 +29,3 @@ export function buildPrice(
     const surcharges = priced.map((hexId) => cubeSurcharge(map, track, hexId))
     return surcharges.reduce((price, surcharge) => price + surcharge, tablePrice)
 }
-
-// The fewest loans whose money, with the cash in hand, covers the payment.
-export function loansNeeded(cash: number, payment: number): number {
-    return Math.max(0, Math.ceil((payment - cash) / RULE_TABLES.loanAmount))
-}

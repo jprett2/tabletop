@@ -4,7 +4,8 @@ import type { BoardMap } from '../data/boardMap.js'
 import type { HexId } from '../data/hexes.js'
 import { RULE_TABLES } from '../data/ruleTables.js'
 import type { HydratedBalkanRailwaysGameState, Railway, TrackCube } from '../model/gameState.js'
-import { buildPrice, loansNeeded } from './price.js'
+import { paymentLoans } from './money.js'
+import { buildPrice } from './price.js'
 import { connectedGroups, hasCubeIn, railwaysOf, roomRefusal } from './railways.js'
 
 // The build test's clauses in order; the first that fails is the reason.
@@ -75,8 +76,8 @@ export function judgeBuild(
         return { legal: false, reason: refusal }
     }
     const price = buildPrice(situation.map, situation.track, hexIds)
-    const loans = loansNeeded(situation.cash, price)
-    if (situation.loans + loans > RULE_TABLES.maxLoans) {
+    const loans = paymentLoans(situation.cash, situation.loans, price)
+    if (loans === undefined) {
         return { legal: false, reason: 'over-loan-limit' }
     }
     return { legal: true, price, loansNeeded: loans, cubesBuilt: hexIds.length }
@@ -115,7 +116,7 @@ export function nextHexRefusal(
         return refusal
     }
     const price = buildPrice(situation.map, situation.track, hexIds)
-    return situation.loans + loansNeeded(situation.cash, price) > RULE_TABLES.maxLoans
+    return paymentLoans(situation.cash, situation.loans, price) === undefined
         ? 'over-loan-limit'
         : undefined
 }

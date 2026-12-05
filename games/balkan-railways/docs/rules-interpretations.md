@@ -49,5 +49,8 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## Money
 
-- **Loans are taken as needed.** When a payment is more than the player's cash, they take the fewest $5 loans that cover it, and no more. (`src/rules/price.spec.ts`, `src/rules/build.spec.ts`)
-- **The loan ceiling.** No player takes a 17th loan, so a build that would need one is refused. (`src/rules/build.spec.ts`)
+- **Loans are taken as needed.** When a payment (track, a card, interest) is more than the player's cash, they take the fewest $5 loans that cover it, and no more. (`src/rules/money.spec.ts`, `src/rules/build.spec.ts`)
+- **Interest.** Each loan taken to pay interest raises the interest due before it is paid, so the player takes the fewest loans that cover the interest at the new count: at 6 loans with $3, a 7th loan pays $8. (`src/rules/money.spec.ts`)
+- **The loan ceiling.** No player takes a 17th loan, so a build that would need one is refused. A player at 16 loans who still cannot pay their interest pays all they have. (`src/rules/money.spec.ts`, `src/rules/build.spec.ts`)
+- **Paying off.** After interest, a player with a loan and $6 may pay $6 to clear one loan, once a turn, from cash. A player at 16 loans recovers to 15 this way. (`src/rules/money.spec.ts`)
+- **Removal.** At the end of their turn, a player at 16 loans with income below $26 is out: they take no more turns, and their track stays on the board. (`src/rules/money.spec.ts`)

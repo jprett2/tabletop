@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { HexId } from '../data/hexes.js'
-import type { TrackCube } from '../model/gameState.js'
-import { FIXTURE_MAP, FX } from '../testing/fixtureMap.js'
-import { buildPrice, loansNeeded } from './price.js'
-
-function trackOf(...placements: [HexId, string][]): TrackCube[] {
-    return placements.map(([hexId, playerId], index) => ({ hexId, playerId, order: index + 1 }))
-}
+import { FIXTURE_MAP, FX, trackOf } from '../testing/fixtureMap.js'
+import { buildPrice } from './price.js'
 
 describe('the price of a build (building track, cost by count and surcharges)', () => {
     it('charges the table price by cube count', () => {
@@ -58,20 +52,4 @@ describe('the price of a build (building track, cost by count and surcharges)', 
             0
         )
     })
-})
-
-describe('loans needed to pay (rules-interpretations.md, Loans are taken as needed)', () => {
-    it.each([
-        [0, 3, 1],
-        [0, 12, 3],
-        [4, 12, 2],
-        [12, 12, 0],
-        [20, 12, 0],
-        [0, 0, 0]
-    ])(
-        'with $%i cash, a $%i payment takes %i $5 loans, the fewest that cover it',
-        (cash, price, loans) => {
-            expect(loansNeeded(cash, price)).toBe(loans)
-        }
-    )
 })
