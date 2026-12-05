@@ -28,7 +28,7 @@ export function failOnPageErrors() {
 }
 
 // Exposes the session the table's components read, so a spec can read the state it shows.
-async function exposeSession(page: Page) {
+export async function exposeSession(page: Page) {
     await page.route('**/model/sessionContext.svelte.ts*', async (route) => {
         const response = await route.fetch()
         const body = await response.text()

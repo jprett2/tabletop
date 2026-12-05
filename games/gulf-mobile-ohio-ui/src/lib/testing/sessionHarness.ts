@@ -25,7 +25,8 @@ import {
     HydratedGulfMobileOhioGameState,
     MachineState,
     boardMap,
-    type GulfMobileOhioGameState
+    type GulfMobileOhioGameState,
+    type MapId
 } from '@tabletop/gulf-mobile-ohio'
 import { largeFixtureBoardFor, playMapsOn } from '@tabletop/gulf-mobile-ohio/testing'
 import { UiDefinition } from '$lib/definitions/definition.js'
@@ -72,7 +73,7 @@ export function useLargeBoard(): void {
     afterAll(() => playMapsOn(boardMap))
 }
 
-function createGame(count: number): Game {
+function createGame(count: number, mapId: MapId): Game {
     return {
         ...GulfMobileOhioRuntime.initializer.initializeGame(
             {
@@ -80,7 +81,7 @@ function createGame(count: number): Game {
                 typeId: Definition.info.id,
                 ownerId: 'owner',
                 seed: 11,
-                config: { map: 'south' },
+                config: { map: mapId },
                 players: SEATS.slice(0, count).map((name) => ({
                     id: seatId(name),
                     name,
@@ -98,9 +99,10 @@ export type PlayedTable = { state: GulfMobileOhioGameState; actions: GameAction[
 
 export type ActionFields = Record<string, unknown> & { type: ActionType }
 
-// A hotseat game with the seats in turn order as listed, Dana first.
-export function startTable(count = 4): PlayedTable {
-    const game = createGame(count)
+// A hotseat game with the seats in turn order as listed, Dana first, on the Southern US unless
+// another map is named.
+export function startTable(count = 4, mapId: MapId = 'south'): PlayedTable {
+    const game = createGame(count, mapId)
     const { initialState } = engine.startGame(game, {
         masterSeed: '0123456789abcdef0123456789abcdef',
         startingPositions: { playerIds: SEATS.slice(0, count).map(seatId) }
