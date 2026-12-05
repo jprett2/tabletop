@@ -7,7 +7,7 @@ import type {
     GulfMobileOhioGameState,
     HydratedGulfMobileOhioGameState
 } from '@tabletop/gulf-mobile-ohio'
-import coverImg from '$lib/images/cover.svg'
+import coverImg from '$lib/images/cover.webp'
 
 export const UiDefinition: GameUiDefinition<
     GulfMobileOhioGameState,
