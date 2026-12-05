@@ -15,7 +15,7 @@ import {
     type DistrictId,
     type HexId
 } from '@tabletop/colorado-midland'
-import { createGame, engine, grownTrack } from '@tabletop/colorado-midland/testing'
+import { grownTrack } from '@tabletop/colorado-midland/testing'
 import {
     act,
     disposeSessions,
@@ -24,6 +24,7 @@ import {
     onTheClock,
     openSessionHoldingSaves,
     openSessionOn,
+    playRound,
     seatId,
     setUpTable,
     startTable,
@@ -503,40 +504,8 @@ describe('the Mine Track', () => {
 })
 
 describe('the round’s end', () => {
-    function validActionTypesOf(table: PlayedTable, playerId: string): string[] {
-        return engine.getValidActionTypesForPlayer(
-            createGame(table.state.players.length),
-            table.state,
-            playerId
-        )
-    }
-
-    // Each seat builds its five points at the cheapest hexes, declining any takeover and
-    // finishing when nothing fits, until the round's mines are scored and closed.
     function roundEndTable(): PlayedTable {
-        let table = setUpTable()
-        while (table.state.machineState !== MachineState.ReplacingMines) {
-            const state = hydrated(table)
-            const valid = validActionTypesOf(table, onTheClock(table))
-            if (valid.includes(ActionType.Build)) {
-                table = act(table, { type: ActionType.Build })
-            } else if (valid.includes(ActionType.DeclineTakeover)) {
-                table = act(table, { type: ActionType.DeclineTakeover })
-            } else if (valid.includes(ActionType.FinishBuild)) {
-                table = act(table, { type: ActionType.FinishBuild })
-            } else {
-                const placements = legalPlacements(board, state, state.building?.pointsLeft ?? 0)
-                const cheapest = Math.min(...placements.map((placement) => placement.cost))
-                const placement = placements.find((candidate) => candidate.cost === cheapest)
-                if (!placement) throw new Error('A Build with nothing to place')
-                table = act(table, {
-                    type: ActionType.BuildTrack,
-                    railroadId: placement.railroadId,
-                    hexId: placement.hexId
-                })
-            }
-        }
-        return table
+        return playRound(setUpTable())
     }
 
     it('shows the Replacement Order with the box being filled ringed, and the closed mines with what they scored', async () => {

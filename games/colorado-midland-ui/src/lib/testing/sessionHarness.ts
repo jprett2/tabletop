@@ -23,7 +23,9 @@ import {
     Definition,
     HydratedColoradoMidlandGameState,
     MachineState,
+    coloradoBoard,
     districtsHeld,
+    legalPlacements,
     type ColoradoMidlandGameState
 } from '@tabletop/colorado-midland'
 import { UiDefinition } from '$lib/definitions/definition.js'
@@ -84,7 +86,7 @@ function createGame(count: number): Game {
 
 export type PlayedTable = { state: ColoradoMidlandGameState; actions: GameAction[]; game: Game }
 
-type ActionFields = Record<string, unknown> & { type: ActionType }
+export type ActionFields = Record<string, unknown> & { type: ActionType }
 
 // A hotseat game with the seats in turn order as listed, Dana the First Player, so the seat on
 // screen is the one the state puts on the clock.
@@ -157,6 +159,55 @@ export function setUpTable(count = 4): PlayedTable {
         table = act(table, { type: ActionType.PlaceClaim, districtId })
     }
     return table
+}
+
+// Each seat builds its five points at the cheapest hexes, declining any takeover and finishing
+// when nothing fits, until the round's mines are scored and closed: the first refill is next.
+export function playRound(table: PlayedTable): PlayedTable {
+    let played = table
+    while (played.state.machineState !== MachineState.ReplacingMines) {
+        const state = hydrated(played)
+        const valid = engine.getValidActionTypesForPlayer(
+            played.game,
+            played.state,
+            onTheClock(played)
+        )
+        if (valid.includes(ActionType.Build)) {
+            played = act(played, { type: ActionType.Build })
+        } else if (valid.includes(ActionType.DeclineTakeover)) {
+            played = act(played, { type: ActionType.DeclineTakeover })
+        } else if (valid.includes(ActionType.FinishBuild)) {
+            played = act(played, { type: ActionType.FinishBuild })
+        } else {
+            const placements = legalPlacements(
+                coloradoBoard(),
+                state,
+                state.building?.pointsLeft ?? 0
+            )
+            const cheapest = Math.min(...placements.map((placement) => placement.cost))
+            const placement = placements.find((candidate) => candidate.cost === cheapest)
+            assertExists(placement, 'A Build with nothing to place')
+            played = act(played, {
+                type: ActionType.BuildTrack,
+                railroadId: placement.railroadId,
+                hexId: placement.hexId
+            })
+        }
+    }
+    return played
+}
+
+// Each refill places the refilling seat's highest-valued claim, until the next round opens or
+// the game ends.
+export function refillAll(table: PlayedTable): PlayedTable {
+    let played = table
+    while (played.state.machineState === MachineState.ReplacingMines) {
+        const holdings = hydrated(played).getPlayerState(onTheClock(played)).holdings
+        const [districtId] = districtsHeld(holdings)
+        assertExists(districtId, 'A refilling seat holds claims')
+        played = act(played, { type: ActionType.PlaceClaim, districtId })
+    }
+    return played
 }
 
 // Opens the table as a local game once its first state is on show, so the session is ready for

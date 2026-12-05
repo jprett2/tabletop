@@ -23,6 +23,7 @@ import {
     districtsHeld,
     isBuildTrack,
     isCloseMines,
+    isEndGame,
     isScoreMines,
     emptyPositions,
     legalPlacements,
@@ -42,6 +43,8 @@ import {
     type MineOnTrack,
     type RailroadId
 } from '@tabletop/colorado-midland'
+import { describeAction, winnerText } from '$lib/utils/describeAction.js'
+import { historyRounds, type HistoryRound } from '$lib/utils/history.js'
 import { PickStep } from '$lib/utils/pickFocus.js'
 import { RAILROAD_ORDER } from '$lib/utils/style.js'
 import { districtName } from '$lib/utils/style.js'
@@ -126,6 +129,13 @@ export type RailroadCardView = {
     pickable: boolean
     ranOut: boolean
 }
+
+// A seat's place at the end: its final VP, its place (tied seats share one, and the next seat
+// is placed after all of them), and whether it won.
+export type RankingRow = { playerId: string; vp: number; place: number; winner: boolean }
+
+// The game's end: the round it ended after, and every seat ranked by final VP, ties in seat order.
+export type GameEndView = { round: number | undefined; ranking: RankingRow[] }
 
 // The actions a turn may choose, each with whether it may be chosen now.
 export type ActionChoices = { build: boolean; start: boolean; shutDown: boolean }
@@ -670,10 +680,18 @@ export class ColoradoMidlandGameSession extends GameSession<
         })
     })
 
-    // The status block's line: setup, then the round and the nearest end condition.
-    progressLine: string = $derived(
-        this.inSetup ? 'Setup' : progression.progress(this.gameState).label
-    )
+    // The status block's line: setup, then the round and the nearest end condition, and once the
+    // game has ended, its last round, "final".
+    progressLine: string = $derived.by(() => {
+        if (this.inSetup) {
+            return 'Setup'
+        }
+        const lastRound = this.actions.findLast(isEndGame)?.metadata?.round
+        if (this.gameState.result !== undefined && lastRound !== undefined) {
+            return `Round ${lastRound} · final`
+        }
+        return progression.progress(this.gameState).label
+    })
 
     // What the table waits for, for everyone but the player acting.
     waitingLine: string = $derived.by(() => {
@@ -710,11 +728,42 @@ export class ColoradoMidlandGameSession extends GameSession<
         if (this.gameState.result === undefined || names.length === 0) {
             return ''
         }
-        if (names.length === 1) {
-            return `${names[0]} wins`
-        }
-        return `${names.slice(0, -1).join(', ')} and ${names.at(-1)} share the win`
+        return winnerText(names)
     })
+
+    // The end panel's figures, once the game has ended by its own rules (not called).
+    gameEnd: GameEndView | undefined = $derived.by(() => {
+        const state = this.gameState
+        if (state.result === undefined || this.gameCall !== undefined) {
+            return undefined
+        }
+        const byVp = state.players
+            .map((player) => ({ playerId: player.playerId, vp: player.vp }))
+            .toSorted((a, b) => b.vp - a.vp)
+        return {
+            round: this.actions.findLast(isEndGame)?.metadata?.round,
+            ranking: byVp.map((row) => ({
+                ...row,
+                place: byVp.findIndex((other) => other.vp === row.vp) + 1,
+                winner: state.winningPlayerIds.includes(row.playerId)
+            }))
+        }
+    })
+
+    // The History tab's rounds, oldest first, as play went.
+    historyRounds: HistoryRound[] = $derived(
+        historyRounds(
+            this.actions.toSorted((a, b) => (a.index ?? 0) - (b.index ?? 0)),
+            (playerId) => this.getPlayerName(playerId)
+        )
+    )
+
+    // What the action on show in History View did.
+    shownActionLine: string = $derived(
+        this.isViewingHistory && this.currentAction
+            ? describeAction(this.currentAction, (playerId) => this.getPlayerName(playerId))
+            : ''
+    )
 
     readonly setAsideCount = CLAIMS_SET_ASIDE
     discardCount: number = $derived(totalClaims(this.gameState.discards))
