@@ -2,11 +2,12 @@ import type { BoardMap } from '../data/boardMap.js'
 import type { HexId } from '../data/hexes.js'
 import { RAILROAD_IDS, type RailroadId } from '../data/railroads.js'
 import type { SncfGameState, Track } from '../model/gameState.js'
+import { canReachOpenCity } from './reach.js'
 import { hasSupply } from './supply.js'
-import { hasTrackIn, railroadsIn } from './track.js'
+import { hasRoomIn, hasTrackIn, trackWith } from './track.js'
 
 // The placement test's clauses in order; the first that fails is the reason. `cuts-off-a-railroad`
-// is the suburb rule's, which `suburbRuleRefusal` will test.
+// is the suburb rule's.
 export type PlacementRefusal =
     | 'empty-box'
     | 'not-adjacent'
@@ -17,11 +18,6 @@ export type PlacementRefusal =
     | 'cuts-off-a-railroad'
 
 export type PlacementVerdict = { legal: true } | { legal: false; reason: PlacementRefusal }
-
-// Build Railroad Track: the hex has room for one more railroad.
-export function hasRoomIn(board: BoardMap, track: Track, hexId: HexId): boolean {
-    return railroadsIn(track, hexId).length < board.capacity(hexId)
-}
 
 // Build Railroad Track: next to a hex holding the railroad's own cube, not across a heavy black
 // line; another railroad's cube never connects it (rules-interpretations: Connection).
@@ -129,14 +125,37 @@ function hexRefusal(
     return undefined
 }
 
+// Build Railroad Track (France): the railroads other than the builder whose networks could reach a
+// city with no railroad in it before its cube stands in the hex, and could not after it. A railroad
+// that could reach none before loses nothing (rules-interpretations: The suburb rule).
+export function railroadsCutOffBy(
+    board: BoardMap,
+    track: Track,
+    railroadId: RailroadId,
+    hexId: HexId
+): RailroadId[] {
+    const after = trackWith(track, { hexId, railroadId })
+    return RAILROAD_IDS.filter(
+        (other) =>
+            other !== railroadId &&
+            canReachOpenCity(board, track, other) &&
+            !canReachOpenCity(board, after, other)
+    )
+}
+
 // Build Railroad Track: no build may cut a railroad off from building out of its Paris Suburb to a
-// city with no railroad in it. The hook for that rule's reach search, which follows; until it is
-// written no placement is refused here.
+// city with no railroad in it; every railroad is protected, all game, from its whole network, and
+// the builder may close its own way out. Germany has no Paris Suburbs, so the rule falls away there.
 function suburbRuleRefusal(
-    _board: BoardMap,
-    _state: SncfGameState,
-    _railroadId: RailroadId,
-    _hexId: HexId
+    board: BoardMap,
+    state: SncfGameState,
+    railroadId: RailroadId,
+    hexId: HexId
 ): PlacementRefusal | undefined {
-    return undefined
+    if (board.suburbHexIds().length === 0) {
+        return undefined
+    }
+    return railroadsCutOffBy(board, state.track, railroadId, hexId).length > 0
+        ? 'cuts-off-a-railroad'
+        : undefined
 }

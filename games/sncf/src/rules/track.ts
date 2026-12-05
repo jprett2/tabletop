@@ -1,3 +1,4 @@
+import type { BoardMap } from '../data/boardMap.js'
 import { isHexId, type HexId } from '../data/hexes.js'
 import { RAILROAD_IDS, type RailroadId } from '../data/railroads.js'
 import type { Track } from '../model/gameState.js'
@@ -23,6 +24,11 @@ export function trackCount(track: Track, railroadId: RailroadId): number {
 // Germany, Start a Railroad: a railroad has started once it has any track.
 export function hasTrack(track: Track, railroadId: RailroadId): boolean {
     return Object.values(track).some((railroadIds) => railroadIds.includes(railroadId))
+}
+
+// Build Railroad Track: the hex has room for one more railroad.
+export function hasRoomIn(board: BoardMap, track: Track, hexId: HexId): boolean {
+    return railroadsIn(track, hexId).length < board.capacity(hexId)
 }
 
 // Build Railroad Track: a railroad never has two cubes in one hex.

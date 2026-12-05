@@ -5,9 +5,15 @@ import type { RailroadId } from '../data/railroads.js'
 import type { Track } from '../model/gameState.js'
 import {
     AUBE_HEX,
+    BRIE_HEX,
+    CAUX_HEX,
     DOLE_HEX,
+    ELBE_HEX,
     FIXTURE_MAP,
+    FIXTURE_MARSEILLE_HEX,
     FIXTURE_PARIS_HEX,
+    GERMANY_FIXTURE_BERLIN_HEX,
+    GERMANY_FIXTURE_MAP,
     IMPASSABLE_FROM_DOLE
 } from '../testing/fixtureMap.js'
 import { buildState, type StateRecipe } from '../testing/fixtures.js'
@@ -15,10 +21,12 @@ import {
     buildableRailroads,
     hasLegalPlacement,
     legalPlacements,
-    placementTest
+    placementTest,
+    railroadsCutOffBy
 } from './placement.js'
 
 const board = new BoardMap(FIXTURE_MAP)
+const germany = new BoardMap(GERMANY_FIXTURE_MAP)
 
 const SUBURB_1: HexId = 'hex.fr.2-2'
 const SUBURB_2: HexId = 'hex.fr.3-3'
@@ -211,5 +219,123 @@ describe('buildable railroads (Build Railroad Track, rules-interpretations: Pick
         const buildable = buildableRailroads(board, buildState({ track: boxedIn }))
         expect(buildable).not.toContain('railroad.red')
         expect(buildable).toEqual(['railroad.blue', 'railroad.green'])
+    })
+})
+
+describe('the suburb rule (Build Railroad Track, rules-interpretations: The suburb rule)', () => {
+    // Every city but Brie holds red, so Brie is the one city with no railroad in it. Brie's three
+    // neighbours are 4-0, 4-2 and 5-3.
+    const redInEveryCityButBrie: Track = {
+        [AUBE_HEX]: ['railroad.red'],
+        [CAUX_HEX]: ['railroad.red'],
+        [DOLE_HEX]: ['railroad.red'],
+        [FIXTURE_MARSEILLE_HEX]: ['railroad.red']
+    }
+    // Two of Brie's neighbours are full; purple, beside Brie, holds the third alone.
+    const brieAlmostWalled: Track = {
+        ...redInEveryCityButBrie,
+        'hex.fr.4-0': ['railroad.red', 'railroad.purple'],
+        'hex.fr.5-3': ['railroad.red', 'railroad.purple'],
+        'hex.fr.4-2': ['railroad.purple']
+    }
+
+    it('refuses a placement that seals a railroad still in its suburb', () => {
+        const track: Track = { ...brieAlmostWalled, [SUBURB_1]: ['railroad.blue'] }
+        expect(railroadsCutOffBy(board, track, 'railroad.red', 'hex.fr.4-2')).toEqual([
+            'railroad.blue'
+        ])
+        expect(verdict({ track }, 'railroad.red', 'hex.fr.4-2')).toEqual({
+            legal: false,
+            reason: 'cuts-off-a-railroad'
+        })
+        expect(verdict({ track: brieAlmostWalled }, 'railroad.red', 'hex.fr.4-2')).toEqual({
+            legal: true
+        })
+    })
+
+    it('refuses a placement that takes a grown network’s last open city', () => {
+        const track: Track = {
+            ...redInEveryCityButBrie,
+            [SUBURB_1]: ['railroad.blue'],
+            'hex.fr.3-1': ['railroad.blue'],
+            'hex.fr.4-0': ['railroad.blue'],
+            'hex.fr.4-2': ['railroad.red']
+        }
+        expect(railroadsCutOffBy(board, track, 'railroad.red', BRIE_HEX)).toEqual(['railroad.blue'])
+        expect(verdict({ track }, 'railroad.red', BRIE_HEX)).toEqual({
+            legal: false,
+            reason: 'cuts-off-a-railroad'
+        })
+    })
+
+    it('lets a railroad take its own last open city, but not one another railroad can reach', () => {
+        const blueAlone: Track = {
+            [AUBE_HEX]: ['railroad.blue'],
+            [CAUX_HEX]: ['railroad.blue'],
+            [DOLE_HEX]: ['railroad.blue'],
+            [FIXTURE_MARSEILLE_HEX]: ['railroad.blue'],
+            [SUBURB_1]: ['railroad.blue'],
+            'hex.fr.3-1': ['railroad.blue'],
+            'hex.fr.4-0': ['railroad.blue']
+        }
+        expect(verdict({ track: blueAlone }, 'railroad.blue', BRIE_HEX)).toEqual({ legal: true })
+        const redBesideBrie: Track = { ...blueAlone, 'hex.fr.4-2': ['railroad.red'] }
+        expect(railroadsCutOffBy(board, redBesideBrie, 'railroad.blue', BRIE_HEX)).toEqual([
+            'railroad.red'
+        ])
+        expect(verdict({ track: redBesideBrie }, 'railroad.blue', BRIE_HEX)).toEqual({
+            legal: false,
+            reason: 'cuts-off-a-railroad'
+        })
+    })
+
+    it('does not let a railroad already sealed make placements illegal', () => {
+        // Brie's last neighbour is full too, so blue in its suburb reaches no open city.
+        const track: Track = {
+            ...brieAlmostWalled,
+            'hex.fr.4-2': ['railroad.purple', 'railroad.green'],
+            [SUBURB_1]: ['railroad.blue']
+        }
+        expect(railroadsCutOffBy(board, track, 'railroad.red', 'hex.fr.3-1')).toEqual([])
+        expect(verdict({ track }, 'railroad.red', 'hex.fr.3-1')).toEqual({ legal: true })
+        // With every city held, no railroad has a way out to lose, and nothing is refused for it.
+        const everyCityHeld: Track = { ...track, [BRIE_HEX]: ['railroad.purple'] }
+        expect(
+            legalPlacements(board, buildState({ track: everyCityHeld }), 'railroad.red')
+        ).toEqual([
+            'hex.fr.1-1',
+            'hex.fr.3-1',
+            'hex.fr.0-2',
+            SUBURB_1,
+            'hex.fr.1-3',
+            SUBURB_2,
+            'hex.fr.1-5',
+            'hex.fr.3-5',
+            'hex.fr.5-5',
+            'hex.fr.0-6',
+            'hex.fr.2-6',
+            'hex.fr.4-6',
+            'hex.fr.1-7',
+            'hex.fr.3-7'
+        ])
+    })
+
+    it('protects a railroad with no cube in its box: the search ignores cube counts', () => {
+        const track: Track = { ...brieAlmostWalled, [SUBURB_1]: ['railroad.blue'] }
+        expect(
+            verdict({ track, boxes: { 'railroad.blue': 0 } }, 'railroad.red', 'hex.fr.4-2')
+        ).toEqual({ legal: false, reason: 'cuts-off-a-railroad' })
+    })
+
+    it('does not apply on Germany, which has no Paris Suburbs (Germany)', () => {
+        const track: Track = {
+            [GERMANY_FIXTURE_BERLIN_HEX]: ['railroad.red'],
+            'hex.de.1-1': ['railroad.blue']
+        }
+        expect(railroadsCutOffBy(germany, track, 'railroad.blue', ELBE_HEX)).toEqual([
+            'railroad.red'
+        ])
+        const state = buildState({ mapId: 'map.de', track })
+        expect(placementTest(germany, state, 'railroad.blue', ELBE_HEX)).toEqual({ legal: true })
     })
 })
