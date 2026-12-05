@@ -49,3 +49,15 @@ export const RAILROADS: readonly RailroadDefinition[] = [
 export function bagCubesPerRailroad(mapId: MapId): number {
     return CUBES_PER_RAILROAD - MARKERS_PER_RAILROAD - STARTING_TRACK_PER_RAILROAD[mapId]
 }
+
+// One value for each railroad, keyed by its id.
+export function everyRailroad<Value>(value: Value): Record<RailroadId, Value> {
+    return {
+        'railroad.red': value,
+        'railroad.blue': value,
+        'railroad.green': value,
+        'railroad.yellow': value,
+        'railroad.purple': value,
+        'railroad.black': value
+    }
+}
