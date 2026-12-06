@@ -1,0 +1,3562 @@
+{
+ "game": {
+  "id": "OYOELCxKug-y7paQnMtaw",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "texas-pacific",
+  "deleted": false,
+  "name": "General dividends",
+  "ownerId": "owner",
+  "players": [
+   {
+    "id": "dana",
+    "name": "Dana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "rhys",
+    "name": "Rhys",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "ann",
+    "name": "Ann",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "tovah",
+    "name": "Tovah",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {},
+  "hotseat": true,
+  "winningPlayerIds": [],
+  "seed": 11,
+  "activePlayerIds": [
+   "ann"
+  ],
+  "createdAt": "2026-12-06T21:32:48.494Z",
+  "storage": "remote",
+  "parentId": "texas-pacific-session",
+  "category": "standard",
+  "updatedAt": "2026-12-06T21:32:48.494Z",
+  "startedAt": "2026-12-06T21:32:48.494Z",
+  "progress": {
+   "fraction": 0.125,
+   "label": "Round 2 of 8 · 0 ranches taken · 0 sold out · 0 out of track"
+  },
+  "lastActionAt": "2026-12-06T21:32:48.494Z"
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "vrub15vawJNkW49T4yzN3",
+  "gameId": "OYOELCxKug-y7paQnMtaw",
+  "seed": 3367980177,
+  "prng": {
+   "seed": 3367980177,
+   "invocations": 359
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "033aacbe6212a2c9bee0cb5c71682e564dd13d1188be676e6f5a533a83f821c3",
+   "invocations": 0
+  },
+  "masterSeed": "0123456789abcdef0123456789abcdef",
+  "activePlayerIds": [
+   "ann"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 62,
+  "actionChecksum": -635308636,
+  "players": [
+   {
+    "playerId": "dana",
+    "color": "orange",
+    "cash": 31,
+    "ranches": 0
+   },
+   {
+    "playerId": "tovah",
+    "color": "pink",
+    "cash": 13,
+    "ranches": 0
+   },
+   {
+    "playerId": "rhys",
+    "color": "brown",
+    "cash": 30,
+    "ranches": 0
+   },
+   {
+    "playerId": "ann",
+    "color": "purple",
+    "cash": 22,
+    "ranches": 0
+   }
+  ],
+  "machineState": "ChoosingDecision",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 24,
+     "end": 25
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 25,
+     "end": 36
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 36,
+     "end": 37
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 37,
+     "end": 42
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 42,
+     "end": 47
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 47,
+     "end": 52
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 52,
+     "end": 53
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 53,
+     "end": 54
+    },
+    {
+     "type": "turn",
+     "playerId": "dana",
+     "start": 54,
+     "end": 59
+    },
+    {
+     "type": "turn",
+     "playerId": "tovah",
+     "start": 59,
+     "end": 60
+    },
+    {
+     "type": "turn",
+     "playerId": "rhys",
+     "start": 60,
+     "end": 62
+    },
+    {
+     "type": "turn",
+     "playerId": "ann",
+     "start": 62
+    }
+   ],
+   "turnOrder": [
+    "dana",
+    "tovah",
+    "rhys",
+    "ann"
+   ],
+   "turnCounts": {
+    "dana": 3,
+    "rhys": 3,
+    "ann": 2,
+    "tovah": 3
+   }
+  },
+  "railroads": [
+   {
+    "id": "GHH",
+    "treasury": 5,
+    "shares": {
+     "dana": 1
+    },
+    "track": [
+     "galveston"
+    ],
+    "wentWest": false
+   },
+   {
+    "id": "KATY",
+    "treasury": 3,
+    "shares": {
+     "dana": 1,
+     "tovah": 1
+    },
+    "track": [
+     "wichita",
+     "c11r00",
+     "c10r01",
+     "c13r00",
+     "oklahoma-city",
+     "c10r02",
+     "c08r02"
+    ],
+    "wentWest": false
+   },
+   {
+    "id": "MP",
+    "treasury": 10,
+    "shares": {
+     "tovah": 1
+    },
+    "track": [
+     "little-rock"
+    ],
+    "wentWest": false
+   },
+   {
+    "id": "SP",
+    "treasury": 8,
+    "shares": {
+     "ann": 2
+    },
+    "track": [
+     "new-orleans",
+     "c15r07",
+     "c14r08",
+     "c13r07"
+    ],
+    "wentWest": false
+   },
+   {
+    "id": "TP",
+    "treasury": 0,
+    "shares": {},
+    "track": [],
+    "wentWest": false
+   }
+  ],
+  "decisions": {
+   "Stock": 0,
+   "Ranch": 0,
+   "Track": 0
+  },
+  "ranchesOnMap": [
+   "c01r02",
+   "c01r03",
+   "c02r05",
+   "c03r01",
+   "c03r02",
+   "c03r04",
+   "c03r06",
+   "c03r07",
+   "c05r00",
+   "c05r01",
+   "c05r03",
+   "c05r04",
+   "c05r06",
+   "c05r07",
+   "c07r02",
+   "c07r05",
+   "c07r06",
+   "c07r08",
+   "c08r03",
+   "c08r09",
+   "c09r04",
+   "c09r05"
+  ],
+  "firstBidderId": "tovah",
+  "rounds": {
+   "series": [
+    {
+     "type": "round",
+     "start": 24,
+     "number": 1,
+     "end": 62
+    },
+    {
+     "type": "round",
+     "start": 62,
+     "number": 2
+    }
+   ]
+  }
+ },
+ "actions": [
+  {
+   "id": "a-0",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceBid",
+   "amount": 3,
+   "createdAt": "2026-12-06T21:32:48.484Z",
+   "metadata": {
+    "railroadId": "GHH",
+    "withdrawnPlayerIds": []
+   },
+   "index": 0,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/0/bid"
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/highBid"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-1",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.484Z",
+   "metadata": {
+    "railroadId": "GHH"
+   },
+   "index": 1,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1307156706
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/1/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-2",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.484Z",
+   "metadata": {
+    "railroadId": "GHH"
+   },
+   "index": 2,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 477337568
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/2/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-3",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PlaceBid",
+   "amount": 5,
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "railroadId": "GHH",
+    "withdrawnPlayerIds": []
+   },
+   "index": 3,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1252917013
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/3/bid"
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-4",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "railroadId": "GHH"
+   },
+   "index": 4,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 9
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 381340940
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "MJxbg1z7cets1nPj2H8lI",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "AwardShare",
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "sale": {
+     "railroadId": "GHH",
+     "kind": "Initial",
+     "buyerId": "dana",
+     "price": 5,
+     "proceedsTo": "Treasury"
+    }
+   },
+   "index": 5,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 5
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -800906208
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/cash",
+     "value": 30
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/0/treasury",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/0/shares/dana"
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction",
+     "value": {
+      "kind": "Initial",
+      "railroadId": "GHH",
+      "bidding": {
+       "id": "GHH-0",
+       "type": "simple",
+       "auctioneerId": "tovah",
+       "participants": [
+        {
+         "playerId": "tovah",
+         "passed": true,
+         "bid": 3
+        },
+        {
+         "playerId": "rhys",
+         "passed": true
+        },
+        {
+         "playerId": "ann",
+         "passed": true
+        },
+        {
+         "playerId": "dana",
+         "passed": false,
+         "bid": 5
+        }
+       ],
+       "highBid": 5
+      }
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-6",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "railroadId": "KATY"
+   },
+   "index": 6,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -733517863
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-7",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "railroadId": "KATY"
+   },
+   "index": 7,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1758784101
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/1/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-8",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "railroadId": "KATY"
+   },
+   "index": 8,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -544311155
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/2/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-9",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "railroadId": "KATY"
+   },
+   "index": 9,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 44
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 9
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 95626109
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/3/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "av9NQuyIv6GgFj8xNnwdo",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "AwardShare",
+   "createdAt": "2026-12-06T21:32:48.485Z",
+   "metadata": {
+    "sale": {
+     "railroadId": "KATY",
+     "kind": "Initial",
+     "buyerId": "dana",
+     "price": 0,
+     "proceedsTo": "Treasury"
+    }
+   },
+   "index": 10,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -794266018
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/shares/dana"
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction",
+     "value": {
+      "kind": "Initial",
+      "railroadId": "KATY",
+      "bidding": {
+       "id": "KATY-5",
+       "type": "simple",
+       "auctioneerId": "dana",
+       "participants": [
+        {
+         "playerId": "dana",
+         "passed": true
+        },
+        {
+         "playerId": "tovah",
+         "passed": true
+        },
+        {
+         "playerId": "rhys",
+         "passed": true
+        },
+        {
+         "playerId": "ann",
+         "passed": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-11",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.486Z",
+   "metadata": {
+    "railroadId": "MP"
+   },
+   "index": 11,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 11
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -339306917
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-12",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceBid",
+   "amount": 7,
+   "createdAt": "2026-12-06T21:32:48.486Z",
+   "metadata": {
+    "railroadId": "MP",
+    "withdrawnPlayerIds": []
+   },
+   "index": 12,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1422870160
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/1/bid"
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/highBid"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-13",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.486Z",
+   "metadata": {
+    "railroadId": "MP"
+   },
+   "index": 13,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 13
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2119978991
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/2/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-14",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceBid",
+   "amount": 8,
+   "createdAt": "2026-12-06T21:32:48.486Z",
+   "metadata": {
+    "railroadId": "MP",
+    "withdrawnPlayerIds": []
+   },
+   "index": 14,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 14
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1948510716
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/3/bid"
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 7
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-15",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceBid",
+   "amount": 10,
+   "createdAt": "2026-12-06T21:32:48.486Z",
+   "metadata": {
+    "railroadId": "MP",
+    "withdrawnPlayerIds": []
+   },
+   "index": 15,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 15
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -176704698
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/1/bid",
+     "value": 7
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 8
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-16",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.486Z",
+   "metadata": {
+    "railroadId": "MP"
+   },
+   "index": 16,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 79
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 16
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1027347390
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/3/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "CYtXcGAM4hhN24pqazHkA",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "AwardShare",
+   "createdAt": "2026-12-06T21:32:48.486Z",
+   "metadata": {
+    "sale": {
+     "railroadId": "MP",
+     "kind": "Initial",
+     "buyerId": "tovah",
+     "price": 10,
+     "proceedsTo": "Treasury"
+    }
+   },
+   "index": 17,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 17
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -486570711
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/cash",
+     "value": 30
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/2/treasury",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/2/shares/tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction",
+     "value": {
+      "kind": "Initial",
+      "railroadId": "MP",
+      "bidding": {
+       "id": "MP-10",
+       "type": "simple",
+       "auctioneerId": "dana",
+       "participants": [
+        {
+         "playerId": "dana",
+         "passed": true
+        },
+        {
+         "playerId": "tovah",
+         "passed": false,
+         "bid": 10
+        },
+        {
+         "playerId": "rhys",
+         "passed": true
+        },
+        {
+         "playerId": "ann",
+         "passed": true,
+         "bid": 8
+        }
+       ],
+       "highBid": 10
+      }
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-18",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceBid",
+   "amount": 7,
+   "createdAt": "2026-12-06T21:32:48.487Z",
+   "metadata": {
+    "railroadId": "SP",
+    "withdrawnPlayerIds": []
+   },
+   "index": 18,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 18
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -767781405
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/0/bid"
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/highBid"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-19",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.487Z",
+   "metadata": {
+    "railroadId": "SP"
+   },
+   "index": 19,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 19
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1500717095
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/1/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-20",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceBid",
+   "amount": 8,
+   "createdAt": "2026-12-06T21:32:48.487Z",
+   "metadata": {
+    "railroadId": "SP",
+    "withdrawnPlayerIds": []
+   },
+   "index": 20,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 20
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -576135993
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/2/bid"
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 7
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-21",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.487Z",
+   "metadata": {
+    "railroadId": "SP"
+   },
+   "index": 21,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 21
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2058095171
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/3/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-22",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.487Z",
+   "metadata": {
+    "railroadId": "SP"
+   },
+   "index": 22,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 114
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1766303056
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "TA2TiGAiIvQbwUvCkxANm",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "AwardShare",
+   "createdAt": "2026-12-06T21:32:48.487Z",
+   "metadata": {
+    "sale": {
+     "railroadId": "SP",
+     "kind": "Initial",
+     "buyerId": "ann",
+     "price": 8,
+     "proceedsTo": "Treasury"
+    }
+   },
+   "index": 23,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 23
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1212236548
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/cash",
+     "value": 30
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ShareBidding"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0"
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/3/treasury",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/3/shares/ann"
+    },
+    {
+     "op": "remove",
+     "path": "/rounds/series/0"
+    },
+    {
+     "op": "add",
+     "path": "/shareAuction",
+     "value": {
+      "kind": "Initial",
+      "railroadId": "SP",
+      "bidding": {
+       "id": "SP-17",
+       "type": "simple",
+       "auctioneerId": "tovah",
+       "participants": [
+        {
+         "playerId": "tovah",
+         "passed": true,
+         "bid": 7
+        },
+        {
+         "playerId": "rhys",
+         "passed": true
+        },
+        {
+         "playerId": "ann",
+         "passed": false,
+         "bid": 8
+        },
+        {
+         "playerId": "dana",
+         "passed": true
+        }
+       ],
+       "highBid": 8
+      }
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-24",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "ChooseRanch",
+   "createdAt": "2026-12-06T21:32:48.488Z",
+   "metadata": {
+    "marker": 1,
+    "ranchesTaken": 0
+   },
+   "index": 24,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 24
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2127713064
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Ranch",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-25",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "ChooseStock",
+   "railroadId": "KATY",
+   "amount": 2,
+   "createdAt": "2026-12-06T21:32:48.488Z",
+   "metadata": {
+    "marker": 1,
+    "minimum": 2,
+    "withdrawnPlayerIds": []
+   },
+   "index": 25,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1451473682
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingDecision"
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Stock",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-26",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.488Z",
+   "metadata": {
+    "railroadId": "KATY"
+   },
+   "index": 26,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 26
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1723762788
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/1/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-27",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceBid",
+   "amount": 3,
+   "createdAt": "2026-12-06T21:32:48.488Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "withdrawnPlayerIds": []
+   },
+   "index": 27,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 27
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1292161076
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/2/bid"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-28",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.488Z",
+   "metadata": {
+    "railroadId": "KATY"
+   },
+   "index": 28,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 28
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -114080739
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/3/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-29",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceBid",
+   "amount": 6,
+   "createdAt": "2026-12-06T21:32:48.489Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "withdrawnPlayerIds": []
+   },
+   "index": 29,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 29
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1780182936
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 3
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/bid",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-30",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceBid",
+   "amount": 8,
+   "createdAt": "2026-12-06T21:32:48.489Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "withdrawnPlayerIds": []
+   },
+   "index": 30,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 30
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1335016806
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 6
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/2/bid",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-31",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceBid",
+   "amount": 10,
+   "createdAt": "2026-12-06T21:32:48.489Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "withdrawnPlayerIds": []
+   },
+   "index": 31,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 31
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -757077669
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 8
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/bid",
+     "value": 6
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-32",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceBid",
+   "amount": 12,
+   "createdAt": "2026-12-06T21:32:48.489Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "withdrawnPlayerIds": []
+   },
+   "index": 32,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 32
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1868720612
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 10
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/2/bid",
+     "value": 8
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-33",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "PlaceBid",
+   "amount": 15,
+   "createdAt": "2026-12-06T21:32:48.489Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "withdrawnPlayerIds": []
+   },
+   "index": 33,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 33
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1509706451
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 12
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/bid",
+     "value": 10
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-34",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.490Z",
+   "metadata": {
+    "railroadId": "KATY"
+   },
+   "index": 34,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 149
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 34
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1211553328
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/2/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "NswFN0HgvMy43YGK6bacM",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "AwardShare",
+   "createdAt": "2026-12-06T21:32:48.490Z",
+   "metadata": {
+    "sale": {
+     "railroadId": "KATY",
+     "kind": "Stock",
+     "buyerId": "tovah",
+     "price": 15,
+     "proceedsTo": "Treasury"
+    }
+   },
+   "index": 35,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 35
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 624923148
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/cash",
+     "value": 20
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ShareBidding"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/1/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/1/treasury",
+     "value": 0
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/shares/tovah"
+    },
+    {
+     "op": "add",
+     "path": "/shareAuction",
+     "value": {
+      "kind": "Stock",
+      "railroadId": "KATY",
+      "bidding": {
+       "id": "KATY-25",
+       "type": "simple",
+       "auctioneerId": "tovah",
+       "highBid": 15,
+       "participants": [
+        {
+         "playerId": "tovah",
+         "passed": false,
+         "bid": 15
+        },
+        {
+         "playerId": "rhys",
+         "passed": true
+        },
+        {
+         "playerId": "ann",
+         "passed": true,
+         "bid": 12
+        },
+        {
+         "playerId": "dana",
+         "passed": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-36",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "ChooseTrack",
+   "createdAt": "2026-12-06T21:32:48.490Z",
+   "metadata": {
+    "marker": 1
+   },
+   "index": 36,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 36
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 137003683
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/2/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 0
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Track",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-37",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "ChooseTrack",
+   "railroadId": "SP",
+   "createdAt": "2026-12-06T21:32:48.490Z",
+   "metadata": {
+    "marker": 2
+   },
+   "index": 37,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 37
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -94411882
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingDecision"
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Track",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-38",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "hexId": "c15r07",
+   "createdAt": "2026-12-06T21:32:48.490Z",
+   "metadata": {
+    "railroadId": "SP",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 6
+   },
+   "index": 38,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 38
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 45596388
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/3/treasury",
+     "value": 8
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/3/track/1"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/0"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-39",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "hexId": "c14r08",
+   "createdAt": "2026-12-06T21:32:48.490Z",
+   "metadata": {
+    "railroadId": "SP",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 6
+   },
+   "index": 39,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 39
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1637347120
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/3/treasury",
+     "value": 6
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/3/track/2"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/1"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-40",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "BuildTrack",
+   "hexId": "c13r07",
+   "createdAt": "2026-12-06T21:32:48.491Z",
+   "metadata": {
+    "railroadId": "SP",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 6
+   },
+   "index": 40,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 184
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 40
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1776747226
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/3/treasury",
+     "value": 4
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/3/track/3"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/2"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "yBpfkzxSPnInCmLcy625D",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "CompleteTrack",
+   "createdAt": "2026-12-06T21:32:48.491Z",
+   "metadata": {
+    "railroadId": "SP",
+    "built": [
+     "c15r07",
+     "c14r08",
+     "c13r07"
+    ]
+   },
+   "index": 41,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 41
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1159920721
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "BuildingTrack"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/3/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 0
+    },
+    {
+     "op": "add",
+     "path": "/trackDecision",
+     "value": {
+      "railroadId": "SP",
+      "built": [
+       "c15r07",
+       "c14r08",
+       "c13r07"
+      ]
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-42",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "ChooseTrack",
+   "railroadId": "KATY",
+   "createdAt": "2026-12-06T21:32:48.491Z",
+   "metadata": {
+    "marker": 3
+   },
+   "index": 42,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 42
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 934547515
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingDecision"
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Track",
+     "value": 2
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-43",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "hexId": "c11r00",
+   "createdAt": "2026-12-06T21:32:48.491Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 4
+   },
+   "index": 43,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 43
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1040490522
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/1/treasury",
+     "value": 15
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/track/1"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/0"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-44",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "hexId": "c10r01",
+   "createdAt": "2026-12-06T21:32:48.491Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 4
+   },
+   "index": 44,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 44
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1229545870
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/1/treasury",
+     "value": 13
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/track/2"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/1"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-45",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "hexId": "c13r00",
+   "createdAt": "2026-12-06T21:32:48.491Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 4
+   },
+   "index": 45,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 219
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 45
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -2116806657
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/1/treasury",
+     "value": 11
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/track/3"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/2"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "2rWLrSPQil8tjeAeWL075",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "CompleteTrack",
+   "createdAt": "2026-12-06T21:32:48.491Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "built": [
+     "c11r00",
+     "c10r01",
+     "c13r00"
+    ]
+   },
+   "index": 46,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 46
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1764024222
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "BuildingTrack"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/4/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/trackDecision",
+     "value": {
+      "railroadId": "KATY",
+      "built": [
+       "c11r00",
+       "c10r01",
+       "c13r00"
+      ]
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-47",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "ChooseStock",
+   "railroadId": "SP",
+   "amount": 4,
+   "createdAt": "2026-12-06T21:32:48.492Z",
+   "metadata": {
+    "marker": 2,
+    "minimum": 3,
+    "withdrawnPlayerIds": []
+   },
+   "index": 47,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 47
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1092959231
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingDecision"
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Stock",
+     "value": 1
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-48",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.492Z",
+   "metadata": {
+    "railroadId": "SP"
+   },
+   "index": 48,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 48
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -108717956
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/1/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-49",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "PlaceBid",
+   "amount": 6,
+   "createdAt": "2026-12-06T21:32:48.492Z",
+   "metadata": {
+    "railroadId": "SP",
+    "withdrawnPlayerIds": [
+     "tovah"
+    ]
+   },
+   "index": 49,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 49
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1625468202
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/highBid",
+     "value": 4
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/0/passed",
+     "value": false
+    },
+    {
+     "op": "remove",
+     "path": "/shareAuction/bidding/participants/2/bid"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-50",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "PassBid",
+   "createdAt": "2026-12-06T21:32:48.492Z",
+   "metadata": {
+    "railroadId": "SP"
+   },
+   "index": 50,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 254
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 50
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -653538467
+    },
+    {
+     "op": "replace",
+     "path": "/shareAuction/bidding/participants/3/passed",
+     "value": false
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "A0W8nkFviujYeOdOTs8Lo",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "AwardShare",
+   "createdAt": "2026-12-06T21:32:48.492Z",
+   "metadata": {
+    "sale": {
+     "railroadId": "SP",
+     "kind": "Stock",
+     "buyerId": "ann",
+     "price": 6,
+     "proceedsTo": "Treasury"
+    }
+   },
+   "index": 51,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 51
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 95142221
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/cash",
+     "value": 22
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ShareBidding"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/5/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/3/treasury",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/3/shares/ann",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/shareAuction",
+     "value": {
+      "kind": "Stock",
+      "railroadId": "SP",
+      "bidding": {
+       "id": "SP-47",
+       "type": "simple",
+       "auctioneerId": "tovah",
+       "highBid": 6,
+       "participants": [
+        {
+         "playerId": "tovah",
+         "passed": true,
+         "bid": 4
+        },
+        {
+         "playerId": "rhys",
+         "passed": true
+        },
+        {
+         "playerId": "ann",
+         "passed": false,
+         "bid": 6
+        },
+        {
+         "playerId": "dana",
+         "passed": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-52",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "ChooseTrack",
+   "createdAt": "2026-12-06T21:32:48.493Z",
+   "metadata": {
+    "marker": 4
+   },
+   "index": 52,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 52
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 860137081
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/6/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Track",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-53",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "ann",
+   "type": "ChooseRanch",
+   "createdAt": "2026-12-06T21:32:48.493Z",
+   "metadata": {
+    "marker": 2,
+    "ranchesTaken": 0
+   },
+   "index": 53,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "ann"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 53
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 964023845
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/7/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/ann",
+     "value": 1
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Ranch",
+     "value": 1
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-54",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "ChooseTrack",
+   "railroadId": "KATY",
+   "createdAt": "2026-12-06T21:32:48.493Z",
+   "metadata": {
+    "marker": 5
+   },
+   "index": 54,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 54
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -793907184
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingDecision"
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Track",
+     "value": 4
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-55",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "hexId": "oklahoma-city",
+   "createdAt": "2026-12-06T21:32:48.493Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "cost": 2,
+    "incomeGain": 2,
+    "incomeAfter": 6
+   },
+   "index": 55,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 55
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 1210277791
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/1/treasury",
+     "value": 9
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/track/4"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/0"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-56",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "hexId": "c10r02",
+   "createdAt": "2026-12-06T21:32:48.493Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 6
+   },
+   "index": 56,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 56
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -394329250
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/1/treasury",
+     "value": 7
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/track/5"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/1"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-57",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "dana",
+   "type": "BuildTrack",
+   "hexId": "c08r02",
+   "createdAt": "2026-12-06T21:32:48.494Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "cost": 2,
+    "incomeGain": 0,
+    "incomeAfter": 6
+   },
+   "index": 57,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 289
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "dana"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 57
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -52378997
+    },
+    {
+     "op": "replace",
+     "path": "/railroads/1/treasury",
+     "value": 5
+    },
+    {
+     "op": "remove",
+     "path": "/railroads/1/track/6"
+    },
+    {
+     "op": "remove",
+     "path": "/trackDecision/built/2"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "oCPST7CdgfH5Bvplzk998",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "CompleteTrack",
+   "createdAt": "2026-12-06T21:32:48.494Z",
+   "metadata": {
+    "railroadId": "KATY",
+    "built": [
+     "oklahoma-city",
+     "c10r02",
+     "c08r02"
+    ]
+   },
+   "index": 58,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 58
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 143925881
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "BuildingTrack"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/8/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/dana",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/trackDecision",
+     "value": {
+      "railroadId": "KATY",
+      "built": [
+       "oklahoma-city",
+       "c10r02",
+       "c08r02"
+      ]
+     }
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-59",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "tovah",
+   "type": "ChooseRanch",
+   "createdAt": "2026-12-06T21:32:48.494Z",
+   "metadata": {
+    "marker": 3,
+    "ranchesTaken": 0
+   },
+   "index": 59,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/activePlayerIds/0",
+     "value": "tovah"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 59
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -1529455826
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/9/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/tovah",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Ranch",
+     "value": 2
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "a-60",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "user",
+   "playerId": "rhys",
+   "type": "ChooseRanch",
+   "createdAt": "2026-12-06T21:32:48.494Z",
+   "metadata": {
+    "marker": 4,
+    "ranchesTaken": 0
+   },
+   "index": 60,
+   "undoPatch": [
+    {
+     "op": "replace",
+     "path": "/prng/invocations",
+     "value": 324
+    },
+    {
+     "op": "add",
+     "path": "/activePlayerIds/0",
+     "value": "rhys"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 60
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": -13090067
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ChoosingDecision"
+    },
+    {
+     "op": "replace",
+     "path": "/decisions/Ranch",
+     "value": 3
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  },
+  {
+   "id": "QTxCcwWdf6y16byoVL1LT",
+   "gameId": "OYOELCxKug-y7paQnMtaw",
+   "source": "system",
+   "type": "PayGeneralDividends",
+   "createdAt": "2026-12-06T21:32:48.494Z",
+   "metadata": {
+    "rates": [
+     {
+      "railroadId": "GHH",
+      "income": 3,
+      "perShare": 3
+     },
+     {
+      "railroadId": "KATY",
+      "income": 6,
+      "perShare": 3
+     },
+     {
+      "railroadId": "MP",
+      "income": 5,
+      "perShare": 5
+     },
+     {
+      "railroadId": "SP",
+      "income": 6,
+      "perShare": 3
+     }
+    ],
+    "payouts": [
+     {
+      "playerId": "dana",
+      "railroadId": "GHH",
+      "shares": 1,
+      "amount": 3
+     },
+     {
+      "playerId": "dana",
+      "railroadId": "KATY",
+      "shares": 1,
+      "amount": 3
+     },
+     {
+      "playerId": "tovah",
+      "railroadId": "KATY",
+      "shares": 1,
+      "amount": 3
+     },
+     {
+      "playerId": "tovah",
+      "railroadId": "MP",
+      "shares": 1,
+      "amount": 5
+     },
+     {
+      "playerId": "ann",
+      "railroadId": "SP",
+      "shares": 2,
+      "amount": 6
+     }
+    ],
+    "ranchIncome": [],
+    "markersBefore": {
+     "Stock": 2,
+     "Ranch": 4,
+     "Track": 5
+    },
+    "round": 1
+   },
+   "index": 61,
+   "undoPatch": [
+    {
+     "op": "remove",
+     "path": "/activePlayerIds/0"
+    },
+    {
+     "op": "replace",
+     "path": "/actionCount",
+     "value": 61
+    },
+    {
+     "op": "replace",
+     "path": "/actionChecksum",
+     "value": 2008116055
+    },
+    {
+     "op": "replace",
+     "path": "/players/0/cash",
+     "value": 25
+    },
+    {
+     "op": "replace",
+     "path": "/players/1/cash",
+     "value": 5
+    },
+    {
+     "op": "replace",
+     "path": "/players/3/cash",
+     "value": 16
+    },
+    {
+     "op": "replace",
+     "path": "/machineState",
+     "value": "ResolvingEvents"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/10/end"
+    },
+    {
+     "op": "remove",
+     "path": "/turnManager/series/11"
+    },
+    {
+     "op": "replace",
+     "path": "/turnManager/turnCounts/rhys",
+     "value": 2
+    },
+    {
+     "op": "replace",
+     "path": "/decisions",
+     "value": {
+      "Stock": 2,
+      "Ranch": 4,
+      "Track": 5
+     }
+    },
+    {
+     "op": "remove",
+     "path": "/rounds/series/0/end"
+    },
+    {
+     "op": "remove",
+     "path": "/rounds/series/1"
+    },
+    {
+     "op": "add",
+     "path": "/gameId",
+     "value": "OYOELCxKug-y7paQnMtaw"
+    }
+   ]
+  }
+ ]
+}

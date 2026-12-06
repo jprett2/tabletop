@@ -99,6 +99,31 @@ export async function createGame(page: Page, seats: readonly string[] = SEATS) {
     await settle(page)
 }
 
+// The scenarios in src/scenarios, as the harness's Scenarios menu names them.
+export const SCENARIOS = [
+    'Initial auction',
+    'Mid game decision',
+    'Track build',
+    'Ranch five taken',
+    'Texas pacific opening',
+    'Go west offered',
+    'Gone west',
+    'General dividends',
+    'Game end',
+    'Game end tiebreak',
+    'Shared win'
+] as const
+
+// Opens one of the harness's scenarios from its Scenarios menu.
+export async function openScenario(page: Page, name: (typeof SCENARIOS)[number]) {
+    await exposeSession(page)
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'Scenarios' }).click()
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(table(page)).toBeVisible({ timeout: 30_000 })
+    await settle(page)
+}
+
 // Waits until a finger could tap the target where it is: enabled, wholly on screen, the game
 // column scrolled to its rest between the two side panes, and the target the element found at
 // its centre.
