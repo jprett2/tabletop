@@ -94,6 +94,30 @@ A small panel drawn on the board surface in the Adriatic corner (the board's sou
 - **`historyRounds`**, **`historyLine`** (session): the history's rounds from the actions that led to the state on show; in History View, the line of the last player action on show. Consumers: the History tab and the band.
 - **`highlightedHex`** (session, the viewer's own): the city of the card pointed at, focused or last tapped. Producer: the cards panel. Consumer: the map's city mark.
 
+## Animation plan
+
+Every committed change moves only through the platform's state-change animator (`animators/tableAnimator.ts`, one listener the session adds for its life), planned from the step's states and the action's own record (`animators/plan.ts`), never from the DOM. One line each:
+
+- **A built cube drops into its hex**, from above and unseen, in the order the cubes were placed. The map draws the step's track ahead of the state so the cube is there to move; a staged cube becomes the placed one.
+- **The locomotive slides to its new action box**; the locomotives its old box and its new one set in new places slide with it.
+- **The build limit marker steps up** to the next box at the end of a turn that built.
+- **An income figure counts up** on the player card; **taken loans tick up** (the interest beside them follows). A loan paid off or forgiven shows with the state.
+- **A bought card turns edge-on and back**, its owner's chip showing from the turn; **a card turned face down greys** (paid or void), once any cube that turned it has landed.
+- **Orient Express:** the route's railways light in gold one by one from Trieste; then each railway's gain ("+$5", less where the income limit leaves less) rises from its last hex and flies to its owner's income, which counts up as it lands. Where the income is not on screen the figure rises and fades where it was paid.
+- **A player who is out:** their card greys and their locomotive lifts off the track and fades.
+
+Rules for every line:
+
+- A step with its action plays the line; a step without one (Undo, history stepped through as states) only pops a returning cube in, within 200 ms, and the rest is instant. A silent swap reaches no listener and moves nothing. With reduced motion, or with no table drawn, every change is instant.
+- A newer state of the live game ends a playing step at once (it jumps to its end), and later steps of that change move nothing; the next state shown plays its own motion. History replay is not ended by the live game moving on. Replay is per action: in a replay of several actions each step plays its own line, and a piece a step moved stays where it left it for the next.
+- Nothing is gated on `transitionend` or an animation finishing: the state is shown when the timeline ends, and every style the motion wrote goes back as it is shown.
+- No CSS `filter`, CSS transition or Svelte transition, and no `{#key}` for a committed change. Every motion tweens one piece (a cube, a locomotive, the marker, a card, a player card, a railway's light, a flyer). Pieces register through attachments; no listener is added per change.
+
+## Animation transients
+
+- **Motion layer** (`components/MotionLayer.svelte`): a fixed, pressless, `aria-hidden` layer over the table that draws only the flyers, each a "+$n" figure in an ink-edged pill, drawn unseen at its spot and moved by the animator.
+- **Shown ahead** (`animators/motion.svelte.ts`): the track of the step under way (the map's cubes), the cards from a flip's midpoint (the cards panel), the route being lit (a gold glow under each railway, drawn in the route layer), and figures counted ahead (income and loans on the player cards). All go when the new state is shown.
+
 ## Render ownership
 
 - The action box and its band are owned by the action area; the panels inside never draw their own frame.
@@ -130,6 +154,7 @@ A small panel drawn on the board surface in the Adriatic corner (the board's sou
 - The end panel: the engine's ranking kept as it is (the removed below, the later removal first; when nobody is left, the last removed first), the winners marked, the seven awards with points, figure and winners, most cash as the net figure (automated: `utils/gameEnd.spec.ts`; a game ended by an empty supply through the session: `session.spec.ts`, "the end panel"); the awards panel covers no hex and the sea names keep off it (automated: `utils/mapPlacement.spec.ts`).
 - The colorizer's background, border and text classes each name their seat's own token; muted text on a greyed card reads 4.5:1 (automated: `palette.spec.ts`).
 - The history: a five-seat game played through the engine with an Orient Express claim, a removal, a void card, a pay-off and the end puts every action in exactly one line, rounds and turns newest first in the history's words; rounds come from each action's record (a list loaded from round 6 starts at round 6) (automated: `utils/history.spec.ts`); one description for every action type, in the history's words and with no word of why (automated: `utils/describeAction.spec.ts`); through the session, and the History View band (automated: `session.spec.ts`, "the history").
+- The animation plan: each line planned from real engine steps (automated: `animators/plan.spec.ts`); its timing, the styles written and their restore, reduced motion, a newer state ending a step, history replay, replay per action (automated: `animators/tableAnimator.spec.ts`); on a real surface, the cube drop, the locomotive slide and the build limit step in one change, a replay of several actions playing each step's line with the silent swaps around it moving nothing, reduced motion writing nothing, the route lighting before its gains rise, a bought card turning, and every name drawn from the board's first frame through a zoom (automated: `tests/motion.spec.ts`); each scenario at rest with nothing travelling and no CSS animation (automated: `tests/scenarios.spec.ts`).
 - The route picker: a press picks only a hex of a railway that may come next, in order, and sends nothing; where two such railways share a hex a press opens the chooser, which picks one or closes without picking; the claimer is tagged on their player card once the route is confirmed; no pick and no chooser while the confirmed route saves (automated: `session.spec.ts`, "the Orient Express route"); a railway's halo or glow covers its own cubes and links only, its number on its middle cube (automated: `utils/routeMarks.spec.ts`).
 - On a phone: the action box, the 520 px map and the status block stacked with nothing sideways; the map's frame clipped with 8 px corners and no border, outline or shadow; the four choices on one row; every own control (the action box, Undo, the board look button, the cards) at least 34 px tall; the right pane opening with the margin panel, then the cards in two columns, and no margin panel on the map; a 16-letter seat name with five seats on one line, cut with an ellipsis, its whole name kept (automated: `tests/phone.spec.ts`).
 - No sideways scroll at 1280, 1880, 744 and 640 (desktop) and 390 and 375 (phone, the harness's own bar clipped at 375), the four choices whole; at 1880 the cards in the right pane; at 744 and 640 the platform sidebar beside the game column (automated: `tests/widths.spec.ts`).

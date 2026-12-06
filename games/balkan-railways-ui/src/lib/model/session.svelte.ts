@@ -1,6 +1,7 @@
 import {
     GameSession,
     undoableStagedSelection,
+    type PresentedTransition,
     type TitlePreferences
 } from '@tabletop/frontend-components'
 import {
@@ -25,6 +26,7 @@ import {
     buildPrice,
     buildSituation,
     cubesIn,
+    hasCubeIn,
     incomeAfterRaise,
     incomeGained,
     isBuildAction,
@@ -50,6 +52,8 @@ import {
     type Railway
 } from '@tabletop/balkan-railways'
 import { ActionSource, assertExists } from '@tabletop/common'
+import { TableMotion } from '$lib/animators/motion.svelte.js'
+import { tableAnimator } from '$lib/animators/tableAnimator.js'
 import { cardViews, type CardView } from '$lib/utils/businessInterests.js'
 import { awardLines, endRanking, type AwardLine, type EndPlace } from '$lib/utils/gameEnd.js'
 import {
@@ -59,6 +63,7 @@ import {
     lineText,
     type HistoryRound
 } from '$lib/utils/history.js'
+import { locomotiveBoxes, type LocomotiveBox } from '$lib/utils/marginPanel.js'
 import { playerCards, type PlayerCard } from '$lib/utils/players.js'
 import { ACTION_LABEL, MERGE_NEEDS_TWO, buildReason } from '$lib/utils/wording.js'
 import {
@@ -107,8 +112,6 @@ export type BoardPick = { hexId: HexId; figure: number }
 
 export type DrawnCube = { playerId: string; staged: boolean }
 
-export type LocomotiveBox = { space: ActionSpace; playerIds: string[] }
-
 export type RouteGain = { playerId: string; amount: number }
 
 type SessionOptions = ConstructorParameters<
@@ -123,6 +126,13 @@ export class BalkanRailwaysGameSession extends GameSession<
 > {
     private turnSelection: TurnSelection = $state({})
 
+    // The live game's action count, which a newer state moves on while a change plays.
+    private liveActionCount: number = $derived(this.actionTarget.state.actionCount)
+
+    // Contract, Animation plan: the table's motion, played by one state-change animator added
+    // once for the session's life; it moves nothing while no table is drawn.
+    readonly motion = new TableMotion(() => this.liveActionCount)
+
     constructor(options: SessionOptions) {
         super(options)
         this.localSelections.register(
@@ -132,6 +142,12 @@ export class BalkanRailwaysGameSession extends GameSession<
                 (selection) => (this.turnSelection = selection)
             )
         )
+        this.addGameStateChangeListener(tableAnimator(this.motion))
+    }
+
+    // A new state draws everything the motion showed ahead of it.
+    override beforeNewState(_transition: PresentedTransition) {
+        this.motion.settle()
     }
 
     myPlayerId = $derived(this.myPlayer?.id)
@@ -352,7 +368,12 @@ export class BalkanRailwaysGameSession extends GameSession<
     // The cards panel: all 19, west to east, the ones the player may buy now marked.
     cards: PanelCard[] = $derived.by(() => {
         const buyable = new Set(this.buyableCards.map((card) => card.cardId))
-        return cardViews(this.gameState).map((card) => ({
+        const state = this.gameState
+        const shown = {
+            track: this.motion.track(state.track),
+            cards: this.motion.cards(state.cards)
+        }
+        return cardViews(shown).map((card) => ({
             ...card,
             buyable: buyable.has(card.cardId)
         }))
@@ -542,10 +563,11 @@ export class BalkanRailwaysGameSession extends GameSession<
         this.stageCube(hexId)
     }
 
-    // The cubes in each hex in arrival order, the player's staged cubes after them.
+    // The cubes in each hex in arrival order, the player's staged cubes after them. While a build
+    // plays ahead of the state, its cubes are drawn as placed and no longer as staged.
     cubesByHex: ReadonlyMap<HexId, DrawnCube[]> = $derived.by(() => {
         const byHex = new Map<HexId, DrawnCube[]>()
-        const track = this.gameState.track
+        const track = this.motion.track(this.gameState.track)
         for (const hex of map.hexes) {
             const cubes = cubesIn(track, hex.id).map((cube) => ({
                 playerId: cube.playerId,
@@ -558,6 +580,7 @@ export class BalkanRailwaysGameSession extends GameSession<
         const playerId = this.myPlayerId
         if (playerId !== undefined) {
             for (const hexId of this.stagedHexes) {
+                if (hasCubeIn(track, hexId, playerId)) continue
                 byHex.set(hexId, [...(byHex.get(hexId) ?? []), { playerId, staged: true }])
             }
         }
@@ -581,14 +604,7 @@ export class BalkanRailwaysGameSession extends GameSession<
 
     // The margin panel: each action box with the locomotives of the players whose last action it
     // was, in turn order; a player who is out has none.
-    locomotiveBoxes: LocomotiveBox[] = $derived.by(() => {
-        const state = this.gameState
-        const playing = state.turnManager.turnOrder.filter((id) => !state.out.includes(id))
-        return ACTION_SPACES.map((space) => ({
-            space,
-            playerIds: playing.filter((id) => state.getPlayerState(id).lastAction === space)
-        }))
-    })
+    locomotiveBoxes: LocomotiveBox[] = $derived(locomotiveBoxes(this.gameState))
 
     // The players panel: each player's card in turn order.
     players: PlayerCard[] = $derived(playerCards(this.gameState))

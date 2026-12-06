@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { actionArea, failOnPageErrors, map, openScenario, session } from './table.js'
+import { actionArea, failOnPageErrors, map, openScenario, session, table } from './table.js'
 
 failOnPageErrors()
 
@@ -28,5 +28,11 @@ for (const [name, band] of SCENARIOS) {
         await expect(actionArea(page).locator('.band .prompt')).toHaveText(band)
         const actions = await session(page, (current) => current.actions.length)
         expect(actions).toBeGreaterThanOrEqual(name === 'First turn' ? 0 : 1)
+        // At rest: the title's only motion is the state-change animator's, and nothing travels.
+        await expect(table(page).locator('.motion-layer .flyer')).toHaveCount(0)
+        await expect(table(page).locator('[data-route-light]')).toHaveCount(0)
+        expect(
+            await table(page).evaluate((root) => root.getAnimations({ subtree: true }).length)
+        ).toBe(0)
     })
 }

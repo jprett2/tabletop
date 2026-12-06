@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { HexId } from '@tabletop/balkan-railways'
+    import { cardKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import type { PanelCard } from '$lib/model/session.svelte.js'
     import { KIND_FILL } from '$lib/utils/hexStyle.js'
@@ -58,6 +59,7 @@
                 onpointerleave={() => unmark(card.hexId)}
                 onfocus={() => mark(card.hexId)}
                 onblur={() => unmark(card.hexId)}
+                {@attach gameSession.motion.target(cardKey(card.cardId))}
             >
                 <span class="bar" style:background={KIND_FILL[card.kind]} aria-hidden="true"></span>
                 <span class="name" aria-hidden="true">{card.name}</span>

@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { incomeKey, loansKey, playerKey } from '$lib/animators/motion.svelte.js'
+    import { interestAt } from '$lib/animators/tableAnimator.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { KIND_FILL } from '$lib/utils/hexStyle.js'
     import {
@@ -15,17 +17,20 @@
     // and cubes left; the last action with its locomotive, the cards held, and the tags. A player
     // out or insolvent has a grey card and a dashed chip, and one who is out has no locomotive.
     const gameSession = getGameSession()
+    const motion = gameSession.motion
 </script>
 
 <ul class="players" aria-label="Players" data-players-panel>
     {#each gameSession.players as player (player.playerId)}
         {@const grey = player.out || player.insolvent}
+        {@const loans = motion.shown(loansKey(player.playerId), player.loans)}
         <li
             class="player"
             class:grey
             class:acting={player.toAct}
             style:--seat={gameSession.colors.getPlayerUiColor(player.playerId)}
             data-player={player.playerId}
+            {@attach motion.target(playerKey(player.playerId))}
         >
             <div class="top">
                 <SeatChip playerId={player.playerId} size={20} out={grey} />
@@ -33,8 +38,15 @@
                 <span class="cash">{money(player.cash)}</span>
             </div>
             <div class="figures">
-                <span>{incomeFigure(player.income)}</span>
-                <span>{loansFigure(player.loans, player.interest)}</span>
+                <span {@attach motion.target(incomeKey(player.playerId))}
+                    >{incomeFigure(motion.shown(incomeKey(player.playerId), player.income))}</span
+                >
+                <span {@attach motion.target(loansKey(player.playerId))}
+                    >{loansFigure(
+                        loans,
+                        loans === player.loans ? player.interest : interestAt(loans)
+                    )}</span
+                >
                 <span>{cubesFigure(player.cubes)}</span>
             </div>
             <div class="tags">

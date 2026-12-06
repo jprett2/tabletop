@@ -1,4 +1,7 @@
 <script lang="ts">
+    import { visualClientRect } from '@tabletop/frontend-components'
+    import { BOARD_KEY } from '$lib/animators/motion.svelte.js'
+    import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BOARD_HEIGHT, BOARD_WIDTH, type BoardRect } from '$lib/utils/boardGeometry.js'
     import CityMark from './board/CityMark.svelte'
     import GroundLayer from './board/GroundLayer.svelte'
@@ -17,6 +20,8 @@
         marginPanel = true,
         awards = false
     }: { reach: BoardRect | undefined; marginPanel?: boolean; awards?: boolean } = $props()
+
+    const gameSession = getGameSession()
 </script>
 
 <!-- One surface: every layer is a group of this one SVG, drawn at the size it is shown. The
@@ -30,6 +35,7 @@
     aria-label="Map"
     tabindex="-1"
     data-map
+    {@attach gameSession.motion.target(BOARD_KEY, visualClientRect)}
 >
     <GroundLayer {reach} />
     <HexLayer />

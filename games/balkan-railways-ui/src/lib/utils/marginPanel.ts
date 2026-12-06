@@ -1,3 +1,9 @@
+import type { Point } from '@tabletop/common'
+import {
+    ACTION_SPACES,
+    type ActionSpace,
+    type HydratedBalkanRailwaysGameState
+} from '@tabletop/balkan-railways'
 import { BOARD, type BoardRect } from './boardGeometry.js'
 
 // The margin panel's layout, in map units, drawn on the board in its south-west corner, the
@@ -71,4 +77,61 @@ export function awardsPanelRect(): BoardRect {
         width: PANEL.width,
         height
     }
+}
+
+export type LocomotiveBox = { space: ActionSpace; playerIds: string[] }
+
+type PanelState = Pick<
+    HydratedBalkanRailwaysGameState,
+    'turnManager' | 'out' | 'getPlayerState' | 'orientExpress'
+>
+
+// Each action box with the locomotives of the players whose last action it was, in turn order; a
+// player who is out has none.
+export function locomotiveBoxes(state: PanelState): LocomotiveBox[] {
+    const playing = state.turnManager.turnOrder.filter((id) => !state.out.includes(id))
+    return ACTION_SPACES.map((space) => ({
+        space,
+        playerIds: playing.filter((id) => state.getPlayerState(id).lastAction === space)
+    }))
+}
+
+// A box's locomotive at its place, its top left: three a row, centred in the box under its label.
+export function locomotiveAt(index: number, count: number, box: BoardRect): Point {
+    const { width, height, gap, perRow } = PANEL.locomotive
+    const row = Math.floor(index / perRow)
+    const inRow = Math.min(perRow, count - row * perRow)
+    const column = index % perRow
+    const rowWidth = inRow * width + (inRow - 1) * gap
+    return {
+        x: box.x + (box.width - rowWidth) / 2 + column * (width + gap),
+        y: box.y + 17 + row * (height + gap)
+    }
+}
+
+// Where each locomotive stands in the panel a state draws, by player.
+export function locomotivePlaces(state: PanelState): Map<string, Point> {
+    const panel = panelRect(state.orientExpress !== undefined)
+    const places = new Map<string, Point>()
+    locomotiveBoxes(state).forEach((box, index) => {
+        const rect = actionBoxRect(panel, index)
+        box.playerIds.forEach((playerId, place) => {
+            places.set(playerId, locomotiveAt(place, box.playerIds.length, rect))
+        })
+    })
+    return places
+}
+
+// The build limit's boxes, 3 to 8, at the panel's foot on the right; the marker sits on the
+// current one.
+export const LIMITS: readonly number[] = [3, 4, 5, 6, 7, 8]
+
+export function limitBoxX(panel: BoardRect, limit: number): number {
+    const left =
+        panel.x +
+        panel.width -
+        PANEL.padding -
+        LIMITS.length * PANEL.limitBox -
+        (LIMITS.length - 1) * PANEL.limitGap
+    return left + LIMITS.indexOf(limit) * (PANEL.limitBox + PANEL.limitGap)
 }

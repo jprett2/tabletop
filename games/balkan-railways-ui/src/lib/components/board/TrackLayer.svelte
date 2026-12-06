@@ -1,5 +1,6 @@
 <script lang="ts">
     import { BALKAN_MAP } from '@tabletop/balkan-railways'
+    import { cubeKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { CUBE_SIZE, STAGED_OUTLINE } from '$lib/utils/hexLayout.js'
     import { placeCubes, railwayLinks } from '$lib/utils/trackDrawing.js'
@@ -60,6 +61,8 @@
                 ? ', staged'
                 : ''}"
             data-cube={cube.playerId}
+            class="cube"
+            {@attach gameSession.motion.target(cubeKey(cube.hexId, cube.playerId))}
         ></rect>
         {#if cube.staged}
             <rect
@@ -76,3 +79,11 @@
         {/if}
     {/each}
 </g>
+
+<style>
+    /* A cube pops in from its own centre when it comes back without an action. */
+    .cube {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+</style>

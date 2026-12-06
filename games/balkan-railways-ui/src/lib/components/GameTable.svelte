@@ -34,6 +34,7 @@
     import Header from './Header.svelte'
     import MarginPanelCard from './MarginPanelCard.svelte'
     import History from './History.svelte'
+    import MotionLayer from './MotionLayer.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import RouteChooser from './RouteChooser.svelte'
     import StatusBlock from './StatusBlock.svelte'
@@ -164,6 +165,7 @@
 </script>
 
 <div class="br-table" data-testid="balkan-railways-table">
+    <MotionLayer />
     <DefaultTableLayout
         showEndSidebar={pane}
         phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}

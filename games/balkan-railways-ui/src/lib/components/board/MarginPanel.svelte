@@ -1,6 +1,15 @@
 <script lang="ts">
+    import { LIMIT_KEY, locomotiveKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
-    import { PANEL, actionBoxRect, awardsPanelRect, panelRect } from '$lib/utils/marginPanel.js'
+    import {
+        LIMITS,
+        PANEL,
+        actionBoxRect,
+        awardsPanelRect,
+        limitBoxX,
+        locomotiveAt,
+        panelRect
+    } from '$lib/utils/marginPanel.js'
     import { ACTION_LABEL } from '$lib/utils/wording.js'
     import Locomotive from './Locomotive.svelte'
 
@@ -8,42 +17,18 @@
     let { awards = false }: { awards?: boolean } = $props()
 
     const gameSession = getGameSession()
+    const motion = gameSession.motion
 
     const ended = $derived(awards && gameSession.awards.length > 0)
     const awardsPanel = awardsPanelRect()
     const awardsTop = awardsPanel.y + PANEL.padding + PANEL.titleHeight + PANEL.boxGap
-
-    const LIMITS = [3, 4, 5, 6, 7, 8]
 
     const claimer = $derived(gameSession.gameState.orientExpress?.playerId)
     const panel = $derived(panelRect(claimer !== undefined))
     const titleY = $derived(panel.y + PANEL.padding + PANEL.titleSize - 1)
     const limitTop = $derived(panel.y + panel.height - PANEL.padding - PANEL.limitHeight)
     const claimTop = $derived(limitTop - PANEL.gap - PANEL.claimHeight)
-    const limitsLeft = $derived(
-        panel.x +
-            panel.width -
-            PANEL.padding -
-            LIMITS.length * PANEL.limitBox -
-            (LIMITS.length - 1) * PANEL.limitGap
-    )
-
-    // A box's locomotives, three a row, centred in the box under its label.
-    function locomotiveAt(
-        index: number,
-        count: number,
-        box: { x: number; y: number; width: number }
-    ) {
-        const { width, height, gap, perRow } = PANEL.locomotive
-        const row = Math.floor(index / perRow)
-        const inRow = Math.min(perRow, count - row * perRow)
-        const column = index % perRow
-        const rowWidth = inRow * width + (inRow - 1) * gap
-        return {
-            x: box.x + (box.width - rowWidth) / 2 + column * (width + gap),
-            y: box.y + 17 + row * (height + gap)
-        }
-    }
+    const buildLimit = $derived(gameSession.gameState.buildLimit)
 </script>
 
 <!-- Drawn on the board in its south-west corner, where there are no hexes, so it pans and zooms
@@ -132,7 +117,9 @@
                 >
                 {#each box.playerIds as playerId, place (playerId)}
                     {@const at = locomotiveAt(place, box.playerIds.length, rect)}
-                    <Locomotive {playerId} x={at.x} y={at.y} />
+                    <g class="locomotive-piece" {@attach motion.target(locomotiveKey(playerId))}>
+                        <Locomotive {playerId} x={at.x} y={at.y} />
+                    </g>
                 {/each}
             </g>
         {/each}
@@ -168,27 +155,43 @@
             y={limitTop + PANEL.limitHeight - 5}
             font-size={PANEL.titleSize}>Build limit</text
         >
-        <g role="img" aria-label="Build limit {gameSession.gameState.buildLimit}">
-            {#each LIMITS as limit, index (limit)}
-                {@const current = limit === gameSession.gameState.buildLimit}
+        <!-- The boxes, then the ink marker on the current one (the piece that steps up when the
+             limit rises), then the figures over both. -->
+        <g role="img" aria-label="Build limit {buildLimit}">
+            {#each LIMITS as limit (limit)}
                 <rect
-                    x={limitsLeft + index * (PANEL.limitBox + PANEL.limitGap)}
+                    x={limitBoxX(panel, limit)}
                     y={limitTop}
                     width={PANEL.limitBox}
                     height={PANEL.limitHeight}
                     rx="4"
-                    fill={current ? 'var(--br-ink)' : 'var(--br-panel)'}
-                    stroke={current ? 'var(--br-ink)' : 'var(--br-line)'}
+                    fill="var(--br-panel)"
+                    stroke="var(--br-line)"
                     stroke-width="1"
                     data-limit={limit}
-                    data-current={current}
+                    data-current={limit === buildLimit}
                 ></rect>
+            {/each}
+            <rect
+                x={limitBoxX(panel, buildLimit)}
+                y={limitTop}
+                width={PANEL.limitBox}
+                height={PANEL.limitHeight}
+                rx="4"
+                fill="var(--br-ink)"
+                stroke="var(--br-ink)"
+                stroke-width="1"
+                data-limit-marker
+                {@attach motion.target(LIMIT_KEY)}
+            ></rect>
+            {#each LIMITS as limit (limit)}
                 <text
                     class="limit"
-                    x={limitsLeft + index * (PANEL.limitBox + PANEL.limitGap) + PANEL.limitBox / 2}
+                    x={limitBoxX(panel, limit) + PANEL.limitBox / 2}
                     y={limitTop + 14}
                     font-size="12"
-                    fill={current ? 'var(--br-on-ink)' : 'var(--br-muted)'}>{limit}</text
+                    fill={limit === buildLimit ? 'var(--br-on-ink)' : 'var(--br-muted)'}
+                    >{limit}</text
                 >
             {/each}
         </g>
