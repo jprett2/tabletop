@@ -8,6 +8,7 @@ import {
     expectNoSidewaysScroll,
     failOnPageErrors,
     map,
+    measureAtRest,
     openScenario,
     playInitialAuctionsByHand,
     table
@@ -98,10 +99,11 @@ for (const width of [1880, 1280, 744, 640]) {
 }
 
 // Nothing in the game column or the sidebar is wider than it, and the page does not scroll
-// sideways. From 640 to 647 px the platform's own sidebar and game column, 320 px each with their
-// gap, are 648 px wide, so its table scroller pages 8 px between them; a press on a tab shows the
-// whole sidebar.
+// sideways, measured with the table scroller at rest. From 640 to 655 px the platform's own sidebar
+// and game column, 320 px each with the row's padding, are 656 px wide, so its table scroller
+// pages up to 16 px between them; a press on a tab shows the whole sidebar.
 async function expectColumnsFit(page: Page) {
+    await measureAtRest(page)
     const overflow = await table(page).evaluate((root) =>
         ['.side-column', '.game-column'].map((selector) => {
             const column = root.querySelector(selector)

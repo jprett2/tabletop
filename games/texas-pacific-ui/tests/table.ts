@@ -209,22 +209,67 @@ export async function expectNoAnimation(page: Page) {
     expect(running).toEqual([])
 }
 
-// Nothing in the game column scrolls sideways or sticks out of the screen. The page itself is
-// measured too where the harness's own top bar fits (390 px and wider).
+// The game column and the page, measured once the session has settled and the platform's table
+// scroller has stood still for three frames. From 640 to 655 px (desktop widths, above the phone's
+// paged columns) the platform's sidebar and game column, 320 px each with the row's padding, are
+// 656 px wide, wider than the scroller, which pages between the sidebar's rest at its start and
+// the game column's rest at its end, where the column is whole on screen. A press leaves it at
+// either rest or between them. The page is measured where the harness's own top bar fits (390 px
+// and wider).
+export async function measureAtRest(page: Page) {
+    await settle(page)
+    const measure = () =>
+        page.evaluate(async () => {
+            const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+            const column = document.querySelector('[data-game-ui="texas-pacific"] .game-column')
+            const scroller = column?.closest('.table-scroller')
+            const before = scroller?.scrollLeft
+            for (let count = 0; count < 3; count++) await frame()
+            const left = scroller?.scrollLeft ?? 0
+            const range = scroller ? scroller.scrollWidth - scroller.clientWidth : 0
+            const box = column?.getBoundingClientRect()
+            const side = scroller?.querySelector('.side-column')?.getBoundingClientRect()
+            return {
+                still: left === before,
+                column: column ? column.scrollWidth - column.clientWidth : -1,
+                inside: box ? box.right <= window.innerWidth + 0.5 : false,
+                // Only the platform's own two columns make the range: the game column is at its
+                // narrowest, the sidebar's width, and runs past the screen by no more than the
+                // scroller has left to page toward it.
+                betweenRests:
+                    !!box &&
+                    !!side &&
+                    window.innerWidth >= 640 &&
+                    range > 0 &&
+                    box.width <= side.width + 0.5 &&
+                    box.right <= window.innerWidth + range - left + 0.5,
+                page:
+                    window.innerWidth < 390
+                        ? 0
+                        : document.documentElement.scrollWidth -
+                          document.documentElement.clientWidth
+            }
+        })
+    let widths = await measure()
+    await expect
+        .poll(async () => {
+            widths = await measure()
+            return widths.still
+        })
+        .toBe(true)
+    return widths
+}
+
+// Nothing in the game column scrolls sideways, and the column is whole on screen or, where the
+// platform's two columns are wider than its scroller, the scroller rests at or between their two
+// rests. The page does not scroll sideways.
 export async function expectNoSidewaysScroll(page: Page) {
-    const widths = await page.evaluate(() => {
-        const column = document.querySelector('[data-game-ui="texas-pacific"] .game-column')
-        const box = column?.getBoundingClientRect()
-        return {
-            column: column ? column.scrollWidth - column.clientWidth : -1,
-            columnInside: box ? box.right <= window.innerWidth + 0.5 : false,
-            page:
-                window.innerWidth < 390
-                    ? 0
-                    : document.documentElement.scrollWidth - document.documentElement.clientWidth
-        }
-    })
-    expect(widths).toEqual({ column: 0, columnInside: true, page: 0 })
+    const widths = await measureAtRest(page)
+    expect({
+        column: widths.column,
+        columnAtRest: widths.inside || widths.betweenRests,
+        page: widths.page
+    }).toEqual({ column: 0, columnAtRest: true, page: 0 })
 }
 
 // The ratio WCAG reads between two `rgb()` colours (the contrast of text on its fill).
