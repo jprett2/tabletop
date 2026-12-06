@@ -28,7 +28,7 @@
         disabled={disabled || amount >= range.highest}
         onclick={() => (amount = stepBid(amount, 1, range))}>+</button
     >
-    <button type="button" class="tp-btn dark" {disabled} onclick={() => onbid(amount)}
+    <button type="button" class="tp-btn primary" {disabled} onclick={() => onbid(amount)}
         >Bid ${amount}</button
     >
 </div>

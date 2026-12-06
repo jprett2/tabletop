@@ -16,7 +16,7 @@ describe('the action box’s labels', () => {
         expect(buildTerms({ buildsLeft: 3, built: [] })).toBe('3 builds left')
         expect(buildTerms({ buildsLeft: 1, built: ['c13r07', 'houston'] })).toBe('1 build left')
         expect(buildTerms({ buildsLeft: undefined, built: [] })).toBe('any builds')
-        expect(buildTerms({ buildsLeft: 0, built: ['a', 'b', ALBUQUERQUE].slice(2) })).toBe(
+        expect(buildTerms({ buildsLeft: 0, built: ['c01r02', 'c01r03', ALBUQUERQUE] })).toBe(
             'built Albuquerque'
         )
         expect(buildTerms({ buildsLeft: 0, built: ['c13r07'] })).toBe('no builds left')

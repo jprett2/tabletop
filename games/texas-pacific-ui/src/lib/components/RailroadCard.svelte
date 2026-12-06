@@ -71,7 +71,7 @@
             <SeatChip {playerId} size={pane ? 22 : 18} named={false} />
         {/each}
         {#each { length: view.unsold }, index (index)}
-            <svg class="ring" class:large={pane} viewBox="0 0 22 22" aria-hidden="true">
+            <svg class="unsold" class:large={pane} viewBox="0 0 22 22" aria-hidden="true">
                 <circle cx="11" cy="11" r="9.6" stroke-dasharray="2.6 2.1"></circle>
             </svg>
         {/each}
@@ -178,7 +178,7 @@
         padding: 3px 8px 4px;
     }
 
-    .ring {
+    .unsold {
         flex: none;
         width: 18px;
         height: 18px;
@@ -187,7 +187,7 @@
         stroke-width: 1.7;
     }
 
-    .ring.large {
+    .unsold.large {
         width: 22px;
         height: 22px;
     }

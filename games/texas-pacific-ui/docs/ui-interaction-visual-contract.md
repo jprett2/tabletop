@@ -26,7 +26,7 @@ Seats in examples are Dana, Rhys, Ann and Tovah.
     - the ground: land in one flat sand colour, and the Gulf of Mexico off the south-east hexes, its coast a noisy line that touches no hex, with three fine water lines and "Gulf of Mexico" lettered horizontally in open water; no state borders and no rivers. It is drawn as far as the frame can show, takes no pointer and is never dimmed;
     - plain hexes cream; cities grey with a cream centre and one gold coin per printed dollar; ranch hexes sage with one coin and a drawn Ranch marker (a small hexagon with a steer's head) while their marker is on the map: the marker clears when taken, the sage and coin stay; the three West hexes grey-brown, and Albuquerque and El Paso are cities on the same grey-brown;
     - start cities a rim in their railroad's colour round a tint of it, the railroad's short name over the city's name, always shown; Dallas an ordinary two-coin city with a thin black rim and a small black "T&P" tab;
-    - names follow the platform's city-name rule: a city's name prints in its hex until the first cube arrives; after that a tag with a pointer and a gold edge shows it on hover, keyboard focus or a long press (450 ms, which never picks), hidden while picks are lit;
+    - names follow the platform's city-name rule: a city's name prints in its hex until the first cube arrives; after that a tag with a pointer and a gold edge shows it on hover, keyboard focus (Enter or Space toggles it) or a long press (450 ms, which never picks), hidden while picks are lit; a press anywhere else puts it away;
     - railroad cubes are squares in the railroad's colour: up to three in a row, four as two and two, five as three and two;
     - the hexes built in this Track Decision are outlined in ink.
 
@@ -37,13 +37,13 @@ Seats in examples are Dana, Rhys, Ann and Tovah.
     - "Income $n · Dividend $n · Track ▪ n" (the dividend a share now, a dash with none sold; Track the track left to build, by a cube in the railroad's colour);
     - one circle per certificate: the holder's seat chip for each held (their initial; the accessible name the whole line, "Certificates: Rhys 2, Ann 1, 3 left"), a dashed ring per unsold one, then "All sold" when none is left.
 
-    The T&P reads "Not open" on a grey band edged in black, its income and track muted, until it opens. A railroad gone West has its band hatched in its colour reading "Gone West" in place of Treasury, and no Track figure; Income, Dividend and the circles stay. A card the player may pick has a solid gold edge; the railroad acting (building, or on the block in an auction) a dark outline. Below 1400 px the Income line wraps.
+    The T&P reads "Not open" on a grey band edged in black, its income and track muted, until it opens. A railroad gone West has its band hatched in its colour reading "Gone West" in place of Treasury, and no Track figure; Income, Dividend and the circles stay. A card the player may pick has a solid gold edge and a press on it chooses it as its button in the row does; the railroad acting (building, staged for Stock, or on the block in an auction) a dark outline. An unsold certificate is a dashed ring drawn in SVG. Below 1400 px the Income line wraps.
 
 - **Auctions.** Every player sees the auction in the action box:
     - a band in the railroad's colour: its short name, then in small capitals the kind and "One share" ("GHH · Initial auction · One share", "Stock · One share", "T&P opens · Opening auction · One share"), with "high $8 Rhys" or "minimum $2" at its right;
     - round seat tokens in bidding order from the opener: the seat's chip with its initial, then the bid, "passed" greyed, or "?" in a gold ring for the seat to bid (the name on desktop as the chip's accessible name);
     - for the bidder: −, the amount, +, "Bid $n" and "Pass", straight after the tokens, starting at the smallest bid and stopping at their cash;
-    - on desktop only, the drawn share certificate in the row's left slot, tilted 2°: a lathe border in the railroad's colour, the company's name on an arc, a 4-4-0 vignette, "One Share" and the founding year (GH&H 1853, MKT 1870, MP 1872, SP 1865, T&P 1871). It is decorative and hidden from assistive technology. No prices or rules appear on it.
+    - on desktop only (and not on a game column narrower than 48rem), the drawn share certificate in the row's left slot, tilted 2°: a lathe border in the railroad's colour, the company's name on an arc, a 4-4-0 vignette, "One Share" and the founding year (GH&H 1853, MKT 1870, MP 1872, SP 1865, T&P 1871). It is decorative and hidden from assistive technology. No prices or rules appear on it.
 
 - **Waiting view.** For a player who is not acting, the action box shows a dark band naming the player being waited on and their step ("Ann is choosing an action", "Rhys is building SP track", "Tovah is bidding"); during an auction every seat sees the auction band and tokens instead.
 
@@ -52,7 +52,7 @@ Seats in examples are Dana, Rhys, Ann and Tovah.
 Every colour the table draws for no player is a `--tp-*` token declared once in `src/app.css`, scoped to the title's root (`[data-game-ui="texas-pacific"]`); components name tokens, never a raw colour, and a spec holds this.
 
 - **Railroads.** GHH red `#bb2d33`, KATY blue `#2f6db5`, MP green `#2c8040`, SP lemon `#f2e14c` (dark ink on it), T&P black `#1d1d1d`. Band text is white on four and dark ink on SP.
-- **Map.** Plain `#f7f3e7` edged `#c9bfa6`; city `#c4c6c6` edged `#a3a7a7`; ranch sage `#d5dcbc`; West grey-brown `#b4ab9b`; coins `#e2b33c` edged `#a77f1c`; the Ranch marker `#ead9b0` with ink `#5b4a26`; ground `#e6ddc6`; water `#c4d3d6`, water lines `#aac0c5`, shore `#606a70`, the Gulf's name `#5f7c86`; the dim layer `#2a2722` at 36%.
+- **Map.** Plain `#f7f3e7` edged `#c9bfa6`; city `#c4c6c6` edged `#a3a7a7`; ranch sage `#d5dcbc`; West grey-brown `#b4ab9b`; coins `#e2b33c` edged `#c2a762`; the Ranch marker `#ead9b0` with ink `#3d3219`; ground `#e6ddc6`; water `#c4d3d6`, water lines `#aac0c5`, shore `#606a70`, the Gulf's name `#546d76`; the dim layer `#2a2722` at 36%.
 - **Interface.** Ink `#1f2a36`, muted `#5d6873`, lines `#c9d0d6`, table `#e7ebee`, panel `#ffffff`, band slate `#2c3a48`; gold `#a87d00` with its fill `#fff4cf`.
 - **Seats.** Orange `#e8742a`, pink `#d63384`, brown `#8a5a2b`, grey drawn teal `#00a6b8`, white drawn lime `#94b83a`, purple drawn lilac `#b98ae0`. The site's colour-blind palette is not used.
 - **Non-player marks.** Every colour the table draws that belongs to no player is at least ΔE 30 (CIE76) from every seat colour: every declared token but the text inks. A spec builds the list from the declared tokens and holds this. Every fill that carries text holds AA 4.5:1; an inactive control is exempt and its spec says so.
@@ -103,7 +103,7 @@ The ground (land, water, water lines, coast, the Gulf's name) sits beneath the m
 
 ## Verification scenarios
 
-The figures are examples. The session specs under `src/lib/model`, the view specs under `src/lib/utils`, the palette spec `src/lib/palette.spec.ts`, and the Playwright specs under `tests/` (`table.spec.ts` for the layout floors and the phone, `play.spec.ts` for the flows).
+The figures are examples. The session spec `src/lib/model/session.spec.ts` (the views, every step, Undo and the busy guard), the view specs under `src/lib/utils`, the palette spec `src/lib/palette.spec.ts`, and the Playwright specs under `tests/`: `auction.spec.ts` (1, 5, 7), `decisions.spec.ts` (2 to 4, 6), `board.spec.ts` (the map, picks and names), `panels.spec.ts` (the cards and tracks), `layout.spec.ts` and `phone.spec.ts` (8), with 9 in the session spec and 10 in each Playwright file that checks the panels.
 
 1. **Initial auction.** GH&H auction opened by Dana: Dana $7, Rhys $8, Ann passed, Tovah to bid. Expected: the band "GHH · Initial auction · One share" with "high $8 Rhys"; tokens D $7, R $8, A passed, T ? in a gold ring; the stepper at $9; Bid $9 and Pass; the certificate at the row's left on desktop only.
 2. **Pick an action.** Stock at End, Ranch at Start, Track at 2 of 5. Expected: "Pick an action"; Stock greyed and disabled; Ranch and Track buttons with their tracks. Pressing Track shows "Track" with the held railroads; Undo returns to "Pick an action".

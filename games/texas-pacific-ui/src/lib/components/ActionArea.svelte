@@ -1,6 +1,7 @@
 <script lang="ts">
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import ActionPanel from './ActionPanel.svelte'
+    import AuctionPanel from './AuctionPanel.svelte'
     import Band from './Band.svelte'
     import WaitingView from './WaitingView.svelte'
 
@@ -13,7 +14,7 @@
 {:else if gameSession.gameState.result !== undefined}
     <Band title="Game over" />
 {:else if gameSession.auction}
-    <WaitingView />
+    <AuctionPanel auction={gameSession.auction} />
 {:else if gameSession.myStep}
     <ActionPanel />
 {:else}

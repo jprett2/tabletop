@@ -34,7 +34,7 @@ test.describe('the railroad cards', () => {
         const tp = row.locator('[data-railroad="TP"]')
         await expect(tp).toContainText('Not open')
         await expect(tp).toContainText('Income $2')
-        await expect(tp.locator('svg.ring')).toHaveCount(3)
+        await expect(tp.locator('svg.unsold')).toHaveCount(3)
         await expectReadable(row)
         await expectNoRulesText(page)
     })

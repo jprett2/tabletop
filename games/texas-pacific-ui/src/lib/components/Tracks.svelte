@@ -64,7 +64,7 @@
         {@render progressRows()}
     </section>
 {:else}
-    <section class="panel block" aria-label="Tracks">
+    <section class="panel whole" aria-label="Tracks">
         {@render progressRows()}
         <div class="rows">{@render decisionRows()}</div>
     </section>
@@ -89,7 +89,7 @@
         padding: 6px 9px;
     }
 
-    .block {
+    .whole {
         padding: 8px 10px;
     }
 

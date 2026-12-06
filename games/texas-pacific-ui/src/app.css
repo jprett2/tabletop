@@ -87,6 +87,13 @@
     --tp-tag: #1f2a36;
     --tp-on-tag: #ffffff;
     --tp-name-tag: #fffdf6;
+    --tp-cert-paper: #f6f0dc;
+    --tp-cert-seal: #9b2a24;
+    --tp-engrave-ghh: #882529;
+    --tp-engrave-katy: #265184;
+    --tp-engrave-mp: #245f32;
+    --tp-engrave-sp: #36341a;
+    --tp-engrave-tp: #191919;
 }
 
 @source "../node_modules/flowbite-svelte/dist";
@@ -117,11 +124,11 @@
     cursor: pointer;
 }
 
-.tp-btn:hover:enabled {
+.tp-btn:not(.primary, .fill):hover:enabled {
     background: var(--tp-hover-tint);
 }
 
-.tp-btn.dark {
+.tp-btn.primary {
     background: var(--tp-ink);
     color: var(--tp-on-band);
 }
