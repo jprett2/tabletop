@@ -1,18 +1,31 @@
 <script lang="ts">
-    import { PlayerName } from '@tabletop/frontend-components'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import { seatOrderFrom } from '$lib/utils/players.js'
+    import PlayerState from './PlayerState.svelte'
 
     const gameSession = getGameSession()
+
+    // Turn order, starting from the viewer's own seat unless every seat is at this table.
+    const order = $derived(
+        seatOrderFrom(
+            gameSession.gameState.turnManager.turnOrder,
+            gameSession.myPlayerId,
+            gameSession.primaryGame.hotseat
+        )
+    )
 </script>
 
-<div class="flex shrink-0 grow-0 flex-col gap-2">
-    {#each gameSession.gameState.players as playerState (playerState.playerId)}
-        <div
-            class="rounded-lg px-4 py-1 text-center font-medium {gameSession.colors.getPlayerBgColor(
-                playerState.playerId
-            )} {gameSession.colors.getPlayerTextColor(playerState.playerId)}"
-        >
-            <PlayerName playerId={playerState.playerId} />
-        </div>
+<div class="players" data-testid="players">
+    {#each order as playerId (playerId)}
+        <PlayerState {playerId} />
     {/each}
 </div>
+
+<style>
+    .players {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 4px 2px 8px;
+    }
+</style>

@@ -11,6 +11,8 @@ import {
 } from '@tabletop/common'
 import {
     ActionType,
+    DALLAS,
+    Decision,
     Definition,
     HydratedTexasPacificGameState,
     MachineState,
@@ -106,6 +108,36 @@ export function openedPosition(): Position {
             : act(position, { type: ActionType.PassBid })
     }
     return position
+}
+
+// A finished game: from the opened position, with only seven Ranch markers left and Stock's marker
+// in End, the turn player takes the Ranch Decision with no ranch, its marker joining Stock's:
+// General Dividends, then the end. Each seat's cash is set before so that it ends at the cash
+// given, by its seat id; `change` edits the position before the last turn.
+export function finishedPosition(
+    cash: Record<string, number>,
+    change: (state: HydratedTexasPacificGameState) => void = () => {}
+): Position {
+    const opened = openedPosition()
+    const before = (start: Record<string, number>) =>
+        edited(opened, (state) => {
+            state.ranchesOnMap = state.ranchesOnMap.slice(0, 7)
+            state.railroad(RailroadId.TP).track = [DALLAS]
+            state.decisions[Decision.Stock] = 3
+            state.decisions[Decision.Ranch] = 3
+            for (const player of state.players) player.cash = start[player.playerId] ?? 0
+            change(state)
+        })
+    const trial = act(before(cash), { type: ActionType.ChooseRanch })
+    const start = Object.fromEntries(
+        trial.state.players.map((player) => [
+            player.playerId,
+            2 * (cash[player.playerId] ?? 0) - player.cash
+        ])
+    )
+    const finished = act(before(start), { type: ActionType.ChooseRanch })
+    expect(finished.state.result).toBeDefined()
+    return finished
 }
 
 // Opens the position in the harness from a scenario file, as the seat on the clock.

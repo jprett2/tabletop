@@ -45,6 +45,16 @@ Seats in examples are Dana, Rhys, Ann and Tovah.
     - for the bidder: −, the amount, +, "Bid $n" and "Pass", straight after the tokens, starting at the smallest bid and stopping at their cash;
     - on desktop only (and not on a game column narrower than 48rem), the drawn share certificate in the row's left slot, tilted 2°: a lathe border in the railroad's colour, the company's name on an arc, a 4-4-0 vignette, "One Share" and the founding year (GH&H 1853, MKT 1870, MP 1872, SP 1865, T&P 1871). It is decorative and hidden from assistive technology. No prices or rules appear on it.
 
+- **Players tab.** One white card per seat in turn order (from the viewer's own seat on a hosted table), its left edge in the seat's colour, and edged all round in that colour while the seat acts:
+    - the name in capitals, "to act" beside it while the seat acts, and "Cash $n" at the right; every seat's cash shows to every viewer;
+    - one line per railroad held, in the table's order: a cube in its colour, the short name with "×n" from two certificates, and what those certificates pay now ("+$6");
+    - "Ranch ×n" with the Ranch marker drawn small and "+$n", when the seat holds a marker;
+    - "Next dividend +$n", the sum of the lines.
+
+    A long name gives way to the cash and ends in "…"; the card is named in full. Once the game is over a card keeps the cash and the holdings and drops the figures paid.
+
+- **End panel.** When the game is over the action box holds the winner line in a dark band ("Dana wins", "Ann and Imre share the win") with "Game over after round n" at its right, then one box per player ranked by cash: the place, the seat chip, the name and the cash, the winners outlined in ink. Players tied all the way share a place, in seat order. Only when the winners' cash tied, one line above the boxes names what settled it: "Tied at $71: fewer shares", "Tied at $71: more ranches", or "Tied at $71: same shares and ranches" for a shared win. The panel does not name what ended the game. The boxes sit as many to a row as fit at 150 px; two to a row on a phone.
+
 - **Waiting view.** For a player who is not acting, the action box shows a dark band naming the player being waited on and their step ("Ann is choosing an action", "Rhys is building SP track", "Tovah is bidding"); during an auction every seat sees the auction band and tokens instead.
 
 ## Palette
