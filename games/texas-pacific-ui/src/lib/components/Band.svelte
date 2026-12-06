@@ -40,9 +40,12 @@
 </div>
 
 <style>
+    /* One line where it fits; a part that does not fit moves to the next line whole, and only a
+       title too long for a line of its own breaks. */
     .band {
         display: flex;
-        gap: 10px;
+        flex-wrap: wrap;
+        gap: 0 10px;
         align-items: baseline;
         min-height: 34px;
         padding: 6px 12px;
@@ -51,7 +54,8 @@
     }
 
     .title {
-        white-space: nowrap;
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     .kind {
@@ -73,8 +77,6 @@
 
     @media (max-width: 639px) {
         .band {
-            flex-wrap: wrap;
-            row-gap: 0;
             min-height: 32px;
             padding: 5px 10px;
             font-size: 15px;

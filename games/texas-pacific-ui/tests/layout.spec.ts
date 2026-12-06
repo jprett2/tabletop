@@ -8,12 +8,37 @@ import {
     expectNoSidewaysScroll,
     failOnPageErrors,
     map,
+    openScenario,
     playInitialAuctionsByHand,
     table
 } from './table.js'
 import { finishedPosition, openPosition } from './scenario.js'
 
 failOnPageErrors()
+
+for (const width of [640, 744]) {
+    test(`at ${width} px a band too long for one line wraps, its right-hand figure whole inside it`, async ({
+        page
+    }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await openScenario(page, 'Shared win')
+        const band = actionArea(page).getByTestId('band')
+        await expect(band).toContainText(/share the win/)
+        const fit = await band.evaluate((element) => {
+            const box = element.getBoundingClientRect()
+            return [...element.children].map((child) => {
+                const part = child.getBoundingClientRect()
+                return {
+                    text: child.textContent,
+                    inside: part.left >= box.left - 0.5 && part.right <= box.right + 0.5,
+                    whole: child.scrollWidth <= child.clientWidth
+                }
+            })
+        })
+        expect(fit.every((part) => part.inside && part.whole)).toBe(true)
+        expect(fit.map((part) => part.text)).toContain('Game over after round 8')
+    })
+}
 
 test.describe('the table at 1280', () => {
     test('gives the map frame at least 520 px on a Decision turn, under a full-width action box', async ({
