@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { openedTable } from '../testing/table.js'
 import { Definition } from './definition.js'
 import { TexasPacificInfo } from './info.js'
 import { TexasPacificRuntime } from './runtime.js'
@@ -19,5 +20,18 @@ describe('the title', () => {
         expect(Object.keys(TexasPacificStateHandlers).sort()).toEqual(
             Object.values(MachineState).sort()
         )
+    })
+
+    it('scores and reports progress, as a game with scores', () => {
+        expect(TexasPacificInfo.metadata.hasScores).toBe(true)
+        expect(TexasPacificRuntime.scoring).toBeDefined()
+        expect(TexasPacificRuntime.progression).toBeDefined()
+    })
+
+    it('explores from a copy of the state, nothing being hidden', () => {
+        const state = openedTable().state
+        const explored = TexasPacificRuntime.exploration.createFromCanonicalState(state)
+        expect(explored).toEqual(state)
+        expect(explored).not.toBe(state)
     })
 })
