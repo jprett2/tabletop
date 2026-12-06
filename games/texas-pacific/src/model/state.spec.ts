@@ -137,7 +137,8 @@ describe('the game state', () => {
             'firstBidderId',
             'railroads',
             'ranchesOnMap',
-            'rounds'
+            'rounds',
+            'shareAuction'
         ])
         for (const railroad of state.railroads) {
             expect(Object.keys(railroad).sort()).toEqual([

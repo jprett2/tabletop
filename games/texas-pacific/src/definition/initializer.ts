@@ -12,11 +12,21 @@ import {
     type UninitializedGameState
 } from '@tabletop/common'
 import { HexKind, MAP_HEXES } from '../components/map.js'
-import { RAILROADS, RailroadId, type RailroadDefinition } from '../components/railroads.js'
+import {
+    OPENING_AUCTION_ORDER,
+    RAILROADS,
+    RailroadId,
+    type RailroadDefinition
+} from '../components/railroads.js'
 import { Decision, startingCash } from '../components/rules.js'
-import { HydratedTexasPacificGameState, type TexasPacificGameState } from '../model/gameState.js'
+import {
+    HydratedTexasPacificGameState,
+    ShareAuctionKind,
+    type TexasPacificGameState
+} from '../model/gameState.js'
 import { HydratedTexasPacificPlayerState } from '../model/playerState.js'
 import type { RailroadState } from '../model/railroadState.js'
+import { openShareAuction } from '../model/shareAuction.js'
 import { TexasPacificColors } from './colors.js'
 import { MachineState } from './states.js'
 
@@ -61,7 +71,19 @@ export class TexasPacificGameInitializer
             firstBidderId: pickRandom(turnManager.turnOrder, prng.random),
             rounds: HydratedRoundManager.generate()
         })
-        return new HydratedTexasPacificGameState(texasPacificState)
+        const hydrated = new HydratedTexasPacificGameState(texasPacificState)
+        this.openFirstAuction(hydrated)
+        return hydrated
+    }
+
+    // Initial auctions: the GH&H's certificate is sold first, opened by the drawn first bidder.
+    private openFirstAuction(state: HydratedTexasPacificGameState) {
+        const [firstRailroadId] = OPENING_AUCTION_ORDER
+        assertExists(firstRailroadId, 'The initial auctions sell some railroad')
+        openShareAuction(state, ShareAuctionKind.Initial, firstRailroadId, state.firstBidderId)
+        const bidderId = state.bidding().currentBidderId
+        assertExists(bidderId, 'The first initial auction has a bidder')
+        state.activePlayerIds = [bidderId]
     }
 
     // Setup: the T&P's cubes and certificates wait until it opens.
