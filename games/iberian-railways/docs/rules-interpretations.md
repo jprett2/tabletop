@@ -36,7 +36,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## Cubes
 
-- **Cubes.** Each player has 31: one marks loans and one income from setup, so 29 are free for track. Each time income first passes $20, $40 or $60 another free cube becomes an income marker; with no free cube left, income stops at that figure and the rest of the rise is lost. A player's supply is what is left: 29, less their track and each income marker past the first. (`src/data/ruleTables.spec.ts`, `src/model/gameState.spec.ts`, `src/rules/income.spec.ts`)
+- **Cubes.** Each player has 31: one marks loans and one income from setup, so 29 are free for track. Each time income first passes a further $20 (one marker per started $20, with no upper count) another free cube becomes an income marker; with no free cube left, income stops at the last $20 its markers cover and the rest of the rise is lost. A player's supply is what is left: 29, less their track and each income marker past the first. (`src/data/ruleTables.spec.ts`, `src/model/gameState.spec.ts`, `src/rules/income.spec.ts`)
 
 ## Track
 

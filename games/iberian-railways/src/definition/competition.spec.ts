@@ -86,10 +86,8 @@ function checkInvariants({ action, after }: CanonicalActionTransition<IberianRai
         expect(placed + player.incomeMarkers + RULE_TABLES.loanTrackCubes + supply, where).toBe(
             RULE_TABLES.cubesPerPlayer
         )
-        // One income marker from setup and one more for each threshold income has passed.
-        const passed = RULE_TABLES.incomeMarkerThresholds.filter(
-            (threshold) => player.income > threshold
-        ).length
+        // One income marker from setup and one more for each further band income has passed.
+        const passed = Math.max(0, Math.ceil(player.income / RULE_TABLES.incomeMarkerBand) - 1)
         expect(player.incomeMarkers, where).toBe(RULE_TABLES.startingIncomeMarkers + passed)
         const inMadrid = state.track.filter(
             (cube) =>

@@ -61,7 +61,7 @@ describe('the rule tables', () => {
         expect(RULE_TABLES.cubesPerPlayer).toBe(31)
         expect(RULE_TABLES.loanTrackCubes).toBe(1)
         expect(RULE_TABLES.startingIncomeMarkers).toBe(1)
-        expect(RULE_TABLES.incomeMarkerThresholds).toEqual([20, 40, 60])
+        expect(RULE_TABLES.incomeMarkerBand).toBe(20)
     })
 
     it('puts every locomotive on Expand at setup', () => {

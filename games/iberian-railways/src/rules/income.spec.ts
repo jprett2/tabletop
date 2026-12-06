@@ -138,6 +138,24 @@ describe('income markers (rules-interpretations.md, Cubes)', () => {
         })
     })
 
+    it('takes a fifth marker when income rises from $79 to $81, past a further $20 beyond $60', () => {
+        expect(incomeAfterRaise({ income: 79, incomeMarkers: 4 }, 5, 2)).toEqual({
+            income: 81,
+            incomeMarkers: 5,
+            gained: 2,
+            markersTaken: 1
+        })
+    })
+
+    it('keeps income at $80 when it would pass $80 with no supply cube left', () => {
+        expect(incomeAfterRaise({ income: 79, incomeMarkers: 4 }, 0, 2)).toEqual({
+            income: 80,
+            incomeMarkers: 4,
+            gained: 1,
+            markersTaken: 0
+        })
+    })
+
     it('stops at the cap the supply reaches: one cube left takes income past $20 but not $40', () => {
         expect(incomeAfterRaise({ income: 18, incomeMarkers: 1 }, 1, 30)).toEqual({
             income: 40,

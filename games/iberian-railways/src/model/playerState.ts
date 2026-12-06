@@ -13,11 +13,11 @@ export const IberianRailwaysPlayerState = Type.Evaluate(
             cash: Type.Integer({ minimum: 0 }),
             loans: Type.Integer({ minimum: 0, maximum: RULE_TABLES.maxLoans }),
             income: Type.Integer({ minimum: 0 }),
-            // The cubes on the Income track: one from setup, one more past each threshold.
+            // The cubes on the Income track: one from setup, one more past each further band, taken
+            // from the supply, so at most every cube not on the Loans track.
             incomeMarkers: Type.Integer({
                 minimum: RULE_TABLES.startingIncomeMarkers,
-                maximum:
-                    RULE_TABLES.startingIncomeMarkers + RULE_TABLES.incomeMarkerThresholds.length
+                maximum: RULE_TABLES.cubesPerPlayer - RULE_TABLES.loanTrackCubes
             }),
             // The box holding the player's locomotive, which may not be chosen next.
             lastAction: ActionSpaceSchema,

@@ -37,8 +37,9 @@ export const RULE_TABLES = {
     startingIncomeMarkers: 1,
     // Every locomotive starts in this box, so no first action can be it.
     startingActionSpace: ActionSpace.Expand,
-    // Income passing each threshold takes another supply cube as an income marker.
-    incomeMarkerThresholds: [20, 40, 60],
+    // Income markers are one per started band of income: passing each further multiple of the
+    // band takes another supply cube as a marker, with no upper count.
+    incomeMarkerBand: 20,
     // The fewest urban hexes a Start and an Expand reach, and the fewest railways a Merge joins.
     startUrbanHexes: 2,
     expandUrbanHexes: 1,

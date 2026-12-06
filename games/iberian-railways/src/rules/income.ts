@@ -54,18 +54,19 @@ export function incomeGained(income: BuildIncome): number {
 }
 
 // Income rises by the amount, taking a supply cube as a marker each time it first passes a
-// threshold; with no cube to take, it stops at that threshold.
+// further multiple of the band; with no cube to take, it stops at the last multiple it can mark.
 export function incomeAfterRaise(track: IncomeTrack, supply: number, amount: number): IncomeRaise {
     let income = track.income + amount
     let incomeMarkers = track.incomeMarkers
     let markersTaken = 0
-    for (const [index, threshold] of RULE_TABLES.incomeMarkerThresholds.entries()) {
-        const markersPastThreshold = RULE_TABLES.startingIncomeMarkers + index + 1
-        if (income <= threshold || incomeMarkers >= markersPastThreshold) {
-            continue
+    for (;;) {
+        const nextThreshold =
+            (incomeMarkers - RULE_TABLES.startingIncomeMarkers + 1) * RULE_TABLES.incomeMarkerBand
+        if (income <= nextThreshold) {
+            break
         }
         if (markersTaken === supply) {
-            income = threshold
+            income = nextThreshold
             break
         }
         incomeMarkers += 1
