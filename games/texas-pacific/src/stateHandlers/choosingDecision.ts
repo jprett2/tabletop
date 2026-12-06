@@ -6,27 +6,34 @@ import {
     type MachineStateHandler
 } from '@tabletop/common'
 import { OPENING_AUCTION_ORDER } from '../components/railroads.js'
-import type { ActionType } from '../definition/actions.js'
-import type { MachineState } from '../definition/states.js'
+import { ActionType } from '../definition/actions.js'
+import { MachineState } from '../definition/states.js'
+import { HydratedChooseStock, isChooseStock } from '../actions/chooseStock.js'
 import type { HydratedTexasPacificGameState } from '../model/gameState.js'
 import { holdsShare } from '../model/network.js'
 
+type DecisionAction = HydratedChooseStock
+
 export class ChoosingDecisionStateHandler implements MachineStateHandler<
-    HydratedAction,
+    DecisionAction,
     HydratedTexasPacificGameState
 > {
     isValidAction(
-        _action: HydratedAction,
+        action: HydratedAction,
         _context: MachineContext<HydratedTexasPacificGameState>
-    ): _action is HydratedAction {
-        return false
+    ): action is DecisionAction {
+        return isChooseStock(action)
     }
 
     validActionsForPlayer(
-        _playerId: string,
-        _context: MachineContext<HydratedTexasPacificGameState>
+        playerId: string,
+        context: MachineContext<HydratedTexasPacificGameState>
     ): ActionType[] {
-        return []
+        const state = context.gameState
+        const available: [ActionType, boolean][] = [
+            [ActionType.ChooseStock, HydratedChooseStock.canChooseStock(state, playerId)]
+        ]
+        return available.filter(([, allowed]) => allowed).map(([type]) => type)
     }
 
     enter(context: MachineContext<HydratedTexasPacificGameState>) {
@@ -37,11 +44,17 @@ export class ChoosingDecisionStateHandler implements MachineStateHandler<
         state.activePlayerIds = [state.turnPlayerId()]
     }
 
+    // Stock opens its auction at once.
     onAction(
-        _action: HydratedAction,
+        action: DecisionAction,
         _context: MachineContext<HydratedTexasPacificGameState>
     ): MachineState {
-        throw Error('Invalid action type')
+        switch (true) {
+            case isChooseStock(action):
+                return MachineState.ShareBidding
+            default:
+                throw Error('Invalid action type')
+        }
     }
 
     // Initial auctions: the GH&H's recipient takes the first turn, which starts round 1; then

@@ -1,7 +1,14 @@
 import { DECISIONS, DECISION_STEPS_TO_END, Decision } from '../components/rules.js'
 import { RAILROAD_IDS, RailroadId } from '../components/railroads.js'
 import type { DecisionMarkers, TexasPacificGameState } from './gameState.js'
-import { findRailroad, railroadIncome, sharesLeft, sharesSold, type BoardState } from './network.js'
+import {
+    findRailroad,
+    isOpen,
+    railroadIncome,
+    sharesLeft,
+    sharesSold,
+    type BoardState
+} from './network.js'
 import { minimumBid } from './shareAuction.js'
 
 export const DECISIONS_IN_END_FOR_DIVIDENDS = 2
@@ -17,11 +24,10 @@ export function dividendPerShare(board: BoardState, railroadId: RailroadId): num
 // Rulings, which certificates Stock may offer: any railroad's unsold certificate, a railroad
 // gone West included; the T&P's only once it has opened.
 export function offerRefusal(board: BoardState, railroadId: RailroadId): string | undefined {
-    const railroad = findRailroad(board, railroadId)
-    if (railroad.track.length === 0) {
+    if (railroadId === RailroadId.TP && !isOpen(board, railroadId)) {
         return 'The T&P has not opened'
     }
-    if (sharesLeft(railroad) === 0) {
+    if (sharesLeft(findRailroad(board, railroadId)) === 0) {
         return 'That railroad has no unsold certificate'
     }
     return undefined

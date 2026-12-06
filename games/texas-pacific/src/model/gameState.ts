@@ -17,7 +17,7 @@ import { MachineState } from '../definition/states.js'
 import { RailroadId } from '../components/railroads.js'
 import { DECISION_STEPS_TO_END, Decision } from '../components/rules.js'
 import { HydratedTexasPacificPlayerState, TexasPacificPlayerState } from './playerState.js'
-import { findRailroad } from './network.js'
+import { findRailroad, isOpen } from './network.js'
 import { RailroadState } from './railroadState.js'
 
 export enum ShareAuctionKind {
@@ -114,7 +114,7 @@ export class HydratedTexasPacificGameState
     }
 
     isOpen(id: RailroadId): boolean {
-        return this.railroad(id).track.length > 0
+        return isOpen(this, id)
     }
 
     // The round on the round track: one more than the General Dividends paid.
@@ -132,5 +132,12 @@ export class HydratedTexasPacificGameState
         const turn = this.turnManager.currentTurn()
         assertExists(turn, 'No turn is in progress')
         return turn.playerId
+    }
+
+    isTurnPlayer(playerId: string): boolean {
+        return (
+            this.machineState === MachineState.ChoosingDecision &&
+            this.turnManager.currentTurn()?.playerId === playerId
+        )
     }
 }

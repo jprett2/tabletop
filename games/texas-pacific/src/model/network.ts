@@ -19,6 +19,11 @@ export function findRailroad(board: BoardState, id: RailroadId): RailroadState {
     return railroad
 }
 
+// Setup and the T&P opening: a railroad is open once its first cube is on the map.
+export function isOpen(board: BoardState, id: RailroadId): boolean {
+    return findRailroad(board, id).track.length > 0
+}
+
 export function occupants(board: BoardState, hexId: HexId): RailroadId[] {
     return board.railroads
         .filter((railroad) => railroad.track.includes(hexId))
