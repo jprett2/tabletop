@@ -35,7 +35,7 @@
         {#each gameSession.actionChoices as choice (choice.space)}
             <button
                 type="button"
-                class="choice prime"
+                class="choice"
                 disabled={!gameSession.canAct || !choice.enabled}
                 onclick={() => gameSession.chooseAction(choice.space)}
                 >{ACTION_LABEL[choice.space]}</button
@@ -62,6 +62,9 @@
                 disabled={!gameSession.canAct || !build.legal}
                 onclick={() => gameSession.buildTrack()}>{BUTTON.build}</button
             >
+            {#if cubes > 0 && !build.legal}
+                <span class="reason" data-not-complete>{NOT_COMPLETE}</span>
+            {/if}
         {/if}
         <button
             type="button"
@@ -69,9 +72,7 @@
             disabled={!gameSession.canAct}
             onclick={() => gameSession.buildNothing()}>{BUTTON.buildNothing}</button
         >
-        {#if cubes > 0 && !build.legal}
-            <span class="reason" data-not-complete>{NOT_COMPLETE}</span>
-        {:else if ringed}
+        {#if ringed}
             <span class="hint">{PROMPT.chooseHex}</span>
         {/if}
     </div>
@@ -228,7 +229,7 @@
     .reason {
         flex: none;
         color: var(--br-ink);
-        font-weight: 700;
+        font-style: italic;
         white-space: nowrap;
     }
 

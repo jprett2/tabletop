@@ -115,7 +115,7 @@ Each intent belongs to one machine state and to the one player who acts in it. O
 
 1. **Choose an action** (ChoosingAction).
     - The band reads "Choose an action". For an insolvent player its aside reads "Insolvent · 16 loans".
-    - The row holds four solid buttons in fixed order: Start, Expand, Merge, Purchase. The space the player's marker is on is greyed and disabled, with no reason. The other three are live, even when the action could do nothing.
+    - The row holds four outlined buttons (ink text in a solid ink edge) in fixed order: Start, Expand, Merge, Purchase. The space the player's marker is on is greyed and disabled, with no reason. The other three are live, even when the action could do nothing.
     - The map has no targets, and Undo is hidden.
 2. **Stage a build** (Building, after Start, Expand or Merge).
     - The map shows picks (see below). A tap on a ringed hex stages it; a tap on a staged hex unstages it.

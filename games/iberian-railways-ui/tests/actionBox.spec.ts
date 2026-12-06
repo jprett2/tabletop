@@ -34,6 +34,15 @@ test('choosing an action greys the marker’s space and starts at the left', asy
         await expect(button(page, name)).toBeEnabled()
     }
     await expect(button(page, 'Expand')).toBeDisabled()
+    // Each choice is drawn as an outline: ink text in an ink edge on the panel, not a filled key.
+    for (const name of ['Start', 'Merge', 'Purchase']) {
+        const look = await button(page, name).evaluate((element) => {
+            const style = getComputedStyle(element)
+            return { text: style.color, edge: style.borderTopColor, fill: style.backgroundColor }
+        })
+        expect(look.text).toBe(look.edge)
+        expect(look.fill).not.toBe(look.text)
+    }
     await expect(table(page).getByRole('button', { name: 'Undo' })).toHaveCount(0)
     const first = await button(page, 'Start').boundingBox()
     const box = await actionArea(page).boundingBox()
@@ -55,6 +64,13 @@ test('a Start stages cubes ring by ring, greys Build as "Not complete" until it 
     await expect(band(page)).toHaveText('Start: Build 1 · $3 · 1 loan · +$6 income')
     await expect(button(page, 'Build')).toBeDisabled()
     await expect(actionArea(page).getByText('Not complete')).toBeVisible()
+    // The label sits beside the greyed Build, and the hint stays while hexes are ringed.
+    await expect(actionArea(page).locator('.row > *')).toHaveText([
+        'Build',
+        'Not complete',
+        'Build nothing',
+        'Choose a ringed hex'
+    ])
     await expect(ring(page, 'hex.8-16')).toHaveCount(0)
 
     await press(page, ring(page, TOLEDO))
