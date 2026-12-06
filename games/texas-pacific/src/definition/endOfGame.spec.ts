@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GameResult, validateGameResult } from '@tabletop/common'
+import { GameResult, assertExists, validateGameResult } from '@tabletop/common'
 import { DALLAS, HexKind, MAP_HEXES } from '../components/map.js'
 import { RailroadId, buildableCubes, railroadDefinition } from '../components/railroads.js'
 import { Decision } from '../components/rules.js'
@@ -128,6 +128,34 @@ describe.each(CONDITIONS)('the end of the game when %s (End of game)', (_name, c
 })
 
 describe('the end of the game (End of game)', () => {
+    it('waits for the round’s General Dividends when a turn’s own action meets a condition: the 15th Ranch marker taken (rulings: the end check)', () => {
+        const table = openedTable()
+        const taker = table.active
+        const [ranch] = table.state.ranchesOnMap
+        assertExists(ranch, 'A Ranch marker is on the map')
+        table.edit((state) => {
+            leaveRanches(state, 8)
+            state.railroad(RailroadId.KATY).track.push(ranch)
+            state.decisions[Decision.Stock] = 3
+        })
+        table.act(taker, { type: ActionType.ChooseRanch, hexId: ranch })
+        expect(table.state.ranchesOnMap).toHaveLength(7)
+        expect(endGame(table)).toEqual([])
+        expect(table.state.machineState).toBe(MachineState.ChoosingDecision)
+        expect(table.active).toBe(table.seat(1))
+        const cash = table.cash(taker)
+        takeDecision(table, true)
+        const [dividends, ending] = table.processed.slice(-2)
+        expect(isPayGeneralDividends(dividends)).toBe(true)
+        expect(ending).toMatchObject({
+            type: ActionType.EndGame,
+            metadata: { endConditions: [EndCondition.RanchesTaken] }
+        })
+        // The taker's GH&H certificate pays $3 and the Ranch marker $1 before the game ends.
+        expect(table.cash(taker)).toBe(cash + 3 + 1)
+        expect(table.hydrated.getPlayerState(taker).ranches).toBe(1)
+    })
+
     it('does not come when two railroads have built all their track and a third is out of money', () => {
         const table = openedTable()
         table.edit((state) => {

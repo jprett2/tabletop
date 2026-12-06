@@ -61,6 +61,17 @@ describe('the Stock Decision (Stock)', () => {
         expect(table.hydrated.turnPlayerId()).toBe(next)
     })
 
+    it('cannot be chosen without an opening bid (rulings: Stock is a must-act Decision)', () => {
+        const table = openedTable()
+        const chooser = table.active
+        expect(() =>
+            table.act(chooser, { type: ActionType.ChooseStock, railroadId: RailroadId.MP })
+        ).toThrow()
+        expect(table.state.decisions[Decision.Stock]).toBe(0)
+        expect(table.state.machineState).toBe(MachineState.ChoosingDecision)
+        expect(table.active).toBe(chooser)
+    })
+
     it('refuses an opening bid below the minimum or above the chooser’s cash', () => {
         const table = openedTable()
         expect(() => chooseStock(table, RailroadId.MP, 2)).toThrow('The bid must be at least $3')

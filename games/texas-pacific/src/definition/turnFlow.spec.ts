@@ -48,6 +48,36 @@ function buyStock(table: Table, railroadId: RailroadId): string {
     return player
 }
 
+describe('the Decision tracks (Turn; rulings: Decision track lengths)', () => {
+    it('take 3 Stock, 4 Ranch and 5 Track Decisions to reach End', () => {
+        const table = openedTable()
+        for (let move = 1; move <= 3; move++) {
+            expect(validActions(table, table.active)).toContain(ActionType.ChooseStock)
+            buyStock(table, RailroadId.KATY)
+            expect(table.state.decisions[Decision.Stock]).toBe(move)
+        }
+        expect(validActions(table, table.active)).not.toContain(ActionType.ChooseStock)
+        for (let move = 1; move <= 3; move++) {
+            doNothing(table, Decision.Ranch)
+            expect(table.state.decisions[Decision.Ranch]).toBe(move)
+            expect(validActions(table, table.active)).toContain(ActionType.ChooseRanch)
+        }
+        doNothing(table, Decision.Ranch)
+        expect(table.processed.filter(isPayGeneralDividends)).toHaveLength(1)
+        expect(table.hydrated.round()).toBe(2)
+
+        for (let move = 1; move <= 4; move++) {
+            doNothing(table, Decision.Track)
+            expect(table.state.decisions[Decision.Track]).toBe(move)
+            expect(validActions(table, table.active)).toContain(ActionType.ChooseTrack)
+        }
+        doNothing(table, Decision.Track)
+        expect(table.state.decisions[Decision.Track]).toBe(5)
+        expect(validActions(table, table.active)).not.toContain(ActionType.ChooseTrack)
+        expect(table.processed.filter(isPayGeneralDividends)).toHaveLength(1)
+    })
+})
+
 describe('the machine states (Turn)', () => {
     it('have a handler each', () => {
         for (const machineState of Object.values(MachineState)) {

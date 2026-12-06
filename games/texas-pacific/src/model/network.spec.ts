@@ -14,6 +14,7 @@ import {
 } from '../components/map.js'
 import { RAILROAD_IDS, RailroadId } from '../components/railroads.js'
 import { Table } from '../testing/table.js'
+import { dividendPerShare } from './economy.js'
 import { cubesLeft, hexIncome, holdsWestHex, occupants, railroadIncome } from './network.js'
 
 function hexAt(col: number, row: number): string {
@@ -85,6 +86,25 @@ describe('railroad income (Track Decision; rulings: income from track)', () => {
                 expect(hexIncome(hex.id)).toBe(0)
             }
         }
+    })
+})
+
+describe('the income track (rulings: income has no cap)', () => {
+    it('puts no cap on a railroad’s income: it runs past the 40 the track prints, and its dividends follow', () => {
+        const table = new Table(4)
+        const earning = MAP_HEXES.filter(
+            (hex) => hex.kind === HexKind.City || hex.kind === HexKind.Ranch
+        ).map((hex) => hex.id)
+        table.edit((state) => {
+            const sp = state.railroad(RailroadId.SP)
+            sp.track.push(...earning)
+            sp.shares = { [table.seat(0)]: 1 }
+        })
+        const state = table.hydrated
+        const income = railroadIncome(state, RailroadId.SP)
+        expect(income).toBe(earning.reduce((sum, hexId) => sum + hexIncome(hexId), 6))
+        expect(income).toBe(60)
+        expect(dividendPerShare(state, RailroadId.SP)).toBe(60)
     })
 })
 

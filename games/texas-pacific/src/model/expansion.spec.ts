@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assertExists } from '@tabletop/common'
 import {
+    ALBUQUERQUE,
     DALLAS,
     GALVESTON,
     LITTLE_ROCK,
@@ -8,6 +9,7 @@ import {
     NEW_ORLEANS,
     WICHITA,
     hexIdAt,
+    isWestHex,
     neighboringHexes
 } from '../components/map.js'
 import {
@@ -37,6 +39,7 @@ function hexAt(col: number, row: number): string {
 // Fort Worth sits beside Dallas; the hex north of Dallas too.
 const FORT_WORTH = 'fort-worth'
 const NORTH_OF_DALLAS = hexAt(11, 3)
+const GRAY_WEST = hexAt(0, 3)
 
 function fresh(): HydratedTexasPacificGameState {
     return new Table(4).hydrated
@@ -57,6 +60,18 @@ describe('the cost of a track (Track Decision)', () => {
             costs.push(buildCost(state, RailroadId.TP, hex))
         }
         expect(costs).toEqual([2, 4, 6, 8, 10])
+    })
+})
+
+describe('the cost of a West hex (Go West; rulings: West hexes)', () => {
+    it('is that of any other hex: $2, and $2 more for each railroad already there', () => {
+        const state = fresh()
+        for (const hexId of [ALBUQUERQUE, GRAY_WEST]) {
+            expect(isWestHex(hexId)).toBe(true)
+            expect(buildCost(state, RailroadId.GHH, hexId)).toBe(2)
+            state.railroad(RailroadId.KATY).track.push(hexId)
+            expect(buildCost(state, RailroadId.GHH, hexId)).toBe(4)
+        }
     })
 })
 

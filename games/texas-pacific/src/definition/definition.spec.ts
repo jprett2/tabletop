@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { openedTable } from '../testing/table.js'
+import { ActionSource, Visibility } from '@tabletop/common'
+import { RailroadId } from '../components/railroads.js'
+import { engine, openedTable } from '../testing/table.js'
+import { ActionType } from './actions.js'
 import { Definition } from './definition.js'
 import { TexasPacificInfo } from './info.js'
 import { TexasPacificRuntime } from './runtime.js'
@@ -33,5 +36,38 @@ describe('the title', () => {
         const explored = TexasPacificRuntime.exploration.createFromCanonicalState(state)
         expect(explored).toEqual(state)
         expect(explored).not.toBe(state)
+    })
+
+    it('shows every player’s cash, certificates and Ranch markers to every viewer (rulings: everything is public)', () => {
+        const table = openedTable()
+        const action = {
+            id: 'stock',
+            gameId: table.state.gameId,
+            source: ActionSource.User,
+            playerId: table.active,
+            type: ActionType.ChooseStock,
+            railroadId: RailroadId.MP,
+            amount: 4
+        }
+        const result = engine.executeCanonicalAction({
+            game: table.game,
+            state: table.state,
+            action
+        })
+        expect(TexasPacificRuntime).not.toHaveProperty('visibility')
+        const viewers: Visibility.Perspective[] = [
+            { kind: 'spectator' },
+            ...table.state.players.map((player): Visibility.Perspective => ({
+                kind: 'player',
+                playerId: player.playerId
+            }))
+        ]
+        for (const perspective of viewers) {
+            const seen = Visibility.projectActionResult({ result, perspective })
+            expect(seen.updatedState.players).toEqual(result.updatedState.players)
+            expect(seen.updatedState.railroads).toEqual(result.updatedState.railroads)
+            expect(seen.updatedState.ranchesOnMap).toEqual(result.updatedState.ranchesOnMap)
+            expect(seen.processedActions).toEqual(result.processedActions)
+        }
     })
 })

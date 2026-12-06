@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { ActionSource, assertExists, latestPlayerUndoTarget } from '@tabletop/common'
-import { DALLAS, GALVESTON, type HexId } from '../components/map.js'
-import { RailroadId } from '../components/railroads.js'
+import { DALLAS, GALVESTON, HexKind, MAP_HEXES, type HexId } from '../components/map.js'
+import { RailroadId, buildableCubes } from '../components/railroads.js'
 import { Decision } from '../components/rules.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import { buildChoices } from '../model/expansion.js'
+import { occupants, railroadIncome } from '../model/network.js'
 import { engine, holdings, openedTable, type Table } from '../testing/table.js'
 
 const HOUSTON = 'houston'
+const FORT_WORTH = 'fort-worth'
+const NORTH_OF_DALLAS = 'c11r03'
+// Next to Galveston but not to Houston, and next to Houston but not to Galveston.
+const EAST_OF_GALVESTON = 'c14r08'
+const WEST_OF_HOUSTON = 'c11r08'
+const PLAIN_HEXES = MAP_HEXES.filter((hex) => hex.kind === HexKind.Plain).map((hex) => hex.id)
 
 function chooseTrack(table: Table, railroadId?: RailroadId) {
     return table.act(table.active, {
@@ -191,6 +198,80 @@ describe('the Track Decision (Track Decision)', () => {
             metadata: { railroadId: RailroadId.GHH, built: [] }
         })
         expect(table.active).toBe(table.seat(1))
+    })
+
+    it('ends by itself when the railroad builds its last track (rulings: buildable track)', () => {
+        const table = openedTable()
+        fund(table, RailroadId.GHH, 20)
+        table.edit((state) => {
+            const far = PLAIN_HEXES.filter((hexId) => hexId !== EAST_OF_GALVESTON).slice(-11)
+            state.railroad(RailroadId.GHH).track.push(...far)
+        })
+        expect(buildableCubes(RailroadId.GHH) - 11).toBe(1)
+        chooseTrack(table, RailroadId.GHH)
+        build(table, HOUSTON)
+        expect(table.lastAction()).toMatchObject({
+            type: ActionType.CompleteTrack,
+            metadata: { railroadId: RailroadId.GHH, built: [HOUSTON] }
+        })
+        expect(table.state.machineState).toBe(MachineState.ChoosingDecision)
+        expect(table.active).toBe(table.seat(1))
+    })
+
+    it('lets track branch from any of the railroad’s cubes (rulings: connection)', () => {
+        const table = openedTable()
+        fund(table, RailroadId.GHH, 20)
+        chooseTrack(table, RailroadId.GHH)
+        build(table, HOUSTON)
+        build(table, EAST_OF_GALVESTON)
+        build(table, WEST_OF_HOUSTON)
+        expect(table.hydrated.railroad(RailroadId.GHH).track).toEqual([
+            GALVESTON,
+            HOUSTON,
+            EAST_OF_GALVESTON,
+            WEST_OF_HOUSTON
+        ])
+    })
+
+    it('builds into Dallas before the T&P opens and after, paying by every railroad there (rulings: Dallas is open)', () => {
+        const table = openedTable()
+        const [first, second] = [table.seat(0), table.seat(1)]
+        table.edit((state) => {
+            const katy = state.railroad(RailroadId.KATY)
+            katy.shares = holdings(second, first)
+            katy.track.push(NORTH_OF_DALLAS)
+            katy.treasury = 20
+        })
+        const katyIncome = railroadIncome(table.hydrated, RailroadId.KATY)
+        chooseTrack(table, RailroadId.KATY)
+        build(table, DALLAS)
+        expect(table.lastAction()).toMatchObject({
+            type: ActionType.BuildTrack,
+            metadata: { railroadId: RailroadId.KATY, cost: 2, incomeGain: 2 }
+        })
+        expect(railroadIncome(table.hydrated, RailroadId.KATY)).toBe(katyIncome + 2)
+        table.act(first, { type: ActionType.EndTrack })
+
+        table.edit((state) => {
+            state.railroad(RailroadId.TP).track = [DALLAS]
+            const mp = state.railroad(RailroadId.MP)
+            mp.shares = holdings(table.seat(2), second)
+            mp.track.push(FORT_WORTH)
+            mp.treasury = 20
+        })
+        expect(table.active).toBe(second)
+        chooseTrack(table, RailroadId.MP)
+        build(table, DALLAS)
+        expect(table.lastAction()).toMatchObject({
+            type: ActionType.BuildTrack,
+            metadata: { railroadId: RailroadId.MP, cost: 6, incomeGain: 2 }
+        })
+        expect(table.hydrated.railroad(RailroadId.MP).treasury).toBe(14)
+        expect(occupants(table.hydrated, DALLAS)).toEqual([
+            RailroadId.KATY,
+            RailroadId.MP,
+            RailroadId.TP
+        ])
     })
 
     it('lets the player undo a build within their own turn, but not once the next player acts', () => {
