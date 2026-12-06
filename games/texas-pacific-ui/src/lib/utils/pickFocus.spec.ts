@@ -78,6 +78,26 @@ describe('the resting fit', () => {
     })
 })
 
+describe('a narrow desktop frame', () => {
+    const NARROW = { width: 384, height: 520 }
+
+    it('rests on the whole map when the frame never covers, as wherever the sidebar sits beside the column', () => {
+        expect(restsAtCover(NARROW)).toBe(true)
+        expect(restsAtCover(NARROW, 0)).toBe(false)
+        expect(restingScale(NARROW, 0)).toBeCloseTo(
+            Math.min(NARROW.width / BOARD_WIDTH, NARROW.height / BOARD_HEIGHT)
+        )
+        const shown = restingShown(NARROW, 0)
+        expect(shown.width).toBeGreaterThanOrEqual(BOARD_WIDTH - 1e-9)
+    })
+
+    it('zooms to picks close together from there, up to 64 px a hex', () => {
+        const request = pickFocus(CLUSTER, NARROW, whole(), 0)
+        expect(request?.rect).toEqual(zoomRect(CLUSTER))
+        expect(request && shownScale(request, NARROW) * HEX_WIDTH).toBeGreaterThan(37)
+    })
+})
+
 describe('the box the zoom fits', () => {
     it('is the picks’ box with one hex more on every side, kept inside the board', () => {
         const centres = CLUSTER.map((hexId) => centerOf(hexId))

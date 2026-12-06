@@ -30,7 +30,7 @@ Seats in examples are Dana, Rhys, Ann and Tovah.
     - railroad cubes are squares in the railroad's colour: up to three in a row, four as two and two, five as three and two;
     - the hexes built in this Track Decision are outlined in ink.
 
-    Zoom and full screen sit at the frame's top left (bottom left on a phone).
+    Wherever the sidebar sits beside the game column the whole map rests in the frame (at least 520 px tall, the column scrolling when it must); a phone rests at a cover fit: the map's height fills the frame and it pans sideways. Zoom and full screen sit at the frame's top left (bottom left on a phone).
 
 - **Railroad cards.** One card per railroad, in the order GHH, KATY, MP, SP, T&P:
     - a band in the railroad's colour with its short name and "Treasury $n";

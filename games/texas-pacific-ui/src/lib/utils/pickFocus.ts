@@ -25,15 +25,16 @@ function containScale(rect: ViewSize, view: ViewSize): number {
     return Math.min(view.width / rect.width, view.height / rect.height)
 }
 
-// Whether the wrapper rests this view at a cover fit (a phone) rather than the whole map.
-export function restsAtCover(view: ViewSize): boolean {
-    return Math.min(containScale(BOARD, view), BOARD_VIEW.maxFitScale) < BOARD_VIEW.coverBelowScale
+// Whether the wrapper rests this view at a cover fit (a phone) rather than the whole map: below
+// `coverBelow`, which a desktop frame sets to 0 so the whole map always shows there.
+export function restsAtCover(view: ViewSize, coverBelow = BOARD_VIEW.coverBelowScale): boolean {
+    return Math.min(containScale(BOARD, view), BOARD_VIEW.maxFitScale) < coverBelow
 }
 
 // The scale the wrapper rests this view at: the whole map fitted, or a cover fit on a phone.
-export function restingScale(view: ViewSize): number {
+export function restingScale(view: ViewSize, coverBelow = BOARD_VIEW.coverBelowScale): number {
     const cap = Math.min(BOARD_VIEW.maxFitScale, BOARD_VIEW.maxScale)
-    if (!restsAtCover(view)) {
+    if (!restsAtCover(view, coverBelow)) {
         return Math.min(containScale(BOARD, view), cap)
     }
     return Math.min(Math.max(view.width / BOARD.width, view.height / BOARD.height), cap)
@@ -41,8 +42,8 @@ export function restingScale(view: ViewSize): number {
 
 // The part of the board a view at rest shows: the board centred, at the resting scale. Known
 // from the view's size alone, so it holds before the wrapper has measured anything.
-export function restingShown(view: ViewSize): BoardRect {
-    const scale = restingScale(view)
+export function restingShown(view: ViewSize, coverBelow = BOARD_VIEW.coverBelowScale): BoardRect {
+    const scale = restingScale(view, coverBelow)
     const width = view.width / scale
     const height = view.height / scale
     return { x: BOARD.width / 2 - width / 2, y: BOARD.height / 2 - height / 2, width, height }
@@ -134,15 +135,16 @@ export type FocusRequest = { rect: BoardRect; maxScale: number }
 export function pickFocus(
     picks: readonly HexId[],
     view: ViewSize,
-    shown: BoardRect
+    shown: BoardRect,
+    coverBelow = BOARD_VIEW.coverBelowScale
 ): FocusRequest | undefined {
     const rect = zoomRect(picks)
     if (!rect) {
         return undefined
     }
-    const rest = restingScale(view)
+    const rest = restingScale(view, coverBelow)
     const largest = PICK_ZOOM.maxHexPx / HEX_WIDTH
-    if (!restsAtCover(view)) {
+    if (!restsAtCover(view, coverBelow)) {
         const maxScale = Math.max(rest, largest)
         const scale = Math.min(containScale(rect, view), maxScale)
         return scale >= rest * PICK_ZOOM.minGain ? { rect, maxScale } : undefined

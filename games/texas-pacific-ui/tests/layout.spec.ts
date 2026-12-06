@@ -6,6 +6,7 @@ import {
     expectNoAnimation,
     expectNoSidewaysScroll,
     failOnPageErrors,
+    map,
     playInitialAuctionsByHand
 } from './table.js'
 
@@ -26,6 +27,21 @@ test.describe('the table at 1280', () => {
         expect(frame.y).toBeGreaterThan(box.y + box.height)
         await expectNoAnimation(page)
     })
+})
+
+test('rests the whole map in a 520 px frame on a narrow desktop at 744', async ({ page }) => {
+    await page.setViewportSize({ width: 744, height: 900 })
+    await createGame(page)
+    const frame = await boardFrame(page).boundingBox()
+    expect(frame?.height ?? 0).toBeGreaterThanOrEqual(520)
+    await expect
+        .poll(async () => {
+            const shown = await boardFrame(page).boundingBox()
+            const board = await map(page).boundingBox()
+            if (!shown || !board) return false
+            return board.width <= shown.width + 0.5 && board.height <= shown.height + 0.5
+        })
+        .toBe(true)
 })
 
 for (const width of [1880, 1280, 744, 640]) {

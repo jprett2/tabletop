@@ -78,7 +78,7 @@ test.describe('the map', () => {
 })
 
 test.describe('the build picks', () => {
-    test('light the hexes the railroad may build into with their costs and dim the rest, the map staying whole where it rests at 64 px a hex or more', async ({
+    test('light the hexes the railroad may build into with their costs, dim the rest and zoom to them up to 64 px a hex', async ({
         page
     }) => {
         await createGame(page)
@@ -93,8 +93,14 @@ test.describe('the build picks', () => {
             await expect(pick).toHaveText(`$${target.cost}`)
         }
         await expect(map(page).locator('path.dim')).toHaveCount(1)
-        expect(restWidth).toBeGreaterThanOrEqual(64)
-        expect(await hexWidth(page)).toBeCloseTo(restWidth, 0)
+        // The zoom grows hexes up to 64 px where that gains at least 1.1 times; a map already
+        // resting near 64 px stays whole.
+        if (restWidth * 1.1 <= 64) {
+            await expect.poll(() => hexWidth(page)).toBeGreaterThan(restWidth * 1.09)
+        } else {
+            expect(await hexWidth(page)).toBeCloseTo(restWidth, 0)
+        }
+        expect(await hexWidth(page)).toBeLessThanOrEqual(64.5)
     })
 
     test('build a cube where a pick is pressed, outline it, and light the next picks', async ({

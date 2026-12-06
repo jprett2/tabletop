@@ -52,6 +52,10 @@
 
     let wrapper = $state<ScalingWrapper>()
 
+    // Wherever the sidebar sits beside the game column the whole map rests in the frame, however
+    // narrow; a phone rests at a cover fit.
+    const coverBelow = $derived(wideTable.current ? 0 : BOARD_VIEW.coverBelowScale)
+
     // The wrapper's whole view, as its overlay measures it; it follows a resize and full screen.
     // The ground is drawn only as far as that view can reach.
     let frameWidth = $state(0)
@@ -130,7 +134,7 @@
                 return
             }
             const size = viewOf(frame)
-            const shown = resting ? restingShown(size) : shownOf(frame)
+            const shown = resting ? restingShown(size, coverBelow) : shownOf(frame)
             if (!shown || size.width <= 0 || size.height <= 0) {
                 return
             }
@@ -140,7 +144,7 @@
             if (move.kind === 'keep-in-view' && picksInView(move.picks, shown)) {
                 return
             }
-            const focus = pickFocus(move.picks, size, shown)
+            const focus = pickFocus(move.picks, size, shown, coverBelow)
             if (focus) {
                 view.focusRect(focus.rect, { maxScale: focus.maxScale, padding: 0 })
                 resting = false
@@ -211,7 +215,7 @@
                             insetTop={BOARD_VIEW.insetTop}
                             maxScale={BOARD_VIEW.maxScale}
                             maxFitScale={BOARD_VIEW.maxFitScale}
-                            coverBelowScale={BOARD_VIEW.coverBelowScale}
+                            coverBelowScale={coverBelow}
                             renderAtViewScale
                             expandable
                             onManualViewChange={movedByHand}
@@ -307,7 +311,7 @@
     .board-frame {
         position: relative;
         flex: 1 1 auto;
-        min-height: 320px;
+        min-height: min(520px, 60dvh);
         margin: 8px 8px 0;
         overflow: hidden;
         border-radius: var(--tp-radius);
