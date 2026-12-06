@@ -4,6 +4,8 @@ import { HexKind, MAP_HEXES } from '../components/map.js'
 import { RAILROADS, RailroadId, railroadDefinition } from '../components/railroads.js'
 import { DECISIONS } from '../components/rules.js'
 import { HydratedTexasPacificGameState, ShareAuctionKind } from '../model/gameState.js'
+import { occupants, railroadIncome } from '../model/network.js'
+import { minimumBid } from '../model/shareAuction.js'
 import { Table, createGame, engine } from '../testing/table.js'
 import { MachineState } from './states.js'
 
@@ -41,15 +43,18 @@ describe.each([
 
     it('puts the GH&H, Katy, MP and SP each in its start city alone, at incomes of $3, $4, $5 and $6', () => {
         for (const id of OPEN_AT_SETUP) {
+            const startHexId = railroadDefinition(id).startHexId
             expect(state.isOpen(id)).toBe(true)
-            expect(state.railroad(id).track).toEqual([railroadDefinition(id).startHexId])
+            expect(state.railroad(id).track).toEqual([startHexId])
+            expect(occupants(state, startHexId)).toEqual([id])
         }
-        expect(OPEN_AT_SETUP.map((id) => railroadDefinition(id).startIncome)).toEqual([3, 4, 5, 6])
+        expect(OPEN_AT_SETUP.map((id) => railroadIncome(state, id))).toEqual([3, 4, 5, 6])
     })
 
-    it('keeps the T&P closed, with no track', () => {
+    it('keeps the T&P closed, with no track and no income', () => {
         expect(state.isOpen(RailroadId.TP)).toBe(false)
         expect(state.railroad(RailroadId.TP).track).toEqual([])
+        expect(railroadIncome(state, RailroadId.TP)).toBe(0)
     })
 
     it('leaves every certificate unsold, every treasury empty and no railroad gone West', () => {
@@ -86,6 +91,10 @@ describe.each([
         expect(state.shareAuction?.bidding.auctioneerId).toBe(state.firstBidderId)
         expect(state.bidding().currentBidderId).toBe(state.firstBidderId)
         expect(state.activePlayerIds).toEqual([state.firstBidderId])
+    })
+
+    it('asks at least $3, the GH&H’s income, for its first certificate (Initial auctions)', () => {
+        expect(minimumBid(state, RailroadId.GHH)).toBe(3)
     })
 })
 
