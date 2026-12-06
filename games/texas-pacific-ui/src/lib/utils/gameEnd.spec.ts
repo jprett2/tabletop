@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GameResult } from '@tabletop/common'
+import { GameResult, createCallGameAction, type CallBallot } from '@tabletop/common'
 import {
     ActionType,
     DALLAS,
@@ -14,7 +14,9 @@ import {
     holdings,
     hydrated,
     openedTable,
+    played,
     seatId,
+    startTable,
     type PlayedTable
 } from '$lib/testing/sessionHarness.js'
 import { endTitle, endView, tiebreakLine } from './gameEnd.js'
@@ -142,5 +144,51 @@ describe('the end panel', () => {
         expect(endTitle(endView(state), nameOf)).toBe(
             `${nameOf(first ?? '')} and ${nameOf(second ?? '')} share the win`
         )
+    })
+})
+
+// The platform ends a called game with the result and winners of the call, whatever the cash.
+function called(table: PlayedTable, ballot: CallBallot): HydratedTexasPacificGameState {
+    return hydrated(
+        played(
+            table,
+            createCallGameAction({ gameId: table.game.id, ballot, players: table.game.players })
+        )
+    )
+}
+
+describe('the end panel of a called game', () => {
+    it('names no winner when the game was called with none, though one seat leads on cash', () => {
+        const table = edited(openedTable(), (state) => {
+            for (const player of state.players) player.cash = player.playerId === dana ? 90 : 20
+        })
+        const state = called(table, {
+            initiatorPlayerId: rhys,
+            approvingPlayerIds: [dana, rhys, ann, tovah],
+            decliningPlayerIds: []
+        })
+        expect(state.result).toBe(GameResult.Abandoned)
+        const view = endView(state)
+        expect(view.winnerIds).toEqual([])
+        expect(view.ranked.filter((rank) => rank.winner)).toEqual([])
+    })
+
+    it('names the seat conceded to, though the conceding seat leads on cash', () => {
+        const table = edited(startTable(2), (state) => {
+            for (const player of state.players) player.cash = player.playerId === dana ? 50 : 20
+        })
+        const state = called(table, {
+            initiatorPlayerId: dana,
+            declaredWinnerId: rhys,
+            approvingPlayerIds: [dana],
+            decliningPlayerIds: []
+        })
+        expect(state.result).toBe(GameResult.Win)
+        const view = endView(state)
+        expect(view.winnerIds).toEqual([rhys])
+        expect(view.ranked.map((rank) => [rank.playerId, rank.winner])).toEqual([
+            [dana, false],
+            [rhys, true]
+        ])
     })
 })

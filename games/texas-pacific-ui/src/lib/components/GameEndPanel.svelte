@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { CalledGameEnding } from '@tabletop/frontend-components'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { endTitle, endView, tiebreakLine } from '$lib/utils/gameEnd.js'
     import Band from './Band.svelte'
@@ -11,29 +12,42 @@
     const tiebreak = $derived(tiebreakLine(view))
 </script>
 
-<!-- The winner line in the band, then every player ranked by cash, the winners outlined. -->
+<!-- A called game ends in the platform's words for the call. Otherwise the winner line in the
+band, then every player ranked by cash, the winners outlined. -->
 <div class="game-end" data-testid="game-end">
-    <Band title={endTitle(view, nameOf)} aside={`Game over after round ${view.round}`} />
-    {#if tiebreak}
-        <p class="tiebreak">{tiebreak}</p>
+    {#if gameSession.gameCall}
+        <div class="called">
+            <CalledGameEnding />
+        </div>
+    {:else}
+        <Band title={endTitle(view, nameOf)} aside={`Game over after round ${view.round}`} />
+        {#if tiebreak}
+            <p class="tiebreak">{tiebreak}</p>
+        {/if}
+        <ol class="ranks" aria-label="Final cash">
+            {#each view.ranked as rank (rank.playerId)}
+                <li
+                    class="rank"
+                    class:winner={rank.winner}
+                    aria-label={`${rank.place}. ${nameOf(rank.playerId)} $${rank.cash}`}
+                >
+                    <span class="place" aria-hidden="true">{rank.place}</span>
+                    <SeatChip playerId={rank.playerId} size={24} named={false} />
+                    <span class="name" aria-hidden="true">{nameOf(rank.playerId)}</span>
+                    <span class="cash" aria-hidden="true">${rank.cash}</span>
+                </li>
+            {/each}
+        </ol>
     {/if}
-    <ol class="ranks" aria-label="Final cash">
-        {#each view.ranked as rank (rank.playerId)}
-            <li
-                class="rank"
-                class:winner={rank.winner}
-                aria-label={`${rank.place}. ${nameOf(rank.playerId)} $${rank.cash}`}
-            >
-                <span class="place" aria-hidden="true">{rank.place}</span>
-                <SeatChip playerId={rank.playerId} size={24} named={false} />
-                <span class="name" aria-hidden="true">{nameOf(rank.playerId)}</span>
-                <span class="cash" aria-hidden="true">${rank.cash}</span>
-            </li>
-        {/each}
-    </ol>
 </div>
 
 <style>
+    .called {
+        padding: 10px 12px;
+        color: var(--tp-ink);
+        font-size: 15px;
+    }
+
     .tiebreak {
         margin: 0;
         padding: 6px 12px 0;

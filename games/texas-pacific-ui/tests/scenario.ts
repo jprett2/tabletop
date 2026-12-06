@@ -4,8 +4,10 @@ import {
     GameEngine,
     PlayerStatus,
     assertExists,
+    createCallGameAction,
     createGameFork,
     scenarioJson,
+    type CallBallot,
     type Game,
     type GameAction
 } from '@tabletop/common'
@@ -140,6 +142,25 @@ export function finishedPosition(
     const finished = act(before(start), { type: ActionType.ChooseRanch })
     expect(finished.state.result).toBeDefined()
     return finished
+}
+
+// The platform ends the game on the players' call: their ballot, recorded as a system action.
+export function calledPosition(position: Position, ballot: CallBallot): Position {
+    const call = createCallGameAction({
+        gameId: position.state.gameId,
+        ballot,
+        players: position.game.players
+    })
+    const result = engine.executeAction({
+        action: { ...call, id: `a-${position.state.actionCount}` },
+        state: position.state,
+        game: position.game
+    })
+    return {
+        ...position,
+        state: result.updatedState,
+        actions: [...position.actions, ...result.processedActions]
+    }
 }
 
 // Opens the position in the harness from a scenario file, as the seat on the clock.

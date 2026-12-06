@@ -18,10 +18,11 @@ export type EndView = {
     ranked: Rank[]
 }
 
-// The end panel's figures: the standing the engine settles the winner by, every player ranked
-// in its order, and the round the game ended after.
+// The end panel's figures: the winners the platform recorded, the standing that settled them (only
+// to word a tiebreak), every player ranked in its order, and the round the game ended after.
 export function endView(state: HydratedTexasPacificGameState): EndView {
-    const { winnerIds, decidedBy } = standing(state)
+    const winnerIds = state.winningPlayerIds
+    const { decidedBy } = standing(state)
     const measured = state.players.map((player) => {
         return {
             playerId: player.playerId,

@@ -11,7 +11,14 @@ import {
     session,
     table
 } from './table.js'
-import { finishedPosition, openPosition } from './scenario.js'
+import {
+    calledPosition,
+    edited,
+    finishedPosition,
+    openPosition,
+    openedPosition,
+    startPosition
+} from './scenario.js'
 
 failOnPageErrors()
 
@@ -125,5 +132,50 @@ test.describe('the end panel', () => {
         )
         await expect(end.locator('.tiebreak')).toHaveText('Tied at $64: same shares and ranches')
         await expect(end.locator('.rank.winner')).toHaveCount(2)
+    })
+})
+
+test.describe('the end panel of a called game', () => {
+    test('a game called with no winner says so, and names or outlines nobody, though Dana leads on cash', async ({
+        page
+    }) => {
+        const leading = edited(openedPosition(), (state) => {
+            for (const player of state.players) player.cash = player.playerId === 'dana' ? 90 : 20
+        })
+        await openPosition(
+            page,
+            calledPosition(leading, {
+                initiatorPlayerId: 'rhys',
+                approvingPlayerIds: ['dana', 'rhys', 'ann', 'tovah'],
+                decliningPlayerIds: []
+            })
+        )
+        const end = actionArea(page).getByTestId('game-end')
+        await expect(end).toContainText('The game was called with no winner.')
+        await expect(end).not.toContainText('wins')
+        await expect(end).not.toContainText('Game over after round')
+        await expect(end.locator('.rank.winner')).toHaveCount(0)
+        await expectNoRulesText(page)
+    })
+
+    test('a concession names the seat conceded to, though the conceding seat leads on cash', async ({
+        page
+    }) => {
+        const leading = edited(startPosition(['Dana', 'Rhys']), (state) => {
+            for (const player of state.players) player.cash = player.playerId === 'dana' ? 50 : 20
+        })
+        await openPosition(
+            page,
+            calledPosition(leading, {
+                initiatorPlayerId: 'dana',
+                declaredWinnerId: 'rhys',
+                approvingPlayerIds: ['dana'],
+                decliningPlayerIds: []
+            })
+        )
+        const end = actionArea(page).getByTestId('game-end')
+        await expect(end).toContainText('Rhys wins.')
+        await expect(end).not.toContainText('Dana wins')
+        await expect(end.locator('.rank.winner')).toHaveCount(0)
     })
 })
