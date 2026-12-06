@@ -7,7 +7,7 @@ import type {
     BalkanRailwaysGameState,
     HydratedBalkanRailwaysGameState
 } from '@tabletop/balkan-railways'
-import coverImg from '$lib/images/cover.svg'
+import coverImg from '$lib/images/cover.webp'
 
 export const UiDefinition: GameUiDefinition<
     BalkanRailwaysGameState,
