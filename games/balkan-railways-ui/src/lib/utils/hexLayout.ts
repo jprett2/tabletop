@@ -1,5 +1,6 @@
 import type { Point } from '@tabletop/common'
 import { isUrbanKind, type HexKind } from '@tabletop/balkan-railways'
+import { MAP_FACE, mapTextWidth } from '$lib/fonts/mapMetrics.js'
 import type { BoardRect } from './boardGeometry.js'
 
 // Every cube the same size in every slot, in map units.
@@ -59,9 +60,6 @@ const BROKEN_NAMES: Readonly<Record<string, readonly [string, string]>> = {
     Virovitica: ['Viro-', 'vitica']
 }
 
-// The map face's capital height and descent, and an average advance, as shares of its size.
-export const NAME_FACE = { capital: 0.72, descent: 0.22, advance: 0.52 }
-
 export function nameLines(name: string): NameLine[] {
     const broken = BROKEN_NAMES[name]
     if (broken) {
@@ -73,10 +71,10 @@ export function nameLines(name: string): NameLine[] {
     return [{ text: name, baseline: 15, size: 10.4, maxWidth: 44 }]
 }
 
-// A line's width as drawn: its estimated advance, squeezed to its largest width. Every name is
-// drawn at exactly this width, whatever face the device falls back on.
+// A line's width as drawn: its own width in the map's face, squeezed only past its largest width.
+// Every name is drawn at exactly this width, so the layout holds while the face loads too.
 export function lineWidth(line: NameLine): number {
-    return Math.min(line.text.length * line.size * NAME_FACE.advance, line.maxWidth)
+    return Math.min(mapTextWidth(line.text, line.size), line.maxWidth)
 }
 
 // The box a name takes, as offsets from the hex's centre.
@@ -85,8 +83,8 @@ export function nameBox(name: string): BoardRect {
     const width = Math.max(...lines.map(lineWidth))
     const first = lines[0]
     const last = lines[lines.length - 1]
-    const top = first.baseline - first.size * NAME_FACE.capital
-    const bottom = last.baseline + last.size * NAME_FACE.descent
+    const top = first.baseline - first.size * MAP_FACE.capital
+    const bottom = last.baseline + last.size * MAP_FACE.descent
     return { x: -width / 2, y: top, width, height: bottom - top }
 }
 
@@ -98,7 +96,7 @@ export const PEAK = 'M-8 -10L-2 -20L1 -15L3.5 -18L8 -10Z'
 
 export function markBox(kind: HexKind): BoardRect | undefined {
     if (kind === 'hills') {
-        const top = HILLS_MARK.baseline - HILLS_MARK.size * NAME_FACE.capital
+        const top = HILLS_MARK.baseline - HILLS_MARK.size * MAP_FACE.capital
         return { x: -4, y: top, width: 8, height: HILLS_MARK.baseline - top }
     }
     if (kind === 'mountain') {
@@ -111,8 +109,18 @@ export function markBox(kind: HexKind): BoardRect | undefined {
     return undefined
 }
 
-// A ring's tag, at the hex's top right: its box from the hex's centre for a figure of so many
-// characters.
-export function tagBox(characters: number): BoardRect {
-    return { x: 3, y: -31, width: characters > 2 ? 26 : 21, height: 17 }
+// A ring's tag, at the hex's top right: its figure's size in the map face, and its box from the
+// hex's centre, wide enough for the figure with room each side and set just right of the widest
+// kind mark (the letter disc, the mountain's peak) so it never covers one.
+export const TAG_SIZE = 12.5
+const TAG_PADDING = 3.5
+const MARK_HALF_WIDTH = Math.max(LETTER_DISC.radius, 8)
+
+export function tagBox(figure: string): BoardRect {
+    return {
+        x: MARK_HALF_WIDTH + 1,
+        y: -31,
+        width: mapTextWidth(figure, TAG_SIZE) + 2 * TAG_PADDING,
+        height: 17
+    }
 }

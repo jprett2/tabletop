@@ -3,6 +3,7 @@
     import type { Attachment } from 'svelte/attachments'
     import { MediaQuery } from 'svelte/reactivity'
     import {
+        CustomFont,
         DefaultTableLayout,
         DefaultTabs,
         GameChat,
@@ -16,6 +17,7 @@
         BalkanRailwaysGameState,
         HydratedBalkanRailwaysGameState
     } from '@tabletop/balkan-railways'
+    import { FontFaces } from '$lib/fonts/fonts.js'
     import { BalkanRailwaysGameSession } from '$lib/model/session.svelte.js'
     import { setGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BOARD_WIDTH, type BoardRect } from '$lib/utils/boardGeometry.js'
@@ -163,6 +165,16 @@
         })
     }
 </script>
+
+{#each FontFaces as face (face.url)}
+    <CustomFont
+        fontFamily={face.family}
+        url={face.url}
+        format="woff2"
+        fontWeight={face.weight}
+        fontStyle={face.style}
+    />
+{/each}
 
 <div class="br-table" data-testid="balkan-railways-table">
     <MotionLayer />

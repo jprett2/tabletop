@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { BALKAN_MAP, HEX_KIND_RULES, type HexKind } from '@tabletop/balkan-railways'
+import { MAP_FACE, mapTextWidth } from '$lib/fonts/mapMetrics.js'
 import { hexHalfWidthAt, overlaps, type BoardRect } from './boardGeometry.js'
 import {
     CUBE_SIZE,
+    TAG_SIZE,
     cubeBox,
     cubeSlots,
     lineWidth,
     markBox,
     nameBox,
-    nameLines
+    nameLines,
+    tagBox
 } from './hexLayout.js'
 
 // The most cubes a hex of the kind holds: Trieste one a player, five at most.
@@ -95,6 +98,58 @@ describe('names under cubes', () => {
             for (const line of nameLines(name)) {
                 const half = lineWidth(line) / 2
                 expect(half, name).toBeLessThanOrEqual(hexHalfWidthAt(line.baseline + 2.2))
+            }
+        }
+    })
+
+    it('measures each line in the map face’s own advances, squeezing only a line that runs past its room', () => {
+        for (const { name } of named) {
+            for (const line of nameLines(name)) {
+                const natural = mapTextWidth(line.text, line.size)
+                expect(lineWidth(line), line.text).toBeCloseTo(Math.min(natural, line.maxWidth), 6)
+            }
+        }
+        // Most names fit at their own width; the longest are squeezed a little, not by a fifth.
+        const squeezed = named.flatMap(({ name }) =>
+            nameLines(name).flatMap((line) => {
+                const natural = mapTextWidth(line.text, line.size)
+                return natural > line.maxWidth ? [line.maxWidth / natural] : []
+            })
+        )
+        expect(squeezed.length).toBeLessThan(named.length / 4)
+        expect(Math.min(...squeezed)).toBeGreaterThan(0.85)
+    })
+
+    it('boxes a name by the face’s own capital height and descent', () => {
+        for (const name of ['Arad', 'Stara Zagora']) {
+            const lines = nameLines(name)
+            const first = lines[0]
+            const last = lines.at(-1)
+            const box = nameBox(name)
+            expect(box.y).toBeCloseTo(
+                (first?.baseline ?? 0) - (first?.size ?? 0) * MAP_FACE.capital,
+                6
+            )
+            expect(box.y + box.height).toBeCloseTo(
+                (last?.baseline ?? 0) + (last?.size ?? 0) * MAP_FACE.descent,
+                6
+            )
+        }
+    })
+})
+
+describe('ring tags', () => {
+    it('sets each tag clear of its hex’s kind mark, wide enough for its figure in the map face', () => {
+        const kinds = [...new Set(BALKAN_MAP.hexes.map((hex) => hex.kind))]
+        for (const figure of ['$0', '$5', '$12', '$24']) {
+            const tag = tagBox(figure)
+            expect(tag.width, figure).toBeGreaterThanOrEqual(mapTextWidth(figure, TAG_SIZE) + 6)
+            for (const kind of kinds) {
+                const mark = markBox(kind)
+                if (mark) expect(overlaps(tag, mark), `${figure} on ${kind}`).toBe(false)
+            }
+            for (const slot of cubeSlots('town', 2)) {
+                expect(overlaps(tag, cubeBox(slot)), figure).toBe(false)
             }
         }
     })

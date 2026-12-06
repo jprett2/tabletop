@@ -2,7 +2,7 @@
     import { BALKAN_MAP, type HexId } from '@tabletop/balkan-railways'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { HEX_RADIUS, hexCenter, hexOutline, hexPoints } from '$lib/utils/boardGeometry.js'
-    import { tagBox } from '$lib/utils/hexLayout.js'
+    import { TAG_SIZE, tagBox } from '$lib/utils/hexLayout.js'
     import { KIND_WORD } from '$lib/utils/hexStyle.js'
     import { money } from '$lib/utils/wording.js'
     import HexName from './HexName.svelte'
@@ -18,7 +18,7 @@
                 name,
                 center: hexCenter(pick.hexId),
                 figure,
-                tag: tagBox(figure.length)
+                tag: tagBox(figure)
             }
         })
     )
@@ -95,8 +95,8 @@
                 <text
                     class="tag"
                     x={pick.tag.x + pick.tag.width / 2}
-                    y={pick.tag.y + 12.4}
-                    font-size="12.5"
+                    y={pick.tag.y + 12.9}
+                    font-size={TAG_SIZE}
                     fill="var(--br-on-ink)">{pick.figure}</text
                 >
             </g>
@@ -137,7 +137,7 @@
 
     .tag {
         font-family: var(--br-font-map);
-        font-weight: 800;
+        font-weight: 700;
         text-anchor: middle;
     }
 </style>

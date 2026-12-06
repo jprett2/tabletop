@@ -79,11 +79,67 @@ const NON_PLAYER: NamedColour[] = named(
 const seats = (): NamedColour[] =>
     BalkanRailwaysRuntime.playerColors.map((color) => ({ name: color, value: seat(color).fill }))
 
+// The approved design's swatch row: seats, hex kinds, both grounds and the interface.
+const SWATCH_ROW: Readonly<Record<string, string>> = {
+    'br-seat-orange': '#f07a1a',
+    'br-seat-green': '#2b7f35',
+    'br-seat-pink': '#e2479d',
+    'br-seat-brown': '#7a4622',
+    'br-seat-gray': '#14a3a0',
+    'br-plain': '#ece3c4',
+    'br-hills': '#d9c792',
+    'br-mountain': '#b5aa98',
+    'br-trieste': '#2a2a2a',
+    'br-town': '#f1d35a',
+    'br-minor-city': '#b99ad8',
+    'br-major-city': '#e47d70',
+    'br-major-capital': '#6e9fda',
+    'br-approach': '#ffffff',
+    'br-istanbul': '#9aa0a6',
+    'br-ground': '#e3e0d7',
+    'br-sea': '#b9d4e2',
+    'br-sea-line': '#9db9c9',
+    'br-land': '#e6dfc9',
+    'br-coast': '#5b6f7a',
+    'br-gold': '#a87d00',
+    'br-gold-fill': '#fff4cf',
+    'br-band': '#2c3a48',
+    'br-ink': '#1f2a36',
+    'br-muted': '#5d6873',
+    'br-table': '#e7ebee',
+    'br-dim': '#2a2722'
+}
+
+// The motion's source, whose greying passes between two of the title's tokens.
+const animatorSource = import.meta.glob<string>('./animators/tableAnimator.ts', {
+    query: '?raw',
+    eager: true,
+    import: 'default'
+})
+
 describe('the palette', () => {
     it('declares every colour as a plain hex token', () => {
         for (const [name, value] of declaredTokens()) {
             if (name.startsWith('br-font') || name === 'br-radius') continue
             expect(value, name).toMatch(/^#[0-9a-f]{6}$/)
+        }
+    })
+
+    it('is the approved swatch row, token for token', () => {
+        for (const [name, value] of Object.entries(SWATCH_ROW)) {
+            expect(token(name), name).toBe(value)
+        }
+    })
+
+    it('greys a piece in motion only between two declared tokens, ending on the greyed card’s own', () => {
+        const source = Object.values(animatorSource).join('\n')
+        const passes = [...source.matchAll(/between\('--([a-z-]+)', '--([a-z-]+)'/g)]
+        expect(passes.length).toBeGreaterThan(0)
+        const declared = declaredTokens()
+        for (const [, from, to] of passes) {
+            // A player card's edge starts from its seat's colour, set on the card as `--seat`.
+            if (from !== 'seat') expect(declared.has(from ?? ''), from).toBe(true)
+            expect(declared.has(to ?? ''), to).toBe(true)
         }
     })
 
@@ -131,6 +187,9 @@ describe('the palette', () => {
             ['ink on table', token('br-ink'), token('br-table')],
             ['muted on panel', token('br-muted'), token('br-panel')],
             ['ink on hover', token('br-ink'), token('br-hover-tint')],
+            ['chat time on hover', token('br-muted'), token('br-hover-tint')],
+            ['flyer figure', token('br-ink'), token('br-panel')],
+            ['limit figure on the marker', token('br-on-ink'), token('br-ink')],
             ['ink on gold fill', token('br-ink'), token('br-gold-fill')],
             ['muted on a greyed card', token('br-muted'), token('br-disabled-fill')],
             ['ink on the history’s claim line', token('br-ink'), token('br-note')],

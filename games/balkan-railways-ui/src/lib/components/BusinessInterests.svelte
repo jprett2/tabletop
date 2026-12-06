@@ -103,15 +103,14 @@
         display: flex;
         min-width: 0;
         align-items: center;
-        gap: 5px;
+        gap: 4px;
         min-height: 26px;
-        padding: 2px 7px 2px 0;
+        padding: 2px 5px 2px 0;
         overflow: hidden;
         border: 1px solid var(--br-line);
         border-radius: 6px;
         background: var(--br-panel);
         color: var(--br-ink);
-        font-family: var(--br-font-map);
         font-size: 13px;
         font-weight: 700;
         text-align: left;
@@ -157,9 +156,11 @@
         width: 5px;
     }
 
+    /* The card's city name in the map's face, as on the map. */
     .name {
         flex: 1;
         min-width: 0;
+        font-family: var(--br-font-map);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

@@ -220,7 +220,9 @@
         font-weight: 700;
     }
 
+    /* The panel's figures (the limits and the award points) in the map's face. */
     .award-points {
+        font-family: var(--br-font-map);
         font-size: 10.5px;
     }
 
@@ -230,7 +232,12 @@
         font-weight: 500;
     }
 
-    .limit,
+    .limit {
+        font-family: var(--br-font-map);
+        font-weight: 700;
+        text-anchor: middle;
+    }
+
     .chip {
         font-family: var(--br-font-ui);
         font-weight: 700;
