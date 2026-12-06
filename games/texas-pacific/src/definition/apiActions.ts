@@ -1,4 +1,5 @@
 import { BuildTrack } from '../actions/buildTrack.js'
+import { ChooseRanch } from '../actions/chooseRanch.js'
 import { ChooseStock } from '../actions/chooseStock.js'
 import { ChooseTrack } from '../actions/chooseTrack.js'
 import { EndTrack } from '../actions/endTrack.js'
@@ -11,6 +12,7 @@ export const TexasPacificApiActions = {
     [ActionType.PlaceBid]: PlaceBid,
     [ActionType.PassBid]: PassBid,
     [ActionType.ChooseStock]: ChooseStock,
+    [ActionType.ChooseRanch]: ChooseRanch,
     [ActionType.ChooseTrack]: ChooseTrack,
     [ActionType.BuildTrack]: BuildTrack,
     [ActionType.GoWest]: GoWest,

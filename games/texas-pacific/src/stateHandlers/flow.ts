@@ -1,6 +1,7 @@
 import { OPENING_AUCTION_ORDER } from '../components/railroads.js'
 import { MachineState } from '../definition/states.js'
 import { ShareAuctionKind, type HydratedTexasPacificGameState } from '../model/gameState.js'
+import { nextTurnEvent } from '../model/events.js'
 import { sharesSold } from '../model/network.js'
 import { openShareAuction, type ShareSale } from '../model/shareAuction.js'
 
@@ -25,7 +26,7 @@ function afterInitialSale(state: HydratedTexasPacificGameState, buyerId: string)
 }
 
 export function afterDecision(state: HydratedTexasPacificGameState): MachineState {
-    return endTurn(state)
+    return nextTurnEvent(state) === undefined ? endTurn(state) : MachineState.ResolvingEvents
 }
 
 // Turn: play passes to the player on the left.

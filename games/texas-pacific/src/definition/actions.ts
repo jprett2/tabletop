@@ -3,9 +3,11 @@ export enum ActionType {
     PassBid = 'PassBid',
     AwardShare = 'AwardShare',
     ChooseStock = 'ChooseStock',
+    ChooseRanch = 'ChooseRanch',
     ChooseTrack = 'ChooseTrack',
     BuildTrack = 'BuildTrack',
     GoWest = 'GoWest',
     EndTrack = 'EndTrack',
-    CompleteTrack = 'CompleteTrack'
+    CompleteTrack = 'CompleteTrack',
+    OpenTexasPacific = 'OpenTexasPacific'
 }
