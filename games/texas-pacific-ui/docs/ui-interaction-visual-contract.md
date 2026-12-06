@@ -15,7 +15,7 @@ Seats in examples are Dana, Rhys, Ann and Tovah.
 
     Wherever the sidebar sits beside the game column (40rem and wider), the column holds, top to bottom: the turn header, the action box (full width, one band and one row), the map's frame taking the height left, and below 1600 px the five railroad cards in a row. The turn header's left end reads "Your turn", "[Name]'s turn", "History" or "Game over"; its right end holds Undo, the only reversal control.
 
-- **Tracks panels.** Two small panels over the map frame's empty corners, never over a hex's centre:
+- **Tracks panels.** Two small panels over the map frame's corners, which are empty while the whole map rests in the frame; while the view is zoomed to the picks a panel may lie over hexes:
     - bottom left, "Decisions": Stock, Ranch and Track, each a row of boxes, one per place from Start to End, the marker's box dark and the last box lettered E;
     - top right: the progress line ("Round 3 of 8 · 2 of 4 railroads sold out", "Round 8 of 8 · last round", "Game over after round 5"), the round track 1 to 8 (the round dark, past rounds grey) and "Ranches on the map n" with the Ranch marker drawn small.
 
