@@ -70,10 +70,14 @@ export class ChoosingDecisionStateHandler implements MachineStateHandler<
     }
 
     // Initial auctions: the GH&H's recipient takes the first turn, which starts round 1; then
-    // play goes clockwise (rulings: turn order).
+    // play goes clockwise, and the first turn after General Dividends starts the next round
+    // (rulings: turn order).
     private startTurn(state: HydratedTexasPacificGameState) {
         if (state.turnManager.series.length > 0) {
             state.turnManager.startNextTurn(state.actionCount)
+            if (state.rounds.currentRound === undefined) {
+                state.rounds.startRound(state.actionCount)
+            }
             return
         }
         const [firstRailroadId] = OPENING_AUCTION_ORDER

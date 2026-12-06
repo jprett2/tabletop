@@ -17,6 +17,7 @@ import { MachineState } from '../definition/states.js'
 import { RailroadId } from '../components/railroads.js'
 import { DECISION_STEPS_TO_END, Decision } from '../components/rules.js'
 import { HydratedTexasPacificPlayerState, TexasPacificPlayerState } from './playerState.js'
+import { roundsPlayed } from './endCheck.js'
 import { findRailroad, isOpen } from './network.js'
 import { RailroadState } from './railroadState.js'
 
@@ -119,7 +120,7 @@ export class HydratedTexasPacificGameState
 
     // The round on the round track: one more than the General Dividends paid.
     round(): number {
-        return this.rounds.series.filter((round) => round.end !== undefined).length + 1
+        return roundsPlayed(this.rounds) + 1
     }
 
     bidding(): PassableBidding {

@@ -4,6 +4,7 @@ import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
 import { HydratedChooseRanch, isChooseRanch } from '../actions/chooseRanch.js'
 import { HydratedChooseStock, isChooseStock } from '../actions/chooseStock.js'
 import { HydratedChooseTrack, isChooseTrack } from '../actions/chooseTrack.js'
+import { HydratedEndGame, isEndGame } from '../actions/endGame.js'
 import {
     HydratedCompleteTrack,
     HydratedEndTrack,
@@ -13,6 +14,10 @@ import {
 import { HydratedGoWest, isGoWest } from '../actions/goWest.js'
 import { HydratedOpenTexasPacific, isOpenTexasPacific } from '../actions/openTexasPacific.js'
 import { HydratedPassBid, isPassBid } from '../actions/passBid.js'
+import {
+    HydratedPayGeneralDividends,
+    isPayGeneralDividends
+} from '../actions/payGeneralDividends.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
 import { HydratedTexasPacificGameState, type TexasPacificGameState } from '../model/gameState.js'
 
@@ -44,6 +49,10 @@ export class TexasPacificHydrator implements GameHydrator<
                 return new HydratedCompleteTrack(data)
             case isOpenTexasPacific(data):
                 return new HydratedOpenTexasPacific(data)
+            case isPayGeneralDividends(data):
+                return new HydratedPayGeneralDividends(data)
+            case isEndGame(data):
+                return new HydratedEndGame(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }

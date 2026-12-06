@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ActionSource } from '@tabletop/common'
+import { ActionSource, type GameAction } from '@tabletop/common'
 import { DALLAS } from '../components/map.js'
 import { RailroadId } from '../components/railroads.js'
 import { Decision } from '../components/rules.js'
@@ -33,8 +33,10 @@ function fiveRanchesTaken(table: Table) {
     })
 }
 
-function passAll(table: Table) {
-    while (table.state.machineState === MachineState.ShareBidding) table.pass()
+function passAll(table: Table): GameAction[] {
+    const processed: GameAction[] = []
+    while (table.state.machineState === MachineState.ShareBidding) processed.push(...table.pass())
+    return processed
 }
 
 describe('the Ranch Decision (Ranch)', () => {
@@ -198,10 +200,21 @@ describe('the T&P opening (The T&P opens)', () => {
         chooseRanch(table, RANCH)
         expect(table.state.machineState).toBe(MachineState.ShareBidding)
         expect(table.state.shareAuction?.kind).toBe(ShareAuctionKind.Opening)
-        passAll(table)
-        expect(table.state.machineState).toBe(MachineState.ResolvingEvents)
-        expect(nextTurnEvent(table.hydrated)).toBe(TurnEvent.GeneralDividends)
-        expect(table.hydrated.turnPlayerId()).toBe(player)
+        const settled = passAll(table)
+        expect(settled.map((action) => action.type).slice(-2)).toEqual([
+            ActionType.AwardShare,
+            ActionType.PayGeneralDividends
+        ])
+        expect(table.lastAction()).toMatchObject({
+            metadata: {
+                round: 1,
+                payouts: expect.arrayContaining([
+                    { playerId: player, railroadId: RailroadId.TP, shares: 1, amount: 2 }
+                ])
+            }
+        })
+        expect(table.state.machineState).toBe(MachineState.ChoosingDecision)
+        expect(table.active).toBe(table.seat(1))
     })
 })
 

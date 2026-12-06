@@ -9,5 +9,7 @@ export enum ActionType {
     GoWest = 'GoWest',
     EndTrack = 'EndTrack',
     CompleteTrack = 'CompleteTrack',
-    OpenTexasPacific = 'OpenTexasPacific'
+    OpenTexasPacific = 'OpenTexasPacific',
+    PayGeneralDividends = 'PayGeneralDividends',
+    EndGame = 'EndGame'
 }

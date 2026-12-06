@@ -19,6 +19,12 @@ export const BASE_TRACK_COST = 2
 export const ROUNDS = 8
 export const RANCH_MARKERS = 22
 export const RANCHES_TAKEN_TO_OPEN_TEXAS_PACIFIC = 6
+export const RANCH_INCOME = 1
+
+// End of game: the thresholds checked after General Dividends.
+export const RAILROADS_OUT_OF_TRACK_TO_END = 3
+export const RAILROADS_SOLD_OUT_TO_END = 4
+export const RANCHES_LEFT_TO_END = 7
 
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 6

@@ -8,6 +8,8 @@ import { TexasPacificApiActions } from './apiActions.js'
 import { TexasPacificColors } from './colors.js'
 import { TexasPacificHydrator } from './hydrator.js'
 import { TexasPacificGameInitializer } from './initializer.js'
+import { TexasPacificProgression } from './progression.js'
+import { TexasPacificScoring } from './scoring.js'
 import { TexasPacificStateHandlers } from './stateHandlers.js'
 
 export const TexasPacificRuntime = {
@@ -18,5 +20,7 @@ export const TexasPacificRuntime = {
     stateHandlers: TexasPacificStateHandlers,
     apiActions: TexasPacificApiActions,
     playerColors: TexasPacificColors,
+    scoring: new TexasPacificScoring(),
+    progression: new TexasPacificProgression(),
     stateLogger: new DefaultStateLogger()
 } satisfies GameRuntime<TexasPacificGameState, HydratedTexasPacificGameState>
