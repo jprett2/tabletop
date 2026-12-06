@@ -100,3 +100,52 @@
         display: none;
     }
 }
+
+/* The action row's buttons: solid, plain or filled in a railroad's colour, never dashed. */
+.tp-btn {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 36px;
+    padding: 5px 13px;
+    border: 1.6px solid var(--tp-ink);
+    border-radius: 7px;
+    background: var(--tp-panel);
+    color: var(--tp-ink);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tp-btn:hover:enabled {
+    background: var(--tp-hover-tint);
+}
+
+.tp-btn.dark {
+    background: var(--tp-ink);
+    color: var(--tp-on-band);
+}
+
+.tp-btn.fill {
+    border-color: var(--tp-cube-edge);
+    font-weight: 700;
+}
+
+.tp-btn.fill:disabled {
+    opacity: 0.55;
+}
+
+.tp-btn.square {
+    justify-content: center;
+    width: 36px;
+    padding: 0;
+    font-size: 18px;
+}
+
+/* An inactive control: greyed, exempt from AA as WCAG has it. */
+.tp-btn:disabled {
+    border-color: var(--tp-disabled-line);
+    background: var(--tp-disabled-fill);
+    color: var(--tp-disabled);
+    cursor: default;
+}

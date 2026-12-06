@@ -82,6 +82,8 @@ export type BuildView = {
     treasury: number
     // What Go West would pay a share, while it may be declared.
     goWestPerShare: number | undefined
+    // Whether a build is left that the treasury can pay for.
+    canBuild: boolean
 }
 
 export type HighBid = { playerId: string; amount: number }
@@ -324,7 +326,8 @@ export class TexasPacificGameSession extends GameSession<
             treasury: this.gameState.railroad(railroadId).treasury,
             goWestPerShare: goWestOpen(this.gameState, decision)
                 ? dividendPerShare(this.gameState, railroadId)
-                : undefined
+                : undefined,
+            canBuild: buildChoices(this.gameState, railroadId, decision.built.length).length > 0
         }
     })
 
