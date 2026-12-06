@@ -30,9 +30,10 @@ const engine = new GameEngine(TexasPacificRuntime)
 
 export type Position = { game: Game; state: TexasPacificGameState; actions: GameAction[] }
 
-const SEATS = ['Dana', 'Rhys', 'Ann', 'Tovah'] as const
+const SEATS: readonly string[] = ['Dana', 'Rhys', 'Ann', 'Tovah']
 
-export function startPosition(): Position {
+// A new game of the named seats, each seat's id its name in lower case.
+export function startPosition(seats: readonly string[] = SEATS): Position {
     const game: Game = {
         ...TexasPacificRuntime.initializer.initializeGame(
             {
@@ -41,7 +42,7 @@ export function startPosition(): Position {
                 ownerId: 'owner',
                 seed: 11,
                 config: {},
-                players: SEATS.map((name) => ({
+                players: seats.map((name) => ({
                     id: name.toLowerCase(),
                     name,
                     isHuman: true,
@@ -93,8 +94,8 @@ export function edited(
 
 // The initial auctions: the GH&H to its first bidder at $12, each other railroad at its smallest
 // bid to its first bidder, every other seat passing.
-export function openedPosition(): Position {
-    let position = startPosition()
+export function openedPosition(seats: readonly string[] = SEATS): Position {
+    let position = startPosition(seats)
     while (position.state.machineState === MachineState.ShareBidding) {
         const state = new HydratedTexasPacificGameState(structuredClone(position.state))
         const auction = state.shareAuction
@@ -116,9 +117,10 @@ export function openedPosition(): Position {
 // given, by its seat id; `change` edits the position before the last turn.
 export function finishedPosition(
     cash: Record<string, number>,
-    change: (state: HydratedTexasPacificGameState) => void = () => {}
+    change: (state: HydratedTexasPacificGameState) => void = () => {},
+    seats: readonly string[] = SEATS
 ): Position {
-    const opened = openedPosition()
+    const opened = openedPosition(seats)
     const before = (start: Record<string, number>) =>
         edited(opened, (state) => {
             state.ranchesOnMap = state.ranchesOnMap.slice(0, 7)

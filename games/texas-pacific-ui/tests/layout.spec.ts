@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
     actionArea,
     boardFrame,
@@ -7,8 +7,10 @@ import {
     expectNoSidewaysScroll,
     failOnPageErrors,
     map,
-    playInitialAuctionsByHand
+    playInitialAuctionsByHand,
+    table
 } from './table.js'
+import { finishedPosition, openPosition } from './scenario.js'
 
 failOnPageErrors()
 
@@ -51,5 +53,38 @@ for (const width of [1880, 1280, 744, 640]) {
         await expectNoSidewaysScroll(page)
         await playInitialAuctionsByHand(page)
         await expectNoSidewaysScroll(page)
+    })
+}
+
+// Nothing in the game column or the sidebar is wider than it, and the page does not scroll
+// sideways. From 640 to 647 px the platform's own sidebar and game column, 320 px each with their
+// gap, are 648 px wide, so its table scroller pages 8 px between them; a press on a tab shows the
+// whole sidebar.
+async function expectColumnsFit(page: Page) {
+    const overflow = await table(page).evaluate((root) =>
+        ['.side-column', '.game-column'].map((selector) => {
+            const column = root.querySelector(selector)
+            return column ? column.scrollWidth - column.clientWidth : -1
+        })
+    )
+    expect(overflow).toEqual([0, 0])
+    const pageOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    )
+    expect(pageOverflow).toBe(0)
+}
+
+for (const width of [744, 640]) {
+    test(`fits the Players and History tabs and the end panel at ${width} px, nothing scrolling sideways`, async ({
+        page
+    }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await openPosition(page, finishedPosition({ dana: 92, rhys: 53, ann: 55, tovah: 68 }))
+        await expect(actionArea(page).getByTestId('game-end')).toBeVisible()
+        await expectNoSidewaysScroll(page)
+        for (const tab of ['Players', 'History']) {
+            await table(page).getByRole('tab', { name: tab }).click()
+            await expectColumnsFit(page)
+        }
     })
 }
