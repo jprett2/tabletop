@@ -1,2 +1,13 @@
-// The game's actions; none exists yet, so the API offers none.
-export enum ActionType {}
+export enum ActionType {
+    ChooseAction = 'ChooseAction',
+    BuildTrack = 'BuildTrack',
+    BuildNothing = 'BuildNothing',
+    PurchaseInterest = 'PurchaseInterest',
+    BuyNothing = 'BuyNothing',
+    CollectIncome = 'CollectIncome',
+    PayInterest = 'PayInterest',
+    PayOffLoan = 'PayOffLoan',
+    KeepLoans = 'KeepLoans',
+    EndTurn = 'EndTurn',
+    EndGame = 'EndGame'
+}

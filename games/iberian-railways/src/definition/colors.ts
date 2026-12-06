@@ -1,10 +1,11 @@
 import { Color } from '@tabletop/common'
 
-// Five cube colours, one per seat.
+// The box's five cube colours, one per seat: red, yellow, green, purple and teal, with the
+// platform's blue for teal.
 export const IberianRailwaysColors = [
-    Color.Orange,
+    Color.Red,
+    Color.Yellow,
     Color.Green,
-    Color.Pink,
-    Color.Brown,
-    Color.Gray
+    Color.Purple,
+    Color.Blue
 ]

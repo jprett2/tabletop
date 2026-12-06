@@ -1,9 +1,12 @@
 import type { GameScoring } from '@tabletop/common'
+import { IBERIAN_MAP } from '../data/iberianMap.js'
 import type { IberianRailwaysGameState } from '../model/gameState.js'
+import { scoreGame } from '../rules/scoring.js'
 
-// Placeholder until the awards are scored: every player at zero.
+// Each player's victory points from the seven awards; a removed player scores none
+// (rules-interpretations.md, Awards, Removed players at scoring).
 export class IberianRailwaysScoring implements GameScoring<IberianRailwaysGameState> {
     finalScores(state: IberianRailwaysGameState): Record<string, number> {
-        return Object.fromEntries(state.players.map((player) => [player.playerId, 0]))
+        return scoreGame(IBERIAN_MAP, state).victoryPoints
     }
 }

@@ -9,6 +9,7 @@ import { IberianRailwaysColors } from './colors.js'
 import { IberianRailwaysGameExploration } from './exploration.js'
 import { IberianRailwaysHydrator } from './hydrator.js'
 import { IberianRailwaysGameInitializer } from './initializer.js'
+import { IberianRailwaysProgression } from './progression.js'
 import { IberianRailwaysScoring } from './scoring.js'
 import { IberianRailwaysStateHandlers } from './stateHandlers.js'
 
@@ -25,5 +26,6 @@ export const IberianRailwaysRuntime = {
     apiActions: IberianRailwaysApiActions,
     playerColors: IberianRailwaysColors,
     scoring: new IberianRailwaysScoring(),
+    progression: new IberianRailwaysProgression(),
     stateLogger: new DefaultStateLogger()
 } satisfies GameRuntime<IberianRailwaysGameState, HydratedIberianRailwaysGameState>
