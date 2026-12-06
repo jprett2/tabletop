@@ -9,10 +9,12 @@ import { OPENING_AUCTION_ORDER } from '../components/railroads.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import { HydratedChooseStock, isChooseStock } from '../actions/chooseStock.js'
+import { HydratedChooseTrack, isChooseTrack } from '../actions/chooseTrack.js'
 import type { HydratedTexasPacificGameState } from '../model/gameState.js'
 import { holdsShare } from '../model/network.js'
+import { afterDecision } from './flow.js'
 
-type DecisionAction = HydratedChooseStock
+type DecisionAction = HydratedChooseStock | HydratedChooseTrack
 
 export class ChoosingDecisionStateHandler implements MachineStateHandler<
     DecisionAction,
@@ -22,7 +24,7 @@ export class ChoosingDecisionStateHandler implements MachineStateHandler<
         action: HydratedAction,
         _context: MachineContext<HydratedTexasPacificGameState>
     ): action is DecisionAction {
-        return isChooseStock(action)
+        return isChooseStock(action) || isChooseTrack(action)
     }
 
     validActionsForPlayer(
@@ -31,7 +33,8 @@ export class ChoosingDecisionStateHandler implements MachineStateHandler<
     ): ActionType[] {
         const state = context.gameState
         const available: [ActionType, boolean][] = [
-            [ActionType.ChooseStock, HydratedChooseStock.canChooseStock(state, playerId)]
+            [ActionType.ChooseStock, HydratedChooseStock.canChooseStock(state, playerId)],
+            [ActionType.ChooseTrack, HydratedChooseTrack.canChooseTrack(state, playerId)]
         ]
         return available.filter(([, allowed]) => allowed).map(([type]) => type)
     }
@@ -44,14 +47,18 @@ export class ChoosingDecisionStateHandler implements MachineStateHandler<
         state.activePlayerIds = [state.turnPlayerId()]
     }
 
-    // Stock opens its auction at once.
+    // Stock opens its auction at once; Track opens building for its railroad, if it names one.
     onAction(
         action: DecisionAction,
-        _context: MachineContext<HydratedTexasPacificGameState>
+        context: MachineContext<HydratedTexasPacificGameState>
     ): MachineState {
         switch (true) {
             case isChooseStock(action):
                 return MachineState.ShareBidding
+            case isChooseTrack(action):
+                return action.railroadId === undefined
+                    ? afterDecision(context.gameState)
+                    : MachineState.BuildingTrack
             default:
                 throw Error('Invalid action type')
         }

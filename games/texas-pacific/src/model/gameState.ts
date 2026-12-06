@@ -140,4 +140,11 @@ export class HydratedTexasPacificGameState
             this.turnManager.currentTurn()?.playerId === playerId
         )
     }
+
+    isBuildingTrack(playerId: string): boolean {
+        return (
+            this.machineState === MachineState.BuildingTrack &&
+            this.turnManager.currentTurn()?.playerId === playerId
+        )
+    }
 }

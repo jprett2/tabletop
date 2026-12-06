@@ -1,6 +1,14 @@
 import type { GameAction, GameHydrator, HydratedAction } from '@tabletop/common'
 import { HydratedAwardShare, isAwardShare } from '../actions/awardShare.js'
+import { HydratedBuildTrack, isBuildTrack } from '../actions/buildTrack.js'
 import { HydratedChooseStock, isChooseStock } from '../actions/chooseStock.js'
+import { HydratedChooseTrack, isChooseTrack } from '../actions/chooseTrack.js'
+import {
+    HydratedCompleteTrack,
+    HydratedEndTrack,
+    isCompleteTrack,
+    isEndTrack
+} from '../actions/endTrack.js'
 import { HydratedPassBid, isPassBid } from '../actions/passBid.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
 import { HydratedTexasPacificGameState, type TexasPacificGameState } from '../model/gameState.js'
@@ -19,6 +27,14 @@ export class TexasPacificHydrator implements GameHydrator<
                 return new HydratedAwardShare(data)
             case isChooseStock(data):
                 return new HydratedChooseStock(data)
+            case isChooseTrack(data):
+                return new HydratedChooseTrack(data)
+            case isBuildTrack(data):
+                return new HydratedBuildTrack(data)
+            case isEndTrack(data):
+                return new HydratedEndTrack(data)
+            case isCompleteTrack(data):
+                return new HydratedCompleteTrack(data)
             default:
                 throw new Error(`Unknown action type ${data.type}`)
         }
