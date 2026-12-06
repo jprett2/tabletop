@@ -149,6 +149,8 @@ describe('palette', () => {
             ['tp-ink', 'tp-panel'],
             ['tp-ink', 'tp-table'],
             ['tp-muted', 'tp-panel'],
+            ['tp-muted', 'tp-table'],
+            ['tp-ink', 'tp-event-fill'],
             ['tp-ink', 'tp-gold-fill'],
             ['tp-ink', 'tp-name-tag'],
             ['tp-ink', 'tp-disabled-fill'],

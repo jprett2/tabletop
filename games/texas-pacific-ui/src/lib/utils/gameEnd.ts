@@ -5,6 +5,7 @@ import {
     standing,
     type HydratedTexasPacificGameState
 } from '@tabletop/texas-pacific'
+import { winnersLine, type NameOf } from './describeAction.js'
 
 export type Rank = { playerId: string; cash: number; place: number; winner: boolean }
 
@@ -42,12 +43,8 @@ export function endView(state: HydratedTexasPacificGameState): EndView {
 }
 
 // "Dana wins", "Rhys and Imre share the win", "Rhys, Ann and Tovah share the win".
-export function endTitle(view: EndView, nameOf: (playerId: string) => string): string {
-    const names = view.winnerIds.map(nameOf)
-    if (names.length === 1) {
-        return `${names[0]} wins`
-    }
-    return `${names.slice(0, -1).join(', ')} and ${names.at(-1)} share the win`
+export function endTitle(view: EndView, nameOf: NameOf): string {
+    return winnersLine(view.winnerIds, nameOf)
 }
 
 const SETTLED_BY: Record<Tiebreak, string | undefined> = {

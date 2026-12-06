@@ -55,6 +55,16 @@ Seats in examples are Dana, Rhys, Ann and Tovah.
 
 - **End panel.** When the game is over the action box holds the winner line in a dark band ("Dana wins", "Ann and Imre share the win") with "Game over after round n" at its right, then one box per player ranked by cash: the place, the seat chip, the name and the cash, the winners outlined in ink. Players tied all the way share a place, in seat order. Only when the winners' cash tied, one line above the boxes names what settled it: "Tied at $71: fewer shares", "Tied at $71: more ranches", or "Tied at $71: same shares and ranches" for a shared win. The panel does not name what ended the game. The boxes sit as many to a row as fit at 150 px; two to a row on a phone.
 
+- **History tab.** The rounds newest first, each under a "Round n" heading that opens or closes it (▾ open, ▸ closed); the latest two are open, and a closed round shows only what its General Dividends paid, greyed. Each round's lines run in the order they were played, one short line each, names and figures only:
+    - an auction by its result: "Dana won GHH for $9 · initial auction", "Ann won SP for $6 · Stock", "Ann took T&P free · opening auction"; its bids, passes and the Stock offer that opened it add no line;
+    - a Track Decision in one line: "Rhys: Track · SP ×3 for $6 · Austin · income $10" (the cities built, the income after), "Dana: Track · GHH built nothing", "Tovah: Track · none";
+    - "Tovah: Ranch · took the 5th", "Dana: Ranch · none taken";
+    - set apart on a grey ground with a grey edge: "T&P opens in Dallas"; "KATY went West, $4 a share: Dana +$4, …"; General Dividends in three lines, "General Dividends: Dana +$20, …" (what each player's certificates paid), "A share: GHH $5 · KATY $4 · …" and "Ranches: Dana +$5, …" when a seat holds a marker; and, in bold, "Game over after round 5: Dana wins".
+
+    A round's number is the one its General Dividends record; the round after the last General Dividends is one more, and the first, with the initial auctions, is 1.
+
+- **History view.** The action box holds a dark "History" band and one line naming the step behind the state on screen ("Rhys bid $8 for GHH", "SP built Austin for $2 · income $10").
+
 - **Waiting view.** For a player who is not acting, the action box shows a dark band naming the player being waited on and their step ("Ann is choosing an action", "Rhys is building SP track", "Tovah is bidding"); during an auction every seat sees the auction band and tokens instead.
 
 ## Palette
@@ -63,7 +73,7 @@ Every colour the table draws for no player is a `--tp-*` token declared once in 
 
 - **Railroads.** GHH red `#bb2d33`, KATY blue `#2f6db5`, MP green `#2c8040`, SP lemon `#f2e14c` (dark ink on it), T&P black `#1d1d1d`. Band text is white on four and dark ink on SP.
 - **Map.** Plain `#f7f3e7` edged `#c9bfa6`; city `#c4c6c6` edged `#a3a7a7`; ranch sage `#d5dcbc`; West grey-brown `#b4ab9b`; coins `#e2b33c` edged `#c2a762`; the Ranch marker `#ead9b0` with ink `#3d3219`; ground `#e6ddc6`; water `#c4d3d6`, water lines `#aac0c5`, shore `#606a70`, the Gulf's name `#546d76`; the dim layer `#2a2722` at 36%.
-- **Interface.** Ink `#1f2a36`, muted `#5d6873`, lines `#c9d0d6`, table `#e7ebee`, panel `#ffffff`, band slate `#2c3a48`; gold `#a87d00` with its fill `#fff4cf`.
+- **Interface.** Ink `#1f2a36`, muted `#5d6873`, lines `#c9d0d6`, table `#e7ebee`, panel `#ffffff`, band slate `#2c3a48`; gold `#a87d00` with its fill `#fff4cf`; History's shared events edged `#7b858e` on `#f3f5f7`.
 - **Seats.** Orange `#e8742a`, pink `#d63384`, brown `#8a5a2b`, grey drawn teal `#00a6b8`, white drawn lime `#94b83a`, purple drawn lilac `#b98ae0`. The site's colour-blind palette is not used.
 - **Non-player marks.** Every colour the table draws that belongs to no player is at least ΔE 30 (CIE76) from every seat colour: every declared token but the text inks. A spec builds the list from the declared tokens and holds this. Every fill that carries text holds AA 4.5:1; an inactive control is exempt and its spec says so.
 - **Selectable.** Gold means selectable and nothing else: a pickable card's gold edge, the seat to bid's gold ring, the name tag's edge. On the map a pick keeps its colour; every hex that is not a pick lies under one flat translucent dim layer, and a build pick carries a dark cost tag ("$2", "$4").
