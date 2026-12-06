@@ -5,6 +5,7 @@ export enum ActionType {
     ChooseStock = 'ChooseStock',
     ChooseTrack = 'ChooseTrack',
     BuildTrack = 'BuildTrack',
+    GoWest = 'GoWest',
     EndTrack = 'EndTrack',
     CompleteTrack = 'CompleteTrack'
 }

@@ -9,5 +9,7 @@ export const RailroadState = Type.Object({
     shares: Type.Record(Type.String(), Type.Integer({ minimum: 1 })),
     // The hexes holding the railroad's cubes, its start city first.
     track: Type.Array(Type.String()),
+    // The railroad has gone West and is dissolved for good; whether Go West may be declared now,
+    // during a Track Decision, is derived from its track instead.
     wentWest: Type.Boolean()
 })

@@ -9,6 +9,7 @@ import {
     isCompleteTrack,
     isEndTrack
 } from '../actions/endTrack.js'
+import { HydratedGoWest, isGoWest } from '../actions/goWest.js'
 import { HydratedPassBid, isPassBid } from '../actions/passBid.js'
 import { HydratedPlaceBid, isPlaceBid } from '../actions/placeBid.js'
 import { HydratedTexasPacificGameState, type TexasPacificGameState } from '../model/gameState.js'
@@ -31,6 +32,8 @@ export class TexasPacificHydrator implements GameHydrator<
                 return new HydratedChooseTrack(data)
             case isBuildTrack(data):
                 return new HydratedBuildTrack(data)
+            case isGoWest(data):
+                return new HydratedGoWest(data)
             case isEndTrack(data):
                 return new HydratedEndTrack(data)
             case isCompleteTrack(data):
