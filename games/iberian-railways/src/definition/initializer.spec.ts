@@ -39,11 +39,11 @@ describe('setup', () => {
         }
     })
 
-    it('gives every seat a different colour of the five cube sets (rules-interpretations.md, Players)', () => {
+    it('gives every seat a different colour, none of them a city, river, hills or Madrid colour (rules-interpretations.md, Setup)', () => {
         const colors = freshState(5).players.map((player) => player.color)
         expect(new Set(colors).size).toBe(5)
         expect(colors.toSorted()).toEqual(
-            [Color.Red, Color.Yellow, Color.Green, Color.Purple, Color.Blue].toSorted()
+            [Color.Orange, Color.Gray, Color.Pink, Color.Black, Color.Green].toSorted()
         )
     })
 

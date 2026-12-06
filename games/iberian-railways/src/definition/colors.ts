@@ -1,11 +1,12 @@
 import { Color } from '@tabletop/common'
 
-// The box's five cube colours, one per seat: red, yellow, green, purple and teal, with the
-// platform's blue for teal.
+// Five seat colours, one per seat. The board's own colours rule out red, purple and yellow
+// (the city bars), blue (river and Lisbon), brown (hills) and white (Madrid); gray and black
+// are drawn as teal and charcoal.
 export const IberianRailwaysColors = [
-    Color.Red,
-    Color.Yellow,
-    Color.Green,
-    Color.Purple,
-    Color.Blue
+    Color.Orange,
+    Color.Gray,
+    Color.Pink,
+    Color.Black,
+    Color.Green
 ]

@@ -23,7 +23,7 @@ Where the rulebook is silent or ambiguous, the implementation makes the choices 
 
 ## Setup
 
-- **Start player.** The platform draws the seat order at random, and the first seat starts. Seat colours are drawn too; nothing else is random. (`src/definition/initializer.spec.ts`, `src/definition/competition.spec.ts`)
+- **Start player.** The platform draws the seat order at random, and the first seat starts. Seat colours are drawn too, from five that none of the board's own colours uses; nothing else is random. (`src/definition/initializer.spec.ts`, `src/definition/competition.spec.ts`)
 - **Players.** 3 to 5, each in one of the box's five cube colours: red, yellow, green, purple and teal, shown in the platform's blue. Nothing in the rules changes with the number of players. (`src/definition/initializer.spec.ts`)
 - **Opening.** Every player starts with no cash, no loans and income $0, with their locomotive in the Expand box; the build limit is 3 and every Business Interest is on offer. (`src/definition/initializer.spec.ts`)
 
