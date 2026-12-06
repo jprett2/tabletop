@@ -4,7 +4,7 @@ import {
 } from '@tabletop/frontend-components/definition/gameUiDefinition'
 import { TexasPacificInfo } from '@tabletop/texas-pacific'
 import type { HydratedTexasPacificGameState, TexasPacificGameState } from '@tabletop/texas-pacific'
-import coverImg from '$lib/images/cover.svg'
+import coverImg from '$lib/images/cover.webp'
 
 export const UiDefinition: GameUiDefinition<TexasPacificGameState, HydratedTexasPacificGameState> =
     {
