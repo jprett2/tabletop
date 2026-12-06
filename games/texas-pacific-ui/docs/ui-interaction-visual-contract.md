@@ -1,0 +1,117 @@
+# Texas & Pacific UI interaction visual contract
+
+Seats in examples are Dana, Rhys, Ann and Tovah.
+
+## Table layout
+
+- **No rules in the UI.** The game is hosted under a permission that bars providing its rules. No rules dialog, ? button, rule tooltip, "how to play" line, formula or explanation of a figure appears anywhere, not even as a `title` or `aria-label`. Only prompts and short labels appear ("Pick an action", "Choose a lit hex", "Bid $9", "Pass", "End track", "Take no ranch"). Every figure is shown as a figure ("Income $9", "Treasury $32", "Go West · $4 a share", a pick's "$4"), never with how it was reached.
+- **No art.** Every visual is drawn in code: flat shapes, SVG and CSS. There is no board picture, scan, icon artwork, logo or company mark. The share certificates and the Ranch marker are SVG drawn in code.
+- **Look.** Plain and quiet: a light grey table (`--tp-table`), white panels and cards with rounded corners, dark slate bands for plain prompts and a railroad's colour while that railroad is in play. No CSS filter, mask or gradient on anything board-sized, and no opacity on a group.
+- **Type.** The platform's interface face for every word of the interface; a system condensed stack (`--tp-font-figures`) for the map's figures and names.
+- **Regions.** The table uses `DefaultTableLayout`:
+    - a sidebar with the history controls and the Players / History / Chat tabs;
+    - a game column with the turn header, the action box and the map's frame, and, below 1600 px, the railroad cards in a row under the map;
+    - from 1600 px wide (breakpoints in rem: 40rem and 100rem), and on a phone, an end column: the railroads' own pane.
+
+    Wherever the sidebar sits beside the game column (40rem and wider), the column holds, top to bottom: the turn header, the action box (full width, one band and one row), the map's frame taking the height left, and below 1600 px the five railroad cards in a row. The turn header's left end reads "Your turn", "[Name]'s turn", "History" or "Game over"; its right end holds Undo, the only reversal control.
+
+- **Tracks panels.** Two small panels over the map frame's empty corners, never over a hex's centre:
+    - bottom left, "Decisions": Stock, Ranch and Track, each a row of boxes, one per place from Start to End, the marker's box dark and the last box lettered E;
+    - top right: the progress line ("Round 3 of 8 · 2 of 4 railroads sold out", "Round 8 of 8 · last round", "Game over after round 5"), the round track 1 to 8 (the round dark, past rounds grey) and "Ranches on the map n" with the Ranch marker drawn small.
+
+    On a phone they make one Tracks block at the top of the right pane, under a "Tracks" heading. Below about 744 px the bottom-left panel hides, and below about 640 px the top-right one (their figures stay in the cards and the pane).
+
+- **Action box.** One band and one row, always shown: a plain prompt's band is dark slate; a railroad in play gives the band its colour. The row's controls start at the left; a "do nothing" button ("Take no ranch", "Build nothing", "End track", "Pass") is last in its row and sits right after the others.
+- **Map.** A flat-top hex map built from the board data, 17 columns with odd columns half a hex lower, on the ground round it, inside a plain clipped frame with 8 px corners (no frame line or ring), 8 px in from the column's sides (6 px on a phone):
+    - the ground: land in one flat sand colour, and the Gulf of Mexico off the south-east hexes, its coast a noisy line that touches no hex, with three fine water lines and "Gulf of Mexico" lettered horizontally in open water; no state borders and no rivers. It is drawn as far as the frame can show, takes no pointer and is never dimmed;
+    - plain hexes cream; cities grey with a cream centre and one gold coin per printed dollar; ranch hexes sage with one coin and a drawn Ranch marker (a small hexagon with a steer's head) while their marker is on the map: the marker clears when taken, the sage and coin stay; the three West hexes grey-brown, and Albuquerque and El Paso are cities on the same grey-brown;
+    - start cities a rim in their railroad's colour round a tint of it, the railroad's short name over the city's name, always shown; Dallas an ordinary two-coin city with a thin black rim and a small black "T&P" tab;
+    - names follow the platform's city-name rule: a city's name prints in its hex until the first cube arrives; after that a tag with a pointer and a gold edge shows it on hover, keyboard focus or a long press (450 ms, which never picks), hidden while picks are lit;
+    - railroad cubes are squares in the railroad's colour: up to three in a row, four as two and two, five as three and two;
+    - the hexes built in this Track Decision are outlined in ink.
+
+    Zoom and full screen sit at the frame's top left (bottom left on a phone).
+
+- **Railroad cards.** One card per railroad, in the order GHH, KATY, MP, SP, T&P:
+    - a band in the railroad's colour with its short name and "Treasury $n";
+    - "Income $n · Dividend $n · Track ▪ n" (the dividend a share now, a dash with none sold; Track the track left to build, by a cube in the railroad's colour);
+    - one circle per certificate: the holder's seat chip for each held (their initial; the accessible name the whole line, "Certificates: Rhys 2, Ann 1, 3 left"), a dashed ring per unsold one, then "All sold" when none is left.
+
+    The T&P reads "Not open" on a grey band edged in black, its income and track muted, until it opens. A railroad gone West has its band hatched in its colour reading "Gone West" in place of Treasury, and no Track figure; Income, Dividend and the circles stay. A card the player may pick has a solid gold edge; the railroad acting (building, or on the block in an auction) a dark outline. Below 1400 px the Income line wraps.
+
+- **Auctions.** Every player sees the auction in the action box:
+    - a band in the railroad's colour: its short name, then in small capitals the kind and "One share" ("GHH · Initial auction · One share", "Stock · One share", "T&P opens · Opening auction · One share"), with "high $8 Rhys" or "minimum $2" at its right;
+    - round seat tokens in bidding order from the opener: the seat's chip with its initial, then the bid, "passed" greyed, or "?" in a gold ring for the seat to bid (the name on desktop as the chip's accessible name);
+    - for the bidder: −, the amount, +, "Bid $n" and "Pass", straight after the tokens, starting at the smallest bid and stopping at their cash;
+    - on desktop only, the drawn share certificate in the row's left slot, tilted 2°: a lathe border in the railroad's colour, the company's name on an arc, a 4-4-0 vignette, "One Share" and the founding year (GH&H 1853, MKT 1870, MP 1872, SP 1865, T&P 1871). It is decorative and hidden from assistive technology. No prices or rules appear on it.
+
+- **Waiting view.** For a player who is not acting, the action box shows a dark band naming the player being waited on and their step ("Ann is choosing an action", "Rhys is building SP track", "Tovah is bidding"); during an auction every seat sees the auction band and tokens instead.
+
+## Palette
+
+Every colour the table draws for no player is a `--tp-*` token declared once in `src/app.css`, scoped to the title's root (`[data-game-ui="texas-pacific"]`); components name tokens, never a raw colour, and a spec holds this.
+
+- **Railroads.** GHH red `#bb2d33`, KATY blue `#2f6db5`, MP green `#2c8040`, SP lemon `#f2e14c` (dark ink on it), T&P black `#1d1d1d`. Band text is white on four and dark ink on SP.
+- **Map.** Plain `#f7f3e7` edged `#c9bfa6`; city `#c4c6c6` edged `#a3a7a7`; ranch sage `#d5dcbc`; West grey-brown `#b4ab9b`; coins `#e2b33c` edged `#a77f1c`; the Ranch marker `#ead9b0` with ink `#5b4a26`; ground `#e6ddc6`; water `#c4d3d6`, water lines `#aac0c5`, shore `#606a70`, the Gulf's name `#5f7c86`; the dim layer `#2a2722` at 36%.
+- **Interface.** Ink `#1f2a36`, muted `#5d6873`, lines `#c9d0d6`, table `#e7ebee`, panel `#ffffff`, band slate `#2c3a48`; gold `#a87d00` with its fill `#fff4cf`.
+- **Seats.** Orange `#e8742a`, pink `#d63384`, brown `#8a5a2b`, grey drawn teal `#00a6b8`, white drawn lime `#94b83a`, purple drawn lilac `#b98ae0`. The site's colour-blind palette is not used.
+- **Non-player marks.** Every colour the table draws that belongs to no player is at least ΔE 30 (CIE76) from every seat colour: every declared token but the text inks. A spec builds the list from the declared tokens and holds this. Every fill that carries text holds AA 4.5:1; an inactive control is exempt and its spec says so.
+- **Selectable.** Gold means selectable and nothing else: a pickable card's gold edge, the seat to bid's gold ring, the name tag's edge. On the map a pick keeps its colour; every hex that is not a pick lies under one flat translucent dim layer, and a build pick carries a dark cost tag ("$2", "$4").
+
+## Phone layout
+
+The platform's columns, paged: the game column is 90 vw, the sidebar a page to the left and the railroads' pane a page to the right, each peeking in 5 vw. Top to bottom, the game column holds the history controls strip, a compact turn header with Undo, the action box, and the map at a fixed height computed from the platform's layout variables. The railroads' pane holds the Tracks block under "Tracks", then the five cards under "Railroads". There is no horizontal scroll within a page at 390 px. Every own control is at least 34 px tall; the platform's zoom and tabs are left as the platform draws them.
+
+The board is one SVG drawn at its displayed size; every effect on it is piece-sized, nothing on it uses a filter, mask or gradient, or an opacity on a group. The ground is static data in map units, drawn only as far as the frame can show. The dim layer is one path whose fill carries its alpha. Listeners are permanent.
+
+## Picks and the zoom
+
+- **Picks.** Building track and taking a ranch offer picks on the map: each pick is its whole hex, a button named by the hex and, for a build, its cost ("Austin $2"), taking a tap, Enter or Space anywhere inside it. Keyboard focus draws an ink edge. Takeable ranches carry no tag. Every other hex lies under the dim layer.
+- **The zoom.** On a step's first picks the map fits their box plus one hex on every side: on a desktop a hex at most 64 px wide, never smaller than at rest, with no move unless hexes grow 1.1 times; on a phone hexes at least 37 px wide; where the box does not fit at that size, the nearest group of picks that does is centred. After a build the map fits the next picks again only if one has left the view. A manual pan or zoom stops the following until the next step. When the step ends the map returns to the view from before the first zoom. Nothing animates.
+
+## Animation
+
+Nothing moves, fades or transitions yet. Motion, when it comes, goes through the platform's state-change animator and is instant under reduced motion.
+
+## Visual intents
+
+Each intent belongs to one machine state and one player, the one who acts in it. Other viewers see the waiting view or the auction, with no picks.
+
+1. **Bid in an auction** (share bidding: initial, Stock and the T&P opening). The bidder to act gets the stepper, Bid and Pass, and their token has the gold ring. Nothing on the map is interactive.
+2. **Pick an action** (choosing a Decision, nothing staged). The band reads "Pick an action"; the row holds Stock, Ranch and Track, each a button carrying its own track. A Decision at End, or Stock when no certificate's minimum is affordable, is a greyed, disabled button. A press stages the Decision.
+3. **Stock: choose a certificate** (Stock staged). The band reads "Stock"; the row holds a button per certificate the player may offer and afford, in the railroad's colour with "min $n". Those railroads' cards have a gold edge. A press stages the railroad.
+4. **Stock: opening bid** (Stock and a railroad staged). The band reads "[railroad] · Stock · One share" with "minimum $n" at its right; the row holds −, the amount, + and "Bid $n", from the minimum to the player's cash. Bid sends the Decision with the railroad and the bid, and the auction follows.
+5. **Track: choose a railroad** (Track staged). The band reads "Track"; the row holds a button per railroad the player holds that has not gone West and could build or Go West now, in its colour with "Treasury $n", and "Build nothing", always offered. Their cards have a gold edge. A press sends the Decision.
+6. **Build track** (building track). The band in the railroad's colour: "[railroad] · Track · n builds left" ("1 build left", "no builds left", "any builds" for the T&P; "built [city]" once no build is left), with "Treasury $n" at its right. The row: "Go West · $n a share" first, filled in the railroad's colour, when it may be declared; "Choose a lit hex" (or "or choose a lit hex" after Go West) while builds are left; "End track" last. Every hex the railroad may build into now is a pick with its cost tag; the hexes built this decision are outlined in ink. The building railroad's card has the dark outline.
+7. **Ranch: take a ranch** (Ranch staged). The band reads "Ranch · take a ranch" with "n of 22 taken" at its right; the row "Choose a lit ranch" and "Take no ranch". Every takeable ranch is a pick, marker and colour kept.
+
+## Coexistence and precedence
+
+Only one intent is live at a time, because each belongs to one machine state or one staged step. A History View or a finished game shows no intent.
+
+## Shared visual state
+
+- **Turn stage.** Owned by the session as a staged selection: the Decision, then, for Stock, the railroad. Set by a press, replaced by a press on another Decision, cleared when a new game state is presented. Read by the action box (the prompt), the map (ranch picks and the dim layer) and the cards (gold edges). Undo pops the highest stage first and only then undoes the last action. Undoing the player's own Decision action stages that Decision again (and, for Stock, its railroad), so one Undo returns to the step before.
+- **Pick step.** Owned by the session: building track, or Ranch staged. Read by the map's zoom. It lasts through a save in flight.
+- **History View.** No picks and no stages: `canAct` is false.
+- **Called or finished game.** No step is left, even in a hotseat game: no controls and no picks.
+- **Save in flight.** While the session is busy with an action, `canAct` is false: the prompt stays, but every control and pickable card is disabled and the map shows no picks and no dim layer. Undo stays enabled only when there is a staged choice to pop; popping a stage is local and never waits on a save.
+
+## Render ownership
+
+The ground (land, water, water lines, coast, the Gulf's name) sits beneath the map layer: hex fills, city centres and rims, coins, Ranch markers and names. That sits beneath the railroad cubes, which sit beneath the dim layer, the built outlines, the picks with their cost tags, and the name tag on top. Only picks take clicks on the map. The tracks panels and the zoom controls sit over the frame's corners, outside the board's SVG.
+
+## Verification scenarios
+
+The figures are examples. The session specs under `src/lib/model`, the view specs under `src/lib/utils`, the palette spec `src/lib/palette.spec.ts`, and the Playwright specs under `tests/` (`table.spec.ts` for the layout floors and the phone, `play.spec.ts` for the flows).
+
+1. **Initial auction.** GH&H auction opened by Dana: Dana $7, Rhys $8, Ann passed, Tovah to bid. Expected: the band "GHH · Initial auction · One share" with "high $8 Rhys"; tokens D $7, R $8, A passed, T ? in a gold ring; the stepper at $9; Bid $9 and Pass; the certificate at the row's left on desktop only.
+2. **Pick an action.** Stock at End, Ranch at Start, Track at 2 of 5. Expected: "Pick an action"; Stock greyed and disabled; Ranch and Track buttons with their tracks. Pressing Track shows "Track" with the held railroads; Undo returns to "Pick an action".
+3. **Stock.** Stock staged. Expected: a button per affordable certificate with "min $n"; none for the T&P before it opens. Choosing one shows the opening bid row from the minimum; Undo returns to the certificates.
+4. **Build track.** SP chosen, treasury $32, one built. Expected: "SP · Track · 2 builds left", "Treasury $32"; picks at $2 and $4 with their tags; every other hex dimmed, the ground not; the built hex outlined; End track. Tapping a pick builds there.
+5. **Go West.** KATY's third build is Albuquerque. Expected: "Go West · $4 a share" first and End track last; pressing Go West ends the decision and the card reads Gone West.
+6. **Ranch.** Ranch staged with two takeable ranches. Expected: "Ranch · take a ranch", "5 of 22 taken"; two lit ranches; "Take no ranch". Tapping a ranch takes it and its marker clears.
+7. **T&P opening.** The sixth ranch taken. Expected: a black band "T&P opens · Opening auction · One share", "minimum $2"; a T&P cube in Dallas; the T&P card no longer "Not open".
+8. **Layout floors.** At 1280 × 900 on a Decision turn the map frame is at least 520 px tall and an auction's action box at most 110 px; at 390 the picks are at least 37 px a hex; no horizontal scroll at 1880, 1280, 744, 640, 390 or 375.
+9. **Save in flight.** With a save held open every control, pick and pickable card is disabled or hidden.
+10. **No rules text.** A spec searches the rendered DOM, `title` and `aria-label` included, for formula characters and rules phrases. Expected: none found.
