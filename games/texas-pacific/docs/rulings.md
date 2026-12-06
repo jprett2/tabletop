@@ -18,10 +18,15 @@ The decisions taken where the printed rules are silent or leave a gap, as implem
 ## Share auctions
 
 - **Bids are whole dollars, each above the last and at least the minimum, and never above the bidder's cash. A player who cannot afford the next legal bid is passed out at once, and a pass is final.** Tests: `model/economy.spec.ts` "is the minimum before any bid, then a dollar over the high bid", "passes out a bidder who cannot afford it"; `actions/shareAuction.spec.ts` "goes clockwise from the opener, and a pass is final", "refuses a bid under the minimum, or not above the last bid", "refuses a bid over the bidder’s cash", "refuses a bid in part dollars", "passes out a player who cannot afford the next bid", "sells to the last bidder when nobody else can afford more".
+- **In the initial auctions, a certificate nobody bids on goes to its opener for nothing**, and the treasury gets nothing. A player passed out as unable counts as having passed, so when every bidder is passed out the opener still gets it. Each later initial auction is opened by whoever got the last certificate, bought or free. Tests: `actions/shareAuction.spec.ts` "gives a certificate nobody bids on to its opener for nothing (rulings: the free certificate)"; `actions/initialAuctions.spec.ts` "give a certificate nobody bids on to its opener, who opens the next auction (rulings: the free certificate)", "give the opener the certificate free when every bidder is passed out as unable (rulings: the free certificate)".
 - **A bid can be taken back only until the next bidder acts.** Tests: `actions/shareAuction.spec.ts` "lets a bidder undo a bid only until the next bidder acts".
 - **A certificate of a railroad gone West pays the bank, not the treasury.** Tests: `actions/shareAuction.spec.ts` "pays the bank, not the treasury, for a certificate of a railroad gone West (rulings: which certificates Stock may offer)".
 - **Stock is offered only when the player can open an auction.** The chooser must make the first bid, at least the minimum, so Stock is available only while some offerable certificate's minimum is within the player's cash; Ranch and Track are always available while their markers are not in End, even when they can do nothing. Tests: `model/economy.spec.ts` "offer Stock only when the player can afford some offerable certificate’s minimum", "leave out Stock when no certificate is left to offer", "always offer Ranch and Track while their markers are not in End, even with no money".
 - **Stock may offer any railroad's unsold certificate**, whether or not the chooser holds that railroad, a railroad gone West included; the T&P's only once it has opened. Tests: `model/economy.spec.ts` "are any railroad’s unsold certificates, the T&P’s only once it has opened", "leave out a railroad whose certificates are all sold", "include a railroad gone West".
+
+## Turns
+
+- **The GH&H's recipient takes the first turn, which starts round 1; play then goes clockwise.** Tests: `actions/initialAuctions.spec.ts` "make the GH&H’s recipient the first turn player, starting round 1 (rulings: turn order)".
 
 ## Track
 
