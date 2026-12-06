@@ -83,7 +83,7 @@ export async function createGame(page: Page, seats: readonly string[] = SEATS) {
     await exposeSession(page)
     await page.goto('/')
     await page.getByRole('button', { name: 'New game', exact: true }).click()
-    await page.getByPlaceholder('choose a name for your game').fill('Texas')
+    await page.getByPlaceholder('choose a name for your game').fill('Texas & Pacific')
     await page
         .getByPlaceholder('optional reproduction seed')
         .fill('0123456789abcdef0123456789abcdef')
@@ -240,9 +240,10 @@ export function contrastOf(text: string, fill: string): number {
     return (light + 0.05) / (dark + 0.05)
 }
 
-// Each piece of HTML text under the roots, with its colour and the fill it is drawn on: the
-// nearest box, itself or an ancestor, whose background is not transparent. A disabled control's
-// text is exempt, as WCAG has it; text in an SVG is measured by its own spec.
+// Each piece of HTML text under the roots, a text field's typed value included, with its colour
+// and the fill it is drawn on: the nearest box, itself or an ancestor, whose background is not
+// transparent. A disabled control's text is exempt, as WCAG has it; text in an SVG is measured by
+// its own spec.
 export async function expectReadable(roots: Locator) {
     const found = await roots.evaluateAll((all) => {
         const canvas = document.createElement('canvas').getContext('2d', {
@@ -258,9 +259,15 @@ export async function expectReadable(roots: Locator) {
         const rgb = (colour: string) => `rgb(${pixel(colour).slice(0, 3).join(', ')})`
         return all.flatMap((root) =>
             [root, ...root.querySelectorAll('*')].flatMap((element) => {
-                const own = [...element.childNodes].some(
-                    (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
-                )
+                const typed =
+                    element instanceof HTMLTextAreaElement || element instanceof HTMLInputElement
+                        ? element.value.trim()
+                        : ''
+                const own =
+                    typed !== '' ||
+                    [...element.childNodes].some(
+                        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+                    )
                 if (!own || element.closest('svg, button:disabled')) return []
                 let box: Element | null = element
                 let fill = 'rgb(0, 0, 0)'
@@ -274,7 +281,7 @@ export async function expectReadable(roots: Locator) {
                 }
                 return [
                     {
-                        text: element.textContent?.trim() ?? '',
+                        text: typed || (element.textContent?.trim() ?? ''),
                         colour: rgb(getComputedStyle(element).color),
                         fill
                     }

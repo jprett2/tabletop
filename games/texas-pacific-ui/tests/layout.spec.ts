@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { RailroadId } from '@tabletop/texas-pacific'
 import {
     actionArea,
     boardFrame,
@@ -28,6 +29,21 @@ test.describe('the table at 1280', () => {
         expect(Math.abs(box.x - frame.x)).toBeLessThan(1)
         expect(frame.y).toBeGreaterThan(box.y + box.height)
         await expectNoAnimation(page)
+    })
+
+    test('keeps the map frame at least 520 px under the end panel with its tiebreak line', async ({
+        page
+    }) => {
+        await openPosition(
+            page,
+            finishedPosition({ dana: 71, rhys: 40, ann: 71, tovah: 30 }, (state) => {
+                state.railroad(RailroadId.KATY).shares = { dana: 1, rhys: 1 }
+            })
+        )
+        await expect(actionArea(page).locator('.tiebreak')).toBeVisible()
+        const frame = await boardFrame(page).boundingBox()
+        expect(frame?.height ?? 0).toBeGreaterThanOrEqual(520)
+        await expectNoSidewaysScroll(page)
     })
 })
 
