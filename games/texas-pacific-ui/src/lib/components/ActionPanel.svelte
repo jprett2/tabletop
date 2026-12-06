@@ -3,12 +3,14 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { buildTerms, decisionLabel, goWestLabel } from '$lib/utils/prompts.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
+    import { wideTable } from '$lib/utils/tableLayout.svelte.js'
     import Band from './Band.svelte'
     import BidStepper from './BidStepper.svelte'
     import DecisionTrack from './DecisionTrack.svelte'
 
     // The acting player's step: one band and one row of choices, the controls from the left, the
-    // "do nothing" choice last. Every control is off while a save is in flight.
+    // "do nothing" choice last. Every control is off while a save is in flight. On a phone the
+    // Decisions draw their tracks small, so all three stay on one row.
     const gameSession = getGameSession()
 
     const disabled = $derived(!gameSession.canAct)
@@ -119,7 +121,7 @@
                 onclick={() => gameSession.chooseDecision(view.decision)}
             >
                 <span>{view.decision}</span>
-                <DecisionTrack marker={view.marker} end={view.end} small={false} />
+                <DecisionTrack marker={view.marker} end={view.end} small={!wideTable.current} />
             </button>
         {/each}
     </div>
@@ -153,14 +155,15 @@
     @media (max-width: 639px) {
         .row {
             gap: 6px;
-            padding: 7px 8px;
+            padding: 6px;
         }
 
         .decision {
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
             align-items: flex-start;
-            padding: 4px 9px 6px;
+            padding: 3px 8px 5px;
+            line-height: 1.2;
         }
     }
 </style>

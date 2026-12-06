@@ -143,11 +143,8 @@
         }
     }
 
+    /* On a phone the tokens wrap onto a second line rather than leave the box. */
     @media (max-width: 639px) {
-        .tokens {
-            flex-wrap: nowrap;
-        }
-
         .token {
             gap: 4px;
             padding: 2px 7px 2px 2px;
