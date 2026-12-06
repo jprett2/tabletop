@@ -34,6 +34,9 @@
     import Header from './Header.svelte'
     import History from './History.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
+    import PaneHeading from './PaneHeading.svelte'
+    import RailroadsPanel from './RailroadsPanel.svelte'
+    import Tracks from './Tracks.svelte'
 
     let {
         gameSession
@@ -223,9 +226,37 @@
                                 ></div>
                             {/snippet}
                         </ScalingWrapper>
+                        {#if wideTable.current}
+                            <div class="corner bottom-left">
+                                <Tracks part="decisions" />
+                            </div>
+                            <div class="corner top-right">
+                                <Tracks part="progress" />
+                            </div>
+                        {/if}
                     </div>
+                    {#if !railroadsPane.current}
+                        <div class="under">
+                            <RailroadsPanel />
+                        </div>
+                    {/if}
                 </div>
             </div>
+        {/snippet}
+        {#snippet endContent()}
+            {#if wideTable.current}
+                <RailroadsPanel pane />
+            {:else}
+                <!-- A phone's pane: the tracks at the top under their own heading, then the
+                     railroads, in one column that scrolls when it is taller than the screen. -->
+                <div class="phone-pane">
+                    <PaneHeading title="Tracks" />
+                    <div class="pane-tracks">
+                        <Tracks part="block" />
+                    </div>
+                    <RailroadsPanel pane />
+                </div>
+            {/if}
         {/snippet}
     </DefaultTableLayout>
 </div>
@@ -281,6 +312,52 @@
         overflow: hidden;
         border-radius: var(--tp-radius);
         background: var(--tp-ground);
+    }
+
+    /* The tracks panels over the map frame's empty corners; they take no room from the map. A
+       narrow frame drops the Decisions panel, then the progress panel. */
+    .corner {
+        position: absolute;
+        z-index: 1;
+    }
+
+    .bottom-left {
+        bottom: 8px;
+        left: 8px;
+    }
+
+    .top-right {
+        top: 8px;
+        right: 8px;
+    }
+
+    @container (max-width: 48rem) {
+        .bottom-left {
+            display: none;
+        }
+    }
+
+    @container (max-width: 30rem) {
+        .top-right {
+            display: none;
+        }
+    }
+
+    .under {
+        flex-shrink: 0;
+        margin: 8px 8px 0;
+    }
+
+    /* A phone's pane at the end of the row: one column that scrolls. */
+    .phone-pane {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding-bottom: 14px;
+    }
+
+    .pane-tracks {
+        padding: 0 8px;
     }
 
     @media (max-width: 639px) {

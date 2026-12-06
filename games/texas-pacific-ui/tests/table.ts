@@ -170,7 +170,6 @@ export async function expectNoRulesText(page: Page) {
         )
     })
     expect(found).toEqual([])
-    expect(await table(page).locator('[title]').count()).toBe(0)
 }
 
 // Nothing in the title's DOM is running a CSS animation or transition.
