@@ -27,6 +27,67 @@
     --color-secondary-900: #0c4a6e;
 }
 
+/* Texas & Pacific's palette: a light grey table under white panels, dark slate bands for plain
+   prompts, the railroads in their redrawn colours. Components name these tokens, never a raw
+   colour. The scope plugin in postcss.config.js rewrites `:root` to the title root,
+   `[data-game-ui="texas-pacific"]`. Gold means selectable and nothing else. */
+:root {
+    --tp-font-figures: 'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+    --tp-radius: 8px;
+    --tp-ink: #1f2a36;
+    --tp-muted: #5d6873;
+    --tp-line: #c9d0d6;
+    --tp-table: #e7ebee;
+    --tp-panel: #ffffff;
+    --tp-band: #2c3a48;
+    --tp-on-band: #f4f6f8;
+    --tp-gold: #a87d00;
+    --tp-gold-fill: #fff4cf;
+    --tp-disabled: #6e7780;
+    --tp-disabled-fill: #eef0f2;
+    --tp-disabled-line: #c3c9ce;
+    --tp-box-line: #aab3bb;
+    --tp-unsold-ring: #7b858e;
+    --tp-past-fill: #eef0f2;
+    --tp-hover-tint: #f1f4f6;
+    --tp-zoom-control: #1f2a36d1;
+    --tp-on-railroad: #ffffff;
+    --tp-on-sp: #1b1b1b;
+    --tp-railroad-ghh: #bb2d33;
+    --tp-railroad-katy: #2f6db5;
+    --tp-railroad-mp: #2c8040;
+    --tp-railroad-sp: #f2e14c;
+    --tp-railroad-tp: #1d1d1d;
+    --tp-start-ghh: #dea09b;
+    --tp-start-katy: #a3bbd2;
+    --tp-start-mp: #a2c3a1;
+    --tp-start-sp: #f5eba6;
+    --tp-start-edge-ghh: #831f24;
+    --tp-start-edge-katy: #214c7f;
+    --tp-start-edge-mp: #1f5a2d;
+    --tp-start-edge-sp: #a99e35;
+    --tp-plain: #f7f3e7;
+    --tp-plain-edge: #c9bfa6;
+    --tp-city: #c4c6c6;
+    --tp-city-edge: #a3a7a7;
+    --tp-ranch: #d5dcbc;
+    --tp-west: #b4ab9b;
+    --tp-coin: #e2b33c;
+    --tp-coin-edge: #a77f1c;
+    --tp-marker: #ead9b0;
+    --tp-marker-ink: #5b4a26;
+    --tp-ground: #e6ddc6;
+    --tp-water: #c4d3d6;
+    --tp-water-line: #aac0c5;
+    --tp-shore: #606a70;
+    --tp-gulf-ink: #5f7c86;
+    --tp-dim: #2a27225c;
+    --tp-cube-edge: #00000099;
+    --tp-tag: #1f2a36;
+    --tp-on-tag: #ffffff;
+    --tp-name-tag: #fffdf6;
+}
+
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";
