@@ -19,7 +19,7 @@ const KIND_COUNTS: Record<HexKind, number> = {
     'inner-madrid': 1
 }
 
-// Steps between two hexes through the board, or every hex's steps from one.
+// Every hex's steps from one, through the board.
 function stepsFrom(start: HexId): Map<HexId, number> {
     const steps = new Map([[start, 0]])
     const queue = [start]
@@ -83,7 +83,7 @@ describe('the board', () => {
         ).toBe(true)
     })
 
-    it('puts Lisbon, Évora and Badajoz a few hexes apart, Évora between', () => {
+    it('puts Lisbon and Badajoz each within three hexes of Évora', () => {
         const fromEvora = stepsFrom(hexNamed('Évora'))
         expect(fromEvora.get(hexNamed('Lisbon'))).toBeLessThanOrEqual(3)
         expect(fromEvora.get(hexNamed('Badajoz'))).toBeLessThanOrEqual(3)
