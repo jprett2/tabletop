@@ -20,3 +20,12 @@ export function badgeAt(shape: RailwayShape): Point | undefined {
     const ordered = shape.cubes.toSorted((a, b) => a.x - b.x || a.y - b.y)
     return ordered[Math.floor((ordered.length - 1) / 2)]
 }
+
+// After a pick took the focused hex out of the route's reach: focus goes to the first hex still
+// in reach, or to the map itself when none is left, without moving the board.
+export function focusNextInReach(document: Document): void {
+    const next = document.querySelector('[data-route-hex]') ?? document.querySelector('[data-map]')
+    if (next instanceof SVGElement || next instanceof HTMLElement) {
+        next.focus({ preventScroll: true })
+    }
+}

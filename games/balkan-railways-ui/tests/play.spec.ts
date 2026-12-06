@@ -170,7 +170,7 @@ test('picks the Orient Express route railway by railway from the map and confirm
     ).toHaveText('Orient Express')
 })
 
-test('the chooser where railways meet holds focus, closes on Escape or a tap elsewhere and hands focus back', async ({
+test('the chooser where railways meet holds focus, closes on Escape or a tap elsewhere and hands focus on, to the ringless map once no hex is in reach', async ({
     page,
     isMobile
 }) => {
@@ -221,6 +221,35 @@ test('the chooser where railways meet holds focus, closes on Escape or a tap els
     expect(await map(page).evaluate((svg) => svg.contains(svg.ownerDocument.activeElement))).toBe(
         true
     )
+
+    // Finishing the route by keyboard: every pick, through the chooser or on a hex with one
+    // railway, hands focus to a hex still in reach; once none is left the map itself takes it,
+    // with no focus ring round the board.
+    const targets = map(page).locator('[data-route-hex]')
+    for (let pick = 0; pick < 20 && (await targets.count()) > 0; pick++) {
+        const focused = await page.evaluate(() => {
+            const active = document.activeElement
+            return active?.matches('[data-route-hex]') ? active.getAttribute('aria-label') : null
+        })
+        expect(focused).not.toBeNull()
+        const before = await session(page, (current) => current.routePicked.length)
+        await page.keyboard.press('Enter')
+        if (focused?.includes(' or ')) {
+            await expect(chooser).toBeVisible()
+            await expect(railways.first()).toBeFocused()
+            await page.keyboard.press('Enter')
+            await expect(chooser).toHaveCount(0)
+        }
+        await expect
+            .poll(() => session(page, (current) => current.routePicked.length))
+            .toBe(before + 1)
+    }
+    await expect(targets).toHaveCount(0)
+    await expect(button(page, 'Confirm route')).toBeVisible()
+    await expect
+        .poll(() => map(page).evaluate((svg) => svg === svg.ownerDocument.activeElement))
+        .toBe(true)
+    expect(await map(page).evaluate((svg) => getComputedStyle(svg).outlineStyle)).toBe('none')
 })
 
 test('reads the end panel of a finished game: the winner line, the ranking and the awards', async ({

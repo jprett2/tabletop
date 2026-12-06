@@ -3,6 +3,7 @@
     import { Floater } from '@tabletop/frontend-components'
     import type { Railway } from '@tabletop/balkan-railways'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import { focusNextInReach } from '$lib/utils/routeMarks.js'
     import SeatChip from './SeatChip.svelte'
 
     // Beside a hex where two or more railways that may come next meet: one button a railway, its
@@ -36,10 +37,7 @@
                 back.focus()
                 return
             }
-            const map = focusable(
-                document.querySelector('[data-route-hex]') ?? document.querySelector('[data-map]')
-            )
-            map?.focus({ preventScroll: true })
+            focusNextInReach(document)
         }
     }
 

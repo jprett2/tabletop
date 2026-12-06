@@ -1,9 +1,10 @@
 <script lang="ts">
+    import { tick } from 'svelte'
     import { BALKAN_MAP, type HexId } from '@tabletop/balkan-railways'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { hexCenter, hexPoints } from '$lib/utils/boardGeometry.js'
     import { KIND_WORD } from '$lib/utils/hexStyle.js'
-    import { badgeAt, railwayShape } from '$lib/utils/routeMarks.js'
+    import { badgeAt, focusNextInReach, railwayShape } from '$lib/utils/routeMarks.js'
     import { placeCubes } from '$lib/utils/trackDrawing.js'
 
     // The route picker's top layer: each picked railway's number on an ink disc, and a press
@@ -29,10 +30,17 @@
         return BALKAN_MAP.nameOf(hexId) ?? KIND_WORD[BALKAN_MAP.kind(hexId)]
     }
 
-    function onKey(event: KeyboardEvent, hexId: HexId) {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            void gameSession.pressHex(hexId)
+    // A pick by keyboard that takes this hex out of reach hands focus on, as the chooser does.
+    async function onKey(event: KeyboardEvent, hexId: HexId) {
+        const target = event.currentTarget
+        if ((event.key !== 'Enter' && event.key !== ' ') || !(target instanceof Element)) {
+            return
+        }
+        event.preventDefault()
+        await gameSession.pressHex(hexId)
+        await tick()
+        if (!target.isConnected) {
+            focusNextInReach(target.ownerDocument)
         }
     }
 </script>

@@ -44,9 +44,12 @@
 </svg>
 
 <style>
+    /* The map takes focus only from script, once the route picker has no hex left in reach; it
+       draws no focus ring round the board. */
     .board {
         display: block;
         overflow: visible;
+        outline: none;
         user-select: none;
         -webkit-touch-callout: none;
     }
