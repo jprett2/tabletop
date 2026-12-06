@@ -25,6 +25,14 @@ export function occupants(board: BoardState, hexId: HexId): RailroadId[] {
         .map((railroad) => railroad.id)
 }
 
+export function sharesSold(railroad: RailroadState): number {
+    return Object.values(railroad.shares).reduce((sold, held) => sold + held, 0)
+}
+
+export function sharesLeft(railroad: RailroadState): number {
+    return railroadDefinition(railroad.id).shares - sharesSold(railroad)
+}
+
 export function sharesHeld(railroad: RailroadState, playerId: string): number {
     return railroad.shares[playerId] ?? 0
 }
