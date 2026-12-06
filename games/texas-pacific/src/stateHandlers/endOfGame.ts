@@ -1,4 +1,5 @@
 import { MachineContext, type HydratedAction, type MachineStateHandler } from '@tabletop/common'
+import type { ActionType } from '../definition/actions.js'
 import type { MachineState } from '../definition/states.js'
 import type { HydratedTexasPacificGameState } from '../model/gameState.js'
 
@@ -16,12 +17,15 @@ export class EndOfGameStateHandler implements MachineStateHandler<
     validActionsForPlayer(
         _playerId: string,
         _context: MachineContext<HydratedTexasPacificGameState>
-    ): string[] {
+    ): ActionType[] {
         return []
     }
 
+    // End of game: the turn that paid the last General Dividends ends with the game.
     enter(context: MachineContext<HydratedTexasPacificGameState>) {
-        context.gameState.activePlayerIds = []
+        const state = context.gameState
+        state.activePlayerIds = []
+        state.turnManager.endTurn(state.actionCount)
     }
 
     onAction(

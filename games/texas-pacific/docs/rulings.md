@@ -28,6 +28,9 @@ The decisions taken where the printed rules are silent or leave a gap, as implem
 ## Turns
 
 - **The GH&H's recipient takes the first turn, which starts round 1; play then goes clockwise.** Tests: `actions/initialAuctions.spec.ts` "make the GH&H’s recipient the first turn player, starting round 1 (rulings: turn order)".
+- **After a turn's events, a T&P opening or General Dividends, the next turn goes to the turn player's left neighbour**, whoever bought in the T&P auction; nothing resets the order after General Dividends. The game's last turn ends with it. Tests: `definition/turnFlow.spec.ts` "plays an initial auction, every Decision, the T&P opening, Go West and two General Dividends, turns going clockwise", "ends with the game, leaving nobody active and no turn in progress".
+- **A Decision can be taken back, with the General Dividends it brought, until the next player acts; each bid is a barrier for the bidders before it.** Tests: `definition/turnFlow.spec.ts` "lets the turn player undo a Decision and the General Dividends it brought, until the next player acts", "makes each bid a barrier for the bidders before it".
+- **When everyone but the opener of an Initial or T&P auction is passed out as unable, the opener may pass and take the certificate free, or bid against nobody and pay the bid.** Tests: `definition/turnFlow.spec.ts` "let the opener of an Initial auction everyone else is passed out of take the certificate free by passing (rulings: the free certificate)", "let that opener bid against nobody instead, buying at the bid", "let the opener of the T&P auction everyone else is passed out of take the certificate free by passing (rulings: the free certificate)".
 
 ## Track
 
