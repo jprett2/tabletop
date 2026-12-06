@@ -1,0 +1,147 @@
+{
+    "game": {
+        "id": "3E8cw3Y1Epzj7G9b7HzHb",
+        "isPublic": false,
+        "status": "started",
+        "typeId": "iberian-railways",
+        "deleted": false,
+        "name": "First turn",
+        "ownerId": "dana",
+        "players": [
+            {
+                "id": "dana",
+                "name": "Dana",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "rhys",
+                "name": "Rhys",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "ann",
+                "name": "Ann",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "tovah",
+                "name": "Tovah",
+                "isHuman": true,
+                "status": "joined"
+            }
+        ],
+        "config": {},
+        "hotseat": false,
+        "winningPlayerIds": [],
+        "seed": 11,
+        "activePlayerIds": ["ann"],
+        "createdAt": "2026-12-06T03:38:19.432Z",
+        "storage": "remote",
+        "parentId": "iberian-railways-test",
+        "category": "standard",
+        "updatedAt": "2026-12-06T03:38:19.432Z",
+        "startedAt": "2026-12-06T03:38:19.432Z",
+        "progress": {
+            "fraction": 0,
+            "label": "0 of 29 cubes placed · build limit 3"
+        }
+    },
+    "state": {
+        "systemVersion": 3,
+        "id": "aDdYUktTZd8nEJG1YE-on",
+        "gameId": "3E8cw3Y1Epzj7G9b7HzHb",
+        "seed": 3758006212,
+        "prng": {
+            "seed": 3758006212,
+            "invocations": 7
+        },
+        "protectedPrng": {
+            "algorithm": "chacha20-v1",
+            "seed": "cf17c8e67e84c50e2c8b94e2c4a8f79e8287f32f4afb8767af180b666499b0a1",
+            "invocations": 0
+        },
+        "masterSeed": "00000000000000000000000000000001",
+        "activePlayerIds": ["ann"],
+        "winningPlayerIds": [],
+        "actionCount": 0,
+        "actionChecksum": 0,
+        "players": [
+            {
+                "playerId": "ann",
+                "color": "black",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "dana",
+                "color": "green",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "rhys",
+                "color": "gray",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "tovah",
+                "color": "orange",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            }
+        ],
+        "machineState": "ChoosingAction",
+        "turnManager": {
+            "series": [
+                {
+                    "type": "turn",
+                    "playerId": "ann",
+                    "start": 0
+                }
+            ],
+            "turnOrder": ["ann", "dana", "rhys", "tovah"],
+            "turnCounts": {
+                "dana": 0,
+                "rhys": 0,
+                "ann": 0,
+                "tovah": 0
+            }
+        },
+        "iberianRailwaysRevision": 1,
+        "roundManager": {
+            "series": [
+                {
+                    "type": "round",
+                    "start": 0,
+                    "number": 1
+                }
+            ]
+        },
+        "track": [],
+        "buildLimit": 3,
+        "builtThisTurn": false,
+        "cards": {},
+        "out": []
+    },
+    "actions": []
+}

@@ -7,7 +7,7 @@ import type {
     IberianRailwaysGameState,
     HydratedIberianRailwaysGameState
 } from '@tabletop/iberian-railways'
-import coverImg from '$lib/images/cover.svg'
+import coverImg from '$lib/images/cover.webp'
 
 export const UiDefinition: GameUiDefinition<
     IberianRailwaysGameState,

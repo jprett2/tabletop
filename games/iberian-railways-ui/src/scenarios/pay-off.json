@@ -1,0 +1,374 @@
+{
+    "game": {
+        "id": "pgR51wrXsU1Q4KLsdf123",
+        "isPublic": false,
+        "status": "started",
+        "typeId": "iberian-railways",
+        "deleted": false,
+        "name": "Pay off",
+        "ownerId": "dana",
+        "players": [
+            {
+                "id": "dana",
+                "name": "Dana",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "rhys",
+                "name": "Rhys",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "ann",
+                "name": "Ann",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "tovah",
+                "name": "Tovah",
+                "isHuman": true,
+                "status": "joined"
+            }
+        ],
+        "config": {},
+        "hotseat": false,
+        "winningPlayerIds": [],
+        "seed": 11,
+        "activePlayerIds": ["ann"],
+        "createdAt": "2026-12-06T03:38:19.532Z",
+        "storage": "remote",
+        "parentId": "iberian-railways-test",
+        "category": "standard",
+        "updatedAt": "2026-12-06T03:38:19.532Z",
+        "startedAt": "2026-12-06T03:38:19.532Z",
+        "progress": {
+            "fraction": 0.069,
+            "label": "2 of 29 cubes placed · build limit 3"
+        },
+        "lastActionAt": "2026-12-06T03:38:19.532Z",
+        "lastActionPlayerId": "ann"
+    },
+    "state": {
+        "systemVersion": 3,
+        "id": "3ZPrIyQToEcrCcDew9z6D",
+        "gameId": "pgR51wrXsU1Q4KLsdf123",
+        "seed": 3758006212,
+        "prng": {
+            "seed": 3758006212,
+            "invocations": 77
+        },
+        "protectedPrng": {
+            "algorithm": "chacha20-v1",
+            "seed": "cf17c8e67e84c50e2c8b94e2c4a8f79e8287f32f4afb8767af180b666499b0a1",
+            "invocations": 0
+        },
+        "masterSeed": "00000000000000000000000000000001",
+        "activePlayerIds": ["ann"],
+        "winningPlayerIds": [],
+        "actionCount": 4,
+        "actionChecksum": 1593312432,
+        "players": [
+            {
+                "playerId": "ann",
+                "color": "black",
+                "cash": 7,
+                "loans": 2,
+                "income": 6,
+                "incomeMarkers": 1,
+                "lastAction": "start",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "dana",
+                "color": "green",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "rhys",
+                "color": "gray",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "tovah",
+                "color": "orange",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            }
+        ],
+        "machineState": "PayingOff",
+        "turnManager": {
+            "series": [
+                {
+                    "type": "turn",
+                    "playerId": "ann",
+                    "start": 0
+                }
+            ],
+            "turnOrder": ["ann", "dana", "rhys", "tovah"],
+            "turnCounts": {
+                "dana": 0,
+                "rhys": 0,
+                "ann": 0,
+                "tovah": 0
+            }
+        },
+        "iberianRailwaysRevision": 1,
+        "roundManager": {
+            "series": [
+                {
+                    "type": "round",
+                    "start": 0,
+                    "number": 1
+                }
+            ]
+        },
+        "track": [
+            {
+                "hexId": "hex.7-5",
+                "playerId": "ann",
+                "order": 1
+            },
+            {
+                "hexId": "hex.8-4",
+                "playerId": "ann",
+                "order": 2
+            }
+        ],
+        "buildLimit": 3,
+        "builtThisTurn": true,
+        "cards": {},
+        "out": []
+    },
+    "actions": [
+        {
+            "id": "a0",
+            "gameId": "pgR51wrXsU1Q4KLsdf123",
+            "source": "user",
+            "type": "ChooseAction",
+            "playerId": "ann",
+            "space": "start",
+            "createdAt": "2026-12-06T03:38:19.531Z",
+            "metadata": {
+                "round": 1
+            },
+            "index": 0,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/players/0/lastAction",
+                    "value": "expand"
+                },
+                {
+                    "op": "replace",
+                    "path": "/machineState",
+                    "value": "ChoosingAction"
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "pgR51wrXsU1Q4KLsdf123"
+                }
+            ]
+        },
+        {
+            "id": "a1",
+            "gameId": "pgR51wrXsU1Q4KLsdf123",
+            "source": "user",
+            "type": "BuildTrack",
+            "playerId": "ann",
+            "hexes": ["hex.7-5", "hex.8-4"],
+            "createdAt": "2026-12-06T03:38:19.531Z",
+            "metadata": {
+                "round": 1,
+                "action": "start",
+                "price": 7,
+                "loansTaken": 2,
+                "income": {
+                    "hexes": [
+                        {
+                            "hexId": "hex.7-5",
+                            "amount": 4
+                        },
+                        {
+                            "hexId": "hex.8-4",
+                            "amount": 2
+                        }
+                    ],
+                    "mergeBonus": 0,
+                    "cards": []
+                },
+                "incomeGained": 6,
+                "incomeMarkersTaken": 0,
+                "cardsVoided": []
+            },
+            "index": 1,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/prng/invocations",
+                    "value": 7
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 1
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": -110999630
+                },
+                {
+                    "op": "replace",
+                    "path": "/players/0/cash",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/players/0/loans",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/players/0/income",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/machineState",
+                    "value": "Building"
+                },
+                {
+                    "op": "replace",
+                    "path": "/track",
+                    "value": []
+                },
+                {
+                    "op": "replace",
+                    "path": "/builtThisTurn",
+                    "value": false
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "pgR51wrXsU1Q4KLsdf123"
+                }
+            ]
+        },
+        {
+            "id": "BhnTLRHqv1Dmy7d9GsEIn",
+            "gameId": "pgR51wrXsU1Q4KLsdf123",
+            "source": "system",
+            "type": "CollectIncome",
+            "playerId": "ann",
+            "createdAt": "2026-12-06T03:38:19.531Z",
+            "metadata": {
+                "round": 1,
+                "amount": 6
+            },
+            "index": 2,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/prng/invocations",
+                    "value": 42
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 2
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": 133782140
+                },
+                {
+                    "op": "replace",
+                    "path": "/players/0/cash",
+                    "value": 3
+                },
+                {
+                    "op": "replace",
+                    "path": "/machineState",
+                    "value": "CollectingIncome"
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "pgR51wrXsU1Q4KLsdf123"
+                }
+            ]
+        },
+        {
+            "id": "vOc25Ta8JJ88E4grBkT90",
+            "gameId": "pgR51wrXsU1Q4KLsdf123",
+            "source": "system",
+            "type": "PayInterest",
+            "playerId": "ann",
+            "createdAt": "2026-12-06T03:38:19.532Z",
+            "metadata": {
+                "round": 1,
+                "interest": 2,
+                "loansTaken": 0,
+                "paid": 2,
+                "unpaid": 0
+            },
+            "index": 3,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 3
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": 1940539627
+                },
+                {
+                    "op": "replace",
+                    "path": "/players/0/cash",
+                    "value": 9
+                },
+                {
+                    "op": "replace",
+                    "path": "/machineState",
+                    "value": "PayingInterest"
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "pgR51wrXsU1Q4KLsdf123"
+                }
+            ]
+        }
+    ]
+}

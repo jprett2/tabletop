@@ -1,0 +1,190 @@
+{
+    "game": {
+        "id": "HeiBJqCaugUJ5QqulZfnK",
+        "isPublic": false,
+        "status": "started",
+        "typeId": "iberian-railways",
+        "deleted": false,
+        "name": "Start chosen",
+        "ownerId": "dana",
+        "players": [
+            {
+                "id": "dana",
+                "name": "Dana",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "rhys",
+                "name": "Rhys",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "ann",
+                "name": "Ann",
+                "isHuman": true,
+                "status": "joined"
+            },
+            {
+                "id": "tovah",
+                "name": "Tovah",
+                "isHuman": true,
+                "status": "joined"
+            }
+        ],
+        "config": {},
+        "hotseat": false,
+        "winningPlayerIds": [],
+        "seed": 11,
+        "activePlayerIds": ["ann"],
+        "createdAt": "2026-12-06T03:38:19.434Z",
+        "storage": "remote",
+        "parentId": "iberian-railways-test",
+        "category": "standard",
+        "updatedAt": "2026-12-06T03:38:19.434Z",
+        "startedAt": "2026-12-06T03:38:19.434Z",
+        "progress": {
+            "fraction": 0,
+            "label": "0 of 29 cubes placed · build limit 3"
+        },
+        "lastActionAt": "2026-12-06T03:38:19.434Z",
+        "lastActionPlayerId": "ann"
+    },
+    "state": {
+        "systemVersion": 3,
+        "id": "8tTbtqk2KVh0zYeYV1vXs",
+        "gameId": "HeiBJqCaugUJ5QqulZfnK",
+        "seed": 3758006212,
+        "prng": {
+            "seed": 3758006212,
+            "invocations": 7
+        },
+        "protectedPrng": {
+            "algorithm": "chacha20-v1",
+            "seed": "cf17c8e67e84c50e2c8b94e2c4a8f79e8287f32f4afb8767af180b666499b0a1",
+            "invocations": 0
+        },
+        "masterSeed": "00000000000000000000000000000001",
+        "activePlayerIds": ["ann"],
+        "winningPlayerIds": [],
+        "actionCount": 1,
+        "actionChecksum": -110999630,
+        "players": [
+            {
+                "playerId": "ann",
+                "color": "black",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "start",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "dana",
+                "color": "green",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "rhys",
+                "color": "gray",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            },
+            {
+                "playerId": "tovah",
+                "color": "orange",
+                "cash": 0,
+                "loans": 0,
+                "income": 0,
+                "incomeMarkers": 1,
+                "lastAction": "expand",
+                "paidOffThisTurn": false
+            }
+        ],
+        "machineState": "Building",
+        "turnManager": {
+            "series": [
+                {
+                    "type": "turn",
+                    "playerId": "ann",
+                    "start": 0
+                }
+            ],
+            "turnOrder": ["ann", "dana", "rhys", "tovah"],
+            "turnCounts": {
+                "dana": 0,
+                "rhys": 0,
+                "ann": 0,
+                "tovah": 0
+            }
+        },
+        "iberianRailwaysRevision": 1,
+        "roundManager": {
+            "series": [
+                {
+                    "type": "round",
+                    "start": 0,
+                    "number": 1
+                }
+            ]
+        },
+        "track": [],
+        "buildLimit": 3,
+        "builtThisTurn": false,
+        "cards": {},
+        "out": []
+    },
+    "actions": [
+        {
+            "id": "a0",
+            "gameId": "HeiBJqCaugUJ5QqulZfnK",
+            "source": "user",
+            "type": "ChooseAction",
+            "playerId": "ann",
+            "space": "start",
+            "createdAt": "2026-12-06T03:38:19.434Z",
+            "metadata": {
+                "round": 1
+            },
+            "index": 0,
+            "undoPatch": [
+                {
+                    "op": "replace",
+                    "path": "/actionCount",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/actionChecksum",
+                    "value": 0
+                },
+                {
+                    "op": "replace",
+                    "path": "/players/0/lastAction",
+                    "value": "expand"
+                },
+                {
+                    "op": "replace",
+                    "path": "/machineState",
+                    "value": "ChoosingAction"
+                },
+                {
+                    "op": "add",
+                    "path": "/gameId",
+                    "value": "HeiBJqCaugUJ5QqulZfnK"
+                }
+            ]
+        }
+    ]
+}

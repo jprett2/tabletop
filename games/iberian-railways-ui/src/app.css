@@ -27,6 +27,92 @@
     --color-secondary-900: #0c4a6e;
 }
 
+/* Iberian Railways' palette. Components name these tokens, never a raw colour. The scope plugin in
+   postcss.config.js rewrites `:root` to the title root, `[data-game-ui="iberian-railways"]`. Gold
+   marks what the player may choose; nothing else is gold. Seat colours keep ΔE 30 from every
+   colour the table draws for no player (palette.spec.ts). Like a printed board, the table keeps
+   one look in the site's light and dark themes. */
+:root {
+    --br-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --br-font-map: 'BR Roboto Condensed', 'Arial Narrow', sans-serif;
+
+    /* Interface */
+    --br-ink: #1f2a36;
+    --br-muted: #5d6873;
+    --br-line: #c9d0d6;
+    --br-table: #e7ebee;
+    --br-panel: #ffffff;
+    --br-band: #2c3a48;
+    --br-on-band: #f4f6f8;
+    --br-gold: #a87d00;
+    --br-gold-fill: #fff4cf;
+    --br-disabled: #737c85;
+    --br-disabled-fill: #eef0f2;
+    --br-disabled-line: #c3c9ce;
+    --br-hover-tint: #f1f4f6;
+    --br-on-ink: #ffffff;
+    --br-chip-ink: #1b1b1b;
+    --br-insolvent: #9b2c1f;
+    --br-out: #8a929a;
+    --br-card-done: #e3e6e9;
+    --br-control: #2b2f35;
+    --br-control-edge: #374151;
+    --br-on-control: #d1d5db;
+
+    /* Board, both looks */
+    --br-hex-edge: #ffffff;
+    --br-dim: #2a2722;
+    --br-tag: #ffffff;
+    --br-hills: #8a5a2b;
+    --br-river: #3b82c4;
+    --br-town: #f3d43c;
+    --br-minor-city: #7d4fa3;
+    --br-major-city: #c8372d;
+    --br-lisbon: #1f5fae;
+    --br-on-town: #1b1b1b;
+    --br-on-city: #ffffff;
+    --br-bar-edge: #4b4b4b;
+    --br-madrid: #fbfaf5;
+    --br-madrid-inner: #c9ccd1;
+    --br-madrid-edge: #8d939a;
+    --br-madrid-name: #2b2f36;
+
+    /* Classic */
+    --br-rural: #d9e8bf;
+    --br-ground: #e2e0d6;
+
+    /* Atlas: terrain before softening, then the ground round the board */
+    --br-atlas-green: #a9c68c;
+    --br-atlas-pine: #b6c98e;
+    --br-atlas-mountain: #c6b496;
+    --br-atlas-upland: #d3c49e;
+    --br-atlas-meseta: #e6d6a4;
+    --br-atlas-steppe: #e2d0a6;
+    --br-atlas-huerta: #bccf92;
+    --br-atlas-arid: #e8cfa4;
+    --br-atlas-olive: #cccc94;
+    --br-atlas-dehesa: #c4c98f;
+    --br-atlas-scrub: #c2c896;
+    --br-atlas-grid: #f3f1ea;
+    --br-sea: #c5dbe5;
+    --br-sea-line: #a3c4d4;
+    --br-land: #e6dfcf;
+    --br-shore: #808a8c;
+    --br-atlas-river: #7fb0cf;
+    --br-border: #9a8f7c;
+    --br-sea-name: #4f7487;
+    --br-land-name: #6e6553;
+
+    /* Seats, by engine colour: gray is drawn teal and black charcoal */
+    --br-seat-orange: #f47c20;
+    --br-seat-gray: #139e9a;
+    --br-seat-pink: #e0479a;
+    --br-seat-black: #30343b;
+    --br-seat-green: #1f7a3f;
+
+    --br-radius: 8px;
+}
+
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
 @source "../../../libs/frontend-components/src/**/*.{html,js,svelte,ts}";
