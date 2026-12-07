@@ -10,7 +10,19 @@ import {
     hexMarks,
     ranchMarkerPlace
 } from './hexLayout.js'
-import { buildTag, nameLines, namePrinted, nameTagged, pickLabel } from './mapLabels.js'
+import { figureWidth } from '$lib/fonts/figureMetrics.js'
+import {
+    NAME_TAG_SIZE,
+    buildTag,
+    nameBaseline,
+    nameFontSize,
+    nameLines,
+    namePrinted,
+    nameRoom,
+    nameTagWidth,
+    nameTagged,
+    pickLabel
+} from './mapLabels.js'
 
 const INNER_RADIUS = (Math.sqrt(3) / 2) * HEX_RADIUS
 
@@ -163,6 +175,45 @@ describe('the coins and the Ranch marker', () => {
 })
 
 describe('the names on the map', () => {
+    it('fit every city’s name inside its centre as the map’s face sets it', () => {
+        const cities = MAP_HEXES.filter((hex) => hex.kind === HexKind.City && hex.name)
+        expect(cities.length).toBeGreaterThan(20)
+        const overflowing = cities.flatMap((hex) => {
+            const lines = nameLines(hex.name ?? '')
+            const size = nameFontSize(lines)
+            return lines.flatMap((line, index) => {
+                const width = figureWidth(line, size)
+                const room = nameRoom(nameBaseline(lines, index))
+                return width <= room ? [] : [`${line} ${width.toFixed(1)} > ${room.toFixed(1)}`]
+            })
+        })
+        expect(overflowing).toEqual([])
+    })
+
+    it('fit each start city’s name and its railroad’s short name inside its centre', () => {
+        const starts = MAP_HEXES.filter((hex) => hex.kind === HexKind.StartCity)
+        expect(starts).toHaveLength(4)
+        for (const hex of starts) {
+            expect(figureWidth(hex.name ?? '', 9.5), hex.name).toBeLessThanOrEqual(nameRoom(-2))
+            expect(figureWidth('KATY', 12.5)).toBeLessThanOrEqual(nameRoom(-13))
+        }
+    })
+
+    it('set a name smaller only where it would run past its centre', () => {
+        expect(nameFontSize(['Austin'])).toBe(12.5)
+        expect(nameFontSize(['Corpus', 'Christi'])).toBe(11.5)
+        expect(nameFontSize(['Albuquerque'])).toBeLessThan(11.5)
+        expect(nameFontSize(['Albuquerque'])).toBeGreaterThanOrEqual(9.5)
+    })
+
+    it('size the name tag to its name as the map’s face sets it, with room either side', () => {
+        for (const name of ['Austin', 'Oklahoma City', 'Corpus Christi']) {
+            const width = figureWidth(name, NAME_TAG_SIZE)
+            expect(nameTagWidth(name)).toBeGreaterThanOrEqual(width + 18)
+            expect(nameTagWidth(name)).toBeLessThan(width + 19)
+        }
+    })
+
     it('split a long name at its first space', () => {
         expect(nameLines('Austin')).toEqual(['Austin'])
         expect(nameLines('Corpus Christi')).toEqual(['Corpus', 'Christi'])

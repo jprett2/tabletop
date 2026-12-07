@@ -3,7 +3,7 @@
     import { MAP_HEXES, occupants, type HexId } from '@tabletop/texas-pacific'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { centerOf, hexPoints } from '$lib/utils/boardGeometry.js'
-    import { nameTagWidth, nameTagged } from '$lib/utils/mapLabels.js'
+    import { NAME_TAG_SIZE, nameTagWidth, nameTagged } from '$lib/utils/mapLabels.js'
 
     const gameSession = getGameSession()
 
@@ -127,7 +127,7 @@
                 x={tag.x}
                 y={tag.y - 49}
                 text-anchor="middle"
-                font-size="13.5"
+                font-size={NAME_TAG_SIZE}
                 fill="var(--tp-ink)">{tag.name}</text
             >
         </g>

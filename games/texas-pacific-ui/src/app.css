@@ -30,9 +30,11 @@
 /* Texas & Pacific's palette: a light grey table under white panels, dark slate bands for plain
    prompts, the railroads in their redrawn colours. Components name these tokens, never a raw
    colour. The scope plugin in postcss.config.js rewrites `:root` to the title root,
-   `[data-game-ui="texas-pacific"]`. Gold means selectable and nothing else. */
+   `[data-game-ui="texas-pacific"]`. Gold means selectable and nothing else, so the coins are drawn
+   lighter than it. The map's names and figures are set in the title's own Roboto Condensed
+   (src/lib/fonts); every other word in the platform's face. */
 :root {
-    --tp-font-figures: 'Roboto Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+    --tp-font-figures: 'TP Roboto Condensed', 'Arial Narrow', sans-serif;
     --tp-radius: 8px;
     --tp-ink: #1f2a36;
     --tp-muted: #5d6873;
@@ -74,7 +76,7 @@
     --tp-city-edge: #a3a7a7;
     --tp-ranch: #d5dcbc;
     --tp-west: #b4ab9b;
-    --tp-coin: #e2b33c;
+    --tp-coin: #f4d26c;
     --tp-coin-edge: #c2a762;
     --tp-marker: #ead9b0;
     --tp-marker-ink: #3d3219;
@@ -82,7 +84,7 @@
     --tp-water: #c4d3d6;
     --tp-water-line: #aac0c5;
     --tp-shore: #606a70;
-    --tp-gulf-ink: #546d76;
+    --tp-gulf-ink: #44595f;
     --tp-dim: #2a27225c;
     --tp-cube-edge: #00000099;
     --tp-hatch: #ffffff2e;

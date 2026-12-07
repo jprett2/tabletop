@@ -2,6 +2,7 @@
     import { untrack } from 'svelte'
     import type { Attachment } from 'svelte/attachments'
     import {
+        CustomFont,
         DefaultTableLayout,
         DefaultTabs,
         GameChat,
@@ -16,6 +17,7 @@
         TexasPacificGameState
     } from '@tabletop/texas-pacific'
     import { ACTION_ROW_KEY, BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
+    import { FontFaces } from '$lib/fonts/fonts.js'
     import { TexasPacificGameSession } from '$lib/model/session.svelte'
     import { setGameSession } from '$lib/model/sessionContext.svelte'
     import { railroadsPane, wideTable } from '$lib/utils/tableLayout.svelte.js'
@@ -154,6 +156,16 @@
         })
     }
 </script>
+
+{#each FontFaces as face (face.url)}
+    <CustomFont
+        fontFamily={face.family}
+        url={face.url}
+        format="woff2"
+        fontWeight={face.weight}
+        fontStyle={face.style}
+    />
+{/each}
 
 <div class="tp-table" data-testid="tp-table">
     <MotionLayer />

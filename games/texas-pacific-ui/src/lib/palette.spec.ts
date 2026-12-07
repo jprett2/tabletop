@@ -6,6 +6,8 @@ import { closePairs, type NamedColour } from '$lib/testing/colourMetrics.js'
 import { declaredTokens } from '$lib/testing/paletteSource.js'
 import { disposeSessions, openSessionOn, startTable } from '$lib/testing/sessionHarness.js'
 import { contrastRatio } from '$lib/testing/contrast.js'
+import { TexasPacificSeatPalette } from '$lib/definitions/seatPalette.js'
+import { colourDifference } from '$lib/testing/colourMetrics.js'
 
 const sources = import.meta.glob<string>(['./**/*.svelte', './utils/*.ts'], {
     query: '?raw',
@@ -159,12 +161,38 @@ describe('palette', () => {
             ['tp-ink', 'tp-start-ghh'],
             ['tp-ink', 'tp-start-katy'],
             ['tp-ink', 'tp-start-mp'],
-            ['tp-ink', 'tp-start-sp']
+            ['tp-ink', 'tp-start-sp'],
+            ['tp-ink', 'tp-hover-tint'],
+            ['tp-muted', 'tp-event-fill'],
+            ['tp-muted', 'tp-past-fill'],
+            ['tp-on-band', 'tp-ink'],
+            ['tp-gulf-ink', 'tp-water'],
+            ['tp-gulf-ink', 'tp-ground'],
+            ['tp-cert-seal', 'tp-cert-paper'],
+            ['tp-engrave-ghh', 'tp-cert-paper'],
+            ['tp-engrave-katy', 'tp-cert-paper'],
+            ['tp-engrave-mp', 'tp-cert-paper'],
+            ['tp-engrave-sp', 'tp-cert-paper'],
+            ['tp-engrave-tp', 'tp-cert-paper']
         ]
         const poor = pairs
             .map(([text, fill]) => ({ text, fill, ratio: contrastRatio(token(text), token(fill)) }))
             .filter((pair) => pair.ratio < 4.5)
         expect(poor).toEqual([])
+    })
+
+    it('holds AA 4.5:1 for the initial on each seat’s chip', () => {
+        const poor = Object.entries(TexasPacificSeatPalette)
+            .map(([color, seat]) => ({ color, ratio: contrastRatio(seat.text, seat.fill) }))
+            .filter((seat) => seat.ratio < 4.5)
+        expect(poor).toEqual([])
+    })
+
+    // Gold means selectable, so nothing else drawn may read as it: the coins are drawn lighter.
+    it('keeps the coins at least ΔE 30 from the selectable gold', () => {
+        expect(colourDifference(token('tp-coin'), token('tp-gold'))).toBeGreaterThanOrEqual(
+            MinColourDifference
+        )
     })
 
     // An inactive control is exempt from AA (WCAG); its greyed text is still kept above 3:1.

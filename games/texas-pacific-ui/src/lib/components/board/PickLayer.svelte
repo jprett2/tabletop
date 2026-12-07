@@ -109,6 +109,6 @@
 
     .tag {
         font-family: var(--tp-font-figures);
-        font-weight: 800;
+        font-weight: 700;
     }
 </style>

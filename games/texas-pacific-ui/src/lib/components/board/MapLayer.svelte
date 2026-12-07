@@ -11,7 +11,7 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { hexCenter, hexPoints } from '$lib/utils/boardGeometry.js'
     import { COIN_RADIUS, TAG_SHIFT, coinCentres, ranchMarkerPlace } from '$lib/utils/hexLayout.js'
-    import { nameFontSize, nameLines, namePrinted } from '$lib/utils/mapLabels.js'
+    import { nameBaseline, nameFontSize, nameLines, namePrinted } from '$lib/utils/mapLabels.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
     import RanchMarker from './RanchMarker.svelte'
 
@@ -109,7 +109,7 @@
                 stroke-width="1.2"
             ></polygon>
             <text
-                class="figure heavy"
+                class="figure"
                 x={center.x}
                 y={center.y - 13}
                 text-anchor="middle"
@@ -117,7 +117,7 @@
                 fill="var(--tp-ink)">{RAILROAD_STYLE[startRailroad].short}</text
             >
             <text
-                class="figure light"
+                class="figure"
                 x={center.x}
                 y={center.y - 2}
                 text-anchor="middle"
@@ -152,7 +152,7 @@
             <text
                 class="figure"
                 x={center.x + nameShift}
-                y={center.y + (name.length === 2 ? 7 : 13) + index * 11.5}
+                y={center.y + nameBaseline(name, index)}
                 text-anchor="middle"
                 font-size={nameFontSize(name)}
                 fill="var(--tp-ink)">{line}</text
@@ -171,13 +171,5 @@
     .figure {
         font-family: var(--tp-font-figures);
         font-weight: 700;
-    }
-
-    .heavy {
-        font-weight: 800;
-    }
-
-    .light {
-        font-weight: 600;
     }
 </style>
