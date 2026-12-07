@@ -7,6 +7,7 @@
         startCityRailroad,
         type MapHex
     } from '@tabletop/texas-pacific'
+    import { ranchKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { hexCenter, hexPoints } from '$lib/utils/boardGeometry.js'
     import { COIN_RADIUS, TAG_SHIFT, coinCentres, ranchMarkerPlace } from '$lib/utils/hexLayout.js'
@@ -136,7 +137,11 @@
         {/each}
         {#if marker}
             {@const place = ranchMarkerPlace(cubes > 0)}
-            <g data-ranch-marker={hex.id}>
+            <g
+                class="marker"
+                data-ranch-marker={hex.id}
+                {@attach gameSession.motion.target(ranchKey(hex.id))}
+            >
                 <RanchMarker
                     center={{ x: center.x, y: center.y + place.y }}
                     radius={place.radius}
@@ -157,6 +162,12 @@
 </g>
 
 <style>
+    /* A Ranch marker lifts about its own centre. */
+    .marker {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
     .figure {
         font-family: var(--tp-font-figures);
         font-weight: 700;

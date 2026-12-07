@@ -1,7 +1,7 @@
 import type { PlaywrightTestConfig } from '@playwright/test'
 
 // Every spec runs at desktop width; the phone specs run on a 390 × 844 phone with touch, and so
-// do the smoke test and the chat spec.
+// do the smoke test, the chat spec and the motion spec.
 const config: PlaywrightTestConfig = {
     webServer: {
         command: 'pnpm run dev --port 4279',
@@ -17,7 +17,7 @@ const config: PlaywrightTestConfig = {
         },
         {
             name: 'phone',
-            testMatch: /(phone|play|chat)\.spec\.ts/,
+            testMatch: /(phone|play|chat|motion)\.spec\.ts/,
             use: {
                 viewport: { width: 390, height: 844 },
                 deviceScaleFactor: 2,

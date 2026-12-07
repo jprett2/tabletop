@@ -1,5 +1,11 @@
 <script lang="ts">
     import { Decision, type RailroadId } from '@tabletop/texas-pacific'
+    import {
+        incomeKey,
+        railroadCardKey,
+        trackKey,
+        treasuryKey
+    } from '$lib/animators/motion.svelte.js'
     import { CardMark } from '$lib/model/session.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { cardView, certificatesName } from '$lib/utils/cards.js'
@@ -43,6 +49,7 @@
     class:acting={mark === CardMark.Acting}
     style:--rr={style.fill}
     data-railroad={railroadId}
+    {@attach gameSession.motion.target(railroadCardKey(railroadId))}
 >
     <div class="band" style:color={view.open ? style.text : 'var(--tp-ink)'}>
         <span class="short">{style.short}</span>
@@ -51,17 +58,21 @@
         {:else if view.wentWest}
             <span class="aside gone">Gone West</span>
         {:else}
-            <span class="aside">Treasury <b>${view.treasury}</b></span>
+            <span class="aside"
+                >Treasury <b>${gameSession.motion.shown(treasuryKey(railroadId), view.treasury)}</b
+                ></span
+            >
         {/if}
     </div>
     <div class="figures" class:muted={!view.open}>
-        <span>Income <b>${view.income}</b></span>
+        <span>Income <b>${gameSession.motion.shown(incomeKey(railroadId), view.income)}</b></span>
         {#if view.open}
             <span>Dividend <b>{view.dividend === undefined ? '–' : `$${view.dividend}`}</b></span>
         {/if}
         {#if !view.wentWest}
             <span class="track"
-                >Track <i class="cube" style:background={style.fill}></i><b>{view.cubesLeft}</b
+                >Track <i class="cube" style:background={style.fill}></i><b
+                    >{gameSession.motion.shown(trackKey(railroadId), view.cubesLeft)}</b
                 ></span
             >
         {/if}

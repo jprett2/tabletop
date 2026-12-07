@@ -15,6 +15,7 @@
         HydratedTexasPacificGameState,
         TexasPacificGameState
     } from '@tabletop/texas-pacific'
+    import { ACTION_ROW_KEY, BOARD_FRAME_KEY } from '$lib/animators/motion.svelte.js'
     import { TexasPacificGameSession } from '$lib/model/session.svelte'
     import { setGameSession } from '$lib/model/sessionContext.svelte'
     import { railroadsPane, wideTable } from '$lib/utils/tableLayout.svelte.js'
@@ -33,6 +34,7 @@
     import Board from './Board.svelte'
     import Header from './Header.svelte'
     import History from './History.svelte'
+    import MotionLayer from './MotionLayer.svelte'
     import PlayersPanel from './PlayersPanel.svelte'
     import PaneHeading from './PaneHeading.svelte'
     import RailroadsPanel from './RailroadsPanel.svelte'
@@ -154,6 +156,7 @@
 </script>
 
 <div class="tp-table" data-testid="tp-table">
+    <MotionLayer />
     <DefaultTableLayout
         showEndSidebar={railroadsPane.current}
         phoneColumns={{ sidePeekVw: 5, paged: true, sideWidth: '90dvw' }}
@@ -204,10 +207,19 @@
                     <Header />
                 </div>
                 <div class="play">
-                    <div class="action-area" data-testid="action-area">
+                    <div
+                        class="action-area"
+                        data-testid="action-area"
+                        {@attach session.motion.target(ACTION_ROW_KEY)}
+                    >
                         <ActionArea />
                     </div>
-                    <div class="board-frame" data-testid="board-frame" {@attach followPicks}>
+                    <div
+                        class="board-frame"
+                        data-testid="board-frame"
+                        {@attach followPicks}
+                        {@attach session.motion.target(BOARD_FRAME_KEY)}
+                    >
                         <ScalingWrapper
                             bind:this={wrapper}
                             justify="center"

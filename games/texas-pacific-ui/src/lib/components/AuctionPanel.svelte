@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { AuctionParticipant } from '@tabletop/common'
+    import { CERTIFICATE_KEY } from '$lib/animators/motion.svelte.js'
     import type { AuctionView } from '$lib/model/session.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { auctionTerms, seatState, seatStateLabel } from '$lib/utils/auction.js'
@@ -34,7 +35,9 @@
 <div class="row" class:wide={wideTable.current}>
     {#if wideTable.current}
         <div class="certificate" aria-hidden="true">
-            <ShareCertificate railroadId={auction.railroadId} />
+            <div class="lift" {@attach gameSession.motion.target(CERTIFICATE_KEY)}>
+                <ShareCertificate railroadId={auction.railroadId} />
+            </div>
         </div>
     {/if}
     <div class="tokens">
@@ -92,6 +95,13 @@
         height: 56px;
         margin-right: 4px;
         transform: rotate(-2deg);
+    }
+
+    /* What moves when the share is won: the certificate inside its tilted slot. */
+    .lift {
+        width: 100%;
+        height: 100%;
+        transform-origin: center;
     }
 
     .tokens {

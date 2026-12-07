@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { cashKey, playerCardKey } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { playerView } from '$lib/utils/players.js'
     import { RAILROAD_STYLE } from '$lib/utils/railroadStyle.js'
@@ -24,13 +25,16 @@
     aria-label={name}
     style:--seat={gameSession.colors.getPlayerBgColorValue(playerId)}
     data-player={playerId}
+    {@attach gameSession.motion.target(playerCardKey(playerId))}
 >
     <div class="head">
         <span class="name">{name}</span>
         {#if view.acting}
             <span class="to-act">to act</span>
         {/if}
-        <span class="cash"><small>Cash</small> ${view.cash}</span>
+        <span class="cash" {@attach gameSession.motion.target(cashKey(playerId))}
+            ><small>Cash</small> ${gameSession.motion.shown(cashKey(playerId), view.cash)}</span
+        >
     </div>
     {#each view.lines as line (line.railroadId)}
         <div class="line">

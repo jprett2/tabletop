@@ -36,6 +36,8 @@ import {
     type RailroadId,
     type TexasPacificGameState
 } from '@tabletop/texas-pacific'
+import { TableMotion } from '$lib/animators/motion.svelte.js'
+import { tableAnimator } from '$lib/animators/tableAnimator.js'
 import type { BidRange } from '$lib/utils/bidding.js'
 import { PickStep } from '$lib/utils/pickStep.js'
 import {
@@ -109,6 +111,13 @@ export class TexasPacificGameSession extends GameSession<
 > {
     private turnSelection: TurnSelection = $state({})
 
+    // The live game's action count, which a newer state moves on while a change plays.
+    private liveActionCount: number = $derived(this.actionTarget.state.actionCount)
+
+    // Contract, Animation plan: the table's motion, played by one state-change animator added
+    // once for the session's life; it moves nothing while no table is drawn.
+    readonly motion = new TableMotion(() => this.liveActionCount)
+
     constructor(options: SessionOptions) {
         super(options)
         this.localSelections.register(
@@ -118,6 +127,7 @@ export class TexasPacificGameSession extends GameSession<
                 (selection) => (this.turnSelection = selection)
             )
         )
+        this.addGameStateChangeListener(tableAnimator(this.motion))
     }
 
     myPlayerId = $derived(this.myPlayer?.id)
@@ -192,9 +202,11 @@ export class TexasPacificGameSession extends GameSession<
                 : undefined
     }
 
-    // Undoing a Decision's action returns to the step it was sent from, staged again by hand, so
-    // each Undo takes back one step. Not when the view passes to another seat.
+    // A new state draws everything the motion showed ahead of it. Undoing a Decision's action
+    // returns to the step it was sent from, staged again by hand, so each Undo takes back one
+    // step. Not when the view passes to another seat.
     override beforeNewState({ kind }: PresentedTransition): void {
+        this.motion.settle()
         if (kind !== 'undo') {
             this.undoing = undefined
             return

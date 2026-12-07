@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { visualClientRect } from '@tabletop/frontend-components'
+    import { BOARD_KEY } from '$lib/animators/motion.svelte.js'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BOARD_HEIGHT, BOARD_WIDTH } from '$lib/utils/boardGeometry.js'
     import type { BoardRect } from '$lib/utils/pickFocus.js'
@@ -26,6 +28,7 @@
     viewBox="0 0 {BOARD_WIDTH} {BOARD_HEIGHT}"
     role="group"
     aria-label="Map"
+    {@attach gameSession.motion.target(BOARD_KEY, visualClientRect)}
 >
     <GroundLayer {reach} />
     <MapLayer {tagged} />
